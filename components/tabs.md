@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.1.2"
-last_edit: "27/11/2026 - 02:33 PM"
+last_edit: "28/11/2026 - 03:55 PM"
 ---
 
 <section id="tabs-overview" class="nds-content-section nds-doc-overview">
@@ -268,6 +268,7 @@ The first tab is open in the markup: its `aria-selected` is `true`, and every ot
 | Card | Panel only (hint: Only the panels in a card) | `.nds-card` | `.nds-tab-content` | Only the panels in a card, under a plain tab row |
 | Card | Panel only (hint: Only the panels in a card) | `.nds-stroke` | `.nds-tab-content` | The same: gives the card its border |
 | Card | Panel only (hint: Only the panels in a card) | `.nds-shadow` | `.nds-tab-content` | The same: gives the card its shadow |
+| Divided | None (default) | — | — | No line between the tabs and the panels |
 | Divided | Divided (hint: A line between the tabs and the panels) (not: rail) | `.nds-divided` | `.nds-tabs` | A line between the tabs and the panels: under the row, or beside a vertical list |
 | Divided | Lined (hint: A line under the tabs only, as wide as the tabs) (limit: 1 row width) | `.nds-lined` | `.nds-tabs:not(.nds-vertical)` | Horizontal only. A line under the tab row that ends after the last tab, instead of a divider across the full width. The row still scrolls when the tabs do not fit. Not with Center |
 | Center | Center (limit: 1 row width) | `.nds-center` | `.nds-tab-list:not(.nds-vertical .nds-tab-list)` | Horizontal only. Centers a horizontal tab row while every tab fits. A row that scrolls starts at the edge |

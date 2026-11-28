@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.1.0"
-last_edit: "17/11/2026 - 08:42 PM"
+last_edit: "28/11/2026 - 04:03 PM"
 ---
 
 <section id="calendar-overview" class="nds-content-section nds-doc-overview">
@@ -418,6 +418,7 @@ Every option goes on `.nds-calendar`, except No view switch, which removes `.nds
 | View switch | No view switch | `remove` | `.nds-calendar-views` | Delete the `.nds-calendar-views` group. The calendar then keeps the view in `data-view`, and Grid without it. To offer two views, delete the button of the view you leave out |
 | Calendar | Gregorian (default) | — | — | Gregorian dates in the title and on the day buttons |
 | Calendar | Hijri | `[data-calendar="hijri"]` | `.nds-calendar` | Hijri dates in the title, on the day buttons, on each event's Date Tile and in what a screen reader hears. The month view shows a Hijri month. Keep `datetime` in Gregorian |
+| Second date | None (default) | — | — | One calendar only |
 | Second date | Hijri | `[data-calendar-second="hijri"]` | `.nds-calendar:not([data-calendar="hijri"])` | The Hijri dates of the week or month under the title, and each day's Hijri day under its Gregorian one. A screen reader hears both dates |
 | Second date | Gregorian | `[data-calendar-second="gregory"]` | `.nds-calendar[data-calendar="hijri"]` | The Gregorian dates of the week or month under the title, and each day's Gregorian day. Use it with the Hijri calendar |
 | Week start | Sunday (default) | — | — | The week starts on Sunday |

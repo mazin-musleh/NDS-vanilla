@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.0.0"
-last_edit: "09/11/2026 - 08:21 PM"
+last_edit: "28/11/2026 - 04:03 PM"
 ---
 
 <section id="chart-overview" class="nds-content-section nds-doc-overview">
@@ -87,6 +87,7 @@ NDS.Chart.create('#chart-root', {
 | Axes (any) | Titles (hint: A title on the y axis and on the x axis) | `xaxis: { title: 'Month' }` | `create({ type: 'line' })` | The same choice: the x axis title, on a line chart |
 | Axes (any) | No y axis | `yaxis: { show: false }` | `create({ type: 'bar' })` | Hides the value labels. Use it with Values, so the numbers still show |
 | Axes (any) | No y axis | `yaxis: { show: false }` | `create({ type: 'line' })` | Hides the value labels. A line chart then shows its values only in the tooltip |
+| Band | None (default) | — | — | No shaded range |
 | Band | Range (hint: A shaded range behind the series, such as a target) | `yaxis.band: { from: 100, to: 200, label: 'Target' }` | `create({ type: 'bar' })` | Shades the range from 100 to 200 behind the bars, and names it in the legend |
 | Band | Range (hint: A shaded range behind the series, such as a target) | `yaxis.band: { from: 100, to: 200, label: 'Target' }` | `create({ type: 'line' })` | The same, on a line chart |
 | Band | Up to (hint: An open range with only a top, such as a normal range) | `yaxis.band: { to: 200, label: 'Normal' }` | `create({ type: 'bar' })` | Shades everything up to 200. Leave out `to` instead for a range with only a bottom |

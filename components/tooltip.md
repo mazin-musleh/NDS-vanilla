@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.1.0"
-last_edit: "19/11/2026 - 10:40 AM"
+last_edit: "28/11/2026 - 04:03 PM"
 ---
 
 <section id="tooltip-overview" class="nds-content-section nds-doc-overview">
@@ -92,6 +92,7 @@ Pick another component when:
 | Open on | Hover after 500ms (id: hover-500) | `[data-tooltip-hover="500"]` | `.nds-tooltip` | The same, with a longer wait. Use it in a row of icon buttons, so a passing mouse opens nothing |
 | Position | Below (default) (hint: The balloon opens below the trigger) | — | — | The balloon opens below the trigger, or above it when there is no room below |
 | Position | Beside (hint: The balloon opens beside the trigger) | `[data-position="end"]` | `.nds-tooltip` | The balloon opens at the end side of the trigger, or at the start side when there is no room. Use it in a column of icons, so the balloon does not cover the next icon. `start` opens it at the start side first |
+| Status | None (default) | — | — | The help icon with no status |
 | Status | Info | `[data-tooltip-status="info"]` | `.nds-tooltip[data-tooltip-title]` | The help icon uses the info status. Auto structure only |
 | Status | Success | `[data-tooltip-status="success"]` | `.nds-tooltip[data-tooltip-title]` | The help icon uses the success status. Auto structure only |
 | Status | Warning | `[data-tooltip-status="warning"]` | `.nds-tooltip[data-tooltip-title]` | The help icon uses the warning status. Auto structure only |
