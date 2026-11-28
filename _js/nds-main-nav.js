@@ -956,7 +956,9 @@
         // Captured, unlike before: init() re-runs this, and an uncaptured pooled
         // subscriber would stack one closure per re-run for the page lifetime.
         offDomWatches.splice(0).forEach(off => off());
-        const navChanged = NDS.debounce(() => { state._navChanged = true; scheduleUpdate(); }, 100);
+        // Added or removed links change the overflow, and primary's own size may not
+        // (flex holds its width), so its resize watcher stays silent: check it here.
+        const navChanged = NDS.debounce(() => { state._navChanged = true; scheduleUpdate(); overflow.schedule(); }, 100);
         offDomWatches.push(
             NDS.onDomAdd('.nds-nav-item, .nds-has-menu', navChanged),
             NDS.onDomRemove('.nds-nav-item, .nds-has-menu', navChanged),
