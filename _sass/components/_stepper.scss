@@ -88,6 +88,12 @@
         display: none;
     }
 
+    // Area fill (data-theme="dark oncolor primary"): the fill needs an inset. A card brings its own.
+    &:where(#{$fill-any-host}):not(.nds-card) {
+        padding: var(--spacing-xl);
+        border-radius: var(--radius-md);
+    }
+
     // Radial-only look-ahead text. The shared DOM carries this in every step
     // so a single stepper can morph across variants; hide unless radial.
     .nds-stepper-next {

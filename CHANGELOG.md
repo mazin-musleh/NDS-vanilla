@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **Stepper** — Color options, as in the side menu: a primary, gradient or neutral background through `data-theme`.
+
 ## [2.1.2] - 2026-11-27
 
 ### Added
