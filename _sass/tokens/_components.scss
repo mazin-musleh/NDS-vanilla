@@ -440,11 +440,12 @@
 
     // ── stepper ──
     --stepper-button-completed: var(--colors-primary-500);
-    --stepper-button-completed-hovered: var(--colors-primary-600);
-    --stepper-button-current: var(--colors-primary-500);
-    --stepper-button-current-hovered: var(--colors-primary-600);
-    --stepper-button-upcoming: var(--colors-neutral-600);
-    --stepper-button-upcoming-hovered: var(--colors-neutral-600);
+    // Hover lightens on a dark bg; current and upcoming one tier lighter, to read on it.
+    --stepper-button-completed-hovered: var(--colors-primary-400);
+    --stepper-button-current: var(--colors-primary-400);
+    --stepper-button-current-hovered: var(--colors-primary-300);
+    --stepper-button-upcoming: var(--colors-neutral-500);
+    --stepper-button-upcoming-hovered: var(--colors-neutral-400);
     --stepper-line-completed: var(--colors-primary-500);
     --stepper-line-current: var(--colors-neutral-600);
     --stepper-line-upcoming: var(--colors-neutral-600);

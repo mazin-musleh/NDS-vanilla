@@ -320,7 +320,8 @@
 
 // A Date Tile in a step follows the step state, as the circle does.
 .nds-stepper-step {
-    &[data-state~="current"] { --date-tile-bg: var(--stepper-button-current); --date-tile-color: var(--text-oncolor-primary); }
+    // Completed, not current: dark mode paints the current circle white, and the tile's text is white.
+    &[data-state~="current"] { --date-tile-bg: var(--stepper-button-completed); --date-tile-color: var(--text-oncolor-primary); }
     &[data-state~="upcoming"] { --date-tile-bg: var(--background-neutral-light); --date-tile-color: var(--stepper-text-tertiary); }
 }
 
@@ -872,14 +873,14 @@
     --_stepper-line-upcoming: var(--colors-alpha-white-30);
     --_stepper-line-completed: var(--background-surface-oncolor);
 
-    .nds-stepper-title { color: var(--colors-alpha-white-40); }
-    .nds-stepper-description { color: var(--colors-alpha-white-30); }
+    .nds-stepper-title { color: var(--colors-alpha-white-50); }
+    .nds-stepper-description { color: var(--colors-alpha-white-40); }
     .nds-stepper-next { color: var(--colors-alpha-white-30); }
 
     .nds-stepper-step {
         .nds-stepper-circle {
-            border-color: var(--colors-alpha-white-30);
-            background-color: var(--colors-alpha-white-10);
+            border-color: var(--colors-alpha-white-40);
+            background-color: var(--colors-alpha-white-0);
             color: var(--colors-alpha-white-50);
 
             &:hover {
@@ -965,7 +966,7 @@
     .nds-stepper-step .nds-stepper-circle {
         &, &:hover {
             border-color: var(--background-surface-oncolor);
-            background-color: var(--colors-alpha-white-10);
+            background-color: var(--colors-alpha-white-0);
             color: var(--text-oncolor-primary);
         }
     }

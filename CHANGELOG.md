@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 - **Stepper** — Color options, as in the side menu: a primary, gradient or neutral background through `data-theme`.
 
+### Changed
+- **Stepper** — In dark mode, the current and upcoming circles are easier to see, and hover lightens them. On color, the text of the steps to come is easier to read.
+
 ## [2.1.2] - 2026-11-27
 
 ### Added
