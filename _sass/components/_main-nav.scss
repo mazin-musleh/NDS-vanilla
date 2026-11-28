@@ -325,6 +325,20 @@
         &:last-child {
             border-bottom: none;
         }
+
+        // Same look as a Drawer's active item. The bar needs no nds-indicator, so no markup changes.
+        &:where(:not(:active, .nds-oncolor))[data-state~="current"] {
+            --_btn-indicator-size-base: 5px;
+            @include btn-indicator('v');
+
+            &::before {
+                background-color: var(--button-indicator-mark);
+            }
+
+            :where(:root:not([data-theme~="dark"])) & {
+                --btn-color: var(--text-primary-strong);
+            }
+        }
     }
 
     .nds-nav-menu .nds-nav-column {
@@ -635,6 +649,16 @@
         align-items: center;
         justify-content: start;
         @include btn-indicator('v');
+
+        // Same look as a Drawer's active item.
+        &:where(:not(.nds-menu-btn, :active, .nds-oncolor))[data-state~="current"] {
+            --btn-indicator-color: var(--button-indicator-mark);
+            --btn-indicator-selected: var(--button-indicator-mark);
+
+            :where(:root:not([data-theme~="dark"])) & {
+                --btn-color: var(--text-primary-strong);
+            }
+        }
     }
 
     /* Primary Navigation */
@@ -673,6 +697,12 @@
                     &:is([data-state~="open"], [data-state~="selected"], [data-state~="current"]):not( :active, .nds-oncolor) {
                         --btn-indicator-color: var(--background-primary);
                         --btn-indicator-selected: var(--background-primary);
+
+                        // Same mark as a Drawer's current group.
+                        &[data-state~="current"] {
+                            --btn-indicator-color: var(--button-indicator-mark);
+                            --btn-indicator-selected: var(--button-indicator-mark);
+                        }
                     }
 
                 }

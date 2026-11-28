@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.0.0"
-last_edit: "16/11/2026 - 07:52 PM"
+last_edit: "29/11/2026 - 12:26 AM"
 ---
 
 <section id="mainnav-overview" class="nds-content-section nds-doc-overview">
@@ -670,6 +670,7 @@ Below 960px, the actions move into the drawer, in one row at its bottom. An acti
 - Use a dropdown to group pages under one link. Do not put a dropdown inside a menu: menus have one level.
 - Do not put a key task only inside a menu. Give it a primary link or an action.
 - Mark the current page's link with `data-state="current"` and `aria-current="page"`. The highlight comes only from `data-state`, and screen readers read only `aria-current`.
+- When the current page is in a dropdown, mark its menu item the same way. The script highlights the dropdown's trigger.
 - Pin only the actions people need on a small screen, such as search, language and the account. Pinned actions crowd the bar next to the menu button.
 - Keep a call to action's label to one or two words. On a small screen, a pinned one takes its room from the brand.
 - Do not move a pinned action with your own script. The script moves it, and puts it back where you wrote it.
@@ -716,8 +717,9 @@ Below 960px, the actions move into the drawer, in one row at its bottom. An acti
 | `hidden` | `#nds-nav-collapse` | Write it in the markup. The script removes it when it starts |
 | `data-state` | `#nds-nav-collapse` | The script sets `open` and `opening` when the drawer opens, then `opened`. It adds `closing` when the drawer closes, and removes all of them after the close |
 | `data-state` | `ul.nds-nav-primary` | The script sets `has-more` while the links do not fit, `at-start` at the start of the scroll, and `at-end` at its end |
-| `data-state="current"` | A primary `a.nds-nav-link` | Set it yourself on the current page's link. It is the only attribute that highlights it. `NDS.init.audit()` reports a current-page link without it |
-| `aria-current="page"` | A primary `a.nds-nav-link` | Set it yourself, with `data-state="current"`. It names the current page for screen readers, and changes no style |
+| `data-state="current"` | A primary `a.nds-nav-link` or an `a.nds-nav-menu-item` | Set it yourself on the current page's link. It is the only attribute that highlights it. `NDS.init.audit()` reports a primary current-page link without it |
+| `aria-current="page"` | A primary `a.nds-nav-link` or an `a.nds-nav-menu-item` | Set it yourself, with `data-state="current"`. It names the current page for screen readers, and changes no style |
+| `data-state="current"` | A dropdown's trigger | The script sets it when an item in its menu is the current page, and removes only what it set. The trigger is highlighted like a current link. If you change the current item after load without adding or removing nav items, set it yourself |
 | `data-state` | `li.nds-has-menu` | The script sets `open` and `opening` when the menu opens, then `opened`. It adds `closing` when the menu closes, and removes all of them after the close |
 | `aria-expanded` | A dropdown's trigger | Write `false` in the markup. The script writes it when it is missing, sets `true` when the menu opens, and `false` when it closes |
 | `data-state="open"` | A dropdown's trigger | The script sets it when the menu opens, and removes it when the menu closes. Never write it: the current page is `current` |

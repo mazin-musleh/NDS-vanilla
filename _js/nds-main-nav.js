@@ -32,6 +32,7 @@
  *     yourself at runtime.
  *   - Minimal mode is the nds-minimal class on the nav itself.
  *   - A menu trigger writes data-state="open" while its menu is open.
+ *   - A menu whose .nds-nav-menu-item has data-state="current" gets "current" on its trigger.
  */
 // NDS Navigation Controller
 //
@@ -888,6 +889,24 @@
     const offDomWatches = [];
     let initDone = false;
 
+    // As in the Drawer, a menu that holds the current page marks its trigger. Undo only what this wrote.
+    // ponytail: runs at init and when nav items are added or removed; a current item changed in place
+    // waits for the next of those.
+    const wroteCurrent = new Set();
+    function clearCurrentTriggers() {
+        wroteCurrent.forEach(trigger => removeState(trigger, 'current'));
+        wroteCurrent.clear();
+    }
+    function syncCurrentTriggers() {
+        clearCurrentTriggers();
+        dom.nav.querySelectorAll('.nds-nav-menu-item[data-state~="current"]').forEach(item => {
+            const trigger = item.closest('.nds-has-menu')?.querySelector(':scope > .nds-nav-link');
+            if (!trigger || hasState(trigger, 'current')) return;
+            addState(trigger, 'current');
+            wroteCurrent.add(trigger);
+        });
+    }
+
     function addGlobalListeners(signal) {
         window.addEventListener('orientationchange', () => {
             primaryMaxHeightCached = null;
@@ -958,7 +977,7 @@
         offDomWatches.splice(0).forEach(off => off());
         // Added or removed links change the overflow, and primary's own size may not
         // (flex holds its width), so its resize watcher stays silent: check it here.
-        const navChanged = NDS.debounce(() => { state._navChanged = true; scheduleUpdate(); overflow.schedule(); }, 100);
+        const navChanged = NDS.debounce(() => { state._navChanged = true; syncCurrentTriggers(); scheduleUpdate(); overflow.schedule(); }, 100);
         offDomWatches.push(
             NDS.onDomAdd('.nds-nav-item, .nds-has-menu', navChanged),
             NDS.onDomRemove('.nds-nav-item, .nds-has-menu', navChanged),
@@ -1068,6 +1087,7 @@
         // Ours ships the attribute; stamp it for consumer markup that doesn't.
         dom.nav.querySelectorAll('.nds-has-menu > .nds-nav-link:not([aria-expanded])')
             .forEach(link => NDS.aria.expanded(link, false));
+        syncCurrentTriggers();
         setupEventListeners();
         // handleDocumentClick shares the setupEventListeners AbortController so
         // both document-click listeners detach atomically on teardown. It
@@ -1122,6 +1142,7 @@
         offElementResizes.splice(0).forEach(off => off());
         offDomWatches.splice(0).forEach(off => off());
         openDropdowns.clear();
+        clearCurrentTriggers();
         if (navBackdropOwner) hideNavBackdrop(navBackdropOwner);
     }
 

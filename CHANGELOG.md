@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Stepper** — In dark mode, the current and upcoming circles are easier to see, and hover lightens them. On color, the steps to come are easier to read, and the circles have no white wash.
 
 ### Fixed
-- **Main Navigation** — Links added after the page loads show the show-more button when they no longer fit.
+- **Main Navigation** — Links added after the page loads show the show-more button when they no longer fit. A current link, a current menu item and its dropdown's trigger look the same as in a drawer, and the trigger is marked by itself, as in a drawer.
 - **Sign-in example** — The sign-up and dashboard links open the form and console pages.
 
 ### Documentation
