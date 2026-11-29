@@ -84,6 +84,14 @@
 (function() {
     'use strict';
 
+    // English defaults; the assets/i18n/{lang}.json pack overrides them.
+    const strings = NDS.i18n.getStrings('sort', {
+        sorted_asc: 'Sorted by {label}, ascending',
+        sorted_desc: 'Sorted by {label}, descending',
+        sorted: 'Sorted: {label}',
+        cleared: 'Back to the original order',
+    });
+
     // ── Pure helpers (also exposed under NDS.Sort) ──────────────────────
 
     // Treat key=0 (column index) as present; only null/undefined/'' mean "no key → reset".
@@ -271,14 +279,28 @@
                 trigger.addEventListener('click', (e) => {
                     e.preventDefault();
                     this._handleTrigger(trigger);
+                    this._announceSort(trigger);
                 }, { signal });
                 trigger.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
                         this._handleTrigger(trigger);
+                        this._announceSort(trigger);
                     }
                 }, { signal });
             });
+        }
+
+        // One message per user sort, never for a sort seeded at load: aria-sort is read only back on the header.
+        _announceSort(trigger) {
+            const { key, order } = this._state;
+            if (!isKeySet(key)) { NDS.announce(strings.text('cleared')); return; }
+            const header = this.options.a11y === 'sort' && this.options.a11yTarget?.(trigger);
+            const label = (header ? NDS.getCellText(header) : trigger.textContent.trim()) || trigger.getAttribute('aria-label') || '';
+            // A direct trigger's label already says the order ("Newest first"); a header or a cycle trigger's does not.
+            const isDirected = header || this.options.mode === 'cycle';
+            const message = !isDirected ? 'sorted' : order === 'desc' ? 'sorted_desc' : 'sorted_asc';
+            NDS.announce(strings.text(message, { label }));
         }
 
         _handleTrigger(trigger) {

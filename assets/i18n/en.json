@@ -417,6 +417,10 @@
   "sidebar_menu": "Sidebar Menu"
  },
  "sort": {
+  "sorted_asc": "Sorted by {label}, ascending",
+  "sorted_desc": "Sorted by {label}, descending",
+  "sorted": "Sorted: {label}",
+  "cleared": "Back to the original order",
   "sort": "Sort"
  },
  "swiper": {
@@ -428,6 +432,10 @@
  "table": {
   "reset": "Reset",
   "column": "Column {n}",
+  "reorder_grabbed": "Picked up, row {n} of {total}. Use the arrow keys to move it, Space to drop it, Escape to cancel.",
+  "reorder_moved": "Row {n} of {total}",
+  "reorder_dropped": "Dropped at row {n} of {total}",
+  "reorder_cancelled": "Move cancelled. Back at row {n} of {total}",
   "columns": "Columns",
   "visible_columns": "Visible columns",
   "toggle_details": "Toggle details"

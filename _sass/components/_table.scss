@@ -168,6 +168,26 @@
         --_row-bg: var(--table-background-hover-selected);
     }
 
+    // ── Reorder ──
+
+    tbody tr[data-state~="dragging"] {
+        --_row-bg: var(--table-background-hover-selected);
+    }
+
+    // CSS, not [hidden] on each cell: an off table paints right before the script, and a row added later needs nothing.
+    &[data-reorder="off"] > :is(thead, tbody, tfoot) > tr > .nds-reorder-column {
+        display: none;
+    }
+
+    .nds-reorder-handle {
+        cursor: grab;
+        touch-action: none;   // a touch drag moves the row, not the page
+    }
+
+    tr[data-state~="dragging"] .nds-reorder-handle {
+        cursor: grabbing;
+    }
+
     // ── Sub-rows ──
 
     // Set on the cell, not the row: td paints --table-background-cell, which
@@ -270,7 +290,8 @@
     }
 
     // Centered like the checkbox column; data-align on the header still wins.
-    .nds-actions-column {
+    .nds-actions-column,
+    .nds-reorder-column {
         width: 1%;
         text-align: center;
 

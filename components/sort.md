@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "02/11/2026 - 10:54 PM"
+updated: "2.1.x"
+last_edit: "29/11/2026 - 12:00 PM"
 ---
 
 <section id="sort-overview" class="nds-content-section nds-doc-overview">
@@ -336,7 +336,7 @@ In `create()`, set `urlSync: { keyParam, orderParam }` and the sort key and orde
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Keyboard and ARIA</span>
-              <p class="nds-card-description">Triggers respond to Enter and Space. The active trigger carries <code class="nds-inline-code lang-html">aria-pressed="true"</code>. In <code class="nds-inline-code lang-js">create()</code>, the <code class="nds-inline-code lang-js">a11y</code> option writes <code class="nds-inline-code lang-html">aria-sort</code> on a column header instead.</p>
+              <p class="nds-card-description">Triggers respond to Enter and Space. The active trigger carries <code class="nds-inline-code lang-html">aria-pressed="true"</code>. In <code class="nds-inline-code lang-js">create()</code>, the <code class="nds-inline-code lang-js">a11y</code> option writes <code class="nds-inline-code lang-html">aria-sort</code> on a column header instead. After each sort a user starts, a screen reader hears the new order once, such as "Sorted by Fee, ascending". A sort set at load says nothing.</p>
             </div>
           </div>
         </li>

@@ -1891,6 +1891,30 @@
  },
  {
   "section": "sort",
+  "key": "sorted_asc",
+  "en": "Sorted by {label}, ascending",
+  "ar": "تم الترتيب حسب {label}، تصاعديًا"
+ },
+ {
+  "section": "sort",
+  "key": "sorted_desc",
+  "en": "Sorted by {label}, descending",
+  "ar": "تم الترتيب حسب {label}، تنازليًا"
+ },
+ {
+  "section": "sort",
+  "key": "sorted",
+  "en": "Sorted: {label}",
+  "ar": "تم الترتيب: {label}"
+ },
+ {
+  "section": "sort",
+  "key": "cleared",
+  "en": "Back to the original order",
+  "ar": "تمت العودة إلى الترتيب الأصلي"
+ },
+ {
+  "section": "sort",
   "key": "sort",
   "en": "Sort",
   "ar": "ترتيب"
@@ -1930,6 +1954,30 @@
   "key": "column",
   "en": "Column {n}",
   "ar": "العمود {n}"
+ },
+ {
+  "section": "table",
+  "key": "reorder_grabbed",
+  "en": "Picked up, row {n} of {total}. Use the arrow keys to move it, Space to drop it, Escape to cancel.",
+  "ar": "تم التقاط الصف {n} من {total}. استخدم مفاتيح الأسهم لتحريكه، والمسافة لإفلاته، وEscape للإلغاء."
+ },
+ {
+  "section": "table",
+  "key": "reorder_moved",
+  "en": "Row {n} of {total}",
+  "ar": "الصف {n} من {total}"
+ },
+ {
+  "section": "table",
+  "key": "reorder_dropped",
+  "en": "Dropped at row {n} of {total}",
+  "ar": "تم الإفلات في الصف {n} من {total}"
+ },
+ {
+  "section": "table",
+  "key": "reorder_cancelled",
+  "en": "Move cancelled. Back at row {n} of {total}",
+  "ar": "تم إلغاء النقل. عاد إلى الصف {n} من {total}"
  },
  {
   "section": "table",

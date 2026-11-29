@@ -424,7 +424,11 @@
         "sidebar_menu": "قائمة الشريط الجانبي"
     },
     "sort": {
-        "sort": "ترتيب"
+        "sort": "ترتيب",
+        "sorted_asc": "تم الترتيب حسب {label}، تصاعديًا",
+        "sorted_desc": "تم الترتيب حسب {label}، تنازليًا",
+        "sorted": "تم الترتيب: {label}",
+        "cleared": "تمت العودة إلى الترتيب الأصلي"
     },
     "swiper": {
         "go_to_page": "الانتقال إلى الصفحة {n}",
@@ -437,7 +441,11 @@
         "column": "العمود {n}",
         "columns": "الأعمدة",
         "visible_columns": "الأعمدة المرئية",
-        "toggle_details": "إظهار/إخفاء التفاصيل"
+        "toggle_details": "إظهار/إخفاء التفاصيل",
+        "reorder_grabbed": "تم التقاط الصف {n} من {total}. استخدم مفاتيح الأسهم لتحريكه، والمسافة لإفلاته، وEscape للإلغاء.",
+        "reorder_moved": "الصف {n} من {total}",
+        "reorder_dropped": "تم الإفلات في الصف {n} من {total}",
+        "reorder_cancelled": "تم إلغاء النقل. عاد إلى الصف {n} من {total}"
     },
     "taginput": {
         "added": "تمت إضافة {value}",

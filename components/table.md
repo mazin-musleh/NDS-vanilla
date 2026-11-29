@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.1.0"
-last_edit: "17/11/2026 - 09:38 AM"
+updated: "2.1.x"
+last_edit: "29/11/2026 - 12:00 PM"
 ---
 
 <section id="table-overview" class="nds-content-section nds-doc-overview">
@@ -510,6 +510,67 @@ Pick another component when:
 </div>
 <nav class="nds-pagination" data-auto-pagination="tbl-rec-rows" aria-label="Requests pagination"></nav>
 </script>
+<script type="text/html" id="tbl-reorder" data-canon>
+<div class="nds-toolbar">
+  <div class="nds-toolbar-row">
+    <div class="nds-toolbar-end">
+      <button class="nds-btn nds-secondary-outline nds-md" type="button" data-reorder-target="tbl-order" aria-pressed="true" data-state="selected">
+        <i class="nds-icon nds-hgi-sorting-05" aria-hidden="true"></i>
+        <span class="nds-label">Reorder</span>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="nds-table-wrapper">
+  <table id="tbl-order" class="nds-table nds-compact" data-reorder="on">
+    <thead>
+      <tr>
+        <th class="nds-reorder-column" data-export-skip><span class="nds-sr-only">Move</span></th>
+        <th>Service</th>
+        <th>Category</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr data-id="srv-12">
+        <td class="nds-reorder-column">
+          <button class="nds-btn nds-subtle nds-sm nds-icon-only nds-reorder-handle" type="button" aria-label="Move Commercial registration">
+            <i class="hgi hgi-stroke hgi-drag-drop-vertical" aria-hidden="true"></i>
+          </button>
+        </td>
+        <td>Commercial registration</td>
+        <td>Business</td>
+      </tr>
+      <tr data-id="srv-07">
+        <td class="nds-reorder-column">
+          <button class="nds-btn nds-subtle nds-sm nds-icon-only nds-reorder-handle" type="button" aria-label="Move Building permit">
+            <i class="hgi hgi-stroke hgi-drag-drop-vertical" aria-hidden="true"></i>
+          </button>
+        </td>
+        <td>Building permit</td>
+        <td>Municipal</td>
+      </tr>
+      <tr data-id="srv-03">
+        <td class="nds-reorder-column">
+          <button class="nds-btn nds-subtle nds-sm nds-icon-only nds-reorder-handle" type="button" aria-label="Move Passport renewal">
+            <i class="hgi hgi-stroke hgi-drag-drop-vertical" aria-hidden="true"></i>
+          </button>
+        </td>
+        <td>Passport renewal</td>
+        <td>Travel</td>
+      </tr>
+      <tr data-id="srv-21">
+        <td class="nds-reorder-column">
+          <button class="nds-btn nds-subtle nds-sm nds-icon-only nds-reorder-handle" type="button" aria-label="Move Vehicle registration">
+            <i class="hgi hgi-stroke hgi-drag-drop-vertical" aria-hidden="true"></i>
+          </button>
+        </td>
+        <td>Vehicle registration</td>
+        <td>Traffic</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</script>
     </div>
   </div>
 </section>
@@ -527,6 +588,7 @@ Every option goes on the outer `<table>`, never on a table in a sub-row.
 |---|---|---|---|---|
 | Structure | Standard (default) | — | — | A plain table in its scroll box, `.nds-table-wrapper`. The script adds nothing else |
 | Structure | Records (hint: Adds search, filter, sort, selection, pages and detail rows) | canon `#tbl-records` | — | The records screen most services need: a count, per page, a column menu, export, search, filter, sort buttons, row checkboxes, detail rows, a row menu and pages. Start from it and delete the parts you do not need |
+| Structure | Reorder (hint: Users drag rows into their own order) | canon `#tbl-reorder` | — | A list the user puts in order by hand, such as the services on a home page. Each row has a handle, and a toolbar button switches the handles on and off. Your code saves `getOrder()` |
 | Density | Standard (default) | — | — | 64px rows, for cells with tags, buttons or two lines |
 | Density | Compact | `.nds-compact` | `#tbl-requests` | 48px rows, for dense data with one line in each cell |
 | Density | Compact | `.nds-compact` | `#tbl-rec-requests` | |
@@ -556,7 +618,7 @@ Every option goes on the outer `<table>`, never on a table in a sub-row.
 ### Sorting
 {: .nds-block-title}
 
-A `.nds-sort-btn` in a header cell makes its column sortable. Each click moves the column through ascending, descending and the first order. [Sort](../components/sort) does the work, and sets `aria-sort` on the header cell. The script writes `data-state="sorted-asc"` or `"sorted-desc"` on the sorted header cell, which turns the icon. Write it in the markup when the server sends the rows already sorted: the script marks the column and does not reorder the rows. A sub-row stays under its row, and a paged table goes back to page 1.
+A `.nds-sort-btn` in a header cell makes its column sortable. Each click moves the column through ascending, descending and the first order. [Sort](../components/sort) does the work, sets `aria-sort` on the header cell, and tells a screen reader the new order. The script writes `data-state="sorted-asc"` or `"sorted-desc"` on the sorted header cell, which turns the icon. Write it in the markup when the server sends the rows already sorted: the script marks the column and does not reorder the rows. A sub-row stays under its row, and a paged table goes back to page 1.
 
 ### A Row That Opens a Page
 {: .nds-block-title}
@@ -585,6 +647,15 @@ A checkbox in a header cell selects every row on the current page, and the scrip
 {: .nds-block-title}
 
 A [Dropmenu](../components/dropmenu) with `data-columns-target` names the `id` of a table. The script fills its `[data-columns-list]` with one checkbox per column the first time it opens. A column with `data-columns-lock` and the selection column stay off the list. A badge on the trigger counts the hidden columns. A row added later takes the hidden columns too. While a column is hidden, a Reset button in the menu shows them all. When the table has an `id`, the browser keeps the choice for the next visit. The browser drops it when the column count changes. [Export](../components/export) skips a hidden column.
+
+### Reorder
+{: .nds-block-title}
+
+`data-reorder` on the table lets the user put the rows in their own order. Each row holds a `.nds-reorder-handle` button in a `.nds-reorder-column` cell. A mouse, pen or finger drags a row by its handle. On the keyboard, Space or Enter on a handle picks the row up. The arrow keys move it, Home and End move it to the top or bottom, and Space or Enter drops it. Escape puts it back. A screen reader hears each step. A row's sub-row moves with it.
+
+`data-reorder="off"` hides the handle column. A button with `data-reorder-target` names the table's `id` and switches the handles on and off. The script writes `on` or `off` in `data-reorder` and keeps the button pressed while the handles show. The column menu leaves the handle column off its list.
+
+After each drop that changes the order, the table fires `nds:table:order-change`. NDS keeps the order in the page only: send `getOrder()` to your server. It reads each row's `data-id`.
 
 ### Sub-Rows
 {: .nds-block-title}
@@ -759,6 +830,10 @@ Keep Selection only when the page has a bulk action that acts on the selected ro
 - Put a short detail in a sub-row, not a whole record. Link to a page for the full record.
 - Write a short sub-row detail in the markup: it needs no code. Load it on demand when it is large or the users rarely open it.
 - Page a table of more than about 20 rows.
+- Use Reorder only when the user decides the order, such as the order of a menu. When a value decides it, such as a date, add sort buttons.
+- Keep a reorder table on one page with every row on view: no Pagination and no Filter. A keyboard step can cross a row on another page, and the page then shows the wrong rows.
+- Do not put sort buttons on a reorder table. A sort keeps the order the rows had at load, so its third click undoes the user's moves, and its header still shows a sort the rows no longer follow.
+- Give each handle an `aria-label` that names the row: "Move Commercial registration".
 
 </div>
   </div>
@@ -782,6 +857,8 @@ Keep Selection only when the page has a bulk action that acts on the selected ro
 | `nds-sort-btn` | `button` in `.nds-col-actions` | Makes its column sortable |
 | `nds-sort-icon` | the icon in `.nds-sort-btn` | Turns to show the sort order |
 | `nds-sub` | `tr` | A detail row. It belongs to the row right before it |
+| `nds-reorder-column` | `th` and `td` | The handle column. It shrinks to its content, and hides while `data-reorder="off"` |
+| `nds-reorder-handle` | `button` in `.nds-reorder-column` | Drags its row, and picks the row up from the keyboard |
 | `nds-actions-column` | `th` and `td` | Shrinks the column to its content and centers it. `data-align` on its header changes the alignment |
 | `nds-table-actions` | `div` in a cell | A row of buttons with a small gap |
 | `nds-checkbox-column` | `th` and `td` | A 40px column with its content centered. A cell that holds a checkbox gets the same look with no class |
@@ -798,6 +875,10 @@ Keep Selection only when the page has a bulk action that acts on the selected ro
 | `data-align` | `th` | `start`, `center` or `end`. Aligns the header cell and its column |
 | `data-state~="sorted-asc"`, `"sorted-desc"` | a `th` with a sort button | The sorted column. Write one at load when the rows are already in that order: the script does not reorder them. The script moves it on each sort, and removes it when the sort is cleared |
 | `data-columns-lock` | `th` | The column menu leaves this column off its list |
+| `data-reorder` | `.nds-table` | Starts Reorder. `on` or no value shows the handles, `off` hides them. The script writes it on each switch |
+| `data-reorder-target` | `button` | The `id` of the table whose handles it switches. The script sets `aria-pressed` and `data-state~="selected"` on it while the handles show |
+| `data-id` | `tr` | The row's record id. `getOrder()` returns it |
+| `data-state~="dragging"` | `tr` | The script sets it on the row that moves, until the drop |
 | `data-export-label` | `th` | The column name in the column menu when the header shows no text. [Export](../components/export) uses it too |
 | `data-export-skip` | `th` | The script sets it on a column the menu hides, and removes it when the column shows again. Write it yourself on a column that is never exported, such as the actions |
 | `data-sort-value` | `td` | The value to sort by, in place of the cell text. Export does not read it: it reads `data-export-value` |
@@ -869,6 +950,9 @@ The `NDS.Table` script loads after the page shows. Until it loads, each call loa
 | `create()` | `getSortColumn()` | The cell index of the sorted column, or `-1` |
 | `create()` | `getSortOrder()` | `"asc"`, `"desc"` or `null` |
 | `create()` | `resetSort()` | Clears the sort and puts the rows back in their first order |
+| `create()` | `getOrder()` | The `data-id` of every row, in order |
+| `create()` | `moveRow(tr, index)` | Puts the row at this index and fires `nds:table:order-change` |
+| `create()` | `enableReorder()`, `disableReorder()` | Shows or hides the handles, and fires `nds:table:reorder-enabled` or `nds:table:reorder-disabled` |
 | `create()` | `destroy()` | Stops sorting, and removes the `data-selection-target` link and the `<tbody>` `id` it wrote. The table keeps its scroll box |
 | `createResponsive()` | `refresh()` | Measures this table again |
 | `createResponsive()` | `destroy()` | Stops the scroll checks, removes the column alignment, and marks the table as not started. A box the script built goes and the table returns to its place. A box you wrote stays |
@@ -880,6 +964,8 @@ The `NDS.Table` script loads after the page shows. Until it loads, each call loa
 | `nds:table:sub-request` | `.nds-table` | `{ row, sub, table, signal }`. `sub` is `null`. Pass `signal` to your request, so a cancel stops it |
 | `nds:table:sub-opened` | `.nds-table` | `{ row, sub, table }` |
 | `nds:table:sub-closed` | `.nds-table` | `{ row, sub, table }` |
+| `nds:table:order-change` | `.nds-table` | `{ table, row, from, to, order }`. `from` and `to` are row indexes. `order` is the same as `getOrder()` |
+| `nds:table:reorder-enabled`, `nds:table:reorder-disabled` | `.nds-table` | `{ table }` |
 {: .nds-table .nds-responsive}
 
 <script type="text/html" id="tbl-js" data-canon data-lang="js">
@@ -893,6 +979,19 @@ table.addEventListener('nds:table:sub-request', function (e) {
       // A cancel already stopped the spinner. Any other error must close it.
       if (err.name !== 'AbortError') NDS.Table.getRow(row).sub.close();
     });
+});
+</script>
+
+Save a reorder from the event, or from a Save button that reads `getOrder()`:
+
+<script type="text/html" id="tbl-reorder-js" data-canon data-lang="js">
+var order = document.getElementById('tbl-order');
+order.addEventListener('nds:table:order-change', function (e) {
+  NDS.request('/services/order', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ order: e.detail.order })
+  });
 });
 </script>
 

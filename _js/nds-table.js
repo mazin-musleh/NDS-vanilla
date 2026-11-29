@@ -17,6 +17,9 @@
  *   ↳ handle.sub.open() / .close() / .toggle()  show / hide it (chainable)
  *   NDS.Table.setColumnHidden(table, i, bool)  hide or show a column by cell index
  *   instance.getSortColumn() / .getSortOrder() / .resetSort()   on create()'s instance
+ *   instance.getOrder()                   on create()'s: the rows' data-id values, in order
+ *   instance.moveRow(tr, index)           on create()'s: put a row at an index; fires order-change
+ *   instance.enableReorder() / .disableReorder()   on create()'s: show or hide the handles
  *   instance.refresh()                    on createResponsive()'s: measure the scroll state again
  * Events (bubble from the <table>):
  *   nds:table:columns      detail {table, index, hidden, restored} — restored:true is a saved
@@ -26,12 +29,22 @@
  *                          Pass detail.signal to fetch / NDS.request so a cancel drops it
  *   nds:table:sub-opened   detail {row, sub, table}
  *   nds:table:sub-closed   detail {row, sub, table}
+ *   nds:table:order-change detail {table, row, from, to, order} — after a drop or moveRow(),
+ *                          only when the row's index changed
+ *   nds:table:reorder-enabled    detail {table}
+ *   nds:table:reorder-disabled   detail {table}
  * Hooks:
  *   data-sub-toggle    the button that expands a row (anywhere in the row, or in its menu)
  *   data-sort-value    on a <td>, when the rendered text would sort wrong
  *   data-align         on a <th>: center | start | end
  *   data-columns-target · data-columns-list · data-columns-lock (a column the menu can't hide)
+ *   data-reorder       on the <table>: on (or empty) | off — the script writes it on each switch
+ *   data-reorder-target   a button that switches reorder on and off (the table's id)
  * Gotchas:
+ *   - Reorder moves rows in the DOM only; send getOrder() to your server. It reads data-id.
+ *   - Reorder needs every row on view: with Pagination or Filter, a step can cross a hidden row.
+ *   - Reorder and sort buttons do not share a table: a sort keeps its load-order snapshot and
+ *     its header marks, so a hand move would leave both wrong.
  *   - NDS never fetches sub-row content. Answer nds:table:sub-request, or the toggle spins
  *     until a second click or your close().
  *   - A sub row is <tr class="nds-sub"> placed DIRECTLY AFTER its parent row — adjacency is
@@ -53,6 +66,10 @@
     const strings = NDS.i18n.getStrings('table', {
         reset: 'Reset',
         column: 'Column {n}',
+        reorder_grabbed: 'Picked up, row {n} of {total}. Use the arrow keys to move it, Space to drop it, Escape to cancel.',
+        reorder_moved: 'Row {n} of {total}',
+        reorder_dropped: 'Dropped at row {n} of {total}',
+        reorder_cancelled: 'Move cancelled. Back at row {n} of {total}',
     });
 
     // The shared cell-text reader lives in core: Export (extras) reads it before Table loads.
@@ -93,6 +110,199 @@
                 this._setupSort();
             }
             this._setupSelectAll();
+            if (this._table.hasAttribute('data-reorder')) this._setupReorder();
+        }
+
+        // ── Reorder (a handle per row; the order is the user's, not a value's) ──
+
+        _setupReorder() {
+            this.abortController = new AbortController();
+            const { signal } = this.abortController;
+            const tbody = this._tbody;
+            tbody.addEventListener('pointerdown', (e) => this._handleReorderPointer(e), { signal });
+            tbody.addEventListener('keydown', (e) => this._handleReorderKey(e), { signal });
+            // Tab or a click away drops a picked-up row where it is.
+            tbody.addEventListener('focusout', (e) => {
+                if (this._grab && !this._grab.pointer && e.target === this._grab.handle) this._dropRow();
+            }, { signal });
+            syncReorderToggles(this._table);
+        }
+
+        _isReorderOn() {
+            return this._table.hasAttribute('data-reorder') && this._table.getAttribute('data-reorder') !== 'off';
+        }
+
+        _findHandleRow(target) {
+            const handle = target.closest?.('.nds-reorder-handle');
+            const row = handle?.closest('tr');
+            return row && row.parentElement === this._tbody && this._isReorderOn() ? { handle, row } : null;
+        }
+
+        _startGrab(row, handle, pointer) {
+            this._grab = { row, handle, pointer, from: getOrderRows(this._tbody).indexOf(row) };
+            NDS.state.add(row, 'dragging');
+            NDS.aria.pressed(handle, true);   // a screen reader on the handle hears it is picked up
+        }
+
+        _endGrab() {
+            const grab = this._grab;
+            this._grab = null;
+            if (!grab) return null;
+            NDS.state.remove(grab.row, 'dragging');
+            grab.handle.removeAttribute('aria-pressed');
+            cancelAnimationFrame(grab.frame);
+            return grab;
+        }
+
+        _dropRow() {
+            const grab = this._endGrab();
+            if (!grab) return;
+            const to = getOrderRows(this._tbody).indexOf(grab.row);
+            if (to < 0 || to === grab.from) return;   // a drop in place, or a row the page removed, says nothing
+            if (!grab.pointer) this._announceRow('reorder_dropped', grab.row);
+            this._dispatchOrder(grab.row, grab.from, to);
+        }
+
+        _cancelGrab() {
+            const grab = this._endGrab();
+            if (!grab) return;
+            placeRow(this._tbody, grab.row, grab.from);
+            if (!grab.pointer) this._announceRow('reorder_cancelled', grab.row);
+        }
+
+        _announceRow(key, row) {
+            const rows = getOrderRows(this._tbody);
+            NDS.announce(strings.text(key, { n: rows.indexOf(row) + 1, total: rows.length }));
+        }
+
+        // A row the page removed mid-move (a reload of the rows) would hold every other handle.
+        _dropStaleGrab() {
+            if (this._grab && !this._grab.row.isConnected) this._endGrab();
+        }
+
+        _handleReorderKey(e) {
+            this._dropStaleGrab();
+            const grab = this._grab;
+            if (grab && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this._cancelGrab(); return; }
+            const hit = this._findHandleRow(e.target);
+            if (!hit) return;
+            const isDropKey = e.key === ' ' || e.key === 'Enter';
+            if (e.repeat && isDropKey) return;   // a held key would pick up and drop by turns
+            if (!grab) {
+                if (!isDropKey) return;
+                e.preventDefault();
+                this._startGrab(hit.row, hit.handle, false);
+                this._announceRow('reorder_grabbed', hit.row);
+                return;
+            }
+            if (grab.pointer || grab.row !== hit.row) return;
+            if (isDropKey) { e.preventDefault(); this._dropRow(); return; }
+            const rows = getOrderRows(this._tbody);
+            const from = rows.indexOf(grab.row);
+            const to = { ArrowUp: from - 1, ArrowDown: from + 1, Home: 0, End: rows.length - 1 }[e.key];
+            if (to === undefined) return;
+            e.preventDefault();
+            if (to < 0 || to >= rows.length || to === from) return;
+            placeRow(this._tbody, grab.row, to);
+            grab.handle.scrollIntoView({ block: 'nearest' });
+            this._announceRow('reorder_moved', grab.row);
+        }
+
+        // Pointer, not HTML drag and drop: one path for mouse, pen and touch.
+        _handleReorderPointer(e) {
+            this._dropStaleGrab();
+            if (e.button !== 0 || this._grab) return;
+            const hit = this._findHandleRow(e.target);
+            if (!hit) return;
+            e.preventDefault();   // no text selection
+            hit.handle.focus({ preventScroll: true });
+            hit.handle.setPointerCapture(e.pointerId);
+            this._startGrab(hit.row, hit.handle, true);
+            const grab = this._grab;
+            grab.x = e.clientX;
+            grab.y = e.clientY;
+
+            const release = new AbortController();
+            const { signal } = release;
+            const handle = hit.handle;
+            // Only the pointer that started the drag: a second finger can neither move nor end it.
+            const isOwn = (event) => event.pointerId === e.pointerId;
+            const end = (event) => {
+                if (!isOwn(event)) return;
+                release.abort();
+                if (this._grab !== grab) return;
+                if (event.type === 'pointerup') this._dropRow(); else this._cancelGrab();
+            };
+            handle.addEventListener('pointermove', (move) => { if (isOwn(move)) { grab.x = move.clientX; grab.y = move.clientY; } }, { signal });
+            ['pointerup', 'pointercancel'].forEach(type => handle.addEventListener(type, end, { signal }));
+            this.abortController.signal.addEventListener('abort', () => release.abort(), { signal });
+
+            // One frame loop follows the pointer and the page scroll alike.
+            // ponytail: scrolls the window only; a table in a scrolling panel needs that box's edge too.
+            const EDGE = 48;
+            const follow = () => {
+                if (this._grab !== grab) return;
+                // A capture lost with no pointerup (the row removed, the browser took it) cancels.
+                // Polled: a removed handle's lostpointercapture fires on the document, not on it.
+                if (!handle.hasPointerCapture(e.pointerId)) { release.abort(); this._cancelGrab(); return; }
+                if (grab.y < EDGE) window.scrollBy(0, -10);
+                else if (grab.y > window.innerHeight - EDGE) window.scrollBy(0, 10);
+                this._followPointer(grab);
+                grab.frame = requestAnimationFrame(follow);
+            };
+            grab.frame = requestAnimationFrame(follow);
+        }
+
+        // A row moves once the pointer passes the middle of the next one, so a tall row never bounces back.
+        _followPointer(grab) {
+            const box = this._tbody.getBoundingClientRect();
+            const x = Math.min(Math.max(grab.x, box.left + 1), box.right - 1);
+            const y = Math.min(Math.max(grab.y, box.top + 1), box.bottom - 1);
+            let target = document.elementFromPoint(x, y)?.closest('tr');
+            if (target?.classList.contains('nds-sub')) target = subRows.get(target) || target.previousElementSibling;
+            if (!target || target === grab.row || target.parentElement !== this._tbody) return;
+            const rows = getOrderRows(this._tbody);
+            const from = rows.indexOf(grab.row);
+            const to = rows.indexOf(target);
+            if (to < 0) return;
+            const rect = target.getBoundingClientRect();
+            const middle = rect.top + rect.height / 2;
+            if ((to > from && y > middle) || (to < from && y < middle)) placeRow(this._tbody, grab.row, to);
+        }
+
+        _dispatchOrder(row, from, to) {
+            this._table.dispatchEvent(new CustomEvent('nds:table:order-change', {
+                detail: { table: this._table, row, from, to, order: this.getOrder() },
+                bubbles: true
+            }));
+        }
+
+        getOrder() {
+            return getOrderRows(this._tbody).map(tr => tr.dataset.id);
+        }
+
+        moveRow(tr, index) {
+            const rows = getOrderRows(this._tbody);
+            const from = rows.indexOf(tr);
+            const to = Math.min(Math.max(Number(index) || 0, 0), rows.length - 1);
+            if (from < 0 || to === from) return;
+            placeRow(this._tbody, tr, to);
+            this._dispatchOrder(tr, from, to);
+        }
+
+        enableReorder() { this._setReorderOn(true); }
+
+        disableReorder() { this._setReorderOn(false); }
+
+        _setReorderOn(on) {
+            if (!this.abortController || on === this._isReorderOn()) return;
+            if (!on) this._cancelGrab();
+            this._table.setAttribute('data-reorder', on ? 'on' : 'off');
+            syncReorderToggles(this._table);
+            this._table.dispatchEvent(new CustomEvent(on ? 'nds:table:reorder-enabled' : 'nds:table:reorder-disabled', {
+                detail: { table: this._table },
+                bubbles: true
+            }));
         }
 
         // The header checkbox selects this table's rows through nds-selection.js. Stamped
@@ -164,6 +374,8 @@
         }
 
         destroy() {
+            this._cancelGrab();
+            this.abortController?.abort();
             this._sort?.destroy();
             // Selection is delegated: the header box leaves it with the link it was given.
             if (this._ownSelect) {
@@ -572,6 +784,7 @@
                 // Locked columns and the row-selection column stay off the list.
                 if (th.hasAttribute('data-columns-lock')) return;
                 if (th.querySelector('input[type="checkbox"].nds-checkbox-input')) return;
+                if (th.classList.contains('nds-reorder-column')) return;   // the reorder switch owns it
                 fragment.appendChild(this._buildRow(th, index));
             });
             this._list.appendChild(fragment);
@@ -942,6 +1155,52 @@
         handle.sub.toggle();
     });
 
+    // ── Reorder helpers ──────────────────────────────────────────────
+
+    // The rows the user orders: a sub row travels with its row, and Empty's placeholder is no row.
+    const getOrderRows = (tbody) => NDS.findOwnItems(tbody, tbody.rows);
+
+    // Puts row at index by moving the rows between instead of row itself, so its focused
+    // handle and the pointer capture on it stay. Each row's sub row moves with it.
+    function placeRow(tbody, row, index) {
+        const rows = getOrderRows(tbody);
+        const from = rows.indexOf(row);
+        if (from < 0 || index === from) return;
+        if (index > from) {
+            rows.slice(from + 1, index + 1).forEach(other => {
+                const sub = findSub(other);
+                row.before(other);
+                if (sub) other.after(sub);
+            });
+        } else {
+            let anchor = findSub(row) || row;
+            rows.slice(index, from).forEach(other => {
+                const sub = findSub(other);
+                anchor.after(other);
+                if (sub) other.after(sub);
+                anchor = sub || other;
+            });
+        }
+    }
+
+    function syncReorderToggles(table) {
+        if (!table.id) return;
+        const on = table.getAttribute('data-reorder') !== 'off';
+        // Sort's trigger pair: aria-pressed for screen readers, selected for the look.
+        document.querySelectorAll(`[data-reorder-target="${CSS.escape(table.id)}"]`).forEach(btn => {
+            NDS.aria.pressed(btn, on);
+            if (on) NDS.state.add(btn, 'selected'); else NDS.state.remove(btn, 'selected');
+        });
+    }
+
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-reorder-target]');
+        if (!btn || btn.closest('code')) return;
+        const controls = NDS.resolveElement(btn.getAttribute('data-reorder-target'))?.ndsTableControls;
+        if (!controls) return;
+        if (controls._isReorderOn()) controls.disableReorder(); else controls.enableReorder();
+    });
+
     // What every table gets, sortable or not — shared by the sweep and create().
     function setupTable(table) {
         // Guarded by the scope stamp: init() must not append the rules twice.
@@ -975,7 +1234,7 @@
 
             // Sorting / selection is opt-in by markup and guarded by the instance,
             // so a table whose <tbody> arrives later stays eligible for init().
-            if ((hasSortButtons || hasCheckboxes) && !table.ndsTableControls) {
+            if ((hasSortButtons || hasCheckboxes || table.hasAttribute('data-reorder')) && !table.ndsTableControls) {
                 new NdsTable(table); // constructor self-registers table.ndsTableControls when valid
             }
         });

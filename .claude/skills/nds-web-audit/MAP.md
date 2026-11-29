@@ -61,7 +61,7 @@ Which guides to retrieve for each NDS page. `scripts/web-guidance.mjs update` re
 | stepper | `progress` |
 | swiper | `carousel` `carousel-snap-highlights` `scroll-snap-state-sync` `scroll-snap-realtime-feedback` |
 | switch | `switch` `checkbox` |
-| table | `responsive-table` `sortable-table` `state-aware-sticky-headers` |
+| table | `responsive-table` `sortable-table` `state-aware-sticky-headers` `drag-and-drop` |
 | tabs | `tabs` `search-hidden-content` `anchor-positioning-tab-underline` |
 | tag | `single-line-overflow` |
 | taginput | `forms` `ime-safe-enter-submit` |
