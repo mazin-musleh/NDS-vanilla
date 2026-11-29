@@ -78,7 +78,8 @@
   --_card-rating-color: var(--card-rating-color, var(--_card-rating-color-base));
   // A card fills its box: what lays cards side by side (List, Grid, Swiper) sizes them.
   // --card-width alone pins the width, so the max chains through it.
-  --_card-width: var(--card-width, 100%);
+  --_card-width-base: 100%;
+  --_card-width: var(--card-width, var(--_card-width-base));
   --_card-width-min: var(--card-width-min, 0);
   --_card-width-max: var(--card-width-max, var(--card-width, none));
 

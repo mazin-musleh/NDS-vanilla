@@ -362,10 +362,10 @@ last_edit: "02/11/2026 - 04:22 PM"
         <!-- A page with no side info (a console): drop this aside, nds-has-sideinfo and nds-sideinfo-section.
              Put the stepper first in the section body, above the note, with nds-block and without
              nds-vertical, so the steps sit in a row. -->
-        <aside class="nds-sideinfo nds-sticky nds-sticky-md nds-top" aria-label="Application progress" style="--nds-sideinfo-top-offset: var(--spacing-6xl);">
+        <aside class="nds-sideinfo nds-sticky nds-sticky-md nds-top" aria-label="Application progress">
             <!-- Vertical on desktops, radial on phones and tablets, so the 4-step
                  flow stays compact on small screens. -->
-            <div class="nds-stepper nds-vertical nds-radial-sm nds-radial-md nds-card nds-stroke nds-shadow"
+            <div class="nds-stepper nds-vertical nds-radial-sm nds-radial-md nds-card nds-gray nds-color"
                 id="form-stepper"
                 data-current="1" data-total="4">
                 <!-- Radial-only progress ring; hidden on non-radial variants by base CSS. -->

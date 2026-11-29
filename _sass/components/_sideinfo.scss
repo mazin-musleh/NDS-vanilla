@@ -39,9 +39,16 @@
         flex-direction: column;
         gap: var(--nds-sideinfo-gap, var(--spacing-4xl));
 
+
+        &.nds-card,
         > .nds-card {
             --_card-padding-base: var(--spacing-4xl);
-            --card-bg: var(--background-menu);
+        }
+
+        // A color card keeps its own tint.
+        &.nds-card:not(.nds-color),
+        > .nds-card:not(.nds-color) {
+            --_card-bg-base: var(--background-menu);
         }
 
         // The aside sizes to its children, so a table of contents gets its own default with no :has().
@@ -49,10 +56,18 @@
         > * { width: var(--nds-sideinfo-width, 400px); }
         > .nds-toc { width: var(--nds-sideinfo-width, 300px); }
 
+        // A card on the aside takes the column width itself, so its padding stays inside it.
+        &.nds-card {
+            --_card-width-base: var(--nds-sideinfo-width, 400px);
+
+            > * { width: auto; }
+        }
+
         // Full width below desktop, whatever width the column has above it.
         @include tablet(max) {
             top: unset;
             width: 100%;
+            max-width: none; // a card aside's own --card-width too
 
             > :is(*, .nds-toc) { width: 100%; }
         }

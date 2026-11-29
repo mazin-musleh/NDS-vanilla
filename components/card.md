@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.1.0"
-last_edit: "20/11/2026 - 05:15 PM"
+last_edit: "29/11/2026 - 07:25 PM"
 ---
 
 <section id="card-overview" class="nds-content-section nds-doc-overview">
@@ -364,7 +364,7 @@ Pick another component when:
 | Box (any) | Shadow | `.nds-shadow` | `.nds-card:not(.nds-flat)` | An elevation shadow. For floating or modal-adjacent cards. It combines with the stroke. Not with Flat |
 | Box (any) | Flat (hint: No fill and no padding) | `.nds-flat` | `.nds-card:not(.nds-stroke, .nds-shadow)` | No fill and no padding, and a muted description: the card reads as text on its section. Not with Stroke or Shadow |
 | Color | None (default) | — | — | The default colors |
-| Color | Neutral | `.nds-neutral` | `.nds-card` | Also `.nds-gray` |
+| Color | Gray | `.nds-gray` | `.nds-card` | Tints the title, the icon and the hover border. Also `.nds-neutral` |
 | Color | Green | `.nds-green` | `.nds-card` | Tints the title, the icon and the hover border |
 | Color | Yellow | `.nds-yellow` | `.nds-card` | Tints the title, the icon and the hover border |
 | Color | Red | `.nds-red` | `.nds-card` | Tints the title, the icon and the hover border |

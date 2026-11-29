@@ -18,9 +18,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 - **Main Navigation** — Links added after the page loads show the show-more button when they no longer fit. A current link, a current menu item and its dropdown's trigger look the same as in a drawer, and the trigger is marked by itself, as in a drawer.
 - **Sign-in example** — The sign-up and dashboard links open the form and console pages.
+- **Side Info** — A tinted card in the side column keeps its color. `nds-card` on the `aside` keeps the column width, not the full row.
 
 ### Documentation
 - **Variants** — In the Tabs, Tooltip, Calendar and Chart builders, a chip that is on turns off when it is tapped again.
+- **Card** — The gray color is named Gray, as the other colors are; `.nds-neutral` still works.
 
 ## [2.1.2] - 2026-11-27
 
