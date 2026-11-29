@@ -170,8 +170,23 @@
 
     // ── Reorder ──
 
+    // Lifted over the rows it slides across.
     tbody tr[data-state~="dragging"] {
         --_row-bg: var(--table-background-hover-selected);
+        position: relative;
+        z-index: 1;
+        box-shadow: var(--shadow-lg);
+    }
+
+    tbody tr[data-state~="dragging"] + .nds-sub {
+        position: relative;
+        z-index: 1;
+        box-shadow: var(--shadow-lg);
+    }
+
+    // The gap two sliding rows open for a moment shows the cell color, not the table's.
+    &[data-reorder] > tbody {
+        background: var(--table-background-cell);
     }
 
     // CSS, not [hidden] on each cell: an off table paints right before the script, and a row added later needs nothing.

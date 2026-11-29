@@ -7,8 +7,8 @@ breadcrumb: [["Foundations", "/components/?shelf=Foundations"]]
 lang: en
 direction: ltr
 since: "1.4.0"
-updated: "2.0.0"
-last_edit: "19/10/2026 - 07:42 AM"
+updated: "2.1.x"
+last_edit: "29/11/2026 - 01:00 PM"
 ---
 
 <section id="icons-overview" class="nds-content-section nds-doc-overview">

@@ -45,6 +45,7 @@ hgi:
   - nds-hgi-share-01
   - nds-hgi-refresh
   - nds-hgi-filter
+  - nds-hgi-drag-drop-vertical
   - nds-hgi-download-04
   - nds-hgi-upload-04
   - nds-hgi-printer

@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.1.x"
-last_edit: "29/11/2026 - 12:00 PM"
+last_edit: "29/11/2026 - 12:57 PM"
 ---
 
 <section id="table-overview" class="nds-content-section nds-doc-overview">
@@ -534,7 +534,7 @@ Pick another component when:
       <tr data-id="srv-12">
         <td class="nds-reorder-column">
           <button class="nds-btn nds-subtle nds-sm nds-icon-only nds-reorder-handle" type="button" aria-label="Move Commercial registration">
-            <i class="hgi hgi-stroke hgi-drag-drop-vertical" aria-hidden="true"></i>
+            <i class="nds-icon nds-hgi-drag-drop-vertical" aria-hidden="true"></i>
           </button>
         </td>
         <td>Commercial registration</td>
@@ -543,7 +543,7 @@ Pick another component when:
       <tr data-id="srv-07">
         <td class="nds-reorder-column">
           <button class="nds-btn nds-subtle nds-sm nds-icon-only nds-reorder-handle" type="button" aria-label="Move Building permit">
-            <i class="hgi hgi-stroke hgi-drag-drop-vertical" aria-hidden="true"></i>
+            <i class="nds-icon nds-hgi-drag-drop-vertical" aria-hidden="true"></i>
           </button>
         </td>
         <td>Building permit</td>
@@ -552,7 +552,7 @@ Pick another component when:
       <tr data-id="srv-03">
         <td class="nds-reorder-column">
           <button class="nds-btn nds-subtle nds-sm nds-icon-only nds-reorder-handle" type="button" aria-label="Move Passport renewal">
-            <i class="hgi hgi-stroke hgi-drag-drop-vertical" aria-hidden="true"></i>
+            <i class="nds-icon nds-hgi-drag-drop-vertical" aria-hidden="true"></i>
           </button>
         </td>
         <td>Passport renewal</td>
@@ -561,7 +561,7 @@ Pick another component when:
       <tr data-id="srv-21">
         <td class="nds-reorder-column">
           <button class="nds-btn nds-subtle nds-sm nds-icon-only nds-reorder-handle" type="button" aria-label="Move Vehicle registration">
-            <i class="hgi hgi-stroke hgi-drag-drop-vertical" aria-hidden="true"></i>
+            <i class="nds-icon nds-hgi-drag-drop-vertical" aria-hidden="true"></i>
           </button>
         </td>
         <td>Vehicle registration</td>

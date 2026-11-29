@@ -144,13 +144,18 @@
             NDS.aria.pressed(handle, true);   // a screen reader on the handle hears it is picked up
         }
 
-        _endGrab() {
+        // move(grab) runs inside the slide, so a floating row glides into its slot.
+        _endGrab(move) {
             const grab = this._grab;
             this._grab = null;
             if (!grab) return null;
             NDS.state.remove(grab.row, 'dragging');
             grab.handle.removeAttribute('aria-pressed');
             cancelAnimationFrame(grab.frame);
+            slideRows(this._tbody, () => {
+                grab.float?.forEach(tr => tr.style.removeProperty('transform'));
+                move?.(grab);
+            });
             return grab;
         }
 
@@ -164,9 +169,8 @@
         }
 
         _cancelGrab() {
-            const grab = this._endGrab();
+            const grab = this._endGrab(({ row, from }) => placeRow(this._tbody, row, from));
             if (!grab) return;
-            placeRow(this._tbody, grab.row, grab.from);
             if (!grab.pointer) this._announceRow('reorder_cancelled', grab.row);
         }
 
@@ -203,7 +207,7 @@
             if (to === undefined) return;
             e.preventDefault();
             if (to < 0 || to >= rows.length || to === from) return;
-            placeRow(this._tbody, grab.row, to);
+            slideRows(this._tbody, () => placeRow(this._tbody, grab.row, to));
             grab.handle.scrollIntoView({ block: 'nearest' });
             this._announceRow('reorder_moved', grab.row);
         }
@@ -221,6 +225,9 @@
             const grab = this._grab;
             grab.x = e.clientX;
             grab.y = e.clientY;
+            // The row and its sub row float under the pointer; these fix where it was picked up.
+            grab.float = [hit.row, findSub(hit.row)].filter(Boolean);
+            grab.startY = e.clientY + window.scrollY - hit.row.offsetTop;
 
             const release = new AbortController();
             const { signal } = release;
@@ -254,20 +261,24 @@
         }
 
         // A row moves once the pointer passes the middle of the next one, so a tall row never bounces back.
+        // Read from offsetTop: it ignores the transforms of the floating and sliding rows.
         _followPointer(grab) {
-            const box = this._tbody.getBoundingClientRect();
-            const x = Math.min(Math.max(grab.x, box.left + 1), box.right - 1);
-            const y = Math.min(Math.max(grab.y, box.top + 1), box.bottom - 1);
-            let target = document.elementFromPoint(x, y)?.closest('tr');
-            if (target?.classList.contains('nds-sub')) target = subRows.get(target) || target.previousElementSibling;
-            if (!target || target === grab.row || target.parentElement !== this._tbody) return;
             const rows = getOrderRows(this._tbody);
             const from = rows.indexOf(grab.row);
-            const to = rows.indexOf(target);
-            if (to < 0) return;
-            const rect = target.getBoundingClientRect();
-            const middle = rect.top + rect.height / 2;
-            if ((to > from && y > middle) || (to < from && y < middle)) placeRow(this._tbody, grab.row, to);
+            if (from < 0) return;
+            const y = grab.y - this._table.getBoundingClientRect().top;
+            const middle = (tr) => tr.offsetTop + tr.offsetHeight / 2;
+            let to = from;
+            while (to < rows.length - 1 && y > middle(rows[to + 1])) to++;
+            if (to === from) while (to > 0 && y < middle(rows[to - 1])) to--;
+            if (to !== from) slideRows(this._tbody, () => placeRow(this._tbody, grab.row, to), grab.float);
+            // Float under the pointer, kept inside the body of the table.
+            const last = grab.float[grab.float.length - 1];
+            const top = grab.row.offsetTop;
+            const min = this._tbody.offsetTop - top;
+            const max = this._tbody.offsetTop + this._tbody.offsetHeight - (last.offsetTop + last.offsetHeight);
+            const shift = Math.min(Math.max(grab.y + window.scrollY - grab.startY - top, min), max);
+            grab.float.forEach(tr => { tr.style.transform = `translateY(${shift}px)`; });
         }
 
         _dispatchOrder(row, from, to) {
@@ -286,7 +297,7 @@
             const from = rows.indexOf(tr);
             const to = Math.min(Math.max(Number(index) || 0, 0), rows.length - 1);
             if (from < 0 || to === from) return;
-            placeRow(this._tbody, tr, to);
+            slideRows(this._tbody, () => placeRow(this._tbody, tr, to));
             this._dispatchOrder(tr, from, to);
         }
 
@@ -376,6 +387,7 @@
         destroy() {
             this._cancelGrab();
             this.abortController?.abort();
+            this.abortController = null;   // a kept reference can no longer switch reorder
             this._sort?.destroy();
             // Selection is delegated: the header box leaves it with the link it was given.
             if (this._ownSelect) {
@@ -1181,6 +1193,21 @@
                 anchor = sub || other;
             });
         }
+    }
+
+    // Runs move, then slides each row from where it showed to its new slot.
+    // skip: the rows the pointer places itself.
+    function slideRows(tbody, move, skip = []) {
+        if (NDS.prefersReducedMotion || !tbody.getAnimations) { move(); return; }
+        const rows = [...tbody.rows].filter(tr => !skip.includes(tr));
+        const before = rows.map(tr => tr.getBoundingClientRect().top);
+        move();
+        // A row still sliding restarts from where it shows now.
+        rows.forEach(tr => tr.getAnimations().forEach(a => { if (a.id === 'nds-reorder') a.cancel(); }));
+        rows.forEach((tr, i) => {
+            const shift = before[i] - tr.getBoundingClientRect().top;
+            if (shift) tr.animate([{ transform: `translateY(${shift}px)` }, { transform: 'none' }], { id: 'nds-reorder', duration: 150, easing: 'ease-out' });
+        });
     }
 
     function syncReorderToggles(table) {

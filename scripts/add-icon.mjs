@@ -66,15 +66,14 @@ if (!svg.startsWith('<svg')) {
   console.error('input did not contain an <svg>...</svg> document');
   process.exit(1);
 }
-// Normalize: strip whitespace, wrapper <g>, ids; compact whitespace;
+// Normalize: strip whitespace and ids; compact whitespace;
 // single-quoted attrs so the data URI nests inside url("...").
+// Groups stay: a <g> can carry the fill, and dropping only its closer broke the SVG.
 svg = svg.replace(/>\s+</g, '><').replace(/\s+/g, ' ').replace(/"/g, "'");
 const viewBox = (svg.match(/viewBox='([^']+)'/) || [, '0 0 24 24'])[1];
 const inner = svg
   .replace(/^<svg[^>]*>/, '')
   .replace(/<\/svg>\s*$/, '')
-  .replace(/<g\s+id='[^']*'>/g, '')
-  .replace(/<\/g>/g, '')
   .replace(/\s+id='[^']*'/g, '');
 svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${viewBox}' fill='none'>${inner}</svg>`;
 

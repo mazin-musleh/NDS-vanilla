@@ -8,8 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 - **Stepper** — Color options, as in the side menu: a primary, gradient or neutral background through `data-theme`.
+- **Table** — Users can put the rows in their own order: they drag a row by its handle, or move it with the keyboard, and the other rows slide out of the way. A button turns the handles on and off, and an event gives the new order.
+- **Icons** — A drag handle UI icon, `nds-hgi-drag-drop-vertical`.
 
 ### Changed
+- **Sort** — A screen reader hears the new order after each sort.
 - **Stepper** — In dark mode, the current and upcoming circles are easier to see, and hover lightens them. On color, the steps to come are easier to read, and the circles have no white wash.
 
 ### Fixed
