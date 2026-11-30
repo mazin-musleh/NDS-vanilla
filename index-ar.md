@@ -133,7 +133,7 @@ bundle_sizes:
                             <p class="nds-alert-description">الهوية البصرية الافتراضية مخصصة للجهات الحكومية في المملكة العربية السعودية، وتشمل متغيرات التصميم والألوان والشعارات ومكوّن الختم الرقمي. ويتعين على المشاريع غير الحكومية استبدال هذه العناصر بهويتها البصرية الخاصة قبل إطلاق الموقع.</p>
                         </div>
                         <div class="nds-alert-actions">
-                            <a href="{{ '/foundations/themes.html' | relative_url }}" class="nds-link">دليل تخصيص السمات</a>
+                            <a href="{{ '/foundations/themes' | relative_url }}" class="nds-link">دليل تخصيص السمات</a>
                         </div>
                     </div>
                 </div>
@@ -146,7 +146,7 @@ bundle_sizes:
     <div class="nds-section-wrapper">
         <div class="nds-section-head">
             <div class="nds-section-action nds-wrap">
-                <a href="{{ '/templates/index.html' | relative_url }}" class="nds-btn nds-secondary-outline">
+                <a href="{{ '/templates/' | relative_url }}" class="nds-btn nds-secondary-outline">
                     <span class="nds-label">عرض الكل</span>
                 </a>
             </div>
@@ -184,7 +184,7 @@ bundle_sizes:
                             </div>
                             {% if tpl.url %}
                             <div class="nds-card-actions">
-                                <a href="{{ tpl.url | relative_url }}" class="nds-btn nds-primary">
+                                <a href="{{ tpl.url | remove: '.html' | relative_url }}" class="nds-btn nds-primary">
                                     <span class="nds-label">استعراض القالب</span>
                                 </a>
                             </div>
@@ -253,7 +253,7 @@ bundle_sizes:
                             </div>
                             {% if ex.url %}
                             <div class="nds-card-actions">
-                                <a href="{{ ex.url | relative_url }}" class="nds-btn nds-primary">
+                                <a href="{{ ex.url | remove: '.html' | relative_url }}" class="nds-btn nds-primary">
                                     <span class="nds-label">استعراض الصفحة</span>
                                 </a>
                             </div>
@@ -337,7 +337,7 @@ bundle_sizes:
                                 {%- endif %}
                                 {% endif %}
                                 {% if ev.url %}
-                                <a href="{{ ev.url | relative_url }}" class="nds-btn nds-secondary-outline">
+                                <a href="{{ ev.url | remove: '.html' | relative_url }}" class="nds-btn nds-secondary-outline">
                                     <span class="nds-label">التفاصيل</span>
                                 </a>
                                 {% endif %}

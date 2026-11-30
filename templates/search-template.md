@@ -141,7 +141,7 @@ last_edit: "07/11/2026 - 09:57 PM"
                         </div>
                     </div>
                     <div class="nds-card-actions">
-                        <a href="{{ item.url | relative_url }}" class="nds-btn nds-primary">
+                        <a href="{{ item.url | remove: '.html' | relative_url }}" class="nds-btn nds-primary">
                             <span class="nds-label">View Page</span>
                         </a>
                     </div>

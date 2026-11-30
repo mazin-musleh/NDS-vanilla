@@ -79,6 +79,7 @@ jobs:
         _includes/website-jsonld.html
         _includes/breadcrumb-jsonld.html
         robots.txt
+        sitemap.xml
         index.md
     steps:
       - name: Checkout main

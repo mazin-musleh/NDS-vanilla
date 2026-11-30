@@ -26,7 +26,7 @@ bundle_sizes:
                 <p>The Digital Government Authority (DGA) sets one design system for Saudi Arabia's government websites and services. It publishes the specifications on <a href="https://www.figma.com/@sdga" target="_blank">Figma</a>, and its official code is a React and Storybook library of the core UI components.</p>
                 <p>This project builds the DGA design system in plain HTML, CSS, and JavaScript. Plain web code works in any stack: static sites, server-rendered pages, or apps built with React or another framework. It brings no framework or dependencies of its own.</p>
                 <p>It goes beyond the components, with a layout system, DGA page templates, documentation, and a development environment. A team can build complete pages, not just single parts.</p>
-                <p>It is also built for AI-assisted development. <a href="{{ '/guides/integration-quality.html' | relative_url }}">NDS IQ</a>, a versioned instruction system, gives AI coding agents a consistent way to build with NDS.</p>
+                <p>It is also built for AI-assisted development. <a href="{{ '/guides/integration-quality' | relative_url }}">NDS IQ</a>, a versioned instruction system, gives AI coding agents a consistent way to build with NDS.</p>
             </div>
             <div class="nds-block">
                 <div class="nds-alert nds-card nds-inline" data-status="neutral" role="alert">
@@ -125,7 +125,7 @@ bundle_sizes:
                             <p class="nds-alert-description">The default visual identity is exclusive to Saudi Arabia government entities. It covers design tokens, colors, logos, and the digital-stamp component. Non-government projects must replace these with their own identity before they go live.</p>
                         </div>
                         <div class="nds-alert-actions">
-                            <a href="{{ '/foundations/themes.html' | relative_url }}" class="nds-link">Theming guide</a>
+                            <a href="{{ '/foundations/themes' | relative_url }}" class="nds-link">Theming guide</a>
                         </div>
                     </div>
                 </div>
@@ -138,7 +138,7 @@ bundle_sizes:
     <div class="nds-section-wrapper">
         <div class="nds-section-head">
             <div class="nds-section-action nds-wrap">
-                <a href="{{ '/templates/index.html' | relative_url }}" class="nds-btn nds-secondary-outline">
+                <a href="{{ '/templates/' | relative_url }}" class="nds-btn nds-secondary-outline">
                     <span class="nds-label">View all</span>
                 </a>
             </div>
@@ -176,7 +176,7 @@ bundle_sizes:
                             </div>
                             {% if tpl.url %}
                             <div class="nds-card-actions">
-                                <a href="{{ tpl.url | relative_url }}" class="nds-btn nds-primary">
+                                <a href="{{ tpl.url | remove: '.html' | relative_url }}" class="nds-btn nds-primary">
                                     <span class="nds-label">View Template</span>
                                 </a>
                             </div>
@@ -245,7 +245,7 @@ bundle_sizes:
                             </div>
                             {% if ex.url %}
                             <div class="nds-card-actions">
-                                <a href="{{ ex.url | relative_url }}" class="nds-btn nds-primary">
+                                <a href="{{ ex.url | remove: '.html' | relative_url }}" class="nds-btn nds-primary">
                                     <span class="nds-label">View Page</span>
                                 </a>
                             </div>
@@ -329,7 +329,7 @@ bundle_sizes:
                                 {%- endif %}
                                 {% endif %}
                                 {% if ev.url %}
-                                <a href="{{ ev.url | relative_url }}" class="nds-btn nds-secondary-outline">
+                                <a href="{{ ev.url | remove: '.html' | relative_url }}" class="nds-btn nds-secondary-outline">
                                     <span class="nds-label">Details</span>
                                 </a>
                                 {% endif %}

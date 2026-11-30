@@ -106,7 +106,7 @@ last_edit: "30/10/2026 - 11:15 AM"
                         </div>
                     </div>
                     <div class="nds-card-actions nds-end">
-                        <a href="{{ '/templates/kpis-template.html' | relative_url }}" class="nds-btn nds-secondary nds-icon-only" aria-label="Open Website and Services Statistics">
+                        <a href="{{ '/templates/kpis-template' | relative_url }}" class="nds-btn nds-secondary nds-icon-only" aria-label="Open Website and Services Statistics">
                             <i class="nds-icon nds-hgi-arrow-next-02"></i>
                         </a>
                     </div>
@@ -119,7 +119,7 @@ last_edit: "30/10/2026 - 11:15 AM"
                         </div>
                     </div>
                     <div class="nds-card-actions nds-end">
-                        <a href="{{ '/templates/social-media-template.html' | relative_url }}" class="nds-btn nds-secondary nds-icon-only" aria-label="Open Social Media">
+                        <a href="{{ '/templates/social-media-template' | relative_url }}" class="nds-btn nds-secondary nds-icon-only" aria-label="Open Social Media">
                             <i class="nds-icon nds-hgi-arrow-next-02"></i>
                         </a>
                     </div>

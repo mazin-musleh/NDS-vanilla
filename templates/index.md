@@ -103,7 +103,7 @@ sidemenu_mode: false
                     </div>
                     {% if tpl.url %}
                     <div class="nds-card-actions">
-                        <a href="{{ tpl.url | relative_url }}" class="nds-btn nds-primary">
+                        <a href="{{ tpl.url | remove: '.html' | relative_url }}" class="nds-btn nds-primary">
                             <span class="nds-label">View Template</span>
                         </a>
                     </div>

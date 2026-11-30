@@ -114,7 +114,7 @@
                     </div>
                     {% if comp.url %}
                     <div class="nds-card-actions">
-                        <a href="{{ comp.url | relative_url }}" class="nds-btn nds-primary">
+                        <a href="{{ comp.url | remove: '.html' | relative_url }}" class="nds-btn nds-primary">
                             <span class="nds-label">{{ _L['View Docs'] | default: 'View Docs' }}</span>
                         </a>
                     </div>

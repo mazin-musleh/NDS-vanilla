@@ -10,7 +10,7 @@ permalink: /sitemap.xml
 {%- for page in pages -%}
 {%- if page.url == "/404.html" -%}{%- continue -%}{%- endif -%}
   <url>
-    <loc>{{ page.url | absolute_url | xml_escape }}</loc>
+    <loc>{{ page.url | remove: '.html' | absolute_url | xml_escape }}</loc>
     {%- if page.last_modified_at %}
     <lastmod>{{ page.last_modified_at | date_to_xmlschema }}</lastmod>
     {%- elsif page.date %}

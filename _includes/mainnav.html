@@ -113,7 +113,7 @@
                         {%- endif %}
                         {%- if lang_twin %}
                         {%- if lang_twin.lang == 'ar' %}{%- assign twin_label = 'العربية' %}{%- else %}{%- assign twin_label = 'English' %}{%- endif %}
-                        <a href="{{ lang_twin.url | relative_url }}" class="{{ action_class }}"{{ action_tip }} title="{{ twin_label }}" hreflang="{{ lang_twin.lang }}" lang="{{ lang_twin.lang }}">
+                        <a href="{{ lang_twin.url | remove: '.html' | relative_url }}" class="{{ action_class }}"{{ action_tip }} title="{{ twin_label }}" hreflang="{{ lang_twin.lang }}" lang="{{ lang_twin.lang }}">
                             <i class="nds-icon {{ item.icon }}" aria-hidden="true"></i><span class="nds-label" data-hidden="sm md sr">{{ twin_label }}</span></a>
                         {%- else %}
                         <button type="button" class="{{ action_class }}"{{ action_tip }}

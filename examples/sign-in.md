@@ -59,7 +59,7 @@ last_edit: "05/11/2026 - 04:16 PM"
           </div>
 
           <p class="nds-note nds-center">
-            New here? <a href="{{ '/templates/form-template.html' | relative_url }}">Create an account</a>
+            New here? <a href="{{ '/templates/form-template' | relative_url }}">Create an account</a>
           </p>
         </div>
 
@@ -320,7 +320,7 @@ last_edit: "05/11/2026 - 04:16 PM"
           </div>
 
           <div class="nds-card-actions nds-col">
-            <a href="{{ '/examples/console-demo.html' | relative_url }}" class="nds-btn nds-primary nds-full">
+            <a href="{{ '/examples/console-demo' | relative_url }}" class="nds-btn nds-primary nds-full">
               <span class="nds-label">Go to dashboard</span>
             </a>
             <button type="button" class="nds-btn nds-secondary-outline nds-full" data-goto="password">

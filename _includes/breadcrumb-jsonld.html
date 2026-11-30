@@ -21,7 +21,7 @@
     {%- endfor %}
     {%- endif %}
     {%- assign pos = pos | plus: 1 -%},
-    { "@type": "ListItem", "position": {{ pos }}, "name": {{ page.title | jsonify }}, "item": {{ page.url | absolute_url | jsonify }} }
+    { "@type": "ListItem", "position": {{ pos }}, "name": {{ page.title | jsonify }}, "item": {{ page.url | remove: '.html' | absolute_url | jsonify }} }
   ]
 }
 </script>

@@ -96,7 +96,7 @@ sidemenu_mode: false
                     </div>
                     {% if ev.url %}
                     <div class="nds-card-actions">
-                        <a href="{{ ev.url | relative_url }}" class="nds-btn nds-primary">
+                        <a href="{{ ev.url | remove: '.html' | relative_url }}" class="nds-btn nds-primary">
                             <span class="nds-label">View Docs</span>
                         </a>
                     </div>
