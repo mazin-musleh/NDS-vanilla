@@ -366,6 +366,23 @@
         });
     } });
 
+    // Fields stand 16px apart (the form stack's default). Choices in a list sit closer on purpose.
+    addRule({ id: 'form-gap', docs: 'components/form.html', check(context) {
+        if (!isMainSheetApplied()) return;
+        const fieldSelector = '.nds-form-container:not(.nds-checkbox, .nds-radio, .nds-switch)';
+        new Set(context.find(fieldSelector).map(field => field.parentElement)).forEach(parent => {
+            const rects = [...parent.children].filter(cell => cell.matches(fieldSelector) && cell.getClientRects().length).map(cell => cell.getBoundingClientRect());
+            let smallest = Infinity;
+            for (let i = 1; i < rects.length; i++) {
+                const a = rects[i - 1], b = rects[i];
+                const sameRow = a.top < b.bottom && b.top < a.bottom;
+                smallest = Math.min(smallest, sameRow ? Math.max(b.left - a.right, a.left - b.right) : Math.max(b.top - a.bottom, a.top - b.bottom));
+            }
+            if (smallest < 15.5) context.report(parent, `fields here stand ${Math.max(0, Math.round(smallest))}px apart: fields need 16px between them at least.`,
+                'Remove the --gap or spacing class that brings them closer: nds-form on an nds-flex stack sets 16px.');
+        });
+    } });
+
     // Parts dropped straight into a box that spaces nothing (a tab panel, a panel body) touch (rig 8).
     addRule({ id: 'parts-touch', group: 'structure', docs: 'layout/block.html', check(context) {
         if (!isMainSheetApplied()) return; // measured before the gaps exist; css-missing reports it
