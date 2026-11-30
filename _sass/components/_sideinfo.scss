@@ -108,6 +108,12 @@
                 // nav; the bottom drop shadow still shows (sides are off-viewport at 100vw).
                 clip-path: inset(0 0 -16px 0);
             }
+
+            // Dark tints are see-through: put the page surface under them so scrolled content stays hidden.
+            > .nds-card.nds-color {
+                background-image: linear-gradient(var(--_card-bg) 0 0);
+                background-color: var(--background-default);
+            }
         }
 
         &.nds-sticky-sm {
