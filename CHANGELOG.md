@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-01
+
 ### Added
 - **Stepper** — Color options, as in the side menu: a primary, gradient or neutral background through `data-theme`.
 - **Table** — Users can put the rows in their own order: they drag a row by its handle, or move it with the keyboard, and the other rows slide out of the way. A button turns the handles on and off, and an event gives the new order.
@@ -325,7 +327,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The 1.x releases (1.0.0 to 1.12.0) are in [CHANGELOG-v1.md](https://github.com/mazin-musleh/NDS-vanilla/blob/main/CHANGELOG-v1.md).
 
-[Unreleased]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.1.2...HEAD
+[Unreleased]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.1.2...v2.2.0
 [2.1.2]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.0.0...v2.1.0

@@ -7,7 +7,7 @@ breadcrumb: [["Foundations", "/components/?shelf=Foundations"]]
 lang: en
 direction: ltr
 since: "1.4.0"
-updated: "2.1.x"
+updated: "2.2.0"
 last_edit: "29/11/2026 - 01:00 PM"
 ---
 
