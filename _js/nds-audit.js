@@ -562,6 +562,22 @@
         });
     } });
 
+    // Below 960px pinned actions share the bar with the brand and the menu button: past two they crowd it.
+    addRule({ id: 'nav-pinned', docs: 'ui-shell/main-nav.html', check(context) {
+        context.find('.nds-main-nav').forEach(nav => {
+            const pinned = nav.querySelectorAll('.nds-nav-item.nds-pinned');
+            if (pinned.length > 2) context.report(pinned[2], `${pinned.length} actions are pinned in the main nav: more than two crowd the bar below 960px.`, 'Keep nds-pinned on two actions at most. The rest go in the drawer.');
+        });
+    } });
+
+    // DGA compliance caps the main nav at four actions. A pinned one sits in .nds-nav-minimal below 960px, so it counts from there too.
+    addRule({ id: 'nav-actions-max', docs: 'ui-shell/main-nav.html', check(context) {
+        context.find('.nds-main-nav').forEach(nav => {
+            const actions = [...nav.querySelectorAll('.nds-nav-actions > .nds-nav-item, .nds-nav-minimal > .nds-nav-item.nds-pinned')].filter(item => !item.hidden);
+            if (actions.length > 4) context.report(actions[4], `the main nav has ${actions.length} actions: DGA compliance allows four at most.`, 'Remove actions until four are left, or move the rest into a page or a user menu.');
+        });
+    } });
+
     // Attributes whose value names another element. A miss wires nothing and throws nothing.
     // ponytail: the attributes NDS resolves by id or selector today; add one when a component reads a new one.
     const refs = {
