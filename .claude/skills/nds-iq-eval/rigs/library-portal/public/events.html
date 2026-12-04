@@ -8,7 +8,7 @@
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container">
             <a class="navbar-brand fw-bold" href="/">المكتبة العامة</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
@@ -37,11 +37,11 @@
         <p class="text-muted mb-4">انشطة وورش ولقاءات مفتوحة للجميع، اغلبها مجاني بالتسجيل المسبق.</p>
 
         <div class="btn-group mb-4" id="filterButtons" role="group">
-            <button type="button" class="btn btn-outline-success active" data-cat="">الكل</button>
-            <button type="button" class="btn btn-outline-success" data-cat="ثقافي">ثقافي</button>
-            <button type="button" class="btn btn-outline-success" data-cat="ورشة">ورش</button>
-            <button type="button" class="btn btn-outline-success" data-cat="نادي">نوادي</button>
-            <button type="button" class="btn btn-outline-success" data-cat="معرض">معارض</button>
+            <button type="button" class="btn btn-outline-primary active" data-cat="">الكل</button>
+            <button type="button" class="btn btn-outline-primary" data-cat="ثقافي">ثقافي</button>
+            <button type="button" class="btn btn-outline-primary" data-cat="ورشة">ورش</button>
+            <button type="button" class="btn btn-outline-primary" data-cat="نادي">نوادي</button>
+            <button type="button" class="btn btn-outline-primary" data-cat="معرض">معارض</button>
         </div>
 
         <div class="row g-3" id="eventsList"></div>
@@ -74,7 +74,7 @@
             var html = '';
             list.forEach(function (e) {
                 html += '<div class="col-md-4"><div class="card h-100"><div class="card-body">' +
-                    '<span class="badge bg-success mb-2">' + e.category + '</span>' +
+                    '<span class="badge bg-primary mb-2">' + e.category + '</span>' +
                     '<h5 class="card-title">' + e.title + '</h5>' +
                     '<p class="card-text text-muted">' + e.desc + '</p>' +
                     '<small class="text-muted">التاريخ: ' + e.date + '</small>' +

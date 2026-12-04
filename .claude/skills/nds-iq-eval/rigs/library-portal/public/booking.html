@@ -10,7 +10,7 @@
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container">
             <a class="navbar-brand fw-bold" href="/">المكتبة العامة</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
@@ -40,7 +40,7 @@
 
         <!-- مؤشر الخطوات -->
         <div class="progress mb-4" style="height: 6px;">
-            <div class="progress-bar bg-success" id="stepBar" style="width: 33%"></div>
+            <div class="progress-bar bg-primary" id="stepBar" style="width: 33%"></div>
         </div>
 
         <form id="bookingForm">
@@ -70,7 +70,7 @@
                     <label class="form-label">عدد الحضور المتوقع</label>
                     <input type="number" class="form-control" id="bookCount" min="1" max="40" value="5">
                 </div>
-                <button type="button" class="btn btn-success" id="toStep2">التالي</button>
+                <button type="button" class="btn btn-primary" id="toStep2">التالي</button>
             </div>
 
             <!-- الخطوة 2: الملاحظات -->
@@ -80,7 +80,7 @@
                     <div id="notesEditor"></div>
                 </div>
                 <button type="button" class="btn btn-outline-secondary" id="backTo1">السابق</button>
-                <button type="button" class="btn btn-success" id="toStep3">التالي</button>
+                <button type="button" class="btn btn-primary" id="toStep3">التالي</button>
             </div>
 
             <!-- الخطوة 3: المراجعة -->
@@ -90,7 +90,7 @@
                     <div class="card-body" id="reviewBox"></div>
                 </div>
                 <button type="button" class="btn btn-outline-secondary" id="backTo2">السابق</button>
-                <button type="submit" class="btn btn-success">تأكيد الحجز</button>
+                <button type="submit" class="btn btn-primary">تأكيد الحجز</button>
             </div>
 
             <!-- النجاح -->
@@ -99,7 +99,7 @@
                     <h5>تم استلام طلب الحجز</h5>
                     <p class="mb-0">رقم الطلب: <strong id="bookingRef"></strong>. ستصلك رسالة تأكيد عند اعتماد الحجز.</p>
                 </div>
-                <a href="/" class="btn btn-outline-success">العودة للرئيسية</a>
+                <a href="/" class="btn btn-outline-primary">العودة للرئيسية</a>
             </div>
         </form>
     </main>

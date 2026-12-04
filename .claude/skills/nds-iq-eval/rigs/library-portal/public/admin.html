@@ -59,7 +59,7 @@
                 $('#mLate').text(loans.filter(function (l) { return l.status === 'متأخر'; }).length);
                 var rows = '';
                 loans.forEach(function (l) {
-                    var badge = l.status === 'متأخر' ? 'bg-danger' : (l.status === 'مرجع' ? 'bg-secondary' : 'bg-success');
+                    var badge = l.status === 'متأخر' ? 'bg-danger' : (l.status === 'مرجع' ? 'bg-secondary' : 'bg-primary');
                     rows += '<tr><td>' + l.id + '</td><td>' + l.title + '</td><td>' + l.out +
                         '</td><td>' + l.due + '</td><td><span class="badge ' + badge + '">' + l.status + '</span></td></tr>';
                 });

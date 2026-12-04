@@ -8,7 +8,7 @@
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container">
             <a class="navbar-brand fw-bold" href="/">المكتبة العامة</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
@@ -81,7 +81,7 @@
         function statusBadge(s) {
             if (s === 'متأخر') return '<span class="badge bg-danger">متأخر</span>';
             if (s === 'مرجع') return '<span class="badge bg-secondary">مرجع</span>';
-            return '<span class="badge bg-success">مستعار</span>';
+            return '<span class="badge bg-primary">مستعار</span>';
         }
 
         function renderLoans() {
@@ -118,12 +118,12 @@
                     '<p><strong>مرات التجديد:</strong> ' + l.renewals + ' من 2</p>' +
                     '<p class="mb-3"><strong>الحالة:</strong> ' + statusBadge(l.status) + '</p>' +
                     (l.status === 'مستعار' && l.renewals < 2
-                        ? '<button class="btn btn-success btn-sm" id="renewBtn">تجديد الاستعارة</button>'
+                        ? '<button class="btn btn-primary btn-sm" id="renewBtn">تجديد الاستعارة</button>'
                         : '') +
                     '</div></div>'
                 );
                 $('#renewBtn').on('click', function () {
-                    $(this).replaceWith('<span class="text-success">تم ارسال طلب التجديد</span>');
+                    $(this).replaceWith('<span class="text-primary">تم ارسال طلب التجديد</span>');
                 });
             }).fail(function () {
                 $('#view').html('<div class="alert alert-warning">الاستعارة غير موجودة. <a href="#/loans">عودة</a></div>');
