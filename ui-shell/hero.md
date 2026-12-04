@@ -7,8 +7,8 @@ breadcrumb: [["UI Shell", "/components/?shelf=UI%20Shell"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "11/11/2026 - 06:25 PM"
+updated: "2.2.x"
+last_edit: "04/12/2026 - 06:37 PM"
 ---
 
 <section id="hero-overview" class="nds-content-section nds-doc-overview">
@@ -276,8 +276,8 @@ The main hero is a section that holds one hero swiper. The navigation row is the
 | `section.nds-hero-section` | The main hero, with no `nds-sub` | Yes |
 | `.nds-swiper.nds-hero` | The slides. Write `nds-oncolor` and `nds-full-width` with it | Yes |
 | `.nds-swiper-slide.nds-content-wrapper` | One slide. Write `hidden` on every slide after the first | Yes |
-| `.nds-hero-image-wrapper` | The image and its tint. `--hero-overlay-opacity` in its `style` sets the tint for the slide, and `--hero-image-position` the part of the image in view | Yes |
-| `img.nds-hero-image` | The image, in a `picture` with one `source` for each screen size. Give it `alt=""`: the image is decoration | Yes |
+| `.nds-hero-image-wrapper` | The image and its tint. `--hero-overlay-opacity` in its `style` sets the tint for the slide, and `--hero-image-position` the part of the image in view | Yes, but not with a color background |
+| `img.nds-hero-image` | The image, in a `picture` with one `source` for each screen size. Give it `alt=""`: the image is decoration | With its wrapper |
 | `.nds-section-body` | The title, the description and a `.nds-section-action` with one or two buttons. The first slide's title is the page's `h1`, the others are `h2` | Yes |
 {: .nds-table .nds-responsive}
 
@@ -292,7 +292,7 @@ The main hero is a section that holds one hero swiper. The navigation row is the
     </div>
     <div class="nds-section-body" markdown="1">
 
-The structures are the shapes the site uses. For another mix of the head parts, see Parts. Background is for Sub hero and Service. The slider options of the main hero, such as Loop and the arrows at the middle, are on [Swiper](../components/swiper). `nds-aside` is in the API: it works only with a side info column.
+The structures are the shapes the site uses. For another mix of the head parts, see Parts. Tint, Image and Flat are for the sub hero. Primary, Gradient and Neutral work on every hero but Profile. The slider options of the main hero, such as Loop and the arrows at the middle, are on [Swiper](../components/swiper). `nds-aside` is in the API: it works only with a side info column.
 
 | Group | Option | Markup | On element | Use |
 |---|---|---|---|---|
@@ -304,6 +304,12 @@ The structures are the shapes the site uses. For another mix of the head parts, 
 | Background | Tint (default) (not: profile) (hint: A light brand tint with an inner shadow) | — | `.nds-hero-section.nds-sub` | A light tint of the brand primary, with a shadow inside its edges |
 | Background | Image (not: profile) | `--hero-image: url('../assets/img/riyadhcenter_ai.webp')` | `.nds-hero-section.nds-sub` | A photo on the end side, which fades into the tint toward the title. For a page with its own photo |
 | Background | Flat (not: profile) (hint: The page background, with no tint, shadow or image) | `.nds-flat` | `.nds-hero-section.nds-sub` | The page background, with no tint, shadow or image. For an article or a form, where the content starts right under the title |
+| Background | Primary (not: profile) | `[data-theme="dark oncolor primary"]` | `.nds-hero-section` | A deep primary background. The text and buttons take their on-color looks. On the main hero, the slides lose their photos. See [Color Areas](../foundations/themes#oncolor-areas) |
+| Background | Primary (not: profile) | `remove` | `.nds-hero-image-wrapper` | A deep primary background. The text and buttons take their on-color looks. On the main hero, the slides lose their photos. See [Color Areas](../foundations/themes#oncolor-areas) |
+| Background | Gradient (not: profile) | `[data-theme="dark oncolor primary gradient"]` | `.nds-hero-section` | A gradient from deep primary to primary. The text and buttons take their on-color looks. On the main hero, the slides lose their photos |
+| Background | Gradient (not: profile) | `remove` | `.nds-hero-image-wrapper` | A gradient from deep primary to primary. The text and buttons take their on-color looks. On the main hero, the slides lose their photos |
+| Background | Neutral (not: profile) | `[data-theme="dark neutral"]` | `.nds-hero-section` | A dark neutral background. The text and buttons take their dark-mode colors. On the main hero, the slides lose their photos |
+| Background | Neutral (not: profile) | `remove` | `.nds-hero-image-wrapper` | A dark neutral background. The text and buttons take their dark-mode colors. On the main hero, the slides lose their photos |
 | No share | No share (hint: A page with no Share menu) | `remove` | `.nds-section-action:not(.nds-wrap):has(> .nds-share)` | Leave out Share, for a page with no public link, such as a console. Where Share is alone in its `.nds-section-action`, remove that element too |
 | No share | No share (hint: A page with no Share menu) | `remove` | `.nds-share` | Leave out Share, for a page with no public link, such as a console. Where Share is alone in its `.nds-section-action`, remove that element too |
 {: #hero-variants-table .nds-table .nds-responsive}
@@ -328,6 +334,11 @@ The main hero shows one slide at a time, and the Swiper script moves between the
 {: .nds-block-title}
 
 `--hero-image` on the sub hero puts a photo behind it. The photo is solid at the end side and fades out toward the title, so the tint shows under the text. The fade turns with the text direction. The tint also covers half of the photo. Knobs in the API change the fade, the part in view and the tint. `nds-flat` hides the photo.
+
+### Background Color
+{: .nds-block-title}
+
+The `data-theme` words of a section paint the hero too: see [Section](../layout/section). `dark oncolor primary` paints deep primary, `dark oncolor primary gradient` the gradient, and `dark neutral` dark neutral. The text and buttons take the colors of that area. A main hero with a color has no photos: leave out `.nds-hero-image-wrapper` in each slide.
 
 </div>
   </div>
@@ -410,7 +421,7 @@ The main hero shows one slide at a time, and the Swiper script moves between the
 - Give the first slide's image `fetchpriority="high"`. It is the largest paint on the home page.
 - Preload the first slide's image in the `<head>`, with one `<link rel="preload" as="image">` for each `source`. Copy the `media` of each `source` exactly, or the browser loads one file and paints another. Each page preloads only its own hero image. See [Head](../ui-shell/head).
 - Give each later slide's `img` a `data-src`, and each of its `source` elements a `data-srcset`. A plain `srcset` loads at once.
-- Keep a photo in the main hero. If the photo is not ready, point the `picture` at a placeholder image and replace it later.
+- Give the main hero a photo of the site's own, or the Gradient background. Never a stock or placeholder photo.
 - Set `--hero-overlay-opacity` on each slide for its image: about 0.4 to 0.5 for a dark image, and 0.6 to 0.8 for a bright one.
 - Do not set `--background-image-overlay`. It follows the brand, and a fixed value stops that.
 - For a photo in the sub hero, pick one with its subject on one side. The fade keeps the end side and hides the side of the title.

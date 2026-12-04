@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.8.0"
 updated: "2.1.0"
-last_edit: "20/11/2026 - 08:48 PM"
+last_edit: "04/12/2026 - 06:50 PM"
 ---
 
 <section id="page-layout-overview" class="nds-content-section nds-doc-overview">
@@ -121,7 +121,7 @@ The `<head>` and the markup of the header, hero, side menu and footer are on the
   </header>
   <main>
     <section class="nds-hero-section">
-      <!-- One slide. More slides and the loop: ../ui-shell/hero -->
+      <!-- One slide. More slides, the loop, and the Gradient background for a site with no photo: ../ui-shell/hero -->
       <div class="nds-swiper nds-hero nds-oncolor nds-full-width" style="--total: 1">
         <div class="nds-swiper-wrapper">
           <div class="nds-swiper-slide nds-content-wrapper">
@@ -712,6 +712,7 @@ For AI agents. The `.md` source of a live page holds only its content. Its front
 | `sidemenu_mode` | `false` | No side menu, and no `nds-has-sidemenu` |
 | `sidemenu_mode` | `top` | `nds-top` on the side menu `aside` |
 | `hero_style` | Classes | Added to the sub hero section: `nds-flat`, `nds-aside` |
+| `hero_theme` | `data-theme` words | On a `home` page: the main hero's color, such as `dark oncolor primary gradient`. Its slides have no photos, and the head preloads none |
 | `page_bg` | Image path | On a minimal page: `nds-page-bg` on `body`, with the image in `--bg-img` |
 | `bg_opacity_top`, `bg_opacity_bottom` | Percent | On a minimal page: `--bg-opacity-top` and `--bg-opacity-bottom` on `body`. Default `80%` |
 | `last_edit` | Date | The last modified section, last in `nds-content`. `page` layout only |

@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **Hero** — Color options, as on a section: a primary, gradient or neutral background through `data-theme`. On the home page hero, the color takes the place of the photos, and a site with no photo of its own gets the gradient, not a stock photo.
+
 ## [2.2.0] - 2026-12-01
 
 ### Added

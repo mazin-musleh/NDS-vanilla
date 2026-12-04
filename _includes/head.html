@@ -5,7 +5,7 @@
     <title>{%- if page.title %}{{ page.title }} | {%- endif %} {{ site_title }}</title>
     {% include seo-meta.html %}
     {%- comment -%} Preload first hero slide so LCP can start before body parse — only on layouts that render the main slider {%- endcomment -%}
-    {%- if page.layout == 'home' %}
+    {%- if page.layout == 'home' and page.hero_theme == nil %}
     {%- if page.hero_sliders %}
     {%- assign _hs = page.hero_sliders %}
     {%- else %}

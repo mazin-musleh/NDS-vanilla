@@ -11,11 +11,12 @@ Determine hero sliders source:
 {%- assign hero_file_name = page.herosliders | default: site.herosliders | default: "herosliders" %}
 {%- assign hero_sliders = site.data.hero[hero_file_name] %}
 {%- endif %}
-<section class="nds-hero-section">
+<section class="nds-hero-section"{% if page.hero_theme %} data-theme="{{ page.hero_theme }}"{% endif %}>
     <div class="nds-swiper nds-hero nds-oncolor nds-full-width" data-swiper-loop data-swiper-autoplay style="--total: {{ hero_sliders | size }}">
         <div class="nds-swiper-wrapper">
             {%- for slide in hero_sliders %}
             <div class="nds-swiper-slide nds-content-wrapper{%- if slide.class %} {{ slide.class }}{%- endif %}"{%- unless forloop.first %} hidden{%- endunless %}>
+                {%- unless page.hero_theme %}
                 <div class="nds-hero-image-wrapper" {%- if slide.overlay or slide.position %} style="{%- if slide.overlay %}--hero-overlay-opacity:{{ slide.overlay }};{%- endif %}{%- if slide.position %} --hero-image-position:{{ slide.position }};{%- endif %}"{%- endif %}>
                     {%- if forloop.first %}
                     <picture>
@@ -40,6 +41,7 @@ Determine hero sliders source:
                     </picture>
                     {%- endif %}
                 </div>
+                {%- endunless %}
                 {%- if slide.content %}
                 {%- assign _slide_content = slide.content | replace: '{relative_url}', site.baseurl %}
                 {%- else %}

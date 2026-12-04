@@ -950,7 +950,7 @@
         iframe.className = 'nds-doc-screen';
         iframe.title = 'Preview';
         iframe.style.visibility = 'hidden';
-        var dark = /(^|\s)dark(\s|$)/.test(card.getAttribute('data-theme') || '') || !!pageDocument.querySelector('body > [data-theme~="dark"]');
+        var dark = /(^|\s)dark(\s|$)/.test(card.getAttribute('data-theme') || '') || !!pageDocument.querySelector('body > [data-theme~="dark"]:not([data-theme~="oncolor"], [data-theme~="primary"], [data-theme~="neutral"])');   // a color area is not dark mode
         var canon = document.getElementById(card.getAttribute('data-preview-of'));
         iframe.onload = function () {
             // data-preview-light: drop the site's dark (the copied head script restores it), so a dark area shows on a light page.
