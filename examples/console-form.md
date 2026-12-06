@@ -323,6 +323,14 @@ last_edit: "06/12/2026 - 09:15 PM"
 
     const section = document.getElementById('console-form');
     const panels = section.querySelectorAll('[data-form-step]');
+
+    // The side info stacks under 900px (beside an open side menu too): steps in a row there, not the tall list.
+    // Phones and tablets keep the ring from nds-radial-sm / nds-radial-md.
+    const stepper = document.getElementById('cf-stepper');
+    NDS.onElementResize(section, entry => {
+        const stacked = entry.contentRect.width < 900;
+        return () => stepper.classList.toggle('nds-vertical', !stacked);
+    });
     const requiredNotice = section.querySelector('.nds-note');
 
     function showPanel(step, last) {
