@@ -7,8 +7,8 @@ breadcrumb: [["Layout", "/components/?shelf=Layout"]]
 lang: en
 direction: ltr
 since: "1.8.0"
-updated: "2.1.0"
-last_edit: "04/12/2026 - 06:50 PM"
+updated: "2.2.x"
+last_edit: "06/12/2026 - 09:40 PM"
 ---
 
 <section id="page-layout-overview" class="nds-content-section nds-doc-overview">
@@ -507,6 +507,8 @@ On a desktop, a side menu page is one surface: the content layout has the `--bac
 ### Side Info
 
 Side info is not a layout column. Its `aside` sits in a `nds-sideinfo-section`, beside the text it describes. `nds-has-sideinfo` on the content layout adds no column: it tells the layout that the page has a side column, so the larger section padding of a page without one does not apply. On a service page the side info section is the first section, and `nds-aside` on the sub hero narrows the hero title on a desktop. The side info then moves up beside the title. The `aside` markup is on the [Side Info](../ui-shell/sideinfo) page.
+
+A side menu page or a console can have side info too. Write both classes on the content layout: `nds-has-sidemenu` and `nds-has-sideinfo`. The side info section then stacks when it is narrower than 900px. The [Console Form](../examples/console-form) example is a console with a stepper in the side info.
 
 ### Article
 

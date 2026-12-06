@@ -1200,6 +1200,15 @@
   tags: ["Charts", "Tables", "Stats"]
   url: "/examples/console-demo.html"
 
+- title: "Console Form"
+  description: "A form in steps on an admin console: the side menu, the form, and a stepper in the side info beside it."
+  use_when: "A back-office or admin task in steps: add a user, create a record, set up an account. The console layout keeps the side menu (sidemenu_mode: rail); nds-has-sideinfo on the content layout adds a side info section, whose aside holds the Stepper. The section stacks the stepper above the form when it is narrower than 900px, and below 960px the stepper is a sticky strip that the side menu opens over. The steps work as in the Form Template: Continue validates the step on screen with NDS.Form.validate, the last step submits through nds:form:valid. For a public service form, see the Form Template. The page runs NDS.SessionTimeout.init(), as every signed-in page does."
+  icon: '<i class="hgi hgi-stroke hgi-user-add-01"></i>'
+  category: "Form"
+  tags: ["Stepper", "Side Info", "Side Menu"]
+  url: "/examples/console-form.html"
+  new: true
+
 - title: "Job Apply"
   description: "A job post with its application on the same page: the role, then one long form in groups, with each field picked by the kind of answer."
   use_when: "A post people read and apply to on the same page: a job, grant, program, scholarship or volunteer post, or any long one-page application form. For a flow in steps, see the Form Template; for a list of posts with filters, the Services List. The facts are the side info column (nds-has-sideinfo), with a Countdown to the closing date whose end hides the way to apply (data-countdown-hide). The main column stacks the role in prose and the form with nds-block; the form is split into groups, each an nds-block with a block title over a grid of fields. Each field fits a kind of answer: Radio for one of a few visible options, Custom Select for one of a longer list, Multiselect for several from a fixed list, Tag Input for free values, a range Slider for a rough range, Date Picker for a day, Editor for formatted text (a short toolbar for a letter; the full set is for page content), Upload for a file sent with the form, one Checkbox for an agreement. After a passing submit, a Status Section replaces the content."

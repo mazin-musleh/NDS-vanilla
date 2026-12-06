@@ -2,7 +2,15 @@
 
 /* ── Side info ── */
 
+// The section is the ruler: beside a side menu it stacks before the text gets narrow.
+// One width point, 900px; the screen's 960px still stacks it too.
+$_stack: '(width < 900px)';
+
 .nds-sideinfo-section {
+    container: nds-sideinfo / inline-size;
+    // A size container takes no width from its content: card view centres the section on auto margins.
+    width: 100%;
+
     // Direct child only: this lays out the aside beside .nds-info-content. As a
     // descendant it also caught the body of every section wrapper nested inside,
     // turning their content into flex rows.
@@ -11,6 +19,10 @@
         gap: var(--spacing-4xl);
 
         @include tablet(max) {
+            flex-direction: column;
+        }
+
+        @container nds-sideinfo #{$_stack} {
             flex-direction: column;
         }
     }
@@ -63,23 +75,24 @@
             > * { width: auto; }
         }
 
-        // Full width below desktop, whatever width the column has above it.
-        @include tablet(max) {
+        // Stacked: full width, whatever width the column has beside the text.
+        @mixin _sideinfo-stacked {
             top: unset;
             width: 100%;
             max-width: none; // a card aside's own --card-width too
 
             > :is(*, .nds-toc) { width: 100%; }
+
+            &.nds-sticky { position: static; }
+            &.nds-top { order: -1; }
         }
 
         &.nds-sticky {
             position: sticky;
-
-            @include tablet(max) {
-                position: static;
-                top: unset;
-            }
         }
+
+        @include tablet(max) { @include _sideinfo-stacked; }
+        @container nds-sideinfo #{$_stack} { @include _sideinfo-stacked; }
 
         // Opt-in below-desktop pinning, on its own or with .nds-sticky: keeps the
         // sideinfo sticky as a full-width strip below the main nav. Pair with .nds-top.
@@ -87,13 +100,14 @@
         //   .nds-sticky-md → pinned at tablet-max (≤960, includes mobile)
         @mixin _sideinfo-pin {
             position: sticky;
-            top: calc(var(--nds-nav-height));
+            top: var(--_sideinfo-pin-top, var(--nds-nav-height));
             // Cancel the section's padding-block (--spacing-5xl) so the pinned
             // strip sits flush at the section's top edge, not 8px below it.
             margin-block-start: calc(var(--spacing-5xl) * -1);
             width: 100vw !important;
             margin-inline: calc(50% - 50vw);
-            z-index: 999;
+            // Under the side menu's slide-in (899) and top bar (900), so both open over the strip.
+            z-index: 898;
 
             > .nds-card {
                 --card-width: 100vw;
@@ -124,12 +138,6 @@
             @include tablet(max) { @include _sideinfo-pin; }
         }
 
-        &.nds-top {
-            @include tablet(max) {
-                order: -1;
-            }
-        }
-
         // Reverse variant: place the sideinfo before the content in the
         // flex row (visually to the start side in LTR, end side in RTL).
         &.nds-reverse {
@@ -151,6 +159,11 @@
     }
 }
 
+// A side menu top bar pins under the nav too: the strip pins under the bar.
+.nds-sidemenu.nds-top ~ .nds-content .nds-sideinfo {
+    --_sideinfo-pin-top: calc(var(--nds-nav-height) + var(--nds-sidemenu-toggle-height));
+}
+
 // Hero-aside opt-in: when the page's hero reserves an aside column
 // (`hero_style: "nds-aside"`), pull the sideinfo up into it. Hero is an
 // adjacent sibling of the content layout in the page template, so we
@@ -158,8 +171,11 @@
 // nds-sideinfo.js from the hero section-head position.
 .nds-hero-section.nds-aside + .nds-content-layout .nds-sideinfo-section .nds-sideinfo {
     @include desktop(min) {
-        top: calc(var(--_sideinfo-sticky-top) + var(--nds-sideinfo-top) * -1);
-        transform: translateY(calc(var(--nds-sideinfo-top, -180px) + var(--spacing-3xl) + var(--_sideinfo-top-offset)));
-        margin-bottom: calc(var(--nds-sideinfo-top, -180px) + var(--spacing-3xl) + var(--_sideinfo-top-offset));
+        // Only while it sits beside the text: a stacked column has no title to rise to.
+        @container nds-sideinfo not #{$_stack} {
+            top: calc(var(--_sideinfo-sticky-top) + var(--nds-sideinfo-top) * -1);
+            transform: translateY(calc(var(--nds-sideinfo-top, -180px) + var(--spacing-3xl) + var(--_sideinfo-top-offset)));
+            margin-bottom: calc(var(--nds-sideinfo-top, -180px) + var(--spacing-3xl) + var(--_sideinfo-top-offset));
+        }
     }
 }

@@ -15,6 +15,7 @@
  *     the viewport is desktop-width. Otherwise the card just follows content start.
  *   - The sticky classes are REMOVED automatically while the card is taller than the viewport,
  *     and restored when it fits again — do not treat the class as fixed.
+ *   - Beside a side menu it stacks when its section is under 900px, at any screen width (a container query).
  *   - The instance lives on the element as el.ndsSideinfo.
  */
 /**
@@ -35,6 +36,8 @@
             this._sideInfo = element;
             this._sideInfoParent = element.parentElement;
             this._sectionHead = document.querySelector('.nds-hero-section');
+            // A side menu top bar the small-screen strip pins under.
+            this._menuBar = element.closest('.nds-content')?.parentElement.querySelector(':scope > .nds-sidemenu.nds-top');
             this.abortController = new AbortController();
             // Remember which sticky classes the author wrote, so we can re-apply
             // them after a viewport/content change makes the card fit again.
@@ -78,8 +81,8 @@
                 // Beside the title pulls the card up with a transform: the pinned spot is top + that shift.
                 top = (parseFloat(computedStyle.top) || 0) + (computedStyle.transform === 'none' ? 0 : new DOMMatrix(computedStyle.transform).m42);
             } else {
-                // The small-screen strip pins right under the main nav.
-                top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nds-nav-height')) || 0;
+                // The small-screen strip pins right under the main nav, and under a side menu top bar.
+                top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nds-nav-height')) || 0) + (this._menuBar?.offsetHeight || 0);
             }
             const fits = this._sideInfo.offsetHeight + top <= document.documentElement.clientHeight;
             this._stickyClasses.forEach(className => this._sideInfo.classList.toggle(className, fits));

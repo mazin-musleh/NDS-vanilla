@@ -7,8 +7,8 @@ breadcrumb: [["UI Shell", "/components/?shelf=UI%20Shell"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "03/11/2026 - 11:59 AM"
+updated: "2.2.x"
+last_edit: "06/12/2026 - 09:40 PM"
 ---
 
 <section id="sideinfo-overview" class="nds-content-section nds-doc-overview">
@@ -182,6 +182,11 @@ The `aside` shows where it is in the markup: after the content, it is on the end
 
 `nds-aside` on the sub hero narrows the hero text by the column width. At 960px and wider, the script then measures the hero and moves the column up beside the title. It measures again when the screen size changes, when the hero changes size, and after the fonts and images load. Below 960px, the column stays in its section. It works only with the column on the end side, so do not write it with `nds-reverse`.
 
+### With a Side Menu
+{: .nds-block-title}
+
+A page with a side menu, such as a console, can also have side info: write `nds-has-sideinfo` and the side info section as on any page. The section measures its own width, not the screen. When it is narrower than 900px, the column moves under the content or above it, as below 960px. A side menu that folds to a rail gives the column back its room. Below 960px, the side menu opens over a sticky strip. A side menu bar (`nds-top`) stays on top, and the strip sticks under it.
+
 </div>
   </div>
 </section>
@@ -215,7 +220,7 @@ The `aside` shows where it is in the markup: after the content, it is on the end
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Responsive Stack</span>
-              <p class="nds-card-description">Below 960px, the row becomes a column, and the side info takes the full width.</p>
+              <p class="nds-card-description">Below 960px, or when its section is narrower than 900px, the row becomes a column, and the side info takes the full width.</p>
             </div>
           </div>
         </li>
@@ -373,6 +378,7 @@ The full API is in the banner of `_js/nds-sideinfo.js`.
 - [Content Template](../templates/content-template): a sticky table of contents beside long content.
 - [Contact Us Template](../templates/contact-us-template): contact numbers in groups.
 - [Faculty CV](../examples/faculty-cv): a table of contents beside a profile.
+- [Console Form](../examples/console-form): a stepper beside a form, on a console page with a side menu.
 - [Page Layout](../layout/page-layout): the standard page with a side column.
 - [Table of Contents](../components/toc) and [Stepper](../components/stepper): the components that most often fill the column.
 

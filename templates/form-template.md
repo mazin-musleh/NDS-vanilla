@@ -359,9 +359,7 @@ last_edit: "02/11/2026 - 04:22 PM"
             </form>
         </div>
 
-        <!-- A page with no side info (a console): drop this aside, nds-has-sideinfo and nds-sideinfo-section.
-             Put the stepper first in the section body, above the note, with nds-block and without
-             nds-vertical, so the steps sit in a row. -->
+        <!-- On a console with a side menu, keep this aside: see examples/console-form.md. -->
         <aside class="nds-sideinfo nds-sticky nds-sticky-md nds-top" aria-label="Application progress">
             <!-- Vertical on desktops, radial on phones and tablets, so the 4-step
                  flow stays compact on small screens. -->
