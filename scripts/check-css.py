@@ -161,15 +161,21 @@ def required_classes(selector):
 
 def unused_report():
     """Rules whose every selector needs a class that no built page and no JS mentions.
-    ponytail: name-level match, so a class a consumer builds at runtime from parts
-    ('nds-' + size) reads as unused — candidates for a human, never an auto-delete."""
+    ponytail: name-level match; a JS 'nds-x-' + part prefix counts, but a consumer's
+    runtime 'nds-' + size still reads as unused — candidates for a human, never an auto-delete."""
     import gzip
     used = set()
     for p in glob.glob(os.path.join(ROOT, '_site', '**', '*.html'), recursive=True):
         for attr in re.findall(r'class\s*=\s*"([^"]*)"', read(p)):
             used.update(attr.split())
+    prefixes = set()
     for p in glob.glob(os.path.join(ROOT, '_js', '**', '*.js'), recursive=True):
-        used.update(re.findall(r'[\w-]+', read(p)))
+        js = read(p)
+        used.update(re.findall(r'[\w-]+', js))
+        # 'nds-calendar-day-' + part builds the name at runtime: its prefix counts as use.
+        prefixes.update(re.findall(r'(nds-[\w-]+-)[\'"]\s*\+', js))
+    used.update(k for path in CSS for k in re.findall(r'\.(nds-[\w-]+)', read(path))
+                if k.startswith(tuple(prefixes)))
     groups, total = {}, []
     for path in CSS:
         bundle = os.path.basename(path)
