@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.1.0"
-last_edit: "29/11/2026 - 07:25 PM"
+updated: "2.2.x"
+last_edit: "07/12/2026 - 03:21 PM"
 ---
 
 <section id="card-overview" class="nds-content-section nds-doc-overview">
@@ -538,7 +538,7 @@ Pick another component when:
 
 | Attribute | Element | Effect |
 |---|---|---|
-| `data-status` | `.nds-card` | The status of the card: `neutral`, `warning`, `error`, `critical`, `info` or `success`. It shows the matching color |
+| `data-status` | `.nds-card` | The status of the card: `neutral`, `warning`, `error`, `critical`, `info`, `success` or `loading`. It shows the matching color. `loading` turns the feedback chip into a spinner |
 | `data-status` | any parent of `.nds-card` | Colors the card's featured icons, as on the card itself |
 | `data-state~="loading"` | `.nds-card`, or a parent `.nds-grid`, `.nds-paged-content` or `.nds-swiper` | Skeleton placeholders on the card, or on every card inside the parent. The same as the `nds-loading` class |
 {: .nds-table .nds-responsive}

@@ -142,6 +142,20 @@
     --feedback-icon-symbol: var(--nds-icon-help);
 }
 
+// Loading: the disc becomes a grey track and the symbol a spinning brand arc; no halo.
+[data-status="loading"] {
+    --feedback-ring: transparent;
+    --feedback-color: var(--icon-neutral-ring);
+    --feedback-icon-color: var(--icon-neutral-ring);
+    --feedback-symbol-color: var(--icon-primary);
+    --_feedback-outline-symbol: var(--icon-primary);
+    --feedback-icon-disc: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.75' fill='none' stroke='%23000' stroke-width='2.5'/%3E%3C/svg%3E");
+    --feedback-icon-stroke: var(--feedback-icon-disc);
+    --feedback-icon-symbol: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.75' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-dasharray='16.9 67.6'/%3E%3C/svg%3E");
+    --feedback-spin: nds-spin;
+    --_feedback-loading: 1;
+}
+
 // ==============================================
 // FEEDBACK ICON (always inside .nds-feedback)
 // ==============================================
@@ -195,7 +209,11 @@
 
     // Solid (default): disc glyph filled in the status color.
     & > i {
+        // A host's spinner shrink applies only while loading; both multiply here, where each resolves.
+        width: calc(1em - var(--_feedback-loading, 0) * var(--_feedback-spin-shrink, 0px));
+        height: calc(1em - var(--_feedback-loading, 0) * var(--_feedback-spin-shrink, 0px));
         color: var(--_feedback-icon-color);
+        animation: var(--feedback-spin, none) 1s linear infinite;
     }
 
     // ::before shape — the solid disc; .nds-outline swaps it for the stroke glyph.
@@ -222,7 +240,7 @@
     // color; the symbol layer matches it (a white symbol would vanish with no
     // disc behind it). On the chip itself OR a `.nds-feedback.nds-outline` ancestor.
     &:is(.nds-outline, .nds-feedback.nds-outline > *) {
-        --feedback-symbol-color: var(--_feedback-color);   // symbol matches the stroke glyph
+        --feedback-symbol-color: var(--_feedback-outline-symbol, var(--_feedback-color));   // symbol matches the stroke glyph; loading keeps its arc
         --feedback-ring-inset: 0;                          // empty interior — no gap to bridge
 
         > i {

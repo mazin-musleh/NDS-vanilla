@@ -9,7 +9,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 - **Hero** — Color options, as on a section: a primary, gradient or neutral background through `data-theme`. On the home page hero, the color takes the place of the photos, and a site with no photo of its own gets the gradient, not a stock photo.
 - **Side Info** — Works beside a side menu, on a console too. The column moves under the content when its section is narrower than 900px. Below 960px, the side menu opens over the sticky strip, and the strip sticks under a side menu bar.
+- **Feedback Icons** — A loading status: `data-status="loading"` turns the chip into a spinner, in a status section and a status card too.
 - **Examples** — Console Form: a form in steps on a console, with the stepper in the side info.
+
+### Changed
+- **Status Section** — An outline chip shows no ring.
 
 ## [2.2.0] - 2026-12-01
 

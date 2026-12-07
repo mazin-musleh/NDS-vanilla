@@ -414,9 +414,15 @@
 
 :is(.nds-hero-section, .nds-content-section).nds-status-section {
     --_feedback-size-base: 56px;
+    --_feedback-spin-shrink: 8px;
     display: flex;
     align-items: center;
     flex: 1;
+}
+
+// An outline chip takes the ring's place: one or the other, never both.
+.nds-section-icon > .nds-feedback.nds-outline {
+    --feedback-ring: transparent;
 }
 
 /* ── Horizontal layout ── */

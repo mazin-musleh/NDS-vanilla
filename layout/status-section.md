@@ -7,8 +7,8 @@ breadcrumb: [["Layout", "/components/?shelf=Layout"]]
 lang: en
 direction: ltr
 since: "1.10.0"
-updated: "2.1.0"
-last_edit: "17/11/2026 - 08:17 PM"
+updated: "2.2.x"
+last_edit: "07/12/2026 - 03:26 PM"
 ---
 
 <section id="status-overview" class="nds-content-section nds-doc-overview">
@@ -104,7 +104,8 @@ Pick another component when:
 | Status | Error (not: illustration) | `[data-status="error"]` | `.nds-status-section` | The work failed. Red cross |
 | Status | Critical (not: illustration) | `[data-status="critical"]` | `.nds-status-section` | A failure the user must act on now. Red exclamation mark |
 | Status | Help (not: illustration) | `[data-status="help"]` | `.nds-status-section` | A pointer to help. The chip shows a question mark |
-| Chip | Outline | `.nds-outline` | `.nds-feedback` | The chip shows an outlined icon instead of a solid disc. The ring stays |
+| Status | Loading (not: illustration) | `[data-status="loading"]` | `.nds-status-section` | The work is still running, such as a payment that waits for the bank. The chip turns into a spinner. Set the final status when the work ends |
+| Chip | Outline | `.nds-outline` | `.nds-feedback` | The chip shows an outlined icon instead of a solid disc, with no ring |
 | Second action | Second action | canon `#status-second-action` | `.nds-section-action` | A second way out beside the main one, such as Try Again |
 {: #status-variants-table .nds-table .nds-responsive}
 
@@ -197,7 +198,7 @@ Pick another component when:
 
 | Attribute | Element | Effect |
 |---|---|---|
-| `data-status` | the `.nds-status-section` element | `success`, `info`, `warning`, `error`, `critical` or `help`. Sets the icon and colors of the feedback chip inside the section; the title keeps its own color. The chip carries no status of its own. Leave it out on a section with an illustration |
+| `data-status` | the `.nds-status-section` element | `success`, `info`, `warning`, `error`, `critical`, `help` or `loading`. Sets the icon and colors of the feedback chip inside the section; the title keeps its own color. The chip carries no status of its own. Leave it out on a section with an illustration |
 {: .nds-table .nds-responsive}
 
 ### CSS Custom Properties

@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "20/11/2026 - 05:40 PM"
+updated: "2.2.x"
+last_edit: "07/12/2026 - 03:21 PM"
 ---
 
 <section id="feedback-overview" class="nds-content-section nds-doc-overview">
@@ -90,6 +90,8 @@ NDS.Feedback.create({
 | Status | Neutral | `status: 'neutral'` | `create()` | The same, in JavaScript |
 | Status | Help | `[data-status="help"]` | `.nds-feedback` | Help text. Gray, with a question mark |
 | Status | Help | `status: 'help'` | `create()` | The same, in JavaScript |
+| Status | Loading (hint: A spinner in place of the icon) | `[data-status="loading"]` | `.nds-feedback` | Work that is still running. The icon turns into a spinner |
+| Status | Loading (hint: A spinner in place of the icon) | `status: 'loading'` | `create()` | The same, in JavaScript |
 | Size | SM (default) | — | — | A 16px icon, for a message in a form or in text |
 | Size | MD | `.nds-md` | `.nds-feedback` | A 24px icon and larger text, for a status that stands alone |
 | Size | MD | `size: 'md'` | `create()` | The same, in JavaScript |
