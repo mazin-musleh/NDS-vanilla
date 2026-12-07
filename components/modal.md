@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.1.0"
-last_edit: "18/11/2026 - 09:22 AM"
+last_edit: "08/12/2026 - 12:46 AM"
 ---
 
 <section id="modal-overview" class="nds-content-section nds-doc-overview">
@@ -432,7 +432,7 @@ A lazy modal keeps its markup in a `<template class="nds-modal-template">`, so i
     </div>
     <div class="nds-section-body nds-prose" markdown="1">
 
-- Use a modal only when the user must act before going on: confirm a submission, accept terms, or approve a delete.
+- Use a modal when the user must act before going on, such as to confirm a submission, accept terms or approve a delete, or to show a few read-only details of an item. For more than a few details, link to the item's own page.
 - Do not use a modal for a success message the user does not have to act on. Use an [Alert](../components/alert) or a toast, which the Alert page also covers.
 - Do not open a modal from a modal. Change the flow so one modal holds the decision.
 - Write a title that names the action, and keep the content to one message or one task.

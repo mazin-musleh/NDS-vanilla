@@ -252,7 +252,7 @@ last_edit: "06/12/2026 - 09:15 PM"
         </div>
 
         <aside class="nds-sideinfo nds-sticky nds-sticky-md nds-top" aria-label="Progress">
-            <div class="nds-stepper nds-vertical nds-radial-sm nds-radial-md nds-card nds-gray nds-color"
+            <div class="nds-stepper nds-vertical nds-radial-sm nds-radial-md nds-card nds-stroke nds-shadow"
                 id="cf-stepper"
                 data-current="1" data-total="4">
                 <div class="nds-progress-circle">

@@ -11,7 +11,7 @@ breadcrumb:
 lang: en
 direction: ltr
 sidemenu_mode: false
-last_edit: "02/11/2026 - 04:22 PM"
+last_edit: "08/12/2026 - 12:46 AM"
 ---
 <!-- --ft-scroll-offset: the gap NDS.scrollBelowNav leaves past the nav when it
      scrolls a new step into view. 0 lands the section flush, where the mobile
@@ -363,7 +363,7 @@ last_edit: "02/11/2026 - 04:22 PM"
         <aside class="nds-sideinfo nds-sticky nds-sticky-md nds-top" aria-label="Application progress">
             <!-- Vertical on desktops, radial on phones and tablets, so the 4-step
                  flow stays compact on small screens. -->
-            <div class="nds-stepper nds-vertical nds-radial-sm nds-radial-md nds-card nds-gray nds-color"
+            <div class="nds-stepper nds-vertical nds-radial-sm nds-radial-md nds-card nds-stroke nds-shadow"
                 id="form-stepper"
                 data-current="1" data-total="4">
                 <!-- Radial-only progress ring; hidden on non-radial variants by base CSS. -->

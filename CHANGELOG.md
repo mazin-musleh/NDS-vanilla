@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 - **Status Section** — An outline chip shows no ring.
+- **Modal** — The guidance allows a modal for a few read-only details of an item.
+
+### Fixed
+- **Form Template** — The stepper card is white again, so its upcoming steps keep enough contrast in dark mode.
 
 ## [2.2.0] - 2026-12-01
 
