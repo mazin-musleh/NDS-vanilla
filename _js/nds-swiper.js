@@ -16,6 +16,8 @@
  *   instance.destroy()
  * Events:
  *   nds:swiper:change (bubbles)     detail.index = the real slide now at rest, after every move
+ *   nds:swiper:pause (bubbles)      detail {} — autoplay paused (the pause button, pause(), reduced motion)
+ *   nds:swiper:play (bubbles)       detail {} — autoplay plays again after a pause
  * Hooks (knobs set on the swiper container, inline or in a class; never inherited):
  *   .nds-spotlight                               the open slide rests in the middle at full size,
  *                                                the ones beside it shrink toward it. Loops,
@@ -42,7 +44,8 @@
  *                                                hidden with no autoplay.
  *                                                With .nds-progress its ring counts down the
  *                                                wait (the script writes --progress-duration)
- *                                                and stops whenever the row waits
+ *                                                and stops whenever the row waits.
+ *                                                In a hero it pauses the hero's videos too (nds-hero.js)
  *   on a slide's <img>: data-src · data-srcset   lazy sources, written to src/srcset when
  *                                                the slide nears the viewport; once the
  *                                                images on screen finish, the page either
@@ -615,6 +618,8 @@
                 // A duplicated id would steal anchors and label-for from the real slide.
                 clone.removeAttribute('id');
                 clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+                // A copied video would load and play twice; the clone keeps its picture.
+                clone.querySelectorAll('video').forEach(video => video.remove());
                 return clone;
             };
             const head = [], tail = [];
@@ -964,25 +969,29 @@
             this._ensureInit();
             if (!this._autoplayHolds) return;
             this._isPlayChosen = true;
+            const wasPaused = this._autoplayHolds.has('pause');
             // Play goes on to the next slide at once, and that one gets the full wait.
-            if (this._autoplayHolds.has('pause')) {
+            if (wasPaused) {
                 this.next();
                 this._resetAutoplayWait();
             }
             this._setAutoplayHold('pause', false);
             this._syncPauseButton();
+            if (wasPaused) this._container.dispatchEvent(new CustomEvent('nds:swiper:play', { bubbles: true, detail: {} }));
         }
 
         pause() {
             this._ensureInit();
             if (!this._autoplayHolds) return;
             this._isPlayChosen = false;
+            const wasPaused = this._autoplayHolds.has('pause');
             this._setAutoplayHold('pause', true);
             // Play moves on at once, so the wait so far is dropped.
             this._autoplayRemaining = this._autoplayDelay;
             const ring = this._getAutoplayRing();
             if (ring) ring.currentTime = 0;
             this._syncPauseButton();
+            if (!wasPaused) this._container.dispatchEvent(new CustomEvent('nds:swiper:pause', { bubbles: true, detail: {} }));
         }
 
         // ==============================================

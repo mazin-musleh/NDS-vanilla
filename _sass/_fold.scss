@@ -104,6 +104,7 @@ html[data-theme~=dark] :where(.nds-main-nav .nds-brand.nds-oncolor :is(img, svg)
 :where(.nds-topbar > *,
     .nds-main-nav > *,
     .nds-hero-section .nds-section-action,
+    .nds-hero-section .nds-hero-controls,
     .nds-content-layout,
     .nds-user-feedback-section,
     .nds-footer) {
@@ -168,6 +169,7 @@ html:not([data-nds-loaded]) main { overflow-x: clip; }
     :where(.nds-hero-section.nds-sub) { height: auto; min-height: 220px; }
     :where(.nds-hero-image-wrapper) { position: absolute; inset: 0; }
     :where(.nds-hero-image) { width: 100%; height: 100%; object-fit: cover; display: block; }
+    :where(.nds-hero-video) { position: absolute; inset: 0; opacity: 0; }
 
     /* ── Hero body hide (the critical file's reveal in _skeleton.scss un-hides it;
        the breadcrumb waits for main's data-nds-loaded reveal — inits delegated) ── */

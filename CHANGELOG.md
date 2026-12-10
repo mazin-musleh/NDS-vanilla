@@ -11,6 +11,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Side Info** — Works beside a side menu, on a console too. The column moves under the content when its section is narrower than 900px. Below 960px, the side menu opens over the sticky strip, and the strip sticks under a side menu bar.
 - **Feedback Icons** — A loading status: `data-status="loading"` turns the chip into a spinner, in a status section and a status card too.
 - **Examples** — Console Form: a form in steps on a console, with the stepper in the side info.
+- **Hero** — A single hero: one image with no slider markup, so no slider script runs. Hero video: a silent video plays over the image once the page has loaded, in a single hero or in any slide, only while on screen, with one pause button. With autoplay, the slider's pause button stops the videos too.
+- **Swiper** — `nds:swiper:pause` and `nds:swiper:play` events when autoplay pauses and plays again.
 
 ### Changed
 - **Status Section** — An outline chip shows no ring.

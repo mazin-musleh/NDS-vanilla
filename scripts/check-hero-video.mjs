@@ -1,0 +1,218 @@
+// Hero video and single hero, in a browser: builds its pages from the built home page and the hero
+// canon into _site/check-hero-video/, then checks play/pause, the slider pause, reduced motion,
+// phone files, the audit rule, and CLS.
+//   node scripts/check-hero-video.mjs [baseUrl]   needs a server on the built _site (bundle exec jekyll serve)
+//   VIDEO=<mp4> [VIDEO_SM=<mp4>]  a sample video; with none and no demo files, Chrome records a 2 s test clip
+// A site rebuild deletes the pages; each run writes them again.
+import { launch } from './lib/browser.mjs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+const ROOT = join(import.meta.dirname, '..');
+const SITE = join(ROOT, '_site');
+const BASE = (process.argv[2] || 'http://localhost:4002/NDS-vanilla').replace(/\/$/, '');
+const PREFIX = new URL(BASE).pathname.replace(/\/$/, '');
+
+// ── Pages ──
+const media = join(SITE, 'docs-assets', 'video');
+mkdirSync(media, { recursive: true });
+const copies = [
+    [process.env.VIDEO, 'hero.mp4'], [process.env.VIDEO_SM || process.env.VIDEO, 'hero_sm.mp4'],
+    [join(SITE, 'assets/img/riyadhcenter_IQ.webp'), 'hero-poster.webp'], [join(SITE, 'assets/img/riyadhcenter_IQ_sm.webp'), 'hero-poster_sm.webp'],
+];
+// A given video always wins; the posters only fill a gap (the demo's own come with the build).
+for (const [from, name] of copies) if (from && (name.endsWith('.mp4') || !existsSync(join(media, name)))) copyFileSync(from, join(media, name));
+const browser = await launch();
+for (const name of ['hero.mp4', 'hero_sm.mp4']) {
+    if (existsSync(join(media, name))) continue;
+    const page = await browser.newPage();
+    const bytes = await page.evaluate(() => new Promise((resolve) => {
+        const canvas = Object.assign(document.createElement('canvas'), { width: 320, height: 180 });
+        const g = canvas.getContext('2d');
+        const rec = new MediaRecorder(canvas.captureStream(30), { mimeType: 'video/mp4;codecs=avc1' });
+        const chunks = [];
+        rec.ondataavailable = (e) => chunks.push(e.data);
+        rec.onstop = async () => resolve([...new Uint8Array(await new Blob(chunks).arrayBuffer())]);
+        let f = 0;
+        const draw = () => { g.fillStyle = `hsl(${f++ * 6} 60% 40%)`; g.fillRect(0, 0, 320, 180); if (rec.state === 'recording') requestAnimationFrame(draw); };
+        rec.start(); draw();
+        setTimeout(() => rec.stop(), 2000);
+    }));
+    writeFileSync(join(media, name), Buffer.from(bytes));
+    await page.close();
+}
+
+const home = readFileSync(join(SITE, 'index.html'), 'utf8');
+const pictureEnd = home.indexOf('</picture>', home.indexOf('nds-hero-image-wrapper')) + '</picture>'.length;
+const video = `<video id="hv1" class="nds-hero-image nds-hero-video" muted loop playsinline preload="none" aria-hidden="true"><source media="(max-width: 768px)" src="${PREFIX}/docs-assets/video/hero_sm.mp4" type="video/mp4"><source src="${PREFIX}/docs-assets/video/hero.mp4" type="video/mp4"></video>`;
+const canon = readFileSync(join(ROOT, 'ui-shell/hero.md'), 'utf8').match(/id="hero-video" data-canon>([\s\S]*?)<\/script>/)[1].replaceAll('../docs-assets', `${PREFIX}/docs-assets`);
+const heroStart = home.indexOf('<section class="nds-hero-section"'), heroEnd = home.indexOf('</section>', heroStart) + '</section>'.length;
+const dir = join(SITE, 'check-hero-video');
+mkdirSync(dir, { recursive: true });
+writeFileSync(join(dir, 'autoplay.html'), home.slice(0, pictureEnd) + video + home.slice(pictureEnd));
+writeFileSync(join(dir, 'video.html'), home.slice(0, heroStart) + canon + home.slice(heroEnd));
+// A slider with no autoplay: the video slide's toggle in the slider's button row.
+const toggle = '<button type="button" class="nds-btn nds-subtle nds-oncolor nds-icon-only nds-hero-video-toggle" aria-label="Pause video"><i class="nds-icon nds-hgi-pause" aria-hidden="true"></i></button>';
+const slider = (home.slice(0, pictureEnd) + video + home.slice(pictureEnd)).replace(' data-swiper-autoplay', '');
+const buttonsAt = slider.indexOf('<div class="nds-swiper-buttons">', heroStart) + '<div class="nds-swiper-buttons">'.length;
+writeFileSync(join(dir, 'slider.html'), slider.slice(0, buttonsAt) + toggle + slider.slice(buttonsAt));
+
+// ── Checks ──
+let fails = 0;
+const ok = (name, pass, detail = '') => { if (!pass) fails++; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
+
+async function open(path, opts = {}) {
+    const page = await browser.newPage(opts.phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: opts.reduced ? 'reduce' : 'no-preference' }
+        : { viewport: { width: 1280, height: 800 }, reducedMotion: opts.reduced ? 'reduce' : 'no-preference' });
+    page.errors = [];
+    page.on('pageerror', (e) => page.errors.push(e.message));
+    await page.addInitScript(() => {
+        window.__cls = 0;
+        new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true });
+    });
+    await page.goto(BASE + path, { waitUntil: 'load' });
+    await page.addStyleTag({ content: '#nds-cookies-panel { display: none !important; }' });
+    return page;
+}
+const state = (page) => page.evaluate(() => {
+    const v = document.querySelector('video.nds-hero-video'), t = document.querySelector('.nds-hero-video-toggle');
+    return {
+        playing: v ? (v.getAttribute('data-state') || '') : null, paused: v?.paused, src: v?.currentSrc || '',
+        pressed: t?.getAttribute('aria-pressed'), toggleHidden: t ? t.closest('[hidden]') !== null || t.hidden : null,
+        videos: document.querySelectorAll('video').length,
+    };
+});
+
+// 1. One-slide video hero, desktop
+{
+    const page = await open('/check-hero-video/video.html');
+    await page.waitForFunction(() => document.querySelector('video.nds-hero-video')?.getAttribute('data-state') === 'playing', null, { timeout: 15000 }).catch(() => {});
+    let s = await state(page);
+    ok('video plays after load', s.playing === 'playing' && !s.paused, JSON.stringify(s));
+    ok('desktop file picked', s.src.endsWith('/hero.mp4'), s.src);
+    const single = await page.evaluate(() => {
+        const t = document.querySelector('.nds-hero-video-toggle'), row = document.querySelector('.nds-hero-controls');
+        const r = t.getBoundingClientRect(), hero = document.querySelector('main > .nds-hero-section').getBoundingClientRect();
+        return { title: getComputedStyle(document.querySelector('.nds-hero-section .nds-section-title')).color, noSwiper: !document.querySelector('main > .nds-hero-section .nds-swiper'), color: getComputedStyle(t).color, vis: getComputedStyle(row).visibility, nearBottom: Math.round(hero.bottom - r.bottom) };
+    });
+    ok('single hero: no slider, white toggle in the bottom row', single.title === 'rgb(255, 255, 255)' && single.noSwiper && single.color === 'rgb(255, 255, 255)' && single.vis === 'visible' && single.nearBottom > 0 && single.nearBottom < 60, JSON.stringify(single));
+    ok('toggle visible, not pressed', s.toggleHidden === false && s.pressed === 'false', `${s.toggleHidden} ${s.pressed}`);
+    await page.click('.nds-hero-video-toggle');
+    s = await state(page);
+    ok('toggle pauses', s.paused && s.pressed === 'true', `${s.paused} ${s.pressed}`);
+    await page.click('.nds-hero-video-toggle');
+    await page.waitForTimeout(300);
+    s = await state(page);
+    ok('toggle plays again', !s.paused && s.pressed === 'false', `${s.paused} ${s.pressed}`);
+    await page.evaluate(() => window.scrollTo(0, 2000));
+    await page.waitForTimeout(400);
+    s = await state(page);
+    ok('off screen: video paused', s.paused);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(400);
+    s = await state(page);
+    ok('back on screen: video plays', !s.paused, JSON.stringify(s));
+    const cls = await page.evaluate(() => window.__cls);
+    ok('CLS ~0', cls < 0.01, cls.toFixed(4));
+    ok('no page errors', !page.errors.length, page.errors.join(' | '));
+    await page.close();
+}
+
+// 3. Autoplay slider with a video slide
+{
+    const page = await open('/check-hero-video/autoplay.html');
+    await page.waitForFunction(() => document.querySelector('.nds-swiper.nds-hero')?.hasAttribute('data-nds-swiper-initialized'), null, { timeout: 10000 });
+    let s = await state(page);
+    ok('loop clones carry no video', s.videos === 1, `${s.videos} videos`);
+    await page.waitForFunction(() => document.querySelector('video.nds-hero-video')?.getAttribute('data-state') === 'playing', null, { timeout: 15000 }).catch(() => {});
+    s = await state(page);
+    ok('autoplay hero: video plays', !s.paused, JSON.stringify(s));
+    await page.hover('.nds-hero .nds-section-body'); // hold autoplay so the slide stays
+    await page.click('.nds-hero .nds-pause');
+    s = await state(page);
+    const swiperPressed = await page.getAttribute('.nds-hero .nds-pause', 'aria-pressed');
+    ok('slider pause stops the video', s.paused && swiperPressed === 'true', `${s.paused} ${swiperPressed}`);
+    await page.click('.nds-hero .nds-pause');
+    await page.waitForTimeout(1200);
+    s = await state(page);
+    const atVideo = await page.evaluate(() => {
+        const swiper = document.querySelector('.nds-swiper.nds-hero');
+        const slides = [...swiper.querySelectorAll(':scope > .nds-swiper-wrapper > .nds-swiper-slide:not(.nds-swiper-clone)')];
+        return slides.indexOf(document.querySelector('video.nds-hero-video').closest('.nds-swiper-slide')) === swiper.ndsSwiper.realIndex;
+    });
+    ok('after play: video plays only on its slide', s.paused === !atVideo, `atVideo ${atVideo} paused ${s.paused}`);
+    ok('no page errors', !page.errors.length, page.errors.join(' | '));
+    await page.close();
+}
+
+// 4. Reduced motion: never loads
+{
+    const reqs = [];
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    page.on('request', (r) => { if (r.url().endsWith('.mp4')) reqs.push(r.url()); });
+    await page.goto(BASE + '/check-hero-video/video.html', { waitUntil: 'load' });
+    await page.waitForTimeout(3000);
+    const s = await state(page);
+    ok('reduced motion: no video download, offers Play', !reqs.length && s.paused && s.pressed === 'true', `${reqs.length} requests, ${s.pressed}`);
+    await page.close();
+}
+
+// 5. Phone: the phone file
+{
+    const page = await open('/check-hero-video/video.html', { phone: true });
+    await page.waitForTimeout(3000);
+    const s = await state(page);
+    ok('phone file picked', s.src.endsWith('/hero_sm.mp4'), s.src);
+    const cls = await page.evaluate(() => window.__cls);
+    ok('phone CLS ~0', cls < 0.01, cls.toFixed(4));
+    await page.close();
+}
+
+// 11. Slider with no autoplay: the toggle sits in the button row; the video pauses with its slide
+{
+    const page = await open('/check-hero-video/slider.html');
+    await page.waitForFunction(() => document.querySelector('.nds-swiper.nds-hero')?.hasAttribute('data-nds-swiper-initialized'), null, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelector('video.nds-hero-video')?.getAttribute('data-state') === 'playing', null, { timeout: 15000 }).catch(() => {});
+    let s = await state(page);
+    const inRow = await page.evaluate(() => !!document.querySelector('.nds-swiper-buttons .nds-hero-video-toggle') && getComputedStyle(document.querySelector('.nds-swiper-navigation')).display !== 'none');
+    ok('slider: toggle in the button row, video plays', inRow && !s.paused && s.pressed === 'false', JSON.stringify(s));
+    await page.click('.nds-hero .nds-next'); await page.waitForTimeout(1200);
+    s = await state(page);
+    ok('slider: another slide shows, the video pauses', s.paused, JSON.stringify(s));
+    await page.click('.nds-hero .nds-prev'); await page.waitForTimeout(1200);
+    s = await state(page);
+    ok('slider: back on its slide, it plays again', !s.paused, JSON.stringify(s));
+    await page.click('.nds-hero-video-toggle');
+    s = await state(page);
+    const icon = await page.evaluate(() => getComputedStyle(document.querySelector('.nds-hero-video-toggle .nds-icon')).getPropertyValue('--nds-icon').includes('M18.8906'));
+    ok('slider: toggle pauses and shows the play icon', s.paused && s.pressed === 'true' && icon, `${s.paused} ${s.pressed} play icon ${icon}`);
+    const findings = await page.evaluate(async () => { await NDS.init.audit(); return NDS.audit.run({ quiet: true }).filter(f => f.rule === 'hero-video').map(f => f.rule); });
+    ok('slider: audit has no hero findings', !findings.length, findings.join(' '));
+    ok('no page errors', !page.errors.length, page.errors.join(' | '));
+    await page.close();
+}
+
+// 12. Audit: a video with no pause button
+{
+    const page = await open('/check-hero-video/autoplay.html');
+    const rules = await page.evaluate(async () => {
+        document.querySelector('.nds-swiper.nds-hero').removeAttribute('data-swiper-autoplay');
+        await NDS.init.audit();
+        return NDS.audit.run({ quiet: true }).map(f => f.rule);
+    });
+    ok('audit: flags a video with no pause button', rules.includes('hero-video'), rules.join(' '));
+    await page.close();
+}
+
+// 14. Right to left: the toggle sits on the start side, the right
+{
+    const page = await open('/check-hero-video/video.html');
+    const x = await page.evaluate(() => { document.documentElement.dir = 'rtl'; const r = document.querySelector('.nds-hero-video-toggle').getBoundingClientRect(); return Math.round(r.right); });
+    ok('rtl: toggle on the right', x > 1280 - 120, `right edge ${x}`);
+    await page.close();
+}
+
+
+await browser.close();
+console.log(fails ? `${fails} failed` : 'all passed');
+process.exit(fails ? 1 : 0);

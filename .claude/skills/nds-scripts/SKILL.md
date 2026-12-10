@@ -25,6 +25,7 @@ python scripts/rig.py new|stage|reset|cost ...  # field rigs: a legacy app a fre
 node scripts/ab-pages.mjs snap|diff|behave|serve # before/after proof for a wide change: every page's pixels, DOM and a11y tree, plus every page-driving check, base vs head in tmp/ab/ (usage in its header)
 node scripts/doc-check.mjs <page.md>            # clicks every builder option: findings + one contact sheet per theme in tmp/doc-check/ — owner's go-ahead first
 node scripts/check-menus-in-modal.mjs           # six menu components in a scrolling Modal: place, follow, close, pick; PHONE=1, ENGINE=webkit
+node scripts/check-hero-video.mjs              # hero video (play/pause, slider pause, reduced motion, phone file, audit rule), single hero, CLS; writes its pages into _site/check-hero-video/; records a test clip when there is no demo video or VIDEO=<mp4>
 node scripts/check-ipv.mjs                      # Image Popup Viewer: NDS.Ipv methods, no window global, data-ipv-gallery grouping, rebuild after destroy
 node scripts/check-dialogs.mjs                  # Modal + Panel on <dialog>: plain/static/modal, stacking, Escape, outside click, lazy panels; ENGINE=webkit, NO_POPOVER=1 (Safari < 17)
 node scripts/check-bundle-once.mjs              # a bundle loaded twice runs once: no error, no extra listener, a warning; JS=<dir> for other bundles

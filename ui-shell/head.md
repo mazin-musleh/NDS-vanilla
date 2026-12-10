@@ -61,7 +61,7 @@ Copy the head as one block. The JS Library tab holds the main script: put it jus
     html :where(.nds-topbar){height:40px}
     html :where(.nds-main-nav){height:var(--nds-nav-height, 72px)}
     html .nds-swiper.nds-hero:not([data-nds-swiper-initialized],[data-swiper-preset]) .nds-swiper-slide:not(:first-child){display:none}
-    :where(.nds-topbar>*,.nds-main-nav>*,.nds-hero-section .nds-section-action,.nds-content-layout,.nds-user-feedback-section,.nds-footer){visibility:hidden}
+    :where(.nds-topbar>*,.nds-main-nav>*,.nds-hero-section .nds-section-action,.nds-hero-section .nds-hero-controls,.nds-content-layout,.nds-user-feedback-section,.nds-footer){visibility:hidden}
     html:not([data-nds-loaded]) main{overflow-x:clip}
     .nds-skip-link:not(:focus){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border:0}
     :root{--nds-icons-opacity: 0}
@@ -70,6 +70,7 @@ Copy the head as one block. The JS Library tab holds the main script: put it jus
     :where(.nds-hero-section.nds-sub){height:auto;min-height:220px}
     :where(.nds-hero-image-wrapper){position:absolute;inset:0}
     :where(.nds-hero-image){width:100%;height:100%;object-fit:cover;display:block}
+    :where(.nds-hero-video){position:absolute;inset:0;opacity:0}
     :where(.nds-hero-section :is(.nds-section-body,.nds-section-wrapper,.nds-breadcrumb-nav)){visibility:hidden}
   </style>
   <!-- Hero photo only: preload the first slide, with its <source> breakpoints -->

@@ -320,6 +320,9 @@
   "incomplete": "Incomplete value",
   "invalid": "Invalid value"
  },
+ "hero": {
+  "pause_video": "Pause video"
+ },
  "ipv": {
   "viewerLabel": "Image viewer",
   "zoomIn": "Zoom in",

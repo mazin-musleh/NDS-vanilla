@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "20/11/2026 - 05:15 PM"
+updated: "2.2.x"
+last_edit: "10/12/2026 - 03:04 PM"
 ---
 
 <section id="swiper-overview" class="nds-content-section nds-doc-overview">
@@ -471,7 +471,7 @@ A Per view choice has one row for each knob it changes: write them all in the sw
 |---|---|---|
 | `nds-oncolor` | `.nds-swiper` | Light bullets, arrows and section text, for a dark or image background. The Hero structure has it. Every part inside takes its on-color look, the arrows included. Inside an on-color area (`data-theme="dark oncolor"`), the swiper already takes this look: skip the class |
 | `nds-swiper-buttons` | `div` in `.nds-swiper-navigation` | Holds the previous and next buttons |
-| `nds-pause` | `.nds-btn` | Makes the button pause and play an autoplay row. Write the pause icon in it: it turns to play while paused. Add `nds-progress` and the ring for the countdown. Style it as any button. It can sit anywhere in the swiper. The script hides it when the row has no autoplay |
+| `nds-pause` | `.nds-btn` | Makes the button pause and play an autoplay row. Write the pause icon in it: it turns to play while paused. Add `nds-progress` and the ring for the countdown. Style it as any button. It can sit anywhere in the swiper. The script hides it when the row has no autoplay. In a hero, it stops the hero's videos too: see [Hero](../ui-shell/hero) |
 | `nds-prev`, `nds-next` | `.nds-btn` | Makes the button move one page, and gives it its arrow icon. Style it as any button. The buttons can sit anywhere in the swiper |
 | `nds-bullet` | `button` | A bullet. The script makes them in `.nds-swiper-pagination` |
 | `nds-swiper-clone` | `.nds-swiper-slide` | The script writes it on each copy it makes for a loop |
@@ -558,6 +558,8 @@ A swiper far down the page sets up when its section is about to show, so the pag
 | Event | Fired on | Detail |
 |---|---|---|
 | `nds:swiper:change` | `.nds-swiper`, and bubbles | `index`: the slide at the start of the page, or the open slide in a spotlight, after every move |
+| `nds:swiper:pause` | `.nds-swiper`, and bubbles | None. Autoplay paused: by the `nds-pause` button, `pause()` or reduced motion |
+| `nds:swiper:play` | `.nds-swiper`, and bubbles | None. Autoplay plays again after a pause |
 {: .nds-table .nds-responsive}
 
 <script type="text/html" id="swiper-js" data-canon data-lang="js">

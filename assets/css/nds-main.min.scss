@@ -164,6 +164,6 @@ html[data-nds-loaded] :where(
 // crit, independent of data-nds-loaded. Closes the main-before-crit gap where a
 // pre-data-nds-loaded swiper would otherwise paint un-styled.
 // `html` outranks the hide gate whatever the order: React 19 hoists the stylesheets above it.
-html :where(.nds-hero-section .nds-section-action, .nds-footer, .nds-content-layout, .nds-swiper.nds-hero){
+html :where(.nds-hero-section .nds-section-action, .nds-hero-section .nds-hero-controls, .nds-footer, .nds-content-layout, .nds-swiper.nds-hero){
     visibility: var(--nds-crit-reveal, hidden);
 }

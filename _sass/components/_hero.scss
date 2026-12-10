@@ -29,6 +29,11 @@
         img {
             pointer-events: none;
         }
+
+        // On the photo or the color, with or without a slider.
+        :is(.nds-section-title, .nds-section-description) {
+            color: var(--text-oncolor-primary);
+        }
     }
 
     .nds-section-head {
@@ -56,12 +61,14 @@
     .nds-hero-image-wrapper {
         position: absolute;
         inset: 0;
+        isolation: isolate; // the tint's z-index stays inside; the hero text paints above the wrapper
 
         &::before {
             --_overlay: var(--hero-overlay-opacity, 0.7);
             content: "";
             position: absolute;
             inset: 0;
+            z-index: 1; // over the video too
             background: color-mix(in srgb, var(--hero-overlay-color, var(--background-image-overlay)) calc(var(--_overlay) * 100%), transparent);
             pointer-events: none;
         }
@@ -73,6 +80,50 @@
         object-fit: cover;
         object-position: var(--hero-image-position, 50% 50%);
         display: block;
+    }
+
+    // Lies on the picture, unseen until it plays (nds-hero.js), so the picture stays the first paint.
+    .nds-hero-video {
+        position: absolute;
+        inset: 0;
+        object-position: var(--hero-video-position, 50% 50%); // not the picture's: its framing is the photo's
+        opacity: 0;
+        transition: opacity 0.6s ease;
+
+        &[data-state~="playing"] {
+            opacity: 1;
+        }
+
+        @include reduced-motion {
+            transition: none;
+        }
+    }
+
+    // ── Controls: a hero with no slider puts the video's pause button here, where a slider's row sits ──
+    .nds-hero-controls {
+        position: absolute;
+        inset-inline: 0;
+        bottom: 0;
+        z-index: 5;
+        display: flex;
+        gap: var(--spacing-md);
+        padding-block: var(--spacing-xl);
+        padding-inline: max(var(--nds-viewport-padding), calc((100% - var(--nds-content-max-width)) / 2));
+    }
+
+    // Paused, it offers play. Its look is the button's own (nds-subtle nds-oncolor).
+    .nds-hero-video-toggle {
+        touch-action: manipulation;
+
+        &[aria-pressed="true"] .nds-icon {
+            --nds-icon: var(--nds-icon-play);
+        }
+    }
+
+    @include print-media {
+        :is(.nds-hero-controls, .nds-hero-video-toggle, .nds-hero-video) {
+            display: none;
+        }
     }
 
     // ── Sub variant ──

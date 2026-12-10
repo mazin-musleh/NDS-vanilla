@@ -414,6 +414,25 @@
             'Put .nds-content-layout right after the hero. In Angular, give the component that renders the hero an attribute selector, such as section[appSubHero], so no host tag sits between them.');
     } });
 
+    // The picture is the hero's first paint and LCP, and WCAG 2.2.2 needs one way to stop the motion.
+    addRule({ id: 'hero-video', group: 'structure', docs: 'ui-shell/hero.html', check(context) {
+        context.find('video.nds-hero-video').forEach(video => {
+            if (!video.closest('.nds-hero-image-wrapper')?.querySelector('picture')) {
+                context.report(video, 'a hero video with no <picture> under it: the page paints nothing until the video plays.', 'Keep the slide\'s <picture> in .nds-hero-image-wrapper and put the video after it.');
+            }
+        });
+        new Set(context.find('video.nds-hero-video').map(video => video.closest('.nds-hero-section'))).forEach(hero => {
+            if (!hero) return;
+            const toggle = hero.querySelector('.nds-hero-video-toggle');
+            const autoplayPause = hero.querySelector('.nds-swiper[data-swiper-autoplay] .nds-pause');
+            if (!toggle && !autoplayPause) {
+                context.report(hero, 'a hero video with no pause button: the visitor cannot stop the motion.', 'Add a .nds-hero-video-toggle: in .nds-hero-controls with no slider, else in .nds-swiper-buttons, as the hero canon has it.');
+            } else if (toggle && autoplayPause) {
+                context.report(toggle, 'two pause buttons in one hero: the slider\'s pause button already stops the videos.', 'Remove the .nds-hero-video-toggle.');
+            }
+        });
+    } });
+
     // A heading that repeats the page title tells the reader nothing new (rig 7: a receipt card named like its page).
     addRule({ id: 'title-repeat', group: 'page', check(context) {
         const normalize = text => text.replace(/\s+/g, ' ').trim().toLowerCase();

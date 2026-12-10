@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.2.x"
-last_edit: "04/12/2026 - 06:37 PM"
+last_edit: "10/12/2026 - 03:04 PM"
 ---
 
 <section id="hero-overview" class="nds-content-section nds-doc-overview">
@@ -241,6 +241,54 @@ The hero is one region of the page. The other regions are on [Page Layout](../la
   <span class="nds-label">Contact Us</span>
 </a>
 </script>
+<script type="text/html" id="hero-single" data-canon>
+<section class="nds-hero-section">
+  <div class="nds-hero-image-wrapper" style="--hero-overlay-opacity: 0.6; --hero-image-position: 50% 50%;">
+    <picture>
+      <source media="(max-width: 768px)" srcset="../assets/img/riyadhcenter_IQ_sm.webp">
+      <source media="(max-width: 1646px)" srcset="../assets/img/riyadhcenter_IQ_md.webp">
+      <img src="../assets/img/riyadhcenter_IQ.webp" class="nds-hero-image" alt="" fetchpriority="high">
+    </picture>
+  </div>
+  <div class="nds-section-body">
+    <h1 class="nds-section-title">Government Services</h1>
+    <p class="nds-section-description">Apply, renew and pay online, at any time.</p>
+    <div class="nds-section-action">
+      <a href="#" class="nds-btn nds-primary nds-oncolor nds-lg">
+        <span class="nds-label">Browse Services</span>
+      </a>
+    </div>
+  </div>
+</section>
+</script>
+<script type="text/html" id="hero-video" data-canon>
+<section class="nds-hero-section">
+  <div class="nds-hero-image-wrapper" style="--hero-overlay-opacity: 0.6;">
+    <picture>
+      <source media="(max-width: 768px)" srcset="../docs-assets/video/hero-poster_sm.webp">
+      <img src="../docs-assets/video/hero-poster.webp" class="nds-hero-image" alt="" fetchpriority="high">
+    </picture>
+    <video class="nds-hero-image nds-hero-video" muted loop playsinline preload="none" aria-hidden="true">
+      <source media="(max-width: 768px)" src="../docs-assets/video/hero_sm.mp4" type="video/mp4">
+      <source src="../docs-assets/video/hero.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="nds-section-body">
+    <h1 class="nds-section-title">Government Services</h1>
+    <p class="nds-section-description">Apply, renew and pay online, at any time.</p>
+    <div class="nds-section-action">
+      <a href="#" class="nds-btn nds-primary nds-oncolor nds-lg">
+        <span class="nds-label">Browse Services</span>
+      </a>
+    </div>
+  </div>
+  <div class="nds-hero-controls">
+    <button type="button" class="nds-btn nds-subtle nds-oncolor nds-icon-only nds-hero-video-toggle" aria-label="Pause video" data-i18n-aria-label="hero.pause_video">
+      <i class="nds-icon nds-hgi-pause" aria-hidden="true"></i>
+    </button>
+  </div>
+</section>
+</script>
     </div>
   </div>
 </section>
@@ -269,16 +317,19 @@ The sub hero is a section with a breadcrumb before its wrapper. Its head parts a
 | `.nds-section-action` after the head | The action row. It sits beside the head, on the end side, and moves under the description when the head has a title action | No |
 {: .nds-table .nds-responsive}
 
-The main hero is a section that holds one hero swiper. The navigation row is the [Swiper](../components/swiper)'s.
+The main hero has one slide, or a slider of two or more. With one slide, the section holds the slide's parts itself, and no slider script runs. With more, it holds one hero swiper, each slide holds the parts, and the navigation row is the [Swiper](../components/swiper)'s.
 
 | Part | Holds | Required |
 |---|---|---|
 | `section.nds-hero-section` | The main hero, with no `nds-sub` | Yes |
-| `.nds-swiper.nds-hero` | The slides. Write `nds-oncolor` and `nds-full-width` with it | Yes |
-| `.nds-swiper-slide.nds-content-wrapper` | One slide. Write `hidden` on every slide after the first | Yes |
+| `.nds-swiper.nds-hero` | The slides. Write `nds-oncolor` and `nds-full-width` with it | With two or more slides |
+| `.nds-swiper-slide.nds-content-wrapper` | One slide. Write `hidden` on every slide after the first | With two or more slides |
 | `.nds-hero-image-wrapper` | The image and its tint. `--hero-overlay-opacity` in its `style` sets the tint for the slide, and `--hero-image-position` the part of the image in view | Yes, but not with a color background |
 | `img.nds-hero-image` | The image, in a `picture` with one `source` for each screen size. Give it `alt=""`: the image is decoration | With its wrapper |
 | `.nds-section-body` | The title, the description and a `.nds-section-action` with one or two buttons. The first slide's title is the page's `h1`, the others are `h2` | Yes |
+| `video.nds-hero-video` | A video over the image, in the wrapper after the `picture`, in a single hero or in any slide. Write `nds-hero-image` too, `muted loop playsinline preload="none"` and `aria-hidden="true"`, with no `autoplay` and no `poster`. One `source` for each screen size | No |
+| `.nds-hero-controls` | The row for the pause button, last in a hero with no slider. In a slider, the button goes in `.nds-swiper-buttons` | With a video and no slider |
+| `.nds-hero-video-toggle` | The hero's one pause button, for all its videos: `nds-btn nds-subtle nds-oncolor nds-icon-only`. Leave it out when the slider has autoplay: the slider's pause button stops the videos | With a video and no autoplay |
 {: .nds-table .nds-responsive}
 
 </div>
@@ -299,7 +350,9 @@ The structures are the shapes the site uses. For another mix of the head parts, 
 | Structure | Sub hero (default) | — | — | The top of most pages: the breadcrumb, Share beside the title, the title and a description |
 | Structure | Service (hint: A service page: a main button, Share and tags) | `canon #hero-service` | — | A service page: a main button and Share beside the title, and tags under it. Write `nds-aside` too when the page has a side info column |
 | Structure | Profile (id: profile) (hint: A page about one person, with an avatar) | `canon #hero-profile` | — | A page about one person or entity: a flat hero with an [Avatar](../components/avatar) before the name, and Share beside the head |
-| Structure | Main hero (hint: The home page slider of full-width images) | `canon #hero-main` | — | The home page: a slider of full-width images, each with a title and a button |
+| Structure | Main hero (hint: The home page slider of full-width images) | `canon #hero-main` | — | The home page: a slider of two or more full-width images, each with a title and a button |
+| Structure | Single hero (hint: The home page hero with one image and no slider) | `canon #hero-single` | — | The home page with one image: no slider markup, and no slider script runs. Use it, not a slider of one slide |
+| Structure | Video hero (hint: A home page hero with a video over its image) | `canon #hero-video` | — | The home page, with a short silent video that plays over the image. In a slider, any slide can hold a video: give it the same `picture` and `video`, and put the toggle in `.nds-swiper-buttons`, or leave it out when the slider has autoplay |
 | Second action | Second action (hint: An outline button beside each slide's button) | `canon #hero-main-action` | `.nds-hero .nds-section-action` | A second, lesser action on a slide, after its main button. Write it as `nds-secondary-outline nds-oncolor nds-lg` |
 | Background | Tint (default) (not: profile) (hint: A light brand tint with an inner shadow) | — | `.nds-hero-section.nds-sub` | A light tint of the brand primary, with a shadow inside its edges |
 | Background | Image (not: profile) | `--hero-image: url('../assets/img/riyadhcenter_ai.webp')` | `.nds-hero-section.nds-sub` | A photo on the end side, which fades into the tint toward the title. For a page with its own photo |
@@ -329,6 +382,15 @@ The structures are the shapes the site uses. For another mix of the head parts, 
 {: .nds-block-title}
 
 The main hero shows one slide at a time, and the Swiper script moves between them. Before the script starts, only the first slide shows, so the page paints with its image. The later slides load their images from `data-src` and `data-srcset` when they come near the screen. The slider options are on [Swiper](../components/swiper).
+
+### Hero Video
+{: .nds-block-title}
+
+A `video.nds-hero-video` lies over its image. The image paints first, and the video loads after the page has loaded, when the browser is idle. It fades in when it plays. The browser loads one file: the `source` whose `media` matches the screen. The tint covers the video too.
+
+The video does not start with reduced motion or with the browser's data saver: the image stays, and the button offers Play. A video plays only while it is on the screen: it pauses when the page scrolls past it, and in a slider when another slide shows. It plays again when it comes back, unless the visitor paused it.
+
+A hero has one pause button, for all its videos. With autoplay, the slider's pause button stops the slides and the videos, and its Play starts both. With no autoplay, the hero has its own button: in `.nds-hero-controls` in a hero with no slider, or in the slider's navigation row. A loop copies the slides, but not their videos.
 
 ### Background Image
 {: .nds-block-title}
@@ -416,6 +478,7 @@ The `data-theme` words of a section paint the hero too: see [Section](../layout/
     <div class="nds-section-body nds-prose" markdown="1">
 
 - Use the main hero on the home page and on the home page of a sub-site. Every other page uses the sub hero.
+- Use the Single hero for one image or one video. The slider is for two or more slides: a slider of one slide runs a script for nothing.
 - Keep the description to one or two sentences. The hero says where the reader is. The content comes after it.
 - Put one or two buttons in the action row. In the title action, put Share and at most one main button, such as the start of a service. Share is optional: leave it out on a page with no public link, such as a console.
 - Give the first slide's image `fetchpriority="high"`. It is the largest paint on the home page.
@@ -424,6 +487,9 @@ The `data-theme` words of a section paint the hero too: see [Section](../layout/
 - Give the main hero a photo of the site's own, or the Gradient background. Never a stock or placeholder photo.
 - Set `--hero-overlay-opacity` on each slide for its image: about 0.4 to 0.5 for a dark image, and 0.6 to 0.8 for a bright one.
 - Do not set `--background-image-overlay`. It follows the brand, and a fixed value stops that.
+- Keep a hero video short and silent: 10 to 20 seconds that loop, about 2 to 4 MB at 1080p in H.264 MP4, and a smaller file for phones. Keep the slide's `picture` and its preloads: the image is the first paint, and the video is not.
+- Use the video's first frame as the slide's image, so the fade from image to video does not show.
+- Give every hero video a pause button: the toggle, or the slider's pause button with autoplay. Never both.
 - For a photo in the sub hero, pick one with its subject on one side. The fade keeps the end side and hides the side of the title.
 - Do not write `nds-oncolor` on text in a flat hero: it shows white on a light page.
 
@@ -454,6 +520,7 @@ The `data-theme` words of a section paint the hero too: see [Section](../layout/
 | `--hero-height` | `550px` | The height of the main hero. Set it in the `style` of the section |
 | `--hero-image` | None | The photo of the sub hero, as `url('…')`. Set it in the `style` of the section |
 | `--hero-image-position` | `50% 50%` on a slide, `left center` on the sub hero | The part of the image that stays in view, such as `50% 30%`. On the main hero, set it in the `style` of each `.nds-hero-image-wrapper`. On the sub hero, set it in the `style` of the section, with `--hero-image` |
+| `--hero-video-position` | `50% 50%` | The part of the video that stays in view. Set it in the `style` of the video. The picture's `--hero-image-position` does not move the video |
 | `--hero-image-fade-angle` | `90deg`, or `270deg` on a left-to-right page | The direction of the photo's fade. Another angle fades it from the top or a corner |
 | `--hero-image-fade-from` | `0%` | Where the fade starts. Up to this point, the photo is solid |
 | `--hero-image-fade-to` | `70%` | Where the photo is gone |
@@ -467,7 +534,17 @@ The `data-theme` words of a section paint the hero too: see [Section](../layout/
 ### JavaScript
 {: .nds-block-title}
 
-The hero has no script of its own. The Swiper script runs the main hero, and the Share script runs the Share menu: see [Swiper](../components/swiper) and [Share](../components/share).
+The Swiper script runs the main hero, and the Share script runs the Share menu: see [Swiper](../components/swiper) and [Share](../components/share). The Hero script runs only a hero video.
+
+| Method | Does |
+|---|---|
+| `NDS.Hero.play(el)` | Plays the hero's videos, as the visitor's Play does. `el` is the hero or anything in it |
+| `NDS.Hero.pause(el)` | Pauses the hero's videos, as the visitor's Pause does |
+| `NDS.Hero.create(el)` | Starts a hero with a video that was added after the page loaded. Returns its instance |
+| `NDS.Hero.destroy(el)` | Stops the script on one hero |
+{: .nds-table .nds-responsive}
+
+Each video writes `data-state="playing"` on itself once it plays. The video's own `play` and `pause` events say when it starts and stops.
 
 </div>
   </div>

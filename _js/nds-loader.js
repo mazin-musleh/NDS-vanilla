@@ -137,6 +137,11 @@
             selector: '.nds-swiper',
         },
         {
+            // Delegated: the picture under the video is the first paint; the video starts after load anyway.
+            name: 'Hero',
+            selector: 'video.nds-hero-video',
+        },
+        {
             name: 'Upload',
             selector: '.nds-upload',
             rule: true,

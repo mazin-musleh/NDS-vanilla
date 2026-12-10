@@ -193,6 +193,7 @@
   category: "UI Shell"
   tags: ["JS", "CSS"]
   url: "/ui-shell/hero.html"
+  js: _js/nds-hero.js
   scss: _sass/components/_hero.scss
 
 - title: "Main Navigation"

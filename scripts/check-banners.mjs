@@ -67,6 +67,7 @@ const SCOPE = [
     ['nds-filter.js', 'Filter'],
     ['nds-form.js', 'Form'],
     ['nds-formatted-input.js', 'FormattedInput'],
+    ['nds-hero.js', 'Hero'],
     ['nds-ipv.js', 'Ipv'],
     ['nds-link.js', 'Link'],
     ['nds-loader.js', 'init'],
