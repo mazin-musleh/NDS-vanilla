@@ -45,14 +45,16 @@
  *                                                With .nds-progress its ring counts down the
  *                                                wait (the script writes --progress-duration)
  *                                                and stops whenever the row waits.
- *                                                In a hero it pauses the hero's videos too (nds-hero.js)
+ *                                                In a hero it pauses the hero's videos too (nds-hero.js).
+ *                                                A slide with a video waits for its whole clip
  *   on a slide's <img>: data-src · data-srcset   lazy sources, written to src/srcset when
  *                                                the slide nears the viewport; once the
  *                                                images on screen finish, the page either
  *                                                side loads ahead at low priority
  *   written by the component: --slides on the container, data-swiper-peek while peeking,
  *                             .nds-swiper-clone slides (aria-hidden, focusables dropped from
- *                             the tab order, data-swiper-clone = the real twin's index) when
+ *                             the tab order, data-swiper-clone = the real twin's index, no <video>:
+ *                             a slide's one video moves to the twin on screen) when
  *                             looping; data-state on each spotlight slide: "active" on the
  *                             open one and every loop clone of it, "after" on those after it;
  *                             data-swiper-moving on the wrapper while it scrolls, inside
@@ -548,6 +550,7 @@
             // caller here targets a position it computed itself; none wants re-snapping.
             this.wrapper.style.scrollSnapType = 'none';
             scroll();
+            this._carryVideos();
             this._instantLeft = this.wrapper.scrollLeft;
             this.wrapper.style.scrollSnapType = prevSnap;
             this.wrapper.style.scrollBehavior = prevBehavior;
@@ -618,10 +621,17 @@
                 // A duplicated id would steal anchors and label-for from the real slide.
                 clone.removeAttribute('id');
                 clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-                // A copied video would load and play twice; the clone keeps its picture.
+                // A copied video would load and play twice; the one video moves between twins (_carryVideos).
                 clone.querySelectorAll('video').forEach(video => video.remove());
                 return clone;
             };
+            // Each video's place in its slide: the parent's child-index path and its own index.
+            const placeOf = (video, slide) => {
+                const path = [];
+                for (let el = video.parentElement; el !== slide; el = el.parentElement) path.unshift([...el.parentElement.children].indexOf(el));
+                return { video, real: this._slides.indexOf(slide), path, at: [...video.parentElement.children].indexOf(video) };
+            };
+            this._loopVideos = this._slides.flatMap(slide => [...slide.querySelectorAll('video')].map(video => placeOf(video, slide)));
             const head = [], tail = [];
             for (let j = 0; j < count; j++) {
                 head.push(clone((((j - count) % realCount) + realCount) % realCount));
@@ -707,6 +717,22 @@
             return true;
         }
 
+        // The one video sits in whichever twin is on screen: at a silent jump (in the same frame, so
+        // no cut) and on every scroll frame. home: back to the real slide (destroy drops the clones).
+        _carryVideos(home = false) {
+            if (!this._loopVideos?.length) return;
+            const view = this.wrapper.getBoundingClientRect();
+            const shown = (el) => { const r = el.getBoundingClientRect(); return Math.min(r.right, view.right) - Math.max(r.left, view.left); };
+            this._loopVideos.forEach(({ video, real, path, at }) => {
+                // The twin on screen; none on screen = the real slide, where a smooth move finds it.
+                let twin = this._slides[this._headCount + real], best = 0;
+                if (!home) this._slides.forEach((slide, i) => { if (this.toRealIndex(i) === real && shown(slide) > best) { best = shown(slide); twin = slide; } });
+                if (twin.contains(video)) return;
+                const parent = path.reduce((el, i) => el.children[i], twin);
+                parent.insertBefore(video, parent.children[at] || null); // a move in one task keeps it playing
+            });
+        }
+
         // Instant reposition to a full-list index.
         _jumpTo(index) {
             const target = this._slides[index];
@@ -731,6 +757,7 @@
             const { signal } = this.abortController;
             const wrapper = this.wrapper;
             wrapper.addEventListener('scroll', NDS.throttleToFrame(() => {
+                this._carryVideos(); // a move or a swipe can bring in a copy of a video's slide
                 this._detectCurrentSlide();
                 this.syncState();
             }), { passive: true, signal });
@@ -889,9 +916,13 @@
 
         _setupAutoplay() {
             const { signal } = this.abortController, container = this._container;
-            this._autoplayDelay = this._autoplayRemaining = parseInt(container.getAttribute('data-swiper-autoplay')) || 5000;
+            this._autoplayDelay = parseInt(container.getAttribute('data-swiper-autoplay')) || 5000;
+            this._autoplayRemaining = this._getSlideWait();
             this._autoplayIndex = this.realIndex;
-            if (this._pauseButton) this._pauseButton.style.setProperty('--progress-duration', `${this._autoplayDelay}ms`);
+            // A video's length comes after the page has loaded: its slide's wait starts again with it.
+            this._loopVideos?.forEach(({ video, real }) => video.addEventListener('loadedmetadata', () => {
+                if (real === this.realIndex) this._resetAutoplayWait();
+            }, { signal }));
             this._autoplayHolds = new Set();
             const addHoldListeners = (reason, onTypes, offTypes) => {
                 onTypes.forEach(type => container.addEventListener(type, () => this._setAutoplayHold(reason, true), { passive: true, signal }));
@@ -943,15 +974,27 @@
                 // Reduced motion can turn on while the row plays. A play() after it is the user's or the site's own choice.
                 if (NDS.prefersReducedMotion && !this._isPlayChosen) { this.pause(); return; }
                 // The move's own change restarts the wait, as any other move's does.
-                this._autoplayRemaining = this._autoplayDelay;
+                this._autoplayRemaining = this._getSlideWait();
                 this.next();
             }, this._autoplayRemaining);
+        }
+
+        _isVideoSlide() {
+            return !!this._loopVideos?.some(({ real }) => real === this.realIndex);
+        }
+
+        // A video's slide waits for its whole clip, never less than the row's wait. Sets the ring's time too.
+        _getSlideWait() {
+            const video = this._loopVideos?.find(({ real }) => real === this.realIndex)?.video;
+            const wait = Math.max(this._autoplayDelay, Math.round((video?.duration || 0) * 1000));
+            this._pauseButton?.style.setProperty('--progress-duration', `${wait}ms`);
+            return wait;
         }
 
         _resetAutoplayWait() {
             clearTimeout(this._autoplayTimer);
             this._autoplayTimer = null;
-            this._autoplayRemaining = this._autoplayDelay;
+            this._autoplayRemaining = this._getSlideWait();
             const ring = this._getAutoplayRing();
             if (ring) ring.currentTime = 0;
             // The slide lands before its wait starts.
@@ -971,7 +1014,8 @@
             this._isPlayChosen = true;
             const wasPaused = this._autoplayHolds.has('pause');
             // Play goes on to the next slide at once, and that one gets the full wait.
-            if (wasPaused) {
+            // A video's slide stays and its wait goes on: Play is for its video.
+            if (wasPaused && !this._isVideoSlide()) {
                 this.next();
                 this._resetAutoplayWait();
             }
@@ -986,10 +1030,12 @@
             this._isPlayChosen = false;
             const wasPaused = this._autoplayHolds.has('pause');
             this._setAutoplayHold('pause', true);
-            // Play moves on at once, so the wait so far is dropped.
-            this._autoplayRemaining = this._autoplayDelay;
-            const ring = this._getAutoplayRing();
-            if (ring) ring.currentTime = 0;
+            // Play moves on at once, so the wait so far is dropped. A video's slide keeps it, as its video does.
+            if (!this._isVideoSlide()) {
+                this._autoplayRemaining = this._getSlideWait();
+                const ring = this._getAutoplayRing();
+                if (ring) ring.currentTime = 0;
+            }
             this._syncPauseButton();
             if (!wasPaused) this._container.dispatchEvent(new CustomEvent('nds:swiper:pause', { bubbles: true, detail: {} }));
         }
@@ -1155,6 +1201,7 @@
             // Drop the clones and land on the real twin of the current slide.
             if (this._headCount) {
                 const real = this.realIndex;
+                this._carryVideos(true);
                 this._slides = this._slides.filter(slide => !slide.classList.contains('nds-swiper-clone') || (slide.remove(), false));
                 this._headCount = 0;
                 this._jumpTo(real);

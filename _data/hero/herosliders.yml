@@ -7,6 +7,8 @@
 #   overlay:    Background overlay opacity (0-1, default: 0.7)
 #   position:   Background image position (default: "center center")
 #   class:      Custom CSS class added to the slide
+#   video:      Optional muted MP4 over the image; plays only while the slide shows (the slider's pause button stops it)
+#   video_small: Optional phone MP4 — used up to 768px
 #
 # Default content (title/description/button):
 #   title:       Slide heading

@@ -42,7 +42,7 @@ for (const name of ['hero.mp4', 'hero_sm.mp4']) {
     await page.close();
 }
 
-const home = readFileSync(join(SITE, 'index.html'), 'utf8');
+const home = readFileSync(join(SITE, 'index.html'), 'utf8').replace(/<video[\s\S]*?<\/video>/g, ''); // the home's own video slide: each page sets its own
 const pictureEnd = home.indexOf('</picture>', home.indexOf('nds-hero-image-wrapper')) + '</picture>'.length;
 const video = `<video id="hv1" class="nds-hero-image nds-hero-video" muted loop playsinline preload="none" aria-hidden="true"><source media="(max-width: 768px)" src="${PREFIX}/docs-assets/video/hero_sm.mp4" type="video/mp4"><source src="${PREFIX}/docs-assets/video/hero.mp4" type="video/mp4"></video>`;
 const canon = readFileSync(join(ROOT, 'ui-shell/hero.md'), 'utf8').match(/id="hero-video" data-canon>([\s\S]*?)<\/script>/)[1].replaceAll('../docs-assets', `${PREFIX}/docs-assets`);
@@ -50,6 +50,9 @@ const heroStart = home.indexOf('<section class="nds-hero-section"'), heroEnd = h
 const dir = join(SITE, 'check-hero-video');
 mkdirSync(dir, { recursive: true });
 writeFileSync(join(dir, 'autoplay.html'), home.slice(0, pictureEnd) + video + home.slice(pictureEnd));
+// The video in the last slide: leaving it forward, the slider jumps to a copy of it first.
+const lastPictureEnd = home.lastIndexOf('</picture>', heroEnd) + '</picture>'.length;
+writeFileSync(join(dir, 'wrap.html'), home.slice(0, lastPictureEnd) + video + home.slice(lastPictureEnd));
 writeFileSync(join(dir, 'video.html'), home.slice(0, heroStart) + canon + home.slice(heroEnd));
 // A slider with no autoplay: the video slide's toggle in the slider's button row.
 const toggle = '<button type="button" class="nds-btn nds-subtle nds-oncolor nds-icon-only nds-hero-video-toggle" aria-label="Pause video"><i class="nds-icon nds-hgi-pause" aria-hidden="true"></i></button>';
@@ -86,9 +89,9 @@ const state = (page) => page.evaluate(() => {
 // 1. One-slide video hero, desktop
 {
     const page = await open('/check-hero-video/video.html');
-    await page.waitForFunction(() => document.querySelector('video.nds-hero-video')?.getAttribute('data-state') === 'playing', null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => (v => v?.getAttribute('data-state') === 'ready' && !v.paused)(document.querySelector('video.nds-hero-video')), null, { timeout: 15000 }).catch(() => {});
     let s = await state(page);
-    ok('video plays after load', s.playing === 'playing' && !s.paused, JSON.stringify(s));
+    ok('video plays after load', s.playing === 'ready' && !s.paused, JSON.stringify(s));
     ok('desktop file picked', s.src.endsWith('/hero.mp4'), s.src);
     const single = await page.evaluate(() => {
         const t = document.querySelector('.nds-hero-video-toggle'), row = document.querySelector('.nds-hero-controls');
@@ -124,14 +127,29 @@ const state = (page) => page.evaluate(() => {
     await page.waitForFunction(() => document.querySelector('.nds-swiper.nds-hero')?.hasAttribute('data-nds-swiper-initialized'), null, { timeout: 10000 });
     let s = await state(page);
     ok('loop clones carry no video', s.videos === 1, `${s.videos} videos`);
-    await page.waitForFunction(() => document.querySelector('video.nds-hero-video')?.getAttribute('data-state') === 'playing', null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => (v => v?.getAttribute('data-state') === 'ready' && !v.paused)(document.querySelector('video.nds-hero-video')), null, { timeout: 15000 }).catch(() => {});
     s = await state(page);
     ok('autoplay hero: video plays', !s.paused, JSON.stringify(s));
-    await page.hover('.nds-hero .nds-section-body'); // hold autoplay so the slide stays
+    const waits = await page.evaluate(async () => {
+        const sw = document.querySelector('.nds-swiper.nds-hero'), v = document.querySelector('video.nds-hero-video');
+        const ring = () => parseFloat(sw.querySelector('.nds-pause').style.getPropertyValue('--progress-duration'));
+        const onVideo = ring();
+        sw.ndsSwiper.next(); await new Promise(r => setTimeout(r, 1200));
+        const other = ring();
+        while (sw.ndsSwiper.realIndex !== 0) { sw.ndsSwiper.next(); await new Promise(r => setTimeout(r, 1200)); }
+        return { onVideo, clip: Math.round(v.duration * 1000), other };
+    });
+    ok('autoplay: the video slide waits for its clip, others for the row wait', Math.abs(waits.onVideo - Math.max(5000, waits.clip)) < 2 && waits.other === 5000, JSON.stringify(waits));
+    await page.waitForTimeout(1500); // let the ring run a little
+    await page.mouse.move(640, 300); // over the hero; hover() on a selector can scroll the row to a copy // hold autoplay so the slide stays
+    const ringAt = () => page.evaluate(() => Math.round(document.querySelector('.nds-hero .nds-pause .nds-progress-track').getAnimations()[0]?.currentTime || 0));
+    const beforePause = await ringAt();
     await page.click('.nds-hero .nds-pause');
     s = await state(page);
     const swiperPressed = await page.getAttribute('.nds-hero .nds-pause', 'aria-pressed');
     ok('slider pause stops the video', s.paused && swiperPressed === 'true', `${s.paused} ${swiperPressed}`);
+    const afterPause = await ringAt();
+    ok('video slide: pause keeps the ring where it was', beforePause > 300 && Math.abs(afterPause - beforePause) < 150, `${beforePause} → ${afterPause}`);
     await page.click('.nds-hero .nds-pause');
     await page.waitForTimeout(1200);
     s = await state(page);
@@ -140,7 +158,34 @@ const state = (page) => page.evaluate(() => {
         const slides = [...swiper.querySelectorAll(':scope > .nds-swiper-wrapper > .nds-swiper-slide:not(.nds-swiper-clone)')];
         return slides.indexOf(document.querySelector('video.nds-hero-video').closest('.nds-swiper-slide')) === swiper.ndsSwiper.realIndex;
     });
-    ok('after play: video plays only on its slide', s.paused === !atVideo, `atVideo ${atVideo} paused ${s.paused}`);
+    ok('after play: stays on the video slide, video plays', atVideo && !s.paused, `atVideo ${atVideo} paused ${s.paused}`);
+    ok('no page errors', !page.errors.length, page.errors.join(' | '));
+    await page.close();
+}
+
+// 3b. Wrap-around: the slider jumps to a copy of the video's slide; the video goes with it
+{
+    const page = await open('/check-hero-video/wrap.html');
+    await page.waitForFunction(() => (v => v?.getAttribute('data-state') === 'ready' && !v.paused)(document.querySelector('video.nds-hero-video')), null, { timeout: 15000 }).catch(() => {});
+    await page.mouse.move(640, 300); // over the hero; hover() on a selector can scroll the row to a copy
+    const where = () => page.evaluate(() => {
+        const v = document.querySelector('video.nds-hero-video'), slide = v.closest('.nds-swiper-slide'), r = slide.getBoundingClientRect();
+        return { clone: slide.classList.contains('nds-swiper-clone'), onScreen: r.right > 100 && r.left < innerWidth - 100, paused: v.paused };
+    });
+    // On the video's slide, the last, first: autoplay may have moved on.
+    await page.evaluate(async () => { const sw = document.querySelector('.nds-swiper.nds-hero').ndsSwiper; while (sw.realIndex !== sw._realCount - 1) { sw.next(); await new Promise(r => setTimeout(r, 1200)); } });
+    const resting = await where();
+    ok('on its slide: the video is on screen, playing', resting.onScreen && !resting.paused, JSON.stringify(resting));
+    await page.click('.nds-hero .nds-next'); await page.waitForTimeout(120);
+    const leaving = await where();
+    ok('wrap: the video leaves with its slide copy, still playing', leaving.clone && leaving.onScreen && !leaving.paused, JSON.stringify(leaving));
+    await page.waitForTimeout(1200);
+    await page.click('.nds-hero .nds-prev'); await page.waitForTimeout(150);
+    const arriving = await where();
+    ok('wrap back: the copy coming in has the video', arriving.clone && arriving.onScreen, JSON.stringify(arriving));
+    await page.waitForTimeout(1350);
+    const back = await where();
+    ok('wrap back: the video is home in the real slide, playing', !back.clone && back.onScreen && !back.paused, JSON.stringify(back));
     ok('no page errors', !page.errors.length, page.errors.join(' | '));
     await page.close();
 }
@@ -172,13 +217,15 @@ const state = (page) => page.evaluate(() => {
 {
     const page = await open('/check-hero-video/slider.html');
     await page.waitForFunction(() => document.querySelector('.nds-swiper.nds-hero')?.hasAttribute('data-nds-swiper-initialized'), null, { timeout: 10000 });
-    await page.waitForFunction(() => document.querySelector('video.nds-hero-video')?.getAttribute('data-state') === 'playing', null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => (v => v?.getAttribute('data-state') === 'ready' && !v.paused)(document.querySelector('video.nds-hero-video')), null, { timeout: 15000 }).catch(() => {});
     let s = await state(page);
     const inRow = await page.evaluate(() => !!document.querySelector('.nds-swiper-buttons .nds-hero-video-toggle') && getComputedStyle(document.querySelector('.nds-swiper-navigation')).display !== 'none');
     ok('slider: toggle in the button row, video plays', inRow && !s.paused && s.pressed === 'false', JSON.stringify(s));
     await page.click('.nds-hero .nds-next'); await page.waitForTimeout(1200);
     s = await state(page);
     ok('slider: another slide shows, the video pauses', s.paused, JSON.stringify(s));
+    const rewound = await page.evaluate(() => document.querySelector('video.nds-hero-video').currentTime);
+    ok('slider: off screen, the video rewinds to the start', rewound === 0, `currentTime ${rewound}`);
     await page.click('.nds-hero .nds-prev'); await page.waitForTimeout(1200);
     s = await state(page);
     ok('slider: back on its slide, it plays again', !s.paused, JSON.stringify(s));

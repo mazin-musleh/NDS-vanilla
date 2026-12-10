@@ -16,12 +16,13 @@
  *   .nds-hero-video-toggle   the hero's one pause button for all its videos: in .nds-hero-controls with
  *                            no slider, else in .nds-swiper-buttons; aria-pressed while paused.
  *                            An autoplay slider has none: its .nds-pause stops the videos too
- *   written by the component: data-state="playing" on a video once it plays (the CSS fades it in)
+ *   written by the component: data-state="ready" on a video once its first frame is in (the CSS fades it in)
  * Gotchas:
  *   - Starts after the window load event, in idle time, so the picture stays the LCP. With reduced
  *     motion or Save-Data it never starts; the picture stays and the button offers Play.
  *   - A video plays only while on screen. A slide out of view is clipped by the slider, so a video
  *     pauses with its slide and plays again when the slide returns: no slider code involved.
+ *     Off screen it rewinds, so it starts over each time it comes back.
  */
 (() => {
     'use strict';
@@ -41,11 +42,13 @@
             this._isHeld = NDS.prefersReducedMotion || !!navigator.connection?.saveData;
 
             this._videos.forEach((video) => {
-                video.addEventListener('playing', () => NDS.state.add(video, 'playing'), { once: true, signal });
+                video.addEventListener('loadeddata', () => NDS.state.add(video, 'ready'), { once: true, signal });
                 signal.addEventListener('abort', NDS.onIntersect(video, (entry) => {
                     // Ratio, not isIntersecting: a slide moved off beside the viewport still touches its edge,
                     // and a threshold of 0 never reports that move.
-                    if (entry.intersectionRatio >= 0.01) this._onScreen.add(video); else this._onScreen.delete(video);
+                    if (entry.intersectionRatio >= 0.01) this._onScreen.add(video);
+                    // Rewound out of sight: each visit starts the clip, as an autoplay slider's wait for it does.
+                    else if (this._onScreen.delete(video)) video.currentTime = 0;
                     this._syncVideo(video);
                 }, { threshold: 0.01 }));
             });
@@ -70,6 +73,8 @@
         }
 
         _syncVideo(video) {
+            // Off screen too: a slide's video is in and faded in before its slide comes.
+            if (this._isStarted && !this._isHeld) video.preload = 'auto';
             if (!this._isStarted || this._isHeld || !this._onScreen.has(video)) { video.pause(); return; }
             // A refused play (autoplay policy, a file it cannot play) ends as a pause the visitor can undo.
             // AbortError = our own pause() cut a pending play short, not a refusal.
@@ -91,8 +96,8 @@
         destroy() {
             this.abortController.abort();
             this._videos.forEach((video) => {
-                video.pause(); // hidden without its stamp; a re-create's play fires no new playing event otherwise
-                NDS.state.remove(video, 'playing');
+                video.pause();
+                NDS.state.remove(video, 'ready'); // a re-create's load fires no new loadeddata
             });
             this._toggle?.removeAttribute('aria-pressed');
             delete this._hero.ndsHero;

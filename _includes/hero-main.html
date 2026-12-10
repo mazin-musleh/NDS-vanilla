@@ -40,6 +40,14 @@ Determine hero sliders source:
                         <img data-src="{{ slide.src | relative_url }}" class="nds-hero-image" alt="">
                     </picture>
                     {%- endif %}
+                    {%- if slide.video %}
+                    <video class="nds-hero-image nds-hero-video" muted loop playsinline preload="none" aria-hidden="true">
+                        {%- if slide.video_small %}
+                        <source media="(max-width: 768px)" src="{{ slide.video_small | relative_url }}" type="video/mp4">
+                        {%- endif %}
+                        <source src="{{ slide.video | relative_url }}" type="video/mp4">
+                    </video>
+                    {%- endif %}
                 </div>
                 {%- endunless %}
                 {%- if slide.content %}
