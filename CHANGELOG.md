@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 - **Status Section** — An outline chip shows no ring.
+- **Main Navigation** — A menu column title keeps one size on every screen.
 - **Modal** — The guidance allows a modal for a few read-only details of an item.
 
 ### Fixed
