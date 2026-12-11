@@ -7,8 +7,8 @@ breadcrumb: [["UI Shell", "/components/?shelf=UI%20Shell"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.3.0"
-last_edit: "12/11/2026 - 03:33 AM"
+updated: "2.3.x"
+last_edit: "12/12/2026 - 12:36 AM"
 ---
 
 <section id="hero-overview" class="nds-content-section nds-doc-overview">
@@ -387,7 +387,7 @@ The main hero shows one slide at a time, and the Swiper script moves between the
 ### Hero Video
 {: .nds-block-title}
 
-A `video.nds-hero-video` lies over its image. The image paints first, and the video loads after the page has loaded, when the browser is idle. It fades in once its first frame is in. In a slider, a video loads before its slide shows, so the slide comes in with the video already on it. The browser loads one file: the `source` whose `media` matches the screen. The tint covers the video too.
+A `video.nds-hero-video` lies over its image. The image paints first, and the video loads after the page has loaded, when the browser is idle. It fades in once its first frame is in. In a slider, a video loads before its slide shows, so the slide comes in with the video already on it. The video loads one file: the first `source` whose `media` matches the screen. If that file fails, the image stays and the button offers Play. The tint covers the video too.
 
 The video does not start with reduced motion or with the browser's data saver: the image stays, and the button offers Play. A video plays only while it is on the screen: it pauses when the page scrolls past it, and in a slider when another slide shows. It plays again from the start when it comes back, unless the visitor paused it.
 

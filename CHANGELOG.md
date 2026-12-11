@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **Hero** — When a hero video's file fails on a phone, the page no longer downloads the large desktop file too, and the button offers Play.
+
 ## [2.3.0] - 2026-12-12
 
 ### Added

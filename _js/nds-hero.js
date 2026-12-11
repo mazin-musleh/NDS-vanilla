@@ -23,11 +23,19 @@
  *   - A video plays only while on screen. A slide out of view is clipped by the slider, so a video
  *     pauses with its slide and plays again when the slide returns: no slider code involved.
  *     Off screen it rewinds, so it starts over each time it comes back.
+ *   - Plays one file: the first <source> whose media and type match when the hero starts, set as src.
+ *     Turning the phone does not switch files.
  */
 (() => {
     'use strict';
 
     const SELECTOR = 'video.nds-hero-video';
+
+    // The browser's own pick, done once: the first <source> that fits the screen and the browser.
+    function findSource(video) {
+        return [...video.querySelectorAll('source')].find(source =>
+            (!source.media || matchMedia(source.media).matches) && (!source.type || video.canPlayType(source.type))) || null;
+    }
 
     class NdsHero {
         constructor(hero) {
@@ -42,6 +50,12 @@
             this._isHeld = NDS.prefersReducedMotion || !!navigator.connection?.saveData;
 
             this._videos.forEach((video) => {
+                // As src, a failed file stays failed: no fall-through to the next <source> (a phone fetching
+                // the desktop file), and play() rejects instead of hanging, so the button offers Play.
+                if (!video.hasAttribute('src')) {
+                    const source = findSource(video);
+                    if (source) video.src = source.src;
+                }
                 // Already loaded (a re-create): loadeddata will not fire again.
                 if (video.readyState >= 2) NDS.state.add(video, 'ready');
                 else video.addEventListener('loadeddata', () => NDS.state.add(video, 'ready'), { once: true, signal });
