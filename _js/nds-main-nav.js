@@ -159,11 +159,15 @@
     // Tracked delayed action for toggle functions — prevents stale callbacks.
     let toggleTimer = null;
     const scheduleToggleAction = (duration, callback) => {
-        cancelToggleAction();
+        clearTimeout(toggleTimer);
+        toggleTimer = null;
         duration === 0 ? callback() : (toggleTimer = setTimeout(() => { toggleTimer = null; callback(); }, duration));
     };
     const cancelToggleAction = () => {
-        if (toggleTimer) { clearTimeout(toggleTimer); toggleTimer = null; }
+        if (!toggleTimer) return;
+        clearTimeout(toggleTimer);
+        toggleTimer = null;
+        syncOverHero(); // the over-hero header held solid for this open
     };
 
     // A closing drawer keeps 'open' until its slide ends: a close then is queued as a toggle, which re-opens it.
@@ -903,7 +907,8 @@
     // solid, it takes the page's own look. No hero: solid from the start.
     function syncOverHero() {
         if (!overHeroHost) return;
-        const isOpen = dom.nav.hasAttribute('data-nav-open')
+        // A queued open (toggleTimer) counts: a menu switch would go see-through between the close and the open.
+        const isOpen = dom.nav.hasAttribute('data-nav-open') || !!toggleTimer
             || !!overHeroHost.querySelector('.nds-topbar-expander:not([hidden])');
         // Why it is solid: the top bar fades for a scroll, not for an opening expander.
         const y = window.scrollY;
