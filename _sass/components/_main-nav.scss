@@ -38,16 +38,9 @@
 
     // Over a hero (data-theme~="over-hero" on the header; the hero moves itself up under the bars):
     // see-through until the script stamps data-over-hero-solid (page scrolled, or something open).
-    // Fades for a scroll, once the script has read the first one (no fade on load). Instant when something
-    // opens, in step with the top bar.
-    [data-theme~="over-hero"][data-over-hero-ready]:not([data-over-hero-solid="open"]) & {
-        transition: background-color calc(var(--nds-transition-speed) * 1.5s) var(--nds-transition-effect), box-shadow calc(var(--nds-transition-speed) * 1.5s) var(--nds-transition-effect);
-    }
-
-    // background-color too: the fold's dark-page nav rule outranks the base one that reads --_nav-bg.
+    // See-through: the fill fades on ::before (Over-Hero Bars, end of file); the parts that read --_nav-bg follow.
     [data-theme~="over-hero"]:not([data-over-hero-solid]) & {
         --_nav-bg: transparent;
-        background-color: transparent;
         box-shadow: none;
     }
 
@@ -902,4 +895,39 @@
     height: var(--brand-logo-height, 40px);
     width: auto;
     max-width: unset; // reset's img max-width:100% would squash a wide logo in a shrinking flex parent
+}
+
+/* ========================================
+   OVER-HERO BARS (top bar + main nav)
+   ======================================== */
+
+// Over a hero (data-theme~="over-hero" on the header; the hero moves itself up under the bars): see-through
+// until the script stamps data-over-hero-solid (page scrolled, or something open). Each bar's fill sits on its
+// ::before and fades by opacity: a background-color fade flickered on phones as a scroll settled at the top.
+// The bar stays clear (on the nav this also beats the fold's dark-page rule).
+[data-theme~="over-hero"] :is(.nds-topbar, .nds-main-nav) {
+    background-color: transparent;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-color: var(--background-nav);
+        pointer-events: none;
+    }
+}
+
+[data-theme~="over-hero"] .nds-topbar::before {
+    background-color: var(--background-topbar);
+}
+
+// Fades for a scroll, once the script has read the first one (no fade on load). Instant when something opens:
+// an opening expander pushes the hero down, and a fade would show the page behind.
+[data-theme~="over-hero"][data-over-hero-ready]:not([data-over-hero-solid="open"]) :is(.nds-topbar, .nds-main-nav)::before {
+    transition: opacity calc(var(--nds-transition-speed) * 1.5s) var(--nds-transition-effect);
+}
+
+[data-theme~="over-hero"]:not([data-over-hero-solid]) :is(.nds-topbar, .nds-main-nav)::before {
+    opacity: 0;
 }

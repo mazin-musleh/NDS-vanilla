@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.2.x"
-last_edit: "11/12/2026 - 04:16 PM"
+last_edit: "11/12/2026 - 10:16 PM"
 ---
 
 <section id="header-overview" class="nds-content-section nds-doc-overview">
@@ -151,6 +151,7 @@ The background fades in when the page scrolls, and changes at once when a panel 
 - Leave the header out of a minimal page, such as sign in or a one-time code. See [Page Layout](../layout/page-layout).
 - Write `dark over-hero` over a dark photo, video or color, and `over-hero` alone over a light hero. Light text on a light hero is hard to read.
 - Write `dark` in the markup. The page then loads with light text before the script runs.
+- Over a hero, the top bar and the main navigation paint their color on `::before`, which fades in and out. Style that layer to change the color or add a blur, and put your own decoration on `::after`.
 
 </div>
   </div>

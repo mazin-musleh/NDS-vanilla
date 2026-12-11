@@ -28,11 +28,13 @@ async function open(path, pageTheme, { noHero, noTopbar, noMainCss, words = 'dar
 }
 
 const read = (page) => page.evaluate(() => {
+    // A bar's fill: its ::before over a hero (faded by opacity), else its own background.
+    const fill = (el) => { const b = getComputedStyle(el, '::before'); return b.content === 'none' || +b.opacity === 0 ? getComputedStyle(el).backgroundColor : b.backgroundColor; };
     const header = document.querySelector('header'), nav = document.querySelector('.nds-main-nav'), topbar = document.querySelector('.nds-topbar');
     return {
         theme: header.dataset.theme, solid: header.getAttribute('data-over-hero-solid'),
-        navBg: getComputedStyle(nav).backgroundColor, topBg: topbar && getComputedStyle(topbar).backgroundColor,
-        topFade: topbar && getComputedStyle(topbar).transitionDuration,
+        navBg: fill(nav), topBg: topbar && fill(topbar),
+        topFade: topbar && getComputedStyle(topbar, '::before').transitionDuration,
         fade: getComputedStyle(document.querySelector('.nds-hero-image-wrapper') || document.body, '::after').opacity,
     };
 });
@@ -67,6 +69,15 @@ const settle = (page, solid) => page.waitForFunction((want) => document.querySel
     await settle(page, null);
     s = await read(page);
     ok('back at the top: dark again', s.theme.split(' ').includes('dark'), JSON.stringify(s));
+
+    // A fling that settles back and forth near the top switches nothing more.
+    const switches = await page.evaluate(async () => {
+        const h = document.querySelector('header'); let n = 0;
+        const mo = new MutationObserver(() => n++); mo.observe(h, { attributes: true, attributeFilter: ['data-over-hero-solid'] });
+        for (const y of [3, 0.5, 0, 6, 0.4, 0]) { scrollTo(0, y); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }
+        mo.disconnect(); return n;
+    });
+    ok('a bounce near the top switches nothing', switches === 0, `${switches} switches`);
 
     // 2. A panel: solid at once, no fade on the top bar
     await page.evaluate(() => NDS.Topbar.open('nds-digital-stamp'));

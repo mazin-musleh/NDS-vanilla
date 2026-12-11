@@ -49,6 +49,9 @@
     // Fallback values used only if corresponding CSS custom properties are undefined at runtime.
     // These should match the CSS defaults; any mismatch indicates a token-source drift.
     const MINIMAL_NAV_BREAKPOINT_FALLBACK = 960;
+    // A phone's fling can settle back and forth near the top: an over-hero header turns solid past this many
+    // px and see-through again only under 1px, so a bounce near 0 does not switch it again.
+    const OVER_HERO_SOLID_AT = 8;
 
     // ==============================================
     // dom REFERENCES
@@ -892,6 +895,7 @@
     let overHeroHost = null;
     let isDarkHeader = false;
     let hasHero = false;
+    let isScrolled = false;
     let initDone = false;
 
     // Over-hero header: see-through at the page top. Solid (data-over-hero-solid) once the page scrolls or a
@@ -902,7 +906,9 @@
         const isOpen = dom.nav.hasAttribute('data-nav-open')
             || !!overHeroHost.querySelector('.nds-topbar-expander:not([hidden])');
         // Why it is solid: the top bar fades for a scroll, not for an opening expander.
-        const solid = isOpen ? 'open' : !hasHero || window.scrollY > 0 ? 'scroll' : null;
+        const y = window.scrollY;
+        isScrolled = isScrolled ? y >= 1 : y > OVER_HERO_SOLID_AT;
+        const solid = isOpen ? 'open' : !hasHero || isScrolled ? 'scroll' : null;
         if (!solid) overHeroHost.removeAttribute('data-over-hero-solid');
         else if (overHeroHost.getAttribute('data-over-hero-solid') !== solid) overHeroHost.setAttribute('data-over-hero-solid', solid);
         if (isDarkHeader) setHeaderDark(!solid);
@@ -922,6 +928,7 @@
         // A light hero's header is written without dark, and stays light.
         isDarkHeader = overHeroHost.matches('[data-theme~="dark"]');
         hasHero = !!document.querySelector('.nds-hero-section');
+        isScrolled = false;
         const { signal } = eventsAbortController;
         document.addEventListener('nds:topbar:opened', syncOverHero, { signal });
         document.addEventListener('nds:topbar:closed', syncOverHero, { signal });
