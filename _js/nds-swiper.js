@@ -37,7 +37,9 @@
  *   data-swiper-autoplay                         a looping row moves by itself every N ms
  *                                                (default 5000); no loop, no autoplay.
  *                                                Waits on hover, a touch, keyboard focus, a
- *                                                hidden tab or off screen. Starts paused for
+ *                                                hidden tab or off screen (a video's slide
+ *                                                goes on under the pointer or with focus on
+ *                                                the row's buttons). Starts paused for
  *                                                reduced motion
  *   .nds-pause                                   optional button: pause and play. aria-pressed
  *                                                while paused, with a play icon;
@@ -932,10 +934,28 @@
             // A pan cancels the pointer while the finger stays down.
             addHoldListeners('touch', ['touchstart'], ['touchend', 'touchcancel']);
             // Keyboard focus only: a mouse click on a slide would stop the row until the next click elsewhere.
-            container.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) this._setAutoplayHold('focus', true); }, { signal });
-            container.addEventListener('focusout', (e) => { if (!container.contains(e.relatedTarget)) this._setAutoplayHold('focus', false); }, { signal });
+            // A focused slide must not move away; the row's own buttons never move, so a video's slide goes on there.
+            container.addEventListener('focusin', (e) => {
+                if (!e.target.matches(':focus-visible')) return;
+                const reason = container.contains(e.target.closest('.nds-swiper-slide')) ? 'focus' : 'controls';
+                this._autoplayHolds.delete(reason === 'focus' ? 'controls' : 'focus');
+                this._setAutoplayHold(reason, true);
+            }, { signal });
+            container.addEventListener('focusout', (e) => {
+                if (container.contains(e.relatedTarget)) return;
+                this._autoplayHolds.delete('controls');
+                this._setAutoplayHold('focus', false);
+            }, { signal });
             document.addEventListener('visibilitychange', () => this._setAutoplayHold('tab', document.hidden), { signal });
-            this._offAutoplayView = NDS.onIntersect(container, (entry) => this._setAutoplayHold('view', !entry.isIntersecting));
+            this._offAutoplayView = NDS.onIntersect(container, (entry) => {
+                // Out of sight a video starts over (nds-hero.js), so its slide's wait does too.
+                if (entry.isIntersecting && this._autoplayHolds.has('view') && this._isVideoSlide()) {
+                    this._autoplayRemaining = this._getSlideWait();
+                    const ring = this._getAutoplayRing();
+                    if (ring) ring.currentTime = 0;
+                }
+                this._setAutoplayHold('view', !entry.isIntersecting);
+            });
             if (this._pauseButton) this._addActivationListeners(this._pauseButton, () => {
                 if (this._autoplayHolds.has('pause')) this.play(); else this.pause();
             });
@@ -957,7 +977,10 @@
         // A hold stops the wait where it is, so the timer and the ring stay together.
         _syncAutoplay() {
             const ring = this._getAutoplayRing();
-            if (this._autoplayHolds.size) {
+            // A video plays on under the pointer and on the row's buttons, so its slide's wait does too.
+            // A touch still holds: a timed move would fight the swipe.
+            const isVideoSlide = this._isVideoSlide();
+            if ([...this._autoplayHolds].some(reason => !isVideoSlide || (reason !== 'hover' && reason !== 'controls'))) {
                 if (this._autoplayTimer) {
                     clearTimeout(this._autoplayTimer);
                     this._autoplayTimer = null;
