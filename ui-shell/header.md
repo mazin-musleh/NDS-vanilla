@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.0"
-last_edit: "11/12/2026 - 10:16 PM"
+last_edit: "12/12/2026 - 02:43 AM"
 ---
 
 <section id="header-overview" class="nds-content-section nds-doc-overview">
@@ -170,7 +170,7 @@ The background fades in when the page scrolls, and changes at once when a panel 
 | Attribute | Element | Effect |
 |---|---|---|
 | `data-theme="over-hero"` | `header` | Puts the header over the hero. Add `dark` for light text over a dark hero: the script removes `dark` when the bars turn solid, and writes it back at the top of the page |
-| `data-over-hero-solid` | `header` | The script sets `scroll` when the page scrolls, and `open` while the stamp panel, a navigation menu or the navigation drawer is open. It removes it at the top of the page with nothing open |
+| `data-over-hero-solid` | `header` | The script sets `scroll` when the page scrolls or has no hero, and `open` while the stamp panel, a navigation menu or the navigation drawer is open. It removes it at the top of the page with nothing open |
 {: .nds-table .nds-responsive}
 
 </div>
