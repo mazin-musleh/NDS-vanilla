@@ -42,7 +42,9 @@
             this._isHeld = NDS.prefersReducedMotion || !!navigator.connection?.saveData;
 
             this._videos.forEach((video) => {
-                video.addEventListener('loadeddata', () => NDS.state.add(video, 'ready'), { once: true, signal });
+                // Already loaded (a re-create): loadeddata will not fire again.
+                if (video.readyState >= 2) NDS.state.add(video, 'ready');
+                else video.addEventListener('loadeddata', () => NDS.state.add(video, 'ready'), { once: true, signal });
                 signal.addEventListener('abort', NDS.onIntersect(video, (entry) => {
                     // Ratio, not isIntersecting: a slide moved off beside the viewport still touches its edge,
                     // and a threshold of 0 never reports that move.
@@ -69,7 +71,7 @@
         }
 
         _syncToggle() {
-            if (this._toggle) NDS.aria.pressed(this._toggle, this._isHeld);
+            NDS.aria.pressed(this._toggle, this._isHeld);
         }
 
         _syncVideo(video) {
@@ -97,7 +99,7 @@
             this.abortController.abort();
             this._videos.forEach((video) => {
                 video.pause();
-                NDS.state.remove(video, 'ready'); // a re-create's load fires no new loadeddata
+                NDS.state.remove(video, 'ready'); // back to the picture
             });
             this._toggle?.removeAttribute('aria-pressed');
             delete this._hero.ndsHero;
