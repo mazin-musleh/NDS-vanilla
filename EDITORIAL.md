@@ -17,7 +17,7 @@ This file is the one source for how NDS prose reads: sentences, words, claims, a
 - **No em dashes (—) in sentences.** Use a colon, a comma, a period, or two sentences. Em dashes stay in data values (`2023 — Present`, `College — University`), in the CHANGELOG `- Name — sentence.` bullet format, and in `_includes/NDS-IQ.md`, which agents read.
 - **American spelling:** "organized", "behavior", "color".
 
-## 2. Say It Once
+## 2. One Copy of Each Fact
 
 - A fact shown in a table, code block, list, or alert is not repeated in the prose around it.
 - When two places need one fact, keep it where the reader acts on it. Link to it from the other place.
@@ -59,7 +59,24 @@ Describe what a thing does, not how good it is. The reader is already on the sit
 | Build beautiful websites effortlessly | Build interfaces with the NDS components, with no framework |
 | …and stay current with upgrades | …and upgrade to new releases |
 
-## 5. Terms
+## 5. No Chatbot Patterns
+
+These patterns make text read as unedited model output. Readers then stop trusting the facts in it.
+
+- **No AI vocabulary:** delve, leverage, robust, crucial, pivotal, intricate, meticulous, multifaceted, tapestry, landscape (as an idea), vibrant, foster, showcase, enhance, streamline. "Highlight" and "underscore" only for the real visual mark ("the highlight moves to the current page"), never as "shows" or "stresses". Class, API, and option names stay literal (`NDS.Code.highlight`, `highlight-titles`).
+- **No filler openers:** "Additionally", "Moreover", "Notably", "It's important to note", "It's worth noting", "Keep in mind that". State the fact.
+- **Plain "is" and "has".** "The footer is a landmark", not "serves as", "stands as", "acts as", or "functions as" a landmark. "The card has a header", not "boasts" or "features" one.
+- **No importance claims.** Cut "plays a key role", "is a testament to", "marks a shift", "is essential for". Say what the part does.
+- **No `-ing` tail that adds a claim.** "…, ensuring a consistent look" or "…, making it easy to use" states a result without proof. Make it its own sentence and prove it, or cut it.
+- **No straw-man contrasts.** "Not just X, but Y", "It's not X, it's Y", and "Y rather than X" argue with a claim nobody made. Keep "rather than" only for a real choice the reader makes.
+- **No groups of three for rhythm.** List three items only when there are three. Two is fine.
+- **No unnamed sources.** "Experts recommend" and "many teams find" become a named source or nothing.
+- **No closing summary.** No "In summary", "Overall", or a last line that restates the section.
+- **No chat leftovers:** "Certainly", "Great question", "I hope this helps", "Let me know", "Here is", placeholders like `[Your text]`.
+- **Changelog lines name the change.** "Tabs scroll the selected tab into view", not "improved", "enhanced", "refined", or "ensured consistency".
+- **No emoji** in headings or list items.
+
+## 6. Terms
 
 Use these terms, and only these:
 
@@ -79,7 +96,7 @@ Use these terms, and only these:
 | **validated baseline** | the model tier NDS IQ is validated against. Not "minimum model" |
 | **ask** / **request** / **task** | what the developer tells the agent. "Command" only for a shell command |
 
-### Never name the brand color
+### Brand Color Names
 
 The palette is themeable. A consumer sets `--brand-primary` and the whole ramp moves, so prose that names the shipped hue is wrong on their site. Name the role:
 
@@ -90,7 +107,7 @@ The palette is themeable. A consumer sets `--brand-primary` and the whole ramp m
 
 This covers every surface on the primary family, in prose, tables, and demo copy. Three things stay literal, because they are names: class names (`nds-green`), token names (`--colors-green-600`), and a theme seed's documented default (`--brand-primary` ships as DGA green). Status hues (success green, error red) keep their color names.
 
-## 6. NDS IQ and AI Agents
+## 7. NDS IQ and AI Agents
 
 - NDS IQ is an **instruction system**. It never "teaches" or "trains" a model.
 - **The model provides the capability. NDS IQ provides the rules and the workflow.**
@@ -98,12 +115,12 @@ This covers every surface on the primary family, in prose, tables, and demo copy
 - **The developer says what to change; NDS IQ decides how the agent does it.** An everyday ask names the outcome, the content, the data, and the limits. It does not name components, markup, or verification steps.
 - Never imply the developer must know NDS internals before they ask.
 
-## 7. Languages in Demos
+## 8. Languages in Demos
 
 - **Arabic UI strings drop short vowel marks** (fatha, damma, kasra, sukun): «عسر», not «عُسْر». Keep tanwin («رأسيًا», «ثوانٍ»), and keep shadda on verbs where it carries the form («يحسّن», «أكّد»).
 - **A non-Arabic RTL demo uses Persian (فارسی) or Urdu (اردو).** Never Hebrew.
 
-## 8. Tone by Surface
+## 9. Tone by Surface
 
 | Surface | Tone | It says |
 |---|---|---|
@@ -114,7 +131,7 @@ This covers every surface on the primary family, in prose, tables, and demo copy
 | Doc pages | plain technical book | what the part is, when to use it, how to use it. Mechanism and fact, no pitch, nothing the reader already knows |
 | Demo and example copy | realistic content | real-looking names, dates, and data for a government service |
 
-## 9. Rewriting Existing Content
+## 10. Rewriting Existing Content
 
 - **Check the facts first** (section 3), then reword.
 - Keep the technical meaning and the terms. Cut filler, repeats, and sales words.
@@ -123,13 +140,14 @@ This covers every surface on the primary family, in prose, tables, and demo copy
 - Keep heading `id`s, so existing links still work.
 - A prose-only edit on a doc page bumps `last_edit` only, never `updated`.
 
-## 10. Checklist
+## 11. Checklist
 
 Before you hand over any text:
 
 - [ ] Every fact, count, and name was checked against the source.
 - [ ] Every sentence has one instruction, an actor, and under ~25 words.
 - [ ] No `-ing` nouns, no em dashes in sentences, no sales words.
+- [ ] No chatbot patterns (section 5): AI vocabulary, filler openers, importance claims, straw-man contrasts, closing summaries.
 - [ ] Headings are nouns.
 - [ ] Each fact appears once.
 - [ ] NDS terms and the claim ladder are used exactly.

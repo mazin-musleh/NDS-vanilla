@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.0.0"
-last_edit: "05/11/2026 - 12:02 PM"
+last_edit: "11/12/2026 - 04:32 AM"
 ---
 
 <section id="quote-overview" class="nds-content-section nds-doc-overview">
@@ -69,7 +69,7 @@ Pick another component when:
 |---|---|---|---|---|
 | Background | Card (default) | — | — | A card with a background and a border. For a quote on a plain page |
 | Background | Transparent | `.nds-transparent` | `.nds-quote` | No background, no border and no side padding. For a quote inside a colored section or another card |
-| Size | LG (default) | — | — | 48px marks and large text. Makes the quote a highlight of the page. On a phone it steps down to MD. Write `nds-lg` to keep LG on a phone |
+| Size | LG (default) | — | — | 48px marks and large text. Use it for a quote that stands alone in a section. On a phone it steps down to MD. Write `nds-lg` to keep LG on a phone |
 | Size | MD | `.nds-md` | `.nds-quote` | 40px marks, a smaller title, text and padding. For a quote in a narrow column. It stays MD on a phone |
 | Size | SM | `.nds-sm` | `.nds-quote` | 32px marks, a smaller title, body-size text and the least padding. For a quote inside an article, at the size of its text, or in a card or a side column |
 | No title | No title | `remove` | `.nds-quote-title` | Leave out the title when a few words cannot sum up the quote |
@@ -167,7 +167,7 @@ Pick another component when:
 
 - Use a quote for one statement that supports the page: a testimonial, a research finding or a policy citation.
 - Put the quote next to the text it supports. A quote with no context is hard to judge.
-- Pick the size by the place: LG makes the quote a highlight of the page, MD fits a narrow column, and SM sits inside an article at the size of its text, or in a card or a side column.
+- Pick the size by the place: LG fits a quote that stands alone in a section, MD fits a narrow column, and SM sits inside an article at the size of its text, or in a card or a side column.
 - Add `cite="URL"` on the `blockquote` when the source has a web address. It does not show, but it names the source for search engines and assistive tools.
 - Keep the title to one to six words. Leave it out rather than write a long one.
 - Do not use a quote for help text or for the words of the interface. Write them as plain text.

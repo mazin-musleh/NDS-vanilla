@@ -291,7 +291,7 @@ Links to the examples and templates that use the component, each with what it sh
   grep -E "\.hgi-(name1|name2):" _sass/_hgiRoundedStroke.scss
   ```
   UI icons in a canon (`nds-icon nds-hgi-NAME`) come from `_data/content/icons.yml`.
-- **Demo languages** follow `EDITORIAL.md` section 7.
+- **Demo languages** follow `EDITORIAL.md` section 8.
 
 ### No Docs CSS
 
