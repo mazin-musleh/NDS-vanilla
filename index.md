@@ -3,6 +3,7 @@ layout: home
 
 lang: en
 direction: ltr
+#header_theme: dark over-hero
 
 # Bundle sizes shown in the Architecture section (gzipped KB). Update when bundles change:
 # gzip -c <file> | wc -c, divided by 1024: nds-main.min.js, every other bundle but nds-audit, _site/.../nds.critical.min.css

@@ -36,6 +36,21 @@
     z-index: var(--_nav-z-base);
     transform: translateY(0);
 
+    // Over a hero (data-theme~="over-hero" on the header; the hero moves itself up under the bars):
+    // see-through until the script stamps data-over-hero-solid (page scrolled, or something open).
+    // Fades for a scroll, once the script has read the first one (no fade on load). Instant when something
+    // opens, in step with the top bar.
+    [data-theme~="over-hero"][data-over-hero-ready]:not([data-over-hero-solid="open"]) & {
+        transition: background-color calc(var(--nds-transition-speed) * 1.5s) var(--nds-transition-effect), box-shadow calc(var(--nds-transition-speed) * 1.5s) var(--nds-transition-effect);
+    }
+
+    // background-color too: the fold's dark-page nav rule outranks the base one that reads --_nav-bg.
+    [data-theme~="over-hero"]:not([data-over-hero-solid]) & {
+        --_nav-bg: transparent;
+        background-color: transparent;
+        box-shadow: none;
+    }
+
     // Clip horizontal overflow to prevent scroll bleed, but only while nothing is
     // open: an open menu or drawer must spill past the bar. data-nav-open is set by
     // the script (syncOpenFlags).

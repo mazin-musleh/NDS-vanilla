@@ -6,13 +6,23 @@
 
 .nds-topbar {
     background-color: var(--background-topbar);
-    height: 40px;
+    height: var(--nds-topbar-height);
     z-index: 1001;
     position: relative;
     display: flex;
     justify-content: space-between;
     align-items: center;
     /* Fallback for older browsers */
+
+    [data-theme~="over-hero"]:not([data-over-hero-solid]) & {
+        background-color: transparent;
+        border-block-end: 1px solid var(--divider-color);
+    }
+
+    // As the nav. No fade for an opening expander: it pushes the hero down, and a fade would show the page behind.
+    [data-theme~="over-hero"][data-over-hero-ready]:not([data-over-hero-solid="open"]) & {
+        transition: background-color calc(var(--nds-transition-speed) * 1.5s) var(--nds-transition-effect);
+    }
 
     .nds-btn {
         align-self: center;

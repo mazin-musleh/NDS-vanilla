@@ -7,8 +7,8 @@ breadcrumb: [["UI Shell", "/components/?shelf=UI%20Shell"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "01/11/2026 - 10:57 PM"
+updated: "2.2.x"
+last_edit: "11/12/2026 - 04:16 PM"
 ---
 
 <section id="topbar-overview" class="nds-content-section nds-doc-overview">
@@ -354,6 +354,7 @@ Today is on [Date](../components/date#date-today-markup), the clock on [Clock](.
 | Property | Default | Controls |
 |---|---|---|
 | `--background-topbar` | Theme token | The background of the bar and of every expander |
+| `--nds-topbar-height` | `40px` | The height of the bar. A header over the hero reads it to move the hero up under the bar. Set it on `:root` |
 | `--topbar-expander-padding` | `var(--spacing-2xl)`, `var(--spacing-5xl)` in the stamp | The space above and below `.nds-topbar-expander-content`. Set it on the expander or on the content |
 {: .nds-table .nds-responsive}
 

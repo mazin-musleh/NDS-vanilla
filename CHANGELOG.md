@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Examples** — Console Form: a form in steps on a console, with the stepper in the side info.
 - **Hero** — A single hero: one image with no slider markup, so no slider script runs. Hero video: a silent video plays over the image once the page has loaded, in a single hero or in any slide, only while on screen, with one pause button. With autoplay, the slider's pause button stops the videos too, and a video's slide waits for its whole clip. `nds-center` puts the home page hero's content in the middle, on the hero or on one slide.
 - **Swiper** — `nds:swiper:pause` and `nds:swiper:play` events when autoplay pauses and plays again.
+- **Header** — `data-theme="over-hero"` on `header` puts the top bar and the main navigation over the hero, see-through at the top of the page, with light text when `dark` is added. They turn solid in the page's theme when the page scrolls or a panel opens. `--nds-topbar-height` sets the top bar's height.
 
 ### Changed
 - **Status Section** — An outline chip shows no ring.

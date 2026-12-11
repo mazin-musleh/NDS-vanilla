@@ -3,7 +3,7 @@
 {% include head.html %}
 <body{% if page.body_class %} class="{{ page.body_class }}"{% endif %}>
     {% include skip-link.html %}
-    <header>
+    <header{% if page.header_theme %} data-theme="{{ page.header_theme }}"{% endif %}>
         {% include topbar.html %}
         {% include mainnav.html %}
     </header>

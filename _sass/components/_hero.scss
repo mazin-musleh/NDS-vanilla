@@ -18,6 +18,45 @@
     --section-padding-block: 0;
     height: var(--_hero-height);
 
+    // Under an over-hero header: it moves up under the bars, grows by their height and pads it. A page
+    // with no hero moves nothing, so its content stays below the header.
+    // ponytail: counts the top bar even when the header has none; :has() if a nav-only header shows up.
+    [data-theme~="over-hero"] ~ * & {
+        --_hero-cover: calc(var(--nds-topbar-height) + var(--nds-nav-height));
+        margin-block-start: calc(-1 * var(--_hero-cover));
+
+        // A fixed-height hero grows and pads its body; a sub hero, sized by its content, pads itself.
+        &:not(.nds-sub) {
+            height: calc(var(--_hero-height) + var(--_hero-cover));
+
+            .nds-section-body {
+                padding-block-start: var(--_hero-cover);
+            }
+        }
+
+        &.nds-sub {
+            --_section-padding-block-start-base: calc(var(--_section-padding-block) + var(--_hero-cover));
+        }
+
+        // A dark fade behind the bars of a dark header, so their light text reads on a light photo.
+        // It fades out with the bars' own switch, as the script drops dark.
+        .nds-hero-image-wrapper::after {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto;
+            z-index: 1;
+            height: calc(var(--_hero-cover) * 2);
+            background: linear-gradient(var(--colors-alpha-black-50), transparent);
+            opacity: 0;
+            transition: opacity calc(var(--nds-transition-speed) * 1.5s) var(--nds-transition-effect);
+            pointer-events: none;
+        }
+    }
+
+    [data-theme~="over-hero"][data-theme~="dark"] ~ * & .nds-hero-image-wrapper::after {
+        opacity: 1;
+    }
+
     &:not(.nds-sub) {
         --_section-title-FS-base: var(--typo-display-clamp-lg-FS);
         --_section-title-LH-base: var(--typo-display-clamp-lg-LH);

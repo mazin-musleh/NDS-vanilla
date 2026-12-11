@@ -369,6 +369,12 @@ tbody[data-filter-items]:not([data-nds-filter-initialized], .nds-paged-content) 
     z-index: 1;
 }
 
+/* An over-hero header starts see-through, as main's rule in _main-nav.scss. */
+[data-theme~="over-hero"]:not([data-over-hero-solid]) .nds-main-nav {
+    background-color: transparent;
+    box-shadow: none;
+}
+
 /* The hide gate lives in fold (@use'd at the top — the inline mirrors it);
    the critical-component safeguard is crit-only (above). Icon + HGI gate
    initials live in fold; their reveals live with their own stylesheets
