@@ -45,7 +45,7 @@
             inset: 0 0 auto;
             z-index: 1;
             height: calc(var(--_hero-cover) * 2);
-            background: linear-gradient(var(--colors-alpha-black-50), transparent);
+            background: linear-gradient(var(--colors-alpha-black-70), transparent);
             opacity: 0;
             transition: opacity calc(var(--nds-transition-speed) * 1.5s) var(--nds-transition-effect);
             pointer-events: none;

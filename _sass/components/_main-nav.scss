@@ -931,3 +931,10 @@
 [data-theme~="over-hero"]:not([data-over-hero-solid]) :is(.nds-topbar, .nds-main-nav)::before {
     opacity: 0;
 }
+
+// A dark header turns dark as the fade starts: the fill keeps its solid color till it has faded out.
+[data-theme~="over-hero"][data-over-hero-ready]:not([data-over-hero-solid]) :is(.nds-topbar, .nds-main-nav)::before {
+    transition:
+        opacity calc(var(--nds-transition-speed) * 1.5s) var(--nds-transition-effect),
+        background-color 0s linear calc(var(--nds-transition-speed) * 1.5s);
+}
