@@ -7,7 +7,7 @@ breadcrumb: [["Layout", "/components/?shelf=Layout"]]
 lang: en
 direction: ltr
 since: "1.10.0"
-updated: "2.2.x"
+updated: "2.3.0"
 last_edit: "07/12/2026 - 03:26 PM"
 ---
 

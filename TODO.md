@@ -2,7 +2,7 @@
 
 Standing file: it always exists. At every release commit, remove the items that release shipped and carry the open ones forward. Never delete the file itself. This is the one open list.
 
-Cleaned 2026-12-01 at v2.2.0: no open item shipped in it; all carried forward. Git history holds the investigation notes.
+Cleaned 2026-12-12 at v2.3.0: no open item shipped in it; all carried forward. Git history holds the investigation notes.
 
 ## Open
 

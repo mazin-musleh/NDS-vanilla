@@ -6,14 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-12
+
 ### Added
-- **Hero** — Color options, as on a section: a primary, gradient or neutral background through `data-theme`. On the home page hero, the color takes the place of the photos, and a site with no photo of its own gets the gradient, not a stock photo.
+- **Hero** — Color backgrounds, as on a section; a home page hero with no photo of its own gets the gradient. A single hero with no slider, a silent hero video that plays only while on screen, and content in the middle.
 - **Side Info** — Works beside a side menu, on a console too. The column moves under the content when its section is narrower than 900px. Below 960px, the side menu opens over the sticky strip, and the strip sticks under a side menu bar.
 - **Feedback Icons** — A loading status: `data-status="loading"` turns the chip into a spinner, in a status section and a status card too.
 - **Examples** — Console Form: a form in steps on a console, with the stepper in the side info.
-- **Hero** — A single hero: one image with no slider markup, so no slider script runs. Hero video: a silent video plays over the image once the page has loaded, in a single hero or in any slide, only while on screen, with one pause button. With autoplay, the slider's pause button stops the videos too, and a video's slide waits for its whole clip. `nds-center` puts the home page hero's content in the middle, on the hero or on one slide.
 - **Swiper** — `nds:swiper:pause` and `nds:swiper:play` events when autoplay pauses and plays again.
-- **Header** — `data-theme="over-hero"` on `header` puts the top bar and the main navigation over the hero, see-through at the top of the page, with light text when `dark` is added. They turn solid in the page's theme when the page scrolls or a panel opens. `--nds-topbar-height` sets the top bar's height.
+- **Header** — An over-hero header: the top bar and main navigation sit see-through over the hero at the top of the page, and turn solid when the page scrolls or a panel opens.
 
 ### Changed
 - **Status Section** — An outline chip shows no ring.
@@ -344,7 +345,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The 1.x releases (1.0.0 to 1.12.0) are in [CHANGELOG-v1.md](https://github.com/mazin-musleh/NDS-vanilla/blob/main/CHANGELOG-v1.md).
 
-[Unreleased]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.1.2...v2.2.0
 [2.1.2]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.1.0...v2.1.1
