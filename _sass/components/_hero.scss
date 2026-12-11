@@ -56,6 +56,13 @@
         margin: auto;
     }
 
+    // On the hero for every slide, or on one slide.
+    &.nds-center:not(.nds-sub) .nds-section-body,
+    .nds-swiper-slide.nds-center > .nds-section-body {
+        align-items: center;
+        text-align: center;
+    }
+
     // ── Image & overlay ──
 
     .nds-hero-image-wrapper {

@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.2.x"
-last_edit: "11/12/2026 - 02:31 AM"
+last_edit: "12/11/2026 - 03:33 AM"
 ---
 
 <section id="hero-overview" class="nds-content-section nds-doc-overview">
@@ -343,7 +343,7 @@ The main hero has one slide, or a slider of two or more. With one slide, the sec
     </div>
     <div class="nds-section-body" markdown="1">
 
-The structures are the shapes the site uses. For another mix of the head parts, see Parts. Tint, Image and Flat are for the sub hero. Primary, Gradient and Neutral work on every hero but Profile. The slider options of the main hero, such as Loop and the arrows at the middle, are on [Swiper](../components/swiper). `nds-aside` is in the API: it works only with a side info column.
+The structures are the shapes the site uses. For another mix of the head parts, see Parts. Tint, Image and Flat are for the sub hero, and Center is for the main hero. Primary, Gradient and Neutral work on every hero but Profile. The slider options of the main hero, such as Loop and the arrows at the middle, are on [Swiper](../components/swiper). `nds-aside` is in the API: it works only with a side info column.
 
 | Group | Option | Markup | On element | Use |
 |---|---|---|---|---|
@@ -354,6 +354,7 @@ The structures are the shapes the site uses. For another mix of the head parts, 
 | Structure | Single hero (hint: The home page hero with one image and no slider) | `canon #hero-single` | — | The home page with one image: no slider markup, and no slider script runs. Use it, not a slider of one slide |
 | Structure | Video hero (hint: A home page hero with a video over its image) | `canon #hero-video` | — | The home page, with a short silent video that plays over the image. In a slider, any slide can hold a video: give it the same `picture` and `video`, and put the toggle in `.nds-swiper-buttons`, or leave it out when the slider has autoplay |
 | Second action | Second action (hint: An outline button beside each slide's button) | `canon #hero-main-action` | `.nds-hero .nds-section-action` | A second, lesser action on a slide, after its main button. Write it as `nds-secondary-outline nds-oncolor nds-lg` |
+| Alignment | Center (hint: The title, text and buttons in the middle) | `.nds-center` | `.nds-hero-section:not(.nds-sub)` | The main hero, with the title, the description and the buttons in the middle of each slide. For one slide only, write `nds-center` on that `.nds-swiper-slide` |
 | Background | Tint (default) (not: profile) (hint: A light brand tint with an inner shadow) | — | `.nds-hero-section.nds-sub` | A light tint of the brand primary, with a shadow inside its edges |
 | Background | Image (not: profile) | `--hero-image: url('../assets/img/riyadhcenter_ai.webp')` | `.nds-hero-section.nds-sub` | A photo on the end side, which fades into the tint toward the title. For a page with its own photo |
 | Background | Flat (not: profile) (hint: The page background, with no tint, shadow or image) | `.nds-flat` | `.nds-hero-section.nds-sub` | The page background, with no tint, shadow or image. For an article or a form, where the content starts right under the title |

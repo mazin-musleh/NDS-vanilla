@@ -6,7 +6,7 @@
 #   src_mid:    Optional mid-size image — used from 769px to 1646px
 #   overlay:    Background overlay opacity (0-1, default: 0.7)
 #   position:   Background image position (default: "center center")
-#   class:      Custom CSS class added to the slide
+#   class:      Custom CSS class added to the slide (nds-center puts its content in the middle)
 #   video:      Optional muted MP4 over the image; plays only while the slide shows (the slider's pause button stops it)
 #   video_small: Optional phone MP4 — used up to 768px
 #
