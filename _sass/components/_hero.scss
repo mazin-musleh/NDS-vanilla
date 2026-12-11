@@ -20,7 +20,6 @@
 
     // Under an over-hero header: it moves up under the bars, grows by their height and pads it. A page
     // with no hero moves nothing, so its content stays below the header.
-    // ponytail: counts the top bar even when the header has none; :has() if a nav-only header shows up.
     [data-theme~="over-hero"] ~ * & {
         --_hero-cover: calc(var(--nds-topbar-height) + var(--nds-nav-height));
         margin-block-start: calc(-1 * var(--_hero-cover));
@@ -51,6 +50,12 @@
             transition: opacity calc(var(--nds-transition-speed) * 1.5s) var(--nds-transition-effect);
             pointer-events: none;
         }
+    }
+
+    // A header with no top bar: the nav alone. :has() because the hero cannot see into the header, and a
+    // script would move the page after its first paint. Without :has() support, the top bar still counts.
+    [data-theme~="over-hero"]:not(:has(.nds-topbar)) ~ * & {
+        --_hero-cover: var(--nds-nav-height);
     }
 
     [data-theme~="over-hero"][data-theme~="dark"] ~ * & .nds-hero-image-wrapper::after {

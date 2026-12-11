@@ -93,7 +93,7 @@ At the top of the page, the top bar and the main navigation are see-through over
 
 The bars turn solid when the page scrolls, or when the stamp panel or a navigation menu opens. The solid bars take the page's theme: the script removes `dark` from `data-theme`, and writes it back at the top of the page. A header written without `dark` stays light.
 
-The background fades in when the page scrolls, and changes at once when a panel opens. A page with no `.nds-hero-section`, such as one with a hero of your own markup, gets solid bars from the start, and nothing moves under them. A header with no top bar gets solid bars too: the script watches the top bar to see that the page scrolled.
+The background fades in when the page scrolls, and changes at once when a panel opens. A page with no `.nds-hero-section`, such as one with a hero of your own markup, gets solid bars from the start, and nothing moves under them. A header with no top bar works the same, with the hero under the main navigation alone.
 
 </div>
   </div>

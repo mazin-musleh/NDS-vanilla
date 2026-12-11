@@ -8,7 +8,7 @@ const browser = await launch();
 let fails = 0;
 const ok = (name, pass, detail = '') => { if (!pass) fails++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${pass ? '' : `  (${detail})`}`); };
 
-async function open(path, pageTheme, { noHero, noMainCss, words = 'dark over-hero' } = {}) {
+async function open(path, pageTheme, { noHero, noTopbar, noMainCss, words = 'dark over-hero' } = {}) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     // The page's own theme comes from storage; the check sets it. The header gets the over-hero words.
     await page.addInitScript((theme) => { localStorage.removeItem('nds-theme'); if (theme) localStorage.setItem('nds-theme', theme); }, pageTheme || '');
@@ -16,6 +16,8 @@ async function open(path, pageTheme, { noHero, noMainCss, words = 'dark over-her
         const response = await route.fetch();
         let html = (await response.text()).replace(/<header[^>]*>/, `<header data-theme="${words}">`);
         if (noHero) html = html.replace(/<section class="nds-hero-section[\s\S]*?<\/section>/, '');
+        // The top bar and its stamp panel: everything in the header before the nav.
+        if (noTopbar) html = html.replace(/(<header[^>]*>)[\s\S]*?(<nav class="nds-main-nav)/, '$1$2');
         await route.fulfill({ response, body: html });
     });
     // A slow load: main CSS never lands, so only critical CSS paints the bars.
@@ -29,8 +31,8 @@ const read = (page) => page.evaluate(() => {
     const header = document.querySelector('header'), nav = document.querySelector('.nds-main-nav'), topbar = document.querySelector('.nds-topbar');
     return {
         theme: header.dataset.theme, solid: header.getAttribute('data-over-hero-solid'),
-        navBg: getComputedStyle(nav).backgroundColor, topBg: getComputedStyle(topbar).backgroundColor,
-        topFade: getComputedStyle(topbar).transitionDuration,
+        navBg: getComputedStyle(nav).backgroundColor, topBg: topbar && getComputedStyle(topbar).backgroundColor,
+        topFade: topbar && getComputedStyle(topbar).transitionDuration,
         fade: getComputedStyle(document.querySelector('.nds-hero-image-wrapper') || document.body, '::after').opacity,
     };
 });
@@ -130,7 +132,29 @@ const settle = (page, solid) => page.waitForFunction((want) => document.querySel
     await page.close();
 }
 
-// 8. No hero on the page: solid from the start
+// 8. No top bar: see-through over the hero all the same, the hero under the nav alone
+{
+    const page = await open('/', '', { noTopbar: true });
+    await page.waitForFunction(() => document.querySelector('header').hasAttribute('data-over-hero-ready'));
+    const s = await read(page);
+    const r = await page.evaluate(() => {
+        const hero = document.querySelector('.nds-hero-section');
+        const body = [...hero.querySelectorAll('.nds-section-body')].find((b) => b.getBoundingClientRect().width);
+        return { topbar: !!document.querySelector('.nds-topbar'), heroTop: hero.getBoundingClientRect().top,
+            pad: parseFloat(getComputedStyle(body).paddingTop), nav: document.querySelector('.nds-main-nav').offsetHeight };
+    });
+    ok('no top bar: see-through at the top', !r.topbar && s.solid === null && s.navBg === clear, JSON.stringify({ ...s, ...r }));
+    ok('no top bar: the hero starts under the nav, padded by it', r.heroTop === 0 && r.pad === r.nav, JSON.stringify(r));
+    await page.evaluate(() => scrollTo({ top: 200, behavior: 'instant' }));
+    await settle(page, 'scroll');
+    ok('no top bar: solid on scroll', !(await read(page)).theme.split(' ').includes('dark'));
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await settle(page, null);
+    ok('no top bar: see-through back at the top', (await read(page)).theme.split(' ').includes('dark'));
+    await page.close();
+}
+
+// 9. No hero on the page: solid from the start
 {
     const page = await open('/', '', { noHero: true });
     ok('no hero: the hero is gone', await page.evaluate(() => !document.querySelector('.nds-hero-section')));

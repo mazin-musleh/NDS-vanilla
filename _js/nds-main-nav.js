@@ -33,7 +33,7 @@
  *   - Minimal mode is the nds-minimal class on the nav itself.
  *   - A menu trigger writes data-state="open" while its menu is open.
  *   - A menu whose .nds-nav-menu-item has data-state="current" gets "current" on its trigger.
- *   - data-theme~="over-hero" on the header: see-through over the first .nds-hero-section at the page top, dark if written with dark; data-over-hero-solid (and no dark) once the page scrolls or a menu or expander opens.
+ *   - data-theme~="over-hero" on the header: see-through over the first .nds-hero-section at the page top, with or without a top bar, dark if written with dark; data-over-hero-solid (and no dark) once the page scrolls or a menu or expander opens.
  */
 // NDS Navigation Controller
 //
@@ -889,22 +889,20 @@
     let offResize = null;
     const offElementResizes = [];
     const offDomWatches = [];
-    let offOverHero = null;
     let overHeroHost = null;
     let isDarkHeader = false;
-    let isScrolled = false;
+    let hasHero = false;
     let initDone = false;
 
-    // Over-hero header: see-through at the page top. Solid (data-over-hero-solid) once the page scrolls (the
-    // top bar is no longer whole) or a nav menu, the drawer or a top bar expander opens. A header written
-    // dark is dark only while see-through; solid, it takes the page's own look. No hero: solid from the start.
-    // ponytail: a header with no top bar is solid from the start; watch a sentinel if a nav-only header shows up.
+    // Over-hero header: see-through at the page top. Solid (data-over-hero-solid) once the page scrolls or a
+    // nav menu, the drawer or a top bar expander opens. A header written dark is dark only while see-through;
+    // solid, it takes the page's own look. No hero: solid from the start.
     function syncOverHero() {
         if (!overHeroHost) return;
         const isOpen = dom.nav.hasAttribute('data-nav-open')
             || !!overHeroHost.querySelector('.nds-topbar-expander:not([hidden])');
         // Why it is solid: the top bar fades for a scroll, not for an opening expander.
-        const solid = isOpen ? 'open' : isScrolled ? 'scroll' : null;
+        const solid = isOpen ? 'open' : !hasHero || window.scrollY > 0 ? 'scroll' : null;
         if (!solid) overHeroHost.removeAttribute('data-over-hero-solid');
         else if (overHeroHost.getAttribute('data-over-hero-solid') !== solid) overHeroHost.setAttribute('data-over-hero-solid', solid);
         if (isDarkHeader) setHeaderDark(!solid);
@@ -923,26 +921,20 @@
         if (!overHeroHost) return;
         // A light hero's header is written without dark, and stays light.
         isDarkHeader = overHeroHost.matches('[data-theme~="dark"]');
-        const hero = document.querySelector('.nds-hero-section');
-        const topbar = hero && overHeroHost.querySelector('.nds-topbar');
-        isScrolled = !topbar;
-        syncOverHero();
+        hasHero = !!document.querySelector('.nds-hero-section');
         const { signal } = eventsAbortController;
         document.addEventListener('nds:topbar:opened', syncOverHero, { signal });
         document.addEventListener('nds:topbar:closed', syncOverHero, { signal });
-        if (topbar) offOverHero = NDS.onIntersect(topbar, (entry) => {
-            isScrolled = entry.intersectionRatio < 0.99;
+        window.addEventListener('scroll', NDS.throttleToFrame(syncOverHero), { passive: true, signal });
+        // The first read waits a frame (scrollY at init would force a layout); the markup's look holds till then.
+        // No fade until that first look has painted.
+        NDS.onNextPaint(() => {
             syncOverHero();
-            // The first read sets the start look: no fade until it has painted.
-            if (!overHeroHost.hasAttribute('data-over-hero-ready')) {
-                NDS.onNextPaint(() => overHeroHost?.setAttribute('data-over-hero-ready', ''));
-            }
-        }, { threshold: 0.99 }); // not 1: on a fractional pixel ratio the whole bar can measure 0.999
+            NDS.onNextPaint(() => overHeroHost?.setAttribute('data-over-hero-ready', ''));
+        });
     }
 
     function cleanupOverHero() {
-        offOverHero?.();
-        offOverHero = null;
         if (overHeroHost && isDarkHeader) setHeaderDark(true);
         overHeroHost?.removeAttribute('data-over-hero-solid');
         overHeroHost?.removeAttribute('data-over-hero-ready');
