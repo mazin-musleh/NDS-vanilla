@@ -68,6 +68,10 @@ brand:
 # Jekyll server settings
 port: 4002
 host: 0.0.0.0  # Allow network access for mobile testing
+# WEBrick answers a cached video's range request with an empty 304, so the video never plays: no browser cache in dev.
+webrick:
+  headers:
+    Cache-Control: no-store
 
 # Brand Logo
 brandLogo: assets/img/palm_swords.svg
