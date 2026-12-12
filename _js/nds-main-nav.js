@@ -937,7 +937,11 @@
         const { signal } = eventsAbortController;
         document.addEventListener('nds:topbar:opened', syncOverHero, { signal });
         document.addEventListener('nds:topbar:closed', syncOverHero, { signal });
-        window.addEventListener('scroll', NDS.throttleToFrame(syncOverHero), { passive: true, signal });
+        // No hero: the look never follows the scroll. With one, only crossing the line changes it; opens sync themselves.
+        if (hasHero) window.addEventListener('scroll', NDS.throttleToFrame(() => {
+            const y = window.scrollY;
+            if (isScrolled !== (isScrolled ? y >= 1 : y > OVER_HERO_SOLID_AT)) syncOverHero();
+        }), { passive: true, signal });
         // The first read waits a frame (scrollY at init would force a layout); the markup's look holds till then.
         // No fade until that first look has painted.
         NDS.onNextPaint(() => {
