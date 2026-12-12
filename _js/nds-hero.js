@@ -22,7 +22,7 @@
  *     motion or Save-Data it never starts; the picture stays and the button offers Play.
  *   - A video plays only while on screen. A slide out of view is clipped by the slider, so a video
  *     pauses with its slide and plays again when the slide returns: no slider code involved.
- *     Off screen it rewinds, so it starts over each time it comes back.
+ *     Off screen a playing video rewinds, so it starts over each time it comes back; a paused one keeps its frame.
  *   - Plays one file: the first <source> whose media and type match when the hero starts, set as src.
  *     Turning the phone does not switch files.
  */
@@ -64,7 +64,8 @@
                     // and a threshold of 0 never reports that move.
                     if (entry.intersectionRatio >= 0.01) this._onScreen.add(video);
                     // Rewound out of sight: each visit starts the clip, as an autoplay slider's wait for it does.
-                    else if (this._onScreen.delete(video)) video.currentTime = 0;
+                    // Held, it keeps the visitor's frame: the clip's first frame may be black.
+                    else if (this._onScreen.delete(video) && !this._isHeld) video.currentTime = 0;
                     this._syncVideo(video);
                 }, { threshold: 0.01 }));
             });

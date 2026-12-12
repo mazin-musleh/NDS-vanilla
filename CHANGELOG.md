@@ -8,9 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 - **Hero** — The shade behind an over-hero header is darker, so the bars read better over a bright photo.
+- **Swiper** — On a slide with a video, the autoplay ring follows the video: it starts with the clip and waits while the video loads.
 
 ### Fixed
-- **Hero** — When a hero video's file fails on a phone, the page no longer downloads the large desktop file too, and the button offers Play.
+- **Hero** — When a hero video's file fails on a phone, the page no longer downloads the large desktop file too, and the button offers Play. A paused hero video keeps its frame when you scroll away and back, instead of going dark.
 - **Header** — A dark over-hero header no longer flashes dark when you switch quickly between menus, and fades out again when the page scrolls back to the top.
 
 ## [2.3.0] - 2026-12-12

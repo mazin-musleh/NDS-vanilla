@@ -48,7 +48,8 @@
  *                                                wait (the script writes --progress-duration)
  *                                                and stops whenever the row waits.
  *                                                In a hero it pauses the hero's videos too (nds-hero.js).
- *                                                A slide with a video waits for its whole clip
+ *                                                A slide with a video waits for its whole clip,
+ *                                                on the clip's clock: its ring waits while it loads
  *   on a slide's <img>: data-src · data-srcset   lazy sources, written to src/srcset when
  *                                                the slide nears the viewport; once the
  *                                                images on screen finish, the page either
@@ -922,9 +923,13 @@
             this._autoplayRemaining = this._getSlideWait();
             this._autoplayIndex = this.realIndex;
             // A video's length comes after the page has loaded: its slide's wait starts again with it.
-            this._loopVideos?.forEach(({ video, real }) => video.addEventListener('loadedmetadata', () => {
-                if (real === this.realIndex) this._resetAutoplayWait();
-            }, { signal }));
+            this._loopVideos?.forEach(({ video, real }) => {
+                video.addEventListener('loadedmetadata', () => {
+                    if (real === this.realIndex) this._resetAutoplayWait();
+                }, { signal });
+                video.addEventListener('playing', () => { if (real === this.realIndex) this._followVideo(); }, { signal });
+                video.addEventListener('waiting', () => { if (real === this.realIndex) this._syncAutoplay(); }, { signal });
+            });
             this._autoplayHolds = new Set();
             const addHoldListeners = (reason, onTypes, offTypes) => {
                 onTypes.forEach(type => container.addEventListener(type, () => this._setAutoplayHold(reason, true), { passive: true, signal }));
@@ -948,8 +953,8 @@
             }, { signal });
             document.addEventListener('visibilitychange', () => this._setAutoplayHold('tab', document.hidden), { signal });
             this._offAutoplayView = NDS.onIntersect(container, (entry) => {
-                // Out of sight a video starts over (nds-hero.js), so its slide's wait does too.
-                if (entry.isIntersecting && this._autoplayHolds.has('view') && this._isVideoSlide()) {
+                // Out of sight a playing video starts over (nds-hero.js), so its slide's wait does too.
+                if (entry.isIntersecting && this._autoplayHolds.has('view') && !this._autoplayHolds.has('pause') && this._isVideoSlide()) {
                     this._autoplayRemaining = this._getSlideWait();
                     const ring = this._getAutoplayRing();
                     if (ring) ring.currentTime = 0;
@@ -979,8 +984,11 @@
             const ring = this._getAutoplayRing();
             // A video plays on under the pointer and on the row's buttons, so its slide's wait does too.
             // A touch still holds: a timed move would fight the swipe.
-            const isVideoSlide = this._isVideoSlide();
-            if ([...this._autoplayHolds].some(reason => !isVideoSlide || (reason !== 'hover' && reason !== 'controls'))) {
+            // A video's slide waits on its clip, not the landing: its wait follows the video (_followVideo).
+            const video = this._getSlideVideo();
+            // Stalled: told to play, no frames yet. A video paused on purpose (data saver, a refused play) holds nothing.
+            const isStalled = !!video && !video.paused && video.readyState < 3;
+            if (isStalled || [...this._autoplayHolds].some(reason => !video || (reason !== 'hover' && reason !== 'controls' && reason !== 'settle'))) {
                 if (this._autoplayTimer) {
                     clearTimeout(this._autoplayTimer);
                     this._autoplayTimer = null;
@@ -1002,13 +1010,40 @@
             }, this._autoplayRemaining);
         }
 
+        _getSlideVideo() {
+            return this._loopVideos?.find(({ real }) => real === this.realIndex)?.video;
+        }
+
         _isVideoSlide() {
-            return !!this._loopVideos?.some(({ real }) => real === this.realIndex);
+            return !!this._getSlideVideo();
+        }
+
+        // Where a video's slide is in its wait: its clip's time. A clip shorter than the row's wait loops
+        // inside it, so that wait stays on the clock (null).
+        _getVideoTime(wait) {
+            const video = this._getSlideVideo();
+            return video && video.duration * 1000 >= wait ? video.currentTime * 1000 : null;
+        }
+
+        // The wait restarts from where the clip is, so a late or stalled video keeps the ring on its timeline.
+        _followVideo() {
+            const wait = this._getSlideWait();
+            const at = this._getVideoTime(wait);
+            if (at === null) { this._syncAutoplay(); return; }
+            const done = wait - this._autoplayRemaining + (this._autoplayTimer ? Date.now() - this._autoplayStart : 0);
+            // A loop plays again (a new 'playing') before the timer runs out: the clip is over, so is the wait.
+            const isLooped = done - at > 1000;
+            clearTimeout(this._autoplayTimer);
+            this._autoplayTimer = null;
+            this._autoplayRemaining = isLooped ? 0 : wait - at;
+            const ring = this._getAutoplayRing();
+            if (ring && !isLooped) ring.currentTime = at;
+            this._syncAutoplay();
         }
 
         // A video's slide waits for its whole clip, never less than the row's wait. Sets the ring's time too.
         _getSlideWait() {
-            const video = this._loopVideos?.find(({ real }) => real === this.realIndex)?.video;
+            const video = this._getSlideVideo();
             const wait = Math.max(this._autoplayDelay, Math.round((video?.duration || 0) * 1000));
             this._pauseButton?.style.setProperty('--progress-duration', `${wait}ms`);
             return wait;
@@ -1017,9 +1052,12 @@
         _resetAutoplayWait() {
             clearTimeout(this._autoplayTimer);
             this._autoplayTimer = null;
-            this._autoplayRemaining = this._getSlideWait();
+            const wait = this._getSlideWait();
+            // A video's slide starts where its video is: a paused one kept its frame, a playing one rewound.
+            const at = this._getVideoTime(wait) || 0;
+            this._autoplayRemaining = wait - at;
             const ring = this._getAutoplayRing();
-            if (ring) ring.currentTime = 0;
+            if (ring) ring.currentTime = at;
             // The slide lands before its wait starts.
             clearTimeout(this._autoplaySettle);
             this._autoplaySettle = setTimeout(() => this._setAutoplayHold('settle', false), 500);
