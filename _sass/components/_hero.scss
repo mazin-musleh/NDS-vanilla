@@ -140,6 +140,8 @@
         object-position: var(--hero-video-position, 50% 50%); // not the picture's: its framing is the photo's
         opacity: 0;
         transition: opacity 0.6s ease;
+        // Keeps Windows Chrome from moving the video in and out of an overlay as bars slide over it: each move stalls the GPU.
+        filter: opacity(0.999);
 
         &[data-state~="ready"] {
             opacity: 1;
