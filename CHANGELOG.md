@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-12
+
 ### Changed
 - **Hero** — The shade behind an over-hero header is darker, so the bars read better over a bright photo.
 - **Swiper** — On a slide with a video, the autoplay ring follows the video: it starts with the clip and waits while the video loads.
@@ -353,7 +355,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The 1.x releases (1.0.0 to 1.12.0) are in [CHANGELOG-v1.md](https://github.com/mazin-musleh/NDS-vanilla/blob/main/CHANGELOG-v1.md).
 
-[Unreleased]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.3.1...HEAD
+[2.3.1]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.3.0...v2.3.1
 [2.3.0]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.1.2...v2.2.0
 [2.1.2]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.1.1...v2.1.2
