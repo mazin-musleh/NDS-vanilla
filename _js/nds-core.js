@@ -656,7 +656,8 @@
     const markDrawn = (section) => {
         section.setAttribute('data-nds-drawn', '');
         const waits = drawnWaits.get(section);
-        if (waits) { drawnWaits.delete(section); waits.forEach((fn) => fn()); }
+        // The Set stays in the map while it empties: one fn may cancel another that still waits.
+        if (waits) waits.forEach((fn) => { waits.delete(fn); fn(); });
     };
     const drawAll = () => document.querySelectorAll('.nds-content-section:not([data-nds-drawn])').forEach(markDrawn);
     if (canSkip) {
