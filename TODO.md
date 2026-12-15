@@ -8,6 +8,11 @@ Cleaned 2026-12-12 at v2.3.1: no open item shipped in it; all carried forward. G
 
 - **Chrome: `nds-cq` by hand on a Side Info section**, as the only section, with content that grows, keeps a stale height (the same in 1.12). `min-height: stretch` is no fix: Safari sticks tall.
 - **NDS IQ: optional S101 behavior run** (owner go).
+- **NDS IQ: next edit, waiting for more field gaps** (owner, 2026-12-15; one badly steered project is not enough to change the rules).
+  - Wording clash: "Checks before claims" needs a clean audit, §Verify says "fix or name every finding". An agent named its errors and still marked the pages `Awaiting Verification`. Test that agents fall for it before editing.
+  - Ask first if the client is a Saudi government entity. Yes: digital stamp on by default (the dev can opt out), DGA brand as is (event themes excepted), strict canon, the shell most of all. No: own brand, no stamp, canon by default, flag what breaks.
+  - Keep a table of the dev's custom choices in `NDS-PLAN.md`, also after the plan is retired. For a custom part nobody recorded, ask once and recommend canon.
+- **`nds-verify`: name a mismatch with the plan.** When `NDS-PLAN.md` marks a page `Awaiting Verification` or `Built and Verified` and the run finds audit errors on it, the closing message says so.
 
 ### Parked features (owner calls)
 
