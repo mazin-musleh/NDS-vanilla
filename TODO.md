@@ -13,6 +13,11 @@ Cleaned 2026-12-12 at v2.3.1: no open item shipped in it; all carried forward. G
   - Ask first if the client is a Saudi government entity. Yes: digital stamp on by default (the dev can opt out), DGA brand as is (event themes excepted), strict canon, the shell most of all. No: own brand, no stamp, canon by default, flag what breaks.
   - Keep a table of the dev's custom choices in `NDS-PLAN.md`, also after the plan is retired. For a custom part nobody recorded, ask once and recommend canon.
 - **`nds-verify`: name a mismatch with the plan.** When `NDS-PLAN.md` marks a page `Awaiting Verification` or `Built and Verified` and the run finds audit errors on it, the closing message says so.
+- **DGA icon set beside HugeIcons, waiting for DGA** (owner, 2026-12-15; asked them for an official font file). Platforms Code 4.0.0 moved to its own set, npm `@platformscode/icons` 0.0.11: SVG only, 4,378 names, outline and filled. HugeIcons stays.
+  - Before shipping any: DGA's OK to include the icons in a public repo (the package says `UNLICENSED`).
+  - Idea: own font and class for content icons (the Saudi Culture group is the gain), and one opt-in CSS file that refills the `--nds-icon-*` tokens for the chrome. No official font: build one (`evenodd` holes need `skia-pathops`).
+  - Check the set again first: 825 of the outline icons are exact copies (`home-01` = `home-02`, 26 landmarks share one drawing), and npm and Figma may differ.
+  - **Then decide on our own UI icons.** Of 103 in `_sass/_icons.scss`, 58 match the free HugeIcons set (4.5.0) exactly; 17 outlines and 28 filled shapes do not. Confirm their source against the `LICENSE` notice, or swap in the free drawing.
 
 ### Parked features (owner calls)
 
