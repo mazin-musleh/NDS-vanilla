@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **Swiper** — A swiper with one slide loads its lazy image, and a spotlight with one slide shows it at full size. The arrow keys work on a row with no arrow buttons, and Alt+Left goes back a page again instead of moving the slides. Tab no longer leaves the wrong spotlight slide open. `destroy()` puts the arrow buttons back as written, and a destroyed swiper fires no late event.
+
 ## [2.3.1] - 2026-12-12
 
 ### Changed

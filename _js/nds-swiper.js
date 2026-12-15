@@ -125,6 +125,8 @@
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' &&
                 e.key !== 'Home' && e.key !== 'End') return;
+            // Alt+Left is the browser's Back, Ctrl+Home the page's top.
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
             // A field in a slide owns its caret keys.
             if (e.defaultPrevented || e.target.matches?.('input, textarea, select') || e.target.isContentEditable) return;
             const instance = findOwner(document.activeElement);
@@ -197,8 +199,10 @@
             this._spotlight = container.classList.contains('nds-spotlight');
             this._cachedGap = null;
             this.currentIndex = 0;
-            // [hidden] snapshot — destroy() restores the as-served nav state.
+            // Snapshots — destroy() restores the as-served nav state.
             this._navHadHidden = !!(this._navigation && this._navigation.hasAttribute('hidden'));
+            this._prevHadDisabled = !!this._prevButton?.disabled;
+            this._nextHadDisabled = !!this._nextButton?.disabled;
 
             if (!this.wrapper || this._slides.length === 0) {
                 console.warn('NDS Swiper: No wrapper or slides found');
@@ -307,24 +311,22 @@
             this._container.style.setProperty('--total', this._realCount);
             this._syncSlidesPerView();
 
-            // Single-slide swipers can never navigate; bail before nav/observer/keyboard
-            // setup. They still join the shared breakpoint subscription — --slides
+            // Single-slide swipers can never navigate: no nav/scroll/keyboard setup.
+            // They still join the shared breakpoint subscription — --slides
             // must keep tracking --max/mid/min-slides or the lone card holds its
             // init-time width across resizes.
             if (this._slides.length === 1) {
                 resizeSwipers.add(this);
                 ensureSharedResize();
-                this._container.setAttribute('data-nds-swiper-initialized', 'true');
-                return;
+            } else {
+                // Clones first: the lazy-load and hero-reveal gates below walk this._slides.
+                if (this._loop) this._setupLoop();
+
+                this._setupNavigation();
+                this._setupScrollSync();
+                this._setupKeyboard();
+                this._setupResize();
             }
-
-            // Clones first: the lazy-load and hero-reveal gates below walk this._slides.
-            if (this._loop) this._setupLoop();
-
-            this._setupNavigation();
-            this._setupScrollSync();
-            this._setupKeyboard();
-            this._setupResize();
 
             // Gate observers — only register when they have work to do.
             const lazySlides = this._slides.filter(slide =>
@@ -354,6 +356,7 @@
             // One-shot: fires once when the hero becomes visible, reveals [hidden]
             // slides, then unsubscribes. Only registered when the hero actually has
             // [hidden] slides (gated at init).
+            const { signal } = this.abortController;
             this._offVisibility = NDS.onIntersect(this._container, (entry) => {
                 if (!entry.isIntersecting) return;
                 this._offVisibility();
@@ -362,6 +365,7 @@
                 // rAF so the forced reflow below lands on the next paint frame,
                 // not on the IO callback's task.
                 requestAnimationFrame(() => {
+                    if (signal.aborted) return;
                     // One reveal, two scroll contexts — a later addition to it must
                     // reach both directions, not just the RTL default.
                     const reveal = () => this._slides.forEach(slide => slide.removeAttribute('hidden'));
@@ -522,15 +526,6 @@
         prev() { this._ensureInit(); this.goToFull(this.currentIndex - this.slidesPerView); }
         next() { this._ensureInit(); this.goToFull(this.currentIndex + this.slidesPerView); }
 
-        // The index counts real slides. Internally the row may carry clones
-        // at both ends, so every scroll target is a full-list index.
-        _goToSlide(index) {
-            // Clamp in real slides: a loop's full-list clamp spans the clones, so an
-            // out-of-range index would wrap onto an arbitrary slide.
-            index = Math.max(0, Math.min(index, this._realCount - 1));
-            this.goToFull(this._getFullIndex(index));
-        }
-
         // Full-list index of a real slide, in the cycle the row sits in NOW. Between
         // a rapid click and the settle jump the row rests on a clone, and _headCount +
         // real would then animate a whole cycle the wrong way to reach the twin.
@@ -592,7 +587,8 @@
 
             const left = NDS.isRtl ? -offset : offset;
             // Where a smooth move rests; the loop's settle waits for it (_setupLoop).
-            this._aim = instant ? null : offset;
+            // Already there = no scroll and no scrollend to clear it.
+            this._aim = instant || Math.abs(Math.abs(this.wrapper.scrollLeft) - offset) <= 2 ? null : offset;
             // The spotlight opens the target at the click, not as the row crosses halfway.
             this._aimReal = this.toRealIndex(clampedIndex);
             this._syncSpotlight();
@@ -670,6 +666,8 @@
             else this.wrapper.addEventListener('scroll', NDS.debounce(() => { if (!signal.aborted) settle(); }, 150), { passive: true, signal });
             // A wheel or a touch cancels the move, so its target no longer holds the settle.
             this.wrapper.addEventListener('wheel', () => { this._aim = null; }, { passive: true, signal });
+            // So does Tab, which scrolls to the focused slide. A mouse press scrolls nothing: the move goes on.
+            this.wrapper.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) this._aim = null; }, { signal });
 
             // A run of swipes never rests (a real phone passed seven before one scrollend),
             // so the row re-anchors mid-swipe: on its first scroll once the browser has taken
@@ -684,7 +682,7 @@
             this.wrapper.addEventListener('pointercancel', (e) => { if (e.pointerType === 'touch') isPanning = true; }, { signal });
             ['touchend', 'touchcancel'].forEach(type => this.wrapper.addEventListener(type, () => { isPanning = false; }, { passive: true, signal }));
             this.wrapper.addEventListener('scroll', NDS.throttleToFrame(() => {
-                if (!isPanning || hasShifted || this._loopPending || !this._measuredStep) return;
+                if (signal.aborted || !isPanning || hasShifted || this._loopPending || !this._measuredStep) return;
                 hasShifted = true;
                 // The slide the settle would read: an unrounded edge position shifted onto the other zone.
                 this._detectCurrentSlide();
@@ -760,6 +758,7 @@
             const { signal } = this.abortController;
             const wrapper = this.wrapper;
             wrapper.addEventListener('scroll', NDS.throttleToFrame(() => {
+                if (signal.aborted) return; // a frame queued before destroy()
                 this._carryVideos(); // a move or a swipe can bring in a copy of a video's slide
                 this._detectCurrentSlide();
                 this.syncState();
@@ -833,7 +832,7 @@
                 this._addActivationListeners(this._pagination, (e) => {
                     const bullet = e.target.closest('.nds-bullet');
                     if (bullet && this._pagination.contains(bullet)) {
-                        this._goToSlide(this._getPageStart(Number(bullet.dataset.page)));
+                        this.goTo(this._getPageStart(Number(bullet.dataset.page)));
                     }
                 });
             }
@@ -885,10 +884,10 @@
             ensureSharedKeydown();
         }
 
-        // An arrow key calls the move itself; the button's disabled state stays the boundary guard.
+        // An arrow key calls the move itself; a button's disabled state stays the boundary guard, and goToFull clamps a row with no buttons.
         _moveByArrow(dir) {
             const btn = dir === 'next' ? this._nextButton : this._prevButton;
-            if (btn && !btn.disabled) this[dir]();
+            if (!btn?.disabled) this[dir]();
         }
 
         _handleKeydown(e) {
@@ -904,11 +903,11 @@
                     break;
                 case 'Home':
                     e.preventDefault();
-                    this._goToSlide(0);
+                    this.goTo(0);
                     break;
                 case 'End':
                     e.preventDefault();
-                    this._goToSlide(this._getPageStart(this._pageCount - 1));
+                    this.goTo(this._getPageStart(this._pageCount - 1));
                     break;
             }
         }
@@ -1168,11 +1167,12 @@
         }
 
         // A nested swiper that lazy-loads its own slides keeps its images; one that
-        // doesn't (a single slide, a loop clone's dead copy) leaves them to us.
+        // doesn't (a loop clone's dead copy) leaves them to us. So does a single slide: we load it
+        // ahead, where its own observer sees it only as it slides in.
         _findLazyElements(slide, selector) {
             return Array.from(slide.querySelectorAll(selector)).filter(el => {
                 const owner = el.closest('.nds-swiper');
-                return !owner || owner === this._container || !owner.ndsSwiper?._offLazyLoad;
+                return !owner || owner === this._container || !owner.ndsSwiper?._offLazyLoad || owner.ndsSwiper._realCount === 1;
             });
         }
 
@@ -1280,8 +1280,8 @@
             this.wrapper.removeAttribute('data-swiper-moving');
             if (this._pagination) { this._pagination.style.removeProperty('display'); this._pagination.innerHTML = ''; }
             if (this._navigation) this._navigation.toggleAttribute('hidden', this._navHadHidden);
-            if (this._prevButton) this._prevButton.style.removeProperty('display');
-            if (this._nextButton) this._nextButton.style.removeProperty('display');
+            if (this._prevButton) { this._prevButton.style.removeProperty('display'); this._prevButton.disabled = this._prevHadDisabled; }
+            if (this._nextButton) { this._nextButton.style.removeProperty('display'); this._nextButton.disabled = this._nextHadDisabled; }
             if (this._pauseButton) {
                 this._pauseButton.removeAttribute('hidden');
                 this._pauseButton.removeAttribute('aria-pressed');
