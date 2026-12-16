@@ -837,13 +837,24 @@
     function setupAutocompletes() {
         if (delegationWired) return;
         delegationWired = true;
-        document.addEventListener('focusin', function (e) {
-            var target = e.target;
-            if (!target || !target.closest) return;
+        const createFromTarget = (target) => {
             // The constructor skips an incomplete field itself.
-            var container = target.closest('.nds-form-container[data-url]');
+            const container = target?.closest?.('.nds-form-container[data-url]');
             if (container && !container.ndsAutocomplete && !container.closest('code')) new NdsAutocomplete(container);
-        });
+            return container?.ndsAutocomplete;
+        };
+        // A field focused before this bundle came has no focusin left: its next press or key builds it, before
+        // the input event. Not built at once, so the page's create() can still pass it options.
+        ['focusin', 'pointerdown', 'keydown'].forEach((type) => document.addEventListener(type, (e) => {
+            if (e.target === document.activeElement) createFromTarget(e.target);
+        }, true));
+        // Text already typed there ('typing' is the field's own mark) is searched now, not taken as a saved pick.
+        const input = document.activeElement;
+        if (input?.matches('input') && input.value !== input.defaultValue
+            && NDS.state.has(input.closest('.nds-form-container'), 'typing')) {
+            const instance = createFromTarget(input);
+            if (instance?._input === input) instance._onInput();
+        }
     }
 
     // ==============================================
@@ -915,11 +926,12 @@
         create: function (element, options) {
             element = NDS.resolveElement(element);
             if (!element) return null;
-            // A page with no [data-url] at load never ran init(): later fields build on focus too.
-            setupAutocompletes();
             if (element.ndsAutocomplete) return element.ndsAutocomplete;
             // The constructor sets the backref only once the field is complete.
             var instance = new NdsAutocomplete(element, options);
+            // A page with no [data-url] at load never ran init(): later fields build on focus too.
+            // After the constructor: it builds the focused field, which would lose these options.
+            setupAutocompletes();
             return element.ndsAutocomplete === instance ? instance : null;
         }
     };
