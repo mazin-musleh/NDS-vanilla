@@ -512,6 +512,7 @@
             // A read failure here must not mask the HTTP error — swallow and move on.
             let body;
             try { body = await readCapped(response, 512, true); } catch {}
+            if (signal?.aborted) throw signal.reason; // aborted while the body came in: the caller's AbortError, not an HTTP one
             throw Object.assign(new Error(`HTTP ${response.status}: ${response.statusText}`),
                                 { status: response.status, url, body });
         }
@@ -808,29 +809,39 @@
             if (started) return;
             started = true;
             new MutationObserver(mutations => {
-                const added = [], removed = [], parents = new Set();
+                const trips = new Map(), parents = new Set(); // node → its first and last change in the batch
+                const note = (node, change) => {
+                    if (node.nodeType !== 1) return;
+                    const trip = trips.get(node);
+                    if (trip) trip.last = change; else trips.set(node, { first: change, last: change });
+                };
                 for (let i = 0; i < mutations.length; i++) {
                     const mutation = mutations[i];
                     if (mutation.target && mutation.target.nodeType === 1) parents.add(mutation.target);
-                    for (let j = 0; j < mutation.addedNodes.length; j++)
-                        if (mutation.addedNodes[j].nodeType === 1) added.push(mutation.addedNodes[j]);
-                    for (let j = 0; j < mutation.removedNodes.length; j++)
-                        if (mutation.removedNodes[j].nodeType === 1) removed.push(mutation.removedNodes[j]);
+                    // Removed first: replaceChildren() puts both in one record, in that order.
+                    if (mutation.removedNodes.length) {
+                        // Out of a parent that is itself new: the node came in with it, so it was added first.
+                        // The nearest parent that changed decides: an old table in a new wrapper keeps old rows.
+                        let parent = mutation.target;
+                        while (parent && !trips.has(parent)) parent = parent.parentNode;
+                        const isNew = trips.get(parent)?.first === 'added';
+                        mutation.removedNodes.forEach(node => { if (isNew) note(node, 'added'); note(node, 'removed'); });
+                    }
+                    mutation.addedNodes.forEach(node => note(node, 'added'));
                 }
                 // A reparent (e.g. NDS.markHome, then appendChild elsewhere) emits
                 // both a remove and an add for the same node in one batch. Treat
                 // that as a move, not a lifecycle change — drop those nodes from
                 // both lists so subscribers (and any descendants matching their
                 // selectors) keep their instances, listeners, and internal state
-                // across relocations and similar reparents.
-                let realAdded = added, realRemoved = removed, moved = null;
-                if (added.length && removed.length) {
-                    const addedSet = new Set(added), removedSet = new Set(removed);
-                    realAdded = added.filter(node => !removedSet.has(node));
-                    realRemoved = removed.filter(node => !addedSet.has(node));
-                    moved = added.filter(node => removedSet.has(node));
-                    if (!moved.length) moved = null;
-                }
+                // across relocations and similar reparents. The first and last change decide:
+                // a new row a sort re-appends is still new, and a moved node then removed is gone.
+                const realAdded = [], realRemoved = [], moves = [];
+                trips.forEach(({ first, last }, node) => {
+                    if (first !== last) { if (last === 'added') moves.push(node); }
+                    else (last === 'added' ? realAdded : realRemoved).push(node);
+                });
+                const moved = moves.length ? moves : null;
                 // Removes before adds: for unrelated mutations batched together,
                 // tearing down old state before constructing new state is safer.
                 if (realRemoved.length) dispatch(realRemoved, removeSubs);
@@ -1154,6 +1165,7 @@
         if (!badgeBases.has(btn)) badgeBases.set(btn, (btn.getAttribute('aria-label') || '').trim());
         const base = badgeBases.get(btn);
         if (base) btn.setAttribute('aria-label', count ? `${base} (${count})` : base);
+        if (!count) badgeBases.delete(btn); // the next count reads the name again: its language may have changed
     };
     // A language change: each counted button's name in the new words; an icon-only one takes its marker's.
     document.addEventListener('nds:language:change', () => document.querySelectorAll('.nds-badge[data-count]').forEach((badge) => {
@@ -1162,7 +1174,12 @@
         if (!btn || !(badgeNames.has(btn) || badgeBases.has(btn))) return;
         const ref = btn.getAttribute('data-i18n-aria-label');
         const word = ref && NDS.i18n._resolveWord(ref.trim()).word;
-        if (word) badgeBases.set(btn, word);
+        if (word) {
+            badgeBases.set(btn, word);
+            // Core's word, as i18n.set() keeps it: the next language change still knows it.
+            const written = NDS.i18n._written, seen = written.get(btn) || {};
+            written.set(btn, Object.assign(seen, { 'aria-label': { was: word, ...seen['aria-label'], wrote: word } }));
+        }
         NDS.setBadge(btn, badge.dataset.count);
     }));
 
@@ -1431,7 +1448,7 @@
     NDS.dragScroll = (el, { canScroll = () => true, signal } = {}) => {
         const getScrollBehavior = () => NDS.prefersReducedMotion ? 'auto' : 'smooth';
         el.addEventListener('wheel', (e) => {
-            if (!canScroll(e) || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+            if (e.ctrlKey || !canScroll(e) || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return; // Ctrl+wheel and a pinch zoom the page
             e.preventDefault();
             el.scrollBy({ left: e.deltaY * (NDS.isRtl ? -0.8 : 0.8), behavior: getScrollBehavior() });
         }, { passive: false, signal });
@@ -1592,6 +1609,7 @@
                 shared.className = 'nds-sr-only';
                 shared.setAttribute('aria-live', 'polite');
                 shared.setAttribute('aria-atomic', 'true');
+                shared.setAttribute('data-nds-above', ''); // an open Modal leaves it out of inert (nds-dialog.js)
                 document.body.appendChild(shared);
             }
             return shared;
@@ -1704,21 +1722,26 @@
     //        // ... overlay shown ...
     //        NDS.scrollLock.unlock();
     let scrollLocks = 0;
-    NDS.scrollLock = {
-        lock() {
-            if (scrollLocks++) return;
-            const scrollY = window.pageYOffset;
-            document.body.style.top = `-${scrollY}px`;
-            document.body.setAttribute('data-nds-scroll-lock', '');
-        },
-        unlock() {
-            if (!scrollLocks || --scrollLocks) return;
-            const scrollY = -parseFloat(document.body.style.top); // fractional under zoom
-            document.body.style.top = '';
-            document.body.removeAttribute('data-nds-scroll-lock');
-            window.scrollTo(0, scrollY);
-        }
+    const pinBody = () => {
+        const scrollY = window.pageYOffset;
+        document.body.style.top = `-${scrollY}px`;
+        document.body.setAttribute('data-nds-scroll-lock', '');
     };
+    const unpinBody = () => {
+        if (!document.body.hasAttribute('data-nds-scroll-lock')) return; // an unlock after pagehide unpinned it
+        const scrollY = -parseFloat(document.body.style.top); // fractional under zoom
+        document.body.style.top = '';
+        document.body.removeAttribute('data-nds-scroll-lock');
+        window.scrollTo(0, scrollY);
+    };
+    NDS.scrollLock = {
+        lock() { if (!scrollLocks++) pinBody(); },
+        unlock() { if (scrollLocks && !--scrollLocks) unpinBody(); }
+    };
+    // A pinned page scrolls to 0, and a reload or Back would restore that 0: leave unpinned, and pin
+    // again when the browser brings this same page back. Before the scroll-restoration pagehide, which reads scrollY.
+    window.addEventListener('pagehide', () => { if (scrollLocks) unpinBody(); });
+    window.addEventListener('pageshow', (e) => { if (e.persisted && scrollLocks) pinBody(); });
 
     // ── Outside-scroll Close Helper ────────────────────────────────────
     // Capture-phase document scroll listener that invokes `onClose` when the
@@ -1829,16 +1852,17 @@
     // mid-load can't clobber the position with 0. (whole-page load = fallback.)
     if ('scrollRestoration' in history) {
         const root = document.documentElement;
-        const KEY = 'nds-scroll:' + location.pathname;
+        const getKey = () => 'nds-scroll:' + location.pathname; // read each time: a router changes the path with no load
+        const loadKey = getKey();
         history.scrollRestoration = 'auto';
         let pending = 0;
         window.addEventListener('pagehide', () => {
-            try { sessionStorage.setItem(KEY, pending || window.scrollY); } catch {}
+            try { sessionStorage.setItem(getKey(), (getKey() === loadKey && pending) || window.scrollY); } catch {}
         });
         const navType = (performance.getEntriesByType('navigation')[0] || {}).type;
         if (navType === 'reload' || navType === 'back_forward') {
             let y = 0;
-            try { y = parseInt(sessionStorage.getItem(KEY), 10) || 0; } catch {}
+            try { y = parseInt(sessionStorage.getItem(loadKey), 10) || 0; } catch {}
             if (y) {
                 pending = y;
                 const restore = () => {

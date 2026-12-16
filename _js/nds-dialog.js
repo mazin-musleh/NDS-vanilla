@@ -11,7 +11,7 @@
  * Events:
  *   (none — Modal and Panel fire their own)
  * Hooks:
- *   data-nds-above   on a [popover] that stays above every dialog (a toast layer): never inert,
+ *   data-nds-above   on a [popover] that stays above every dialog (a toast layer), or on core's live region: never inert,
  *                    a click on it is not outside, and each dialog shown puts it back on top
  *   (data-nds-modal and data-nds-under are its own stamps, read by the dialog CSS)
  * Gotchas:

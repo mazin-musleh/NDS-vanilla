@@ -38,6 +38,9 @@ await page.route('**/api/**', (route) => (serverUp
     : route.fulfill({ status: 500, body: 'down' })));
 await step(`load ${PAGE}`, () => page.goto(BASE + PAGE, { waitUntil: 'load' }), SLOW);
 await step('NDS ready', () => page.waitForFunction(() => document.documentElement.hasAttribute('data-nds-loaded')), SLOW);
+// Its bundle comes after the reveal, and a field builds on a focus that follows: a faster first focus builds nothing.
+await step('Autocomplete ready', () => page.waitForFunction(() => NDS.Autocomplete && !NDS.Autocomplete.__ndsStub), SLOW);
+await page.evaluate(() => NDS.Autocomplete.init());
 
 // The menu's state: open or not, and the text and icon of its empty slot.
 const menu = (id) => page.evaluate((fieldId) => {
