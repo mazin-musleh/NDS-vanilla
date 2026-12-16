@@ -927,7 +927,8 @@
                     if (real === this.realIndex) this._resetAutoplayWait();
                 }, { signal });
                 video.addEventListener('playing', () => { if (real === this.realIndex) this._followVideo(); }, { signal });
-                video.addEventListener('waiting', () => { if (real === this.realIndex) this._syncAutoplay(); }, { signal });
+                // 'pause' too: a file that failed ends as a pause (nds-hero.js), and the wait it stalled goes on.
+                ['waiting', 'pause'].forEach(type => video.addEventListener(type, () => { if (real === this.realIndex) this._syncAutoplay(); }, { signal }));
             });
             this._autoplayHolds = new Set();
             const addHoldListeners = (reason, onTypes, offTypes) => {
@@ -966,7 +967,16 @@
             this._syncPauseButton();
             // visibilitychange only reports a change, so a page opened in a background tab starts held.
             if (document.hidden) this._autoplayHolds.add('tab');
-            if (NDS.prefersReducedMotion) this.pause(); else this._syncAutoplay();
+            // Reduced motion turned on while the row plays. Only the change: a play() after it is the user's or the site's choice.
+            let isReduced = NDS.prefersReducedMotion;
+            const syncMotion = () => {
+                const wasReduced = isReduced;
+                isReduced = NDS.prefersReducedMotion;
+                if (isReduced && !wasReduced) this.pause();
+            };
+            matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', syncMotion, { signal });
+            signal.addEventListener('abort', NDS.onAttributeChange('html', ['data-a11y'], syncMotion));
+            if (isReduced) this.pause(); else this._syncAutoplay();
         }
 
         _setAutoplayHold(reason, isHeld) {
@@ -1001,8 +1011,6 @@
             this._autoplayStart = Date.now();
             this._autoplayTimer = setTimeout(() => {
                 this._autoplayTimer = null;
-                // Reduced motion can turn on while the row plays. A play() after it is the user's or the site's own choice.
-                if (NDS.prefersReducedMotion && !this._isPlayChosen) { this.pause(); return; }
                 // The move's own change restarts the wait, as any other move's does.
                 this._autoplayRemaining = this._getSlideWait();
                 this.next();
@@ -1071,7 +1079,6 @@
         play() {
             this._ensureInit();
             if (!this._autoplayHolds) return;
-            this._isPlayChosen = true;
             const wasPaused = this._autoplayHolds.has('pause');
             // Play goes on to the next slide at once, and that one gets the full wait.
             // A video's slide stays and its wait goes on: Play is for its video.
@@ -1087,7 +1094,6 @@
         pause() {
             this._ensureInit();
             if (!this._autoplayHolds) return;
-            this._isPlayChosen = false;
             const wasPaused = this._autoplayHolds.has('pause');
             this._setAutoplayHold('pause', true);
             // Play moves on at once, so the wait so far is dropped. A video's slide keeps it, as its video does.

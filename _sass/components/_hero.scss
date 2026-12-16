@@ -133,7 +133,7 @@
         display: block;
     }
 
-    // Lies on the picture, unseen until it plays (nds-hero.js), so the picture stays the first paint.
+    // Lies on the picture, unseen until its first frame is in (nds-hero.js), so the picture stays the first paint.
     .nds-hero-video {
         position: absolute;
         inset: 0;

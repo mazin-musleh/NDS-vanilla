@@ -7,8 +7,8 @@ breadcrumb: [["UI Shell", "/components/?shelf=UI%20Shell"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.3.1"
-last_edit: "12/12/2026 - 12:36 AM"
+updated: "2.3.x"
+last_edit: "17/12/2026 - 01:09 AM"
 ---
 
 <section id="hero-overview" class="nds-content-section nds-doc-overview">
@@ -387,9 +387,9 @@ The main hero shows one slide at a time, and the Swiper script moves between the
 ### Hero Video
 {: .nds-block-title}
 
-A `video.nds-hero-video` lies over its image. The image paints first, and the video loads after the page has loaded, when the browser is idle. It fades in once its first frame is in. In a slider, a video loads before its slide shows, so the slide comes in with the video already on it. The video loads one file: the first `source` whose `media` matches the screen. If that file fails, the image stays and the button offers Play. The tint covers the video too.
+A `video.nds-hero-video` lies over its image. The image paints first, and the video loads after the page has loaded, when the browser is idle. It fades in once its first frame is in. In a slider, a video loads before its slide shows, so the slide comes in with the video already on it. The video loads one file: the first `source` whose `media` matches the screen. If that file fails, the image stays and the other videos of the hero play on. With no video left to play, the hero's own button offers Play, which loads the failed files again. The tint covers the video too.
 
-The video does not start with reduced motion or with the browser's data saver: the image stays, and the button offers Play. A video plays only while it is on the screen: it pauses when the page scrolls past it, and in a slider when another slide shows. It plays again from the start when it comes back, unless the visitor paused it.
+The video does not start with reduced motion or with the browser's data saver: the image stays, and the button offers Play. Reduced motion turned on during the visit pauses it. A video plays only while it is on the screen: it pauses when the page scrolls past it, and in a slider when another slide shows. It plays again from the start when it comes back, unless the visitor paused it.
 
 A hero has one pause button, for all its videos. With autoplay, the slider's pause button stops the slides and the videos, and its Play starts both. A slide with a video waits for its whole clip, and Play on that slide goes on with its video: see [Swiper autoplay](../components/swiper#autoplay). With no autoplay, the hero has its own button: in `.nds-hero-controls` in a hero with no slider, or in the slider's navigation row. A loop copies the slides, but not their videos: the one video moves to the copy on the screen, so it plays on through the loop.
 

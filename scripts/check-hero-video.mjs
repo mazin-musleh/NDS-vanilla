@@ -1,6 +1,6 @@
 // Hero video and single hero, in a browser: builds its pages from the built home page and the hero
 // canon into _site/check-hero-video/, then checks play/pause, the slider pause, reduced motion,
-// phone files, the audit rule, and CLS.
+// phone files, failed and missing files, a swapped video, the audit rule, and CLS.
 //   node scripts/check-hero-video.mjs [baseUrl]   needs a server on the built _site (bundle exec jekyll serve)
 //   VIDEO=<mp4> [VIDEO_SM=<mp4>]  a sample video; with none and no demo files, Chrome records a 2 s test clip
 // A site rebuild deletes the pages; each run writes them again.
@@ -59,6 +59,13 @@ const toggle = '<button type="button" class="nds-btn nds-subtle nds-oncolor nds-
 const slider = (home.slice(0, pictureEnd) + video + home.slice(pictureEnd)).replace(' data-swiper-autoplay', '');
 const buttonsAt = slider.indexOf('<div class="nds-swiper-buttons">', heroStart) + '<div class="nds-swiper-buttons">'.length;
 writeFileSync(join(dir, 'slider.html'), slider.slice(0, buttonsAt) + toggle + slider.slice(buttonsAt));
+// A failed file: missing.mp4 is never there. A video with no file for this screen.
+const bad = video.replace('id="hv1"', 'id="hv2"').replace(/<source[\s\S]*(?=<\/video>)/, `<source src="${PREFIX}/docs-assets/video/missing.mp4" type="video/mp4">`);
+const noFile = video.replace(/<source[\s\S]*(?=<\/video>)/, `<source media="(min-width: 5000px)" src="${PREFIX}/docs-assets/video/hero.mp4" type="video/mp4">`);
+const secondPictureEnd = home.indexOf('</picture>', pictureEnd) + '</picture>'.length;
+writeFileSync(join(dir, 'failed.html'), home.slice(0, pictureEnd) + bad + home.slice(pictureEnd));
+writeFileSync(join(dir, 'no-file.html'), home.slice(0, pictureEnd) + noFile + home.slice(pictureEnd));
+writeFileSync(join(dir, 'one-failed.html'), home.slice(0, pictureEnd) + video + home.slice(pictureEnd, secondPictureEnd) + bad + home.slice(secondPictureEnd));
 
 // ── Checks ──
 let fails = 0;
@@ -73,6 +80,7 @@ async function open(path, opts = {}) {
         window.__cls = 0;
         new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true });
     });
+    if (opts.route) await page.route('**/*.mp4', opts.route);
     await page.goto(BASE + path, { waitUntil: 'load' });
     await page.addStyleTag({ content: '#nds-cookies-panel { display: none !important; }' });
     return page;
@@ -259,6 +267,129 @@ const state = (page) => page.evaluate(() => {
     await page.close();
 }
 
+const playing = (page, id = '') => page.waitForFunction((sel) => (v => v?.getAttribute('data-state') === 'ready' && !v.paused)(document.querySelector(sel)), `video.nds-hero-video${id}`, { timeout: 15000 }).then(() => true, () => false);
+const slideLeft = (page) => page.waitForFunction(() => document.querySelector('.nds-swiper.nds-hero')?.ndsSwiper?.realIndex > 0, null, { timeout: 15000 }).then(() => true, () => false);
+const turn = async (page, way) => { await page.evaluate((w) => document.querySelector('.nds-swiper.nds-hero').ndsSwiper[w](), way); await page.waitForTimeout(1200); };
+
+// 15. Autoplay goes on past a video that fails late, or that has no file for the screen
+{
+    const page = await open('/check-hero-video/failed.html', { route: async (route) => { await new Promise(r => setTimeout(r, 1500)); await route.fulfill({ status: 404, body: '' }); } });
+    ok('autoplay: a failed video does not stop the slider', await slideLeft(page));
+    ok('no page errors', !page.errors.length, page.errors.join(' | '));
+    await page.close();
+}
+{
+    const page = await open('/check-hero-video/no-file.html');
+    ok('autoplay: a video with no file for the screen does not stop the slider', await slideLeft(page));
+    await page.close();
+}
+
+// 16. One failed file: the hero's other video plays on
+{
+    const page = await open('/check-hero-video/one-failed.html');
+    const started = await playing(page, '#hv1');
+    await turn(page, 'next');
+    const failed = await page.evaluate(() => (v => !!v.error && v.paused)(document.getElementById('hv2')));
+    await turn(page, 'prev');
+    const s = await page.evaluate(() => ({ paused: document.getElementById('hv1').paused, pressed: document.querySelector('.nds-hero .nds-pause').getAttribute('aria-pressed') }));
+    ok('one failed file: the other video plays on', started && failed && !s.paused && s.pressed === 'false', JSON.stringify({ started, failed, ...s }));
+    await page.close();
+}
+
+// 17. Play asks for a failed file again; a play() that fails after destroy() writes nothing
+{
+    let isDown = true;
+    const page = await open('/check-hero-video/video.html', { route: (route) => (isDown ? route.fulfill({ status: 404, body: '' }) : route.continue()) });
+    await page.waitForFunction(() => document.querySelector('.nds-hero-video-toggle').getAttribute('aria-pressed') === 'true', null, { timeout: 10000 }).catch(() => {});
+    let s = await state(page);
+    ok('failed file: the button offers Play', s.paused && s.pressed === 'true', JSON.stringify(s));
+    await page.click('.nds-hero-video-toggle'); await page.waitForTimeout(800);
+    s = await state(page);
+    ok('still failing: the button offers Play again', s.paused && s.pressed === 'true', JSON.stringify(s));
+    const leftover = await page.evaluate(async () => {
+        const hero = document.querySelector('.nds-hero-section');
+        NDS.Hero.play(hero); NDS.Hero.destroy(hero);
+        await new Promise(r => setTimeout(r, 500));
+        const pressed = document.querySelector('.nds-hero-video-toggle').getAttribute('aria-pressed');
+        NDS.Hero.create(hero);
+        return pressed;
+    });
+    ok('destroy during a failing play: the button is released', leftover === null, `${leftover}`);
+    isDown = false;
+    await page.waitForTimeout(800);
+    if ((await state(page)).pressed === 'true') await page.click('.nds-hero-video-toggle');
+    const plays = await playing(page);
+    s = await state(page);
+    ok('the file is back: Play loads it', plays && s.pressed === 'false', JSON.stringify(s));
+    ok('no page errors', !page.errors.length, page.errors.join(' | '));
+    await page.close();
+}
+
+// 18. Reduced motion turned on during the visit: the panel's mode, then the system's
+for (const how of ['panel', 'system']) {
+    const turnOn = (page) => (how === 'system' ? page.emulateMedia({ reducedMotion: 'reduce' }) : page.evaluate(() => document.documentElement.setAttribute('data-a11y', 'reduce-motion')));
+    const page = await open('/check-hero-video/video.html');
+    await playing(page);
+    await turnOn(page); await page.waitForTimeout(300);
+    let s = await state(page);
+    ok(`reduced motion on (${how}): the video stops`, s.paused && s.pressed === 'true', JSON.stringify(s));
+    await page.click('.nds-hero-video-toggle');
+    await page.evaluate(() => document.documentElement.setAttribute('data-a11y', (document.documentElement.getAttribute('data-a11y') || '') + ' check-other'));
+    await page.waitForTimeout(400);
+    s = await state(page);
+    ok(`reduced motion on (${how}): Play is the visitor's choice, another panel mode leaves it`, !s.paused && s.pressed === 'false', JSON.stringify(s));
+    await page.close();
+
+    const row = await open('/check-hero-video/autoplay.html');
+    await playing(row);
+    await row.click('.nds-hero .nds-pause'); await row.click('.nds-hero .nds-pause'); // the visitor chose Play before
+    await turnOn(row); await row.waitForTimeout(300);
+    s = { paused: (await state(row)).paused, pressed: await row.getAttribute('.nds-hero .nds-pause', 'aria-pressed') };
+    ok(`reduced motion on (${how}): the slider and its video stop together`, s.paused && s.pressed === 'true', JSON.stringify(s));
+    await row.close();
+}
+
+// 19. A rebuilt hero keeps to its paused slider
+{
+    const page = await open('/check-hero-video/autoplay.html');
+    await playing(page);
+    await page.click('.nds-hero .nds-pause');
+    await page.evaluate(() => { const hero = document.querySelector('.nds-hero-section'); NDS.Hero.destroy(hero); NDS.Hero.create(hero); });
+    await page.waitForTimeout(2500);
+    ok('rebuilt under a paused slider: the video stays paused', (await state(page)).paused);
+    await page.close();
+}
+
+// 20. A framework swaps the video node
+const swap = (page) => page.evaluate(() => {
+    const old = document.querySelector('video.nds-hero-video'), fresh = old.cloneNode(true);
+    fresh.removeAttribute('src'); fresh.removeAttribute('data-state'); fresh.id = 'fresh';
+    old.replaceWith(fresh);
+});
+{
+    const page = await open('/check-hero-video/video.html');
+    await playing(page);
+    await swap(page); await page.evaluate(() => NDS.init.mount(document.getElementById('fresh')));
+    ok('swapped video: plays after mount', await playing(page, '#fresh') && (await state(page)).pressed === 'false');
+    await page.click('.nds-hero-video-toggle');
+    await swap(page); await page.evaluate(() => NDS.init.mount(document.getElementById('fresh'))); await page.waitForTimeout(1500);
+    const s = await state(page);
+    ok('swapped video: the visitor\'s pause stays', s.paused && s.pressed === 'true', JSON.stringify(s));
+    ok('no page errors', !page.errors.length, page.errors.join(' | '));
+    await page.close();
+}
+{
+    const page = await open('/check-hero-video/autoplay.html');
+    await playing(page);
+    await page.evaluate(() => NDS.init.destroy(document.querySelector('.nds-hero-section')));
+    await swap(page);
+    await page.evaluate(() => NDS.init.mount(document.querySelector('.nds-hero-section')));
+    const plays = await playing(page, '#fresh');
+    await turn(page, 'next');
+    const s = await state(page);
+    ok('swapped video in a slider: destroy, swap, mount plays the new one only', plays && s.videos === 1, JSON.stringify({ plays, videos: s.videos }));
+    await page.close();
+}
 
 await browser.close();
 console.log(fails ? `${fails} failed` : 'all passed');
