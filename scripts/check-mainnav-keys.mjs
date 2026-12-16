@@ -1,14 +1,11 @@
-// v2 consistency, batch 5 (plans/v2-consistency.md 3.23): Main Nav's menu triggers and Show More are
-// buttons. Checked by what they do, through the nav the page ships, so the run passes on the old build
-// (links) and the new (buttons). check-mainnav drives the mouse; this drives the keyboard and Show More.
+// Main Navigation by keyboard: a menu trigger takes focus, Enter and Space open its menu, Escape closes
+// it and gives focus back; every trigger is a <button>; Show More scrolls the links.
+// check-mainnav drives the mouse.
 //
-//   node scripts/check-v2-batch5.mjs [baseUrl] [--new]      ENGINE=webkit for Safari
-//
-// --new: Space opens a menu too (a link takes only Enter), and each trigger is a <button type="button">.
+//   node scripts/check-mainnav-keys.mjs [baseUrl]      ENGINE=webkit for Safari
 import { launch, log } from './lib/browser.mjs';
 
 const BASE = (process.argv.find((a) => a.startsWith('http')) || 'http://localhost:4002/NDS-vanilla').replace(/\/$/, '');
-const NEW = process.argv.includes('--new');
 const browser = await launch();
 let failed = 0;
 const check = (ok, msg) => { if (!ok) failed++; log(`${ok ? 'pass' : 'FAIL'} ${msg}`); };
@@ -37,15 +34,13 @@ const expanded = (page) => page.evaluate((sel) => document.querySelector(sel).ge
     await page.waitForTimeout(400);
     check(await expanded(page) === 'false', 'keyboard: Escape closes it');
     check(await page.evaluate((sel) => document.activeElement === document.querySelector(sel), TRIGGER), 'keyboard: focus goes back to the trigger');
-    if (NEW) {
-        await page.keyboard.press(' ');
-        await page.waitForTimeout(400);
-        check(await expanded(page) === 'true', 'keyboard: Space opens it too');
-        await page.keyboard.press('Escape');
-        const tags = await page.evaluate(() => [...document.querySelectorAll('.nds-main-nav .nds-has-menu > .nds-nav-link, .nds-main-nav .nds-show-more > .nds-nav-link')]
-            .filter((el) => !(el.tagName === 'BUTTON' && el.type === 'button')).map((el) => el.outerHTML.slice(0, 80)));
-        check(!tags.length, `markup: every trigger is a <button type="button"> (${tags.join(' | ') || 'all'})`);
-    }
+    await page.keyboard.press(' ');
+    await page.waitForTimeout(400);
+    check(await expanded(page) === 'true', 'keyboard: Space opens it too');
+    await page.keyboard.press('Escape');
+    const tags = await page.evaluate(() => [...document.querySelectorAll('.nds-main-nav .nds-has-menu > .nds-nav-link, .nds-main-nav .nds-show-more > .nds-nav-link')]
+        .filter((el) => !(el.tagName === 'BUTTON' && el.type === 'button')).map((el) => el.outerHTML.slice(0, 80)));
+    check(!tags.length, `markup: every trigger is a <button type="button"> (${tags.join(' | ') || 'all'})`);
     // A click leaves the URL and the scroll alone (the old href="#" relied on preventDefault).
     await page.evaluate(() => scrollTo(0, 300));
     // el.click(), not page.click(): Playwright would scroll the trigger into view first.

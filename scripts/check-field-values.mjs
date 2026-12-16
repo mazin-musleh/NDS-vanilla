@@ -1,9 +1,9 @@
-// v2 consistency, batch 6a-2 (plans/v2-consistency.md 3.25): every value field answers
+// Every value field answers
 // NDS.X.getValue(el) / setValue(el, v) / clear(el), or getValues / setValues / clear for several values.
 // On each component's doc page, on the first live field: a good set returns true, reads back and
 // fires a change; a refused set returns false and changes nothing; clear empties it; an id works too.
 //
-//   node scripts/check-v2-batch6a2.mjs [baseUrl] [--only=Otp,Slider]
+//   node scripts/check-field-values.mjs [baseUrl] [--only=Otp,Slider]
 import { launch, log } from './lib/browser.mjs';
 
 const BASE = (process.argv.find((a) => a.startsWith('http')) || 'http://localhost:4002/NDS-vanilla').replace(/\/$/, '');

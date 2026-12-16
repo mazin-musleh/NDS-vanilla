@@ -6,7 +6,7 @@ description: Use when running or writing NDS check, audit, perf or asset scripts
 # NDS scripts
 
 ```bash
-node scripts/check-area-contrast.mjs            # contrast of every part's canon inside each area fill (text 4.5, UI 3, rest/hover/pressed/selected); DARK=1, ONLY=<fill>, END=<color> tries another gradient end. Known fails are owner-accepted (plans/area-themes.md → Contrast)
+node scripts/check-area-contrast.mjs            # contrast of every part's canon inside each area fill (text 4.5, UI 3, rest/hover/pressed/selected); DARK=1, ONLY=<fill>, END=<color> tries another gradient end. Known fails are owner-accepted (listed in the script's header)
 node scripts/check-part-sizes.mjs               # part sizes: a knob beats the size class, the class a List's step; nested lists; a button's knob stays on the button; the Library's XS tags; ENGINE=webkit, CSS=<old main css> must fail
 node scripts/encode-webp.mjs <master>           # WebP at set widths, lowest quality above a PSNR floor — always from the master
 node scripts/web-guidance.mjs search|retrieve|scan|update|lock  # Google's modern-web-guidance at the pinned version, telemetry off → tmp/mwg/; the nds-web-audit skill drives it
@@ -48,6 +48,27 @@ node scripts/check-form-interact.mjs             # how every field canon reacts 
 node scripts/profile-load.mjs [page] [ms]       # V8 CPU profile of a page load: self/total time per function in the NDS bundles
 node scripts/release-template/nds-verify.mjs <config.json>  # consumer verify tool, shipped at the zip root: every page and state, both widths, light and dark, audit + console + a sheet beside the reference; to try it here, NDS_SITE=<a release zip's _site>
 node scripts/check-verify-plan.mjs              # nds-verify names a page its NDS-PLAN.md marks done that has audit errors; stub pages, no build needed
+node scripts/check-mainnav-keys.mjs             # Main Navigation by keyboard: focus, Enter, Space, Escape, and Show More; ENGINE=webkit
+node scripts/check-create-destroy.mjs           # every component the loader lists: destroy then create by element, id and #id; --only=Tabs,Modal (about a minute for all)
+node scripts/check-field-values.mjs             # getValue / setValue / clear on every value field: a good value, a refused one, an empty one; --only=Otp,Slider
+node scripts/check-init-destroy.mjs             # NDS.init.destroy(container) releases every instance inside, and the markup starts again
+node scripts/check-refresh.mjs                  # NDS.init.refresh(container) reaches each live component once and leaves server-driven lists alone
+node scripts/check-mount-timing.mjs             # a view mounted before, during or after the bundles load still starts
+node scripts/check-frameworks.mjs               # mount, events, teardown and swaps in real React, Vue, Svelte, Angular, htmx and Turbo
+node scripts/check-set-value.mjs                # NDS.setValue reaches forms and framework bindings, and each picker fires input + change
+node scripts/check-dropmenu-placement.mjs       # an open menu lands inside the viewport, whatever container it sits in
+node scripts/check-time-picker.mjs              # Time Picker: format, typing, the value field, lazy panel, min/max
+node scripts/check-filter-form-assoc.mjs        # Filter's controls outside the form still submit with it
+node scripts/check-filter-server-mode.mjs       # Filter in server mode: the request matches the URL, and which calls fetch again
+node scripts/check-filter-sort-ownership.mjs    # Filter + Sort in server mode: who orders the rows
+node scripts/check-sort-api.mjs                 # every documented NDS.Sort item
+node scripts/check-swiper-autoplay.mjs          # autoplay moves, waits and stops when it should
+node scripts/check-swiper-loop.mjs              # [/page.html] real touch flicks: a looping row never hits a hard edge; NO_SCROLLEND=1 (Safari)
+node scripts/check-topbar.mjs                   # top bar: the expander, Today, Clock and Weather; ENGINE=webkit
+node scripts/check-a11y-arm.mjs                 # the accessibility panel loads only when pressed or when saved settings exist, and the first press holds
+node scripts/editor-fixtures.mjs                # Editor: paste cases, shell guards and history
+node scripts/check-scenarios.mjs                # NDS IQ scenario records match their index (no browser); run before a commit that touches them
+node scripts/rename-members.mjs                 # <map.json> [--apply]  rename class members by the AST; refuses and lists any site it cannot tell apart
 ```
 
 **`nds-audit.min.js` embeds data from all over the repo, so a commit with no JS change can leave it behind.** It holds every `nds-*` name in the doc pages, includes, `_data` and scripts, the class/attribute/id/property rows of `_data/migrations.yml`, and each banner's Requires lines. The `pre-commit` hook (`scripts/hooks`, installed once per clone with `git config core.hooksPath scripts/hooks`) stops a commit that leaves it behind and names what moved: run `ruby _plugins/js_processor.rb` and stage the bundle in that same commit.

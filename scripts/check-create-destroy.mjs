@@ -1,12 +1,10 @@
-// v2 consistency, batch 6a (plans/v2-consistency.md 2.5): create, destroy and getInstance take the
-// element, its id or a selector. For each component the loader lists, on its own doc page: destroy then
-// create by element (passes on the old build and the new); with --new, the same by id and by '#id'.
+// create, destroy and getInstance take the element, its id or '#id': for each component the loader
+// lists, on its own doc page, destroy then create by each of the three.
 //
-//   node scripts/check-v2-batch6a.mjs [baseUrl] [--new] [--only=Tabs,Modal]
+//   node scripts/check-create-destroy.mjs [baseUrl] [--only=Tabs,Modal]
 import { launch, log } from './lib/browser.mjs';
 
 const BASE = (process.argv.find((a) => a.startsWith('http')) || 'http://localhost:4002/NDS-vanilla').replace(/\/$/, '');
-const NEW = process.argv.includes('--new');
 const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const browser = await launch();
 let failed = 0;
@@ -36,7 +34,7 @@ for (const name of names.filter((n) => !ONLY.length || ONLY.includes(n))) {
     let page = null;
     for (const dir of ['components', 'utilities', 'ui-shell']) if ((page = await open(`${dir}/${kebab(name)}.html`))) break;
     if (!page) { skipped.push(`${name} (no page)`); continue; }
-    const r = await page.evaluate(async ({ name, NEW }) => {
+    const r = await page.evaluate(async (name) => {
         const api = NDS[name];
         const entry = NDS.init.components.find((c) => c.name === name);
         // The backref may carry a part name after the component's (Table: ndsTableResponsive).
@@ -57,21 +55,19 @@ for (const name of names.filter((n) => !ONLY.length || ONLY.includes(n))) {
             if (typeof api.getInstance === 'function') out[`${label} getInstance`] = (await api.getInstance(ref)) === el[key];
         };
         await cycle(el, 'element');
-        if (NEW) {
-            el.id ||= 'b6a-' + name.toLowerCase();
-            await cycle(el.id, 'id');
-            await cycle('#' + el.id, '#id');
-        }
+        el.id ||= 'cycle-' + name.toLowerCase();
+        await cycle(el.id, 'id');
+        await cycle('#' + el.id, '#id');
         return out;
-    }, { name, NEW });
+    }, name);
     await page.context().close();
     if (r.skip) { skipped.push(`${name} (${r.skip})`); continue; }
     covered++;
     for (const [what, ok] of Object.entries(r)) check(ok, `${name}: ${what}`);
 }
 
-// Modal.open takes '#id' too (it took a bare id only).
-if (NEW && (!ONLY.length || ONLY.includes('Modal'))) {
+// Modal.open takes '#id' too.
+if (!ONLY.length || ONLY.includes('Modal')) {
     const page = await open('components/modal.html');
     const r = await page.evaluate(async () => {
         const modal = [...document.querySelectorAll('dialog.nds-modal[id]')][0];
