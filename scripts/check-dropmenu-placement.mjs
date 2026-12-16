@@ -1,7 +1,7 @@
 // Does a dropmenu land INSIDE the viewport, whatever container it sits in?
 // Written against the 2026-08-22 placement work (TODO "date-picker calendar
-// clipped off the viewport bottom") and moved to the top layer in 2026-10
-// (plans/top-layer.md step 1). Each case below once produced a clipped menu:
+// clipped off the viewport bottom") and moved to the top layer in 2026-10.
+// Each case below once produced a clipped menu:
 //
 //   TOP LAYER  the open menu is a popover in the top layer, still a DOM child of
 //            its wrapper: nothing clips it, and closest(), bubbling and a dark

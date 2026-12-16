@@ -163,7 +163,6 @@ exclude:
   - TODO.md
   - DEPRECATIONS.md
   - NDS-INDEX.md
-  - plans
   - .claude
   - .github
   - package.json

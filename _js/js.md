@@ -29,7 +29,7 @@ The `data-state`/`data-status` flag rule lives in `_sass/sass.md` (SCSS Standard
 
 ## Shared Logic
 
-**Shared JS sits in one of three layers, and a lower layer never names a higher one: core ← base ← component.** PERSONA entry 11 holds the reasons; `plans/shared-logic.md` migrates today's tree.
+**Shared JS sits in one of three layers, and a lower layer never names a higher one: core ← base ← component.** PERSONA entry 11 holds the reasons.
 
 - **Core** (`nds-core.js`): page-wide utilities that know no component.
 - **Base**: one job a family shares, with no UI of its own (`NDS.dialog` serves Modal and Panel). **It lives with its callers:** in their bundle when they all share one, else in main, so no caller ever meets its stub; and it is listed before every file in its bundle that names it. **A base creates no markup and shows no message:** it may write state and attributes, but it returns data, and the component that called it renders.

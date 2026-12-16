@@ -3,7 +3,6 @@
 // `self = this`), and `this.x` in the class's comments. Nothing outside the class can be told apart
 // from another object's member of the same name, so the script REFUSES and prints those sites: every
 // other `.x`, `x:` key and 'x' string in the file, and every `.x` in another tracked .js/.mjs/.md/.html.
-// Plans/js-naming-rules.md step 3.
 //
 //   node scripts/rename-members.mjs <map.json> [--apply] [--sites]   (--sites: every refused site, not 8)
 //   { "nds-x.js": { "old": "new", "Cls.old": "new", "old2": { "to": "new", "at": [120], "foreign": true } } }

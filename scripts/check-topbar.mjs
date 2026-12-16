@@ -1,5 +1,5 @@
-// Top bar: the expander (the stamp and a second one added later), Today (core Date), Clock and Weather
-// (plans/stamp-and-widgets.md). Weather's requests are answered here, so the run needs no network.
+// Top bar: the expander (the stamp and a second one added later), Today (core Date), Clock and Weather.
+// Weather's requests are answered here, so the run needs no network.
 //
 //   node scripts/check-topbar.mjs [baseUrl]      ENGINE=webkit for Safari
 import { launch, log } from './lib/browser.mjs';

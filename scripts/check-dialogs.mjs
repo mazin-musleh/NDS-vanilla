@@ -1,4 +1,4 @@
-// Modal and Panel on <dialog> (plans/top-layer.md steps 2–3), built as fixtures on components/panel.html:
+// Modal and Panel on <dialog>, built as fixtures on components/panel.html:
 // plain / static / modal panels, swap, Escape, click outside, <form method="dialog">, { focus: false },
 // a Modal over a modal panel (one dim layer), a panel opened over a modal (it opens modal too),
 // the scroll lock count, and destroy() while open.

@@ -182,7 +182,7 @@
     //                           a name of its own, since a section such as otp reads like a language code
     //   window.NDS_I18N_PATH = '/custom/'                       base path, read once per file
     //
-    // Markers (plans/i18n-markers.md): data-i18n="section.key" writes an element's text, and
+    // Markers: data-i18n="section.key" writes an element's text, and
     // data-i18n-{attribute}="section.key" that attribute. Core translates them all once the pack
     // settles, then each one added or changed later. The six names are the attribute allowlist.
     const i18nMarks = {

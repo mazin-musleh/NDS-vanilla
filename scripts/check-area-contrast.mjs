@@ -1,4 +1,4 @@
-// Contrast inside every area fill (plans/area-themes.md): each part's canon, taken from its built doc
+// Contrast inside every area fill: each part's canon, taken from its built doc
 // page, sits in a section with the fill's data-theme words and is measured against the color behind it.
 //
 //   text      4.5:1 (3:1 at 24px, or 18.66px bold): labels, links, field text and placeholder, helper text, tags, chips
@@ -7,6 +7,9 @@
 //   fills     every $area-fills entry, and a gradient's light end, which is the hardest
 //
 //   node scripts/check-area-contrast.mjs     DARK=1 (dark page) · ONLY=<fill name> · END=<css color> (try another gradient end)
+// Known fails, kept by owner call (2026-11-20), don't reopen: neutral 0; deep primary 8, all on-color button
+// states (pressed white wash, destructive secondary, transparent destructive pressed); gradient light end 48,
+// plain text included (3.64), as some parts are not meant for the gradient.
 // Needs the dev server on :4002 (SITE=<base url> for another). Exit code = failures.
 import { launch, step, STEP_MS } from './lib/browser.mjs';
 

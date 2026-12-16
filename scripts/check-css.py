@@ -20,7 +20,7 @@ SCSS source, because the file a declaration came from is gone after compiling.
   6. selector   anything but a pseudo-class after a pseudo-element (`::after > *`): the
                 browser drops the whole rule without a word (v1.12.0 shipped one)
   7. size-knob  NDS writing a part's public size knob (--avatar-size, --btn-size, …): the knob
-                is the author's, NDS writes the --_x-base under it (plans/part-sizes.md)
+                is the author's, NDS writes the --_x-base under it
   8. list-step  a property a card or List size step writes that the nested card/list reset
                 does not clear and a list does not set on itself: a list nested in an SM
                 list would take the outer size (card-md)

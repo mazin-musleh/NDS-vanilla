@@ -1,4 +1,4 @@
-// Part sizes (plans/part-sizes.md): a knob always wins, then the part's own size class, then a
+// Part sizes: a knob always wins, then the part's own size class, then a
 // parent's step (a List's size), then the default. A button's size knobs work on the button only.
 //
 //   nested   a list nested in a list sizes its own parts, at every size pair

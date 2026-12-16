@@ -2,7 +2,7 @@
 // Renames bindings (variables, functions, classes, parameters) and the references that resolve to
 // them, by the AST and its scopes: never a property of the same name (`obj._x`, `{ _x: 1 }`), never a
 // string. A shorthand `{ _x }` becomes `{ _x: x }`, so an object key keeps its name. A whole-name rename
-// also updates comments, when the file has no property of the old name and the name is no plain word. Plans/js-naming-rules.md step 3.
+// also updates comments, when the file has no property of the old name and the name is no plain word.
 //
 //   node scripts/rename-bindings.mjs --underscore [file …]   every `_x` binding → `x`
 //   node scripts/rename-bindings.mjs --map <map.json>          { "nds-x.js": { "old": "new", "c@123": "cell" } }

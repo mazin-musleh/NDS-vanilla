@@ -196,7 +196,7 @@ body.nds-page-bg {
    ======================================== */
 
 // A marked word on a page in another language shows a skeleton bar until its translation lands,
-// so English never flashes (plans/i18n-markers.md). Core sets data-nds-i18n once the pack lands,
+// so English never flashes. Core sets data-nds-i18n once the pack lands,
 // fails or 3 s pass. Static: the hold has no region root to pulse, and an animated bar is
 // non-composited.
 html[lang]:not([lang=""], [lang|="en"], [data-nds-i18n]) [data-i18n] {

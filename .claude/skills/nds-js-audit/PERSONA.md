@@ -361,7 +361,7 @@ A new component takes its names from one singular kebab word `x`, so they read a
 
 **Why (and rejected alternatives)**
 
-One pattern lets a reader guess a new component's names. Declaring them once stops a rename spreading. Rejected: every name derived from the root class (until 2026-10-23). One rename became several (`selectChange` → `nds:customselect:change` → `nds:custom-select:change`), a class with no hyphen gave `NDS.Taginput`, and the checks needed five exception tables for the names that did not fit (`plans/naming-rules-review.md`). Rejected: the class ignored, which brought back names already moved toward their classes (`NDS.SideMenu`, `NDS.SideInfo`, `NDS.ImagePopupViewer` before `8c139004`); the namespace from the JS file alone (`8c139004`, `999997de`); a script that decides the case from classes and loader entries, which turned `NDS.date` into `NDS.Date` 13 days after it shipped; acronyms in capitals (`NDS.OTP`), which need a list of what counts as one.
+One pattern lets a reader guess a new component's names. Declaring them once stops a rename spreading. Rejected: every name derived from the root class (until 2026-10-23). One rename became several (`selectChange` → `nds:customselect:change` → `nds:custom-select:change`), a class with no hyphen gave `NDS.Taginput`, and the checks needed five exception tables for the names that did not fit. Rejected: the class ignored, which brought back names already moved toward their classes (`NDS.SideMenu`, `NDS.SideInfo`, `NDS.ImagePopupViewer` before `8c139004`); the namespace from the JS file alone (`8c139004`, `999997de`); a script that decides the case from classes and loader entries, which turned `NDS.date` into `NDS.Date` 13 days after it shipped; acronyms in capitals (`NDS.OTP`), which need a list of what counts as one.
 
 **Audit behavior**
 
@@ -475,7 +475,7 @@ Direction keeps a change local: a base that knows no user changes without breaki
 
 **Audit behavior**
 
-`check-js-rules.mjs` (built in `plans/shared-logic.md` step 2): a guard on a main namespace → finding; a call from one injected bundle into another → verify; core or a base naming a component namespace → finding. `js_processor.rb` fails the build on a base away from a caller's bundle, or listed after a file in its bundle that names it. Until the plan lands, today's tree diverges in known ways (Form validates other components): migration targets, not revisions.
+`check-js-rules.mjs`: a guard on a main namespace → finding; a call from one injected bundle into another → verify; core or a base naming a component namespace → finding. `js_processor.rb` fails the build on a base away from a caller's bundle, or listed after a file in its bundle that names it.
 
 ---
 

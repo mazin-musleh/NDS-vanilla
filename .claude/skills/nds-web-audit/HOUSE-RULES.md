@@ -24,7 +24,7 @@ The guides assume a greenfield app. NDS is a shipped design system with measured
 | `showModal()` | `show()` + `popover="manual"` + custom `inert` | `showModal()` cost ~300 ms on phones (nds-dialog.js Gotchas) | Re-measure shows the cost is gone |
 | `closedby="any"`, invokers (`command=`) | Own outside-click handler, `data-modal-target` | The handler already covers light dismiss on `show()` dialogs; invokers change consumer markup | A major |
 | No body `overflow:hidden` / `position:fixed` | `NDS.scrollLock` | Also serves Backdrop owners (nav, side menu); `overscroll-behavior` alone fails on Safari | — |
-| `@starting-style` + `overlay` animation | `data-state` + timer | WebKit lacks `overlay` (plans/top-layer.md) | WebKit ships `overlay` |
+| `@starting-style` + `overlay` animation | `data-state` + timer | WebKit lacks `overlay` | WebKit ships `overlay` |
 | CSS-only anchor flip (`position-try`) | JS flip math kept | Firefox lacks anchor positioning; would be a second code path | Firefox ships it |
 | No toasts over a modal | Toasts sit above modals (`data-nds-above`) | Product call | — |
 | `interestfor`, `focusgroup` | Not used | Chrome only | Baseline widely |

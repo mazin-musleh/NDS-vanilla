@@ -4,7 +4,7 @@
 // click and a pick without closing the modal, stays in view low in the modal, and closes when its
 // trigger scrolls out of the scroll box. Plus: a modal closed with a menu open leaves none behind.
 //   node scripts/check-menus-in-modal.mjs [baseUrl]    ENGINE=webkit for Safari, PHONE=1 for a 390px sheet
-//   OLD_PW=<folder>  runs that folder's older playwright-core WebKit (1.38.1 = Safari 17.0, 1.34.3 = 16.4 with no popover); see plans/top-layer.md
+//   OLD_PW=<folder>  runs that folder's older playwright-core WebKit (1.38.1 = Safari 17.0, 1.34.3 = 16.4 with no popover)
 //   SHORT=1          a 300px modal, shorter than the menus: without popover a scroll box used to cut them off
 import { launch, ENGINE as E } from './lib/browser.mjs';
 import { pathToFileURL } from 'node:url';

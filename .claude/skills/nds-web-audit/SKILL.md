@@ -34,7 +34,7 @@ Never install the skill version (`npx modern-web-guidance install`). It adds `.a
 
 1. **Guides.** Look up the page in `MAP.md`, then `retrieve` its ids plus `accessibility` (and `forms` / `motion` / `dark-mode` per MAP's note). No row: `search` once by the UI pattern, then propose the new row.
 2. **Code.** Read the page's real source: `_js/nds-<name>.js`, `_sass/components/_<name>.scss`, its doc page (`components/`, `ui-shell/`, `layout/`, `foundations/` or `utilities/`). Read the JS banner's Gotchas first, because they record measured decisions.
-3. **Compare.** For each guide point, decide one of: already done, real gap, or house rule. Check `HOUSE-RULES.md`, AGENTS.md and the component's own plan in `plans/` before calling it a gap.
+3. **Compare.** For each guide point, decide one of: already done, real gap, or house rule. Check `HOUSE-RULES.md` and AGENTS.md before calling it a gap.
 4. **Verify.** A gap needs a concrete failure ("a screen reader says checkbox, not switch", "Ctrl+F can't reach the inactive panel") and a `file:line`. Grep to prove a thing is missing. Never trust a guide's claim about NDS without reading the code.
 
 Two to six findings is typical. A long list means padding.
