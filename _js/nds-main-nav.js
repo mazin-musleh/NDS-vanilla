@@ -407,8 +407,8 @@
         }
     }
 
-    // True when a dropdown or the drawer is open.
-    const isAnyOpen = () => openDropdowns.size > 0 || hasState(dom.collapse, 'open');
+    // True when a dropdown or the drawer is open, or waits to open.
+    const isAnyOpen = () => openDropdowns.size > 0 || hasState(dom.collapse, 'open') || !!toggleTimer || !!state.pendingAction;
 
     // Flags the CSS reads in place of :has(): something is open (the nav drops its
     // overflow clip), and an action's menu is open (the drawer squares off).
@@ -869,6 +869,7 @@
         // A mode flip with something open: close the menus and the drawer, and drop
         // a stale backdrop.
         if (modeChanged && isAnyOpen()) {
+            state.pendingAction = null;
             dropdown.closeAll();
 
             if (isDrawerOpen()) {
@@ -1018,6 +1019,8 @@
         dom.nav?.addEventListener('click', (e) => {
             const anchor = e.target.closest('a[href*="#"]');
             if (!anchor || anchor.closest('.nds-has-menu')) return;
+            // A new tab, a new window or a download: the browser's click.
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
 
             const href = anchor.getAttribute('href');
             const hashIndex = href.indexOf('#');
@@ -1036,7 +1039,9 @@
             if (isDrawerOpen()) setDrawer(false);
             else dropdown.closeAll();
 
+            const pageUrl = location.href;
             afterClose = () => {
+                if (location.href !== pageUrl) return; // a route change came first
                 target.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
                 // A router keeps its state. A srcdoc frame has no address: the browser throws on the write.
                 if (location.protocol !== 'about:') history.replaceState(history.state, '', `#${hash}`);

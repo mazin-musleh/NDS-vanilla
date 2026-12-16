@@ -159,6 +159,7 @@ async function timedClick(page, sel, label) {
 // Each case starts on a fresh page. t: the in-page helpers below.
 async function sequence(name, dev, run, expect) {
   const { ctx, page, errors } = await open(dev);
+  await page.exposeFunction('resizeTo800', () => page.setViewportSize({ width: 800, height: 800 }));
   await page.evaluate(() => {
     const q = (s) => document.querySelector(s);
     window.t = {
@@ -252,6 +253,26 @@ await sequence('desktop: a same-page link scrolls with nothing open', DESKTOP, a
   const a = document.querySelector('.nds-nav-primary > li:not(.nds-has-menu) > a'); a.setAttribute('href', '#nav-check-target');
   a.click(); await t.wait(2500); return { hash: location.hash, atTarget: Math.abs(target.getBoundingClientRect().top) < 200 };
 }, { hash: '#nav-check-target', atTarget: true });
+await sequence('desktop: a click with a modifier key on a same-page link stays with the browser', DESKTOP, async () => {
+  const target = document.createElement('div'); target.id = 'nav-check-target'; document.querySelector('main, footer').append(target);
+  const a = document.querySelector('.nds-nav-primary > li:not(.nds-has-menu) > a'); a.setAttribute('href', '#nav-check-target');
+  let taken = 0;
+  document.addEventListener('click', (e) => { if (e.defaultPrevented) taken++; e.preventDefault(); }); // no real new tab
+  ['ctrlKey', 'metaKey', 'shiftKey', 'altKey'].forEach((key) => a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, [key]: true })));
+  await t.wait(300); return { taken, hash: location.hash };
+}, { taken: 0, hash: '' });
+await sequence('phone: a route change while the drawer closes keeps the link hash off the new address', PHONE, async () => {
+  const target = document.createElement('div'); target.id = 'nav-check-target'; document.querySelector('main, footer').append(target);
+  const a = document.querySelector('.nds-nav-primary > li:not(.nds-has-menu) > a'); a.setAttribute('href', '#nav-check-target');
+  t.tap(); await t.wait(700); a.click(); history.pushState({}, '', '?route=2'); await t.wait(1400);
+  return { ...t.read(), hash: location.hash };
+}, { ...ALL_CLOSED, hash: '' });
+await sequence('desktop to phone: a breakpoint crossing during a menu switch leaves all closed', DESKTOP, async () => {
+  t.link(1).click(); await t.wait(700); t.link(2).click(); await resizeTo800(); await t.wait(1400); return t.read();
+}, ALL_CLOSED);
+await sequence('desktop to phone: a breakpoint crossing drops a menu queued behind a closing one', DESKTOP, async () => {
+  t.link(1).click(); await t.wait(700); NDS.MainNav.closeMenus(); t.link(2).click(); await resizeTo800(); await t.wait(1400); return t.read();
+}, ALL_CLOSED);
 await sequence('desktop: closeMenus() drops a queued menu', DESKTOP, async () => {
   NDS.MainNav.openMenu(t.link(1)); NDS.MainNav.openMenu(t.link(2)); NDS.MainNav.closeMenus(); await t.wait(1200); return t.read();
 }, ALL_CLOSED);
