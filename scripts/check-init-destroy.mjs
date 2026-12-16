@@ -5,7 +5,7 @@
 // leaves. Three failure modes, all silent in a browser:
 //   MISS      an instance inside the container is never destroyed, so its listeners,
 //             observers and pooled subscribers outlive the DOM they point at.
-//   ONE-WAY   destroy() leaves the init stamps on, so the same markup can never be
+//   ONE-WAY   destroy() leaves a backref or a blocking stamp on, so the same markup can never be
 //             re-claimed — fatal for a framework route that mounts the view again.
 //   THROW     one component's destroy explodes and takes the rest of the walk with it.
 //
@@ -89,8 +89,9 @@ const report = await page.evaluate(async () => {
     ok('no instance left behind', backrefs().length === 0, backrefs().join(', ') || 'clean');
     ok('deregistered from the filter target map', NDS.Filter.getByTarget('destroyView') === null,
         NDS.Filter.getByTarget('destroyView')?.targetId || 'null');
-    ok('init stamps cleared (not one-way)', host.querySelectorAll('[data-nds-filter-initialized]').length === 0,
-        `${host.querySelectorAll('[data-nds-filter-initialized]').length} still stamped`);
+    // The filter's stamp is the skeleton gate: it stays, or the skeleton returns over a kept view.
+    ok('the filter stamp stays, so no skeleton returns', host.querySelectorAll('[data-nds-filter-initialized]').length > 0,
+        `${host.querySelectorAll('[data-nds-filter-initialized]').length} stamped`);
 
     // Idempotent: a second destroy on the same subtree must be a quiet no-op.
     ok('second destroy is a no-op', NDS.init.destroy(host) === 0);
@@ -138,7 +139,7 @@ const report = await page.evaluate(async () => {
 // ═══ page 2: reach ═══════════════════════════════════════════════════════════
 // The filter fixture proves the contract on one component. This proves the walk is not
 // filter-shaped: manage-records composes eight components over one table, so destroying
-// the whole page must release every distinct backref type and leave nothing stamped.
+// the whole page must release every distinct backref type and leave no stamp but the skeleton gates.
 const records = await browser.newPage();
 records.on('pageerror', (e) => pageErrors.push(`manage-records: ${e.message}`));
 await records.setViewportSize({ width: 1400, height: 1000 });
@@ -207,9 +208,11 @@ report.push(...await records.evaluate(async () => {
     ok('destroy reported a matching count', count >= before.size, `returned ${count} for ${before.size} types`);
     // Every stamp the page carries, not a hand-picked few: a destroy() that releases its
     // listeners but keeps its stamp is one-way, and the view can never mount again.
+    // These keep theirs on purpose: the stamp is the skeleton gate, and the backref says what is live.
+    const gates = ['accordion', 'breadcrumb', 'filter', 'pagination', 'stepper'].map((name) => `data-nds-${name}-initialized`);
     const stamps = () => [...document.querySelectorAll('*')]
-        .flatMap(el => [...el.attributes].map(a => a.name).filter(n => /^data-nds-.*-initialized$/.test(n)));
-    ok('no init stamp survives', stamps().length === 0, [...new Set(stamps())].join(', ') || 'clean');
+        .flatMap(el => [...el.attributes].map(a => a.name).filter(n => /^data-nds-.*-initialized$/.test(n) && !gates.includes(n)));
+    ok('no init stamp survives but the skeleton gates', stamps().length === 0, [...new Set(stamps())].join(', ') || 'clean');
 
     ok('the FAB went back to where it was authored', !fab || fab.parentElement === fabOrigin, fab?.parentElement?.className || 'n/a');
     ok('the FAB is hidden again, as it shipped', !fab || fab.hasAttribute('hidden'), fab?.outerHTML.slice(0, 60) || 'n/a');
