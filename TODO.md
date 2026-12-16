@@ -18,6 +18,10 @@ Cleaned 2026-12-12 at v2.3.1: no open item shipped in it; all carried forward. G
   - Idea: own font and class for content icons (the Saudi Culture group is the gain), and one opt-in CSS file that refills the `--nds-icon-*` tokens for the chrome. No official font: build one (`evenodd` holes need `skia-pathops`).
   - Check the set again first: 825 of the outline icons are exact copies (`home-01` = `home-02`, 26 landmarks share one drawing), and npm and Figma may differ.
   - **Then decide on our own UI icons.** Of 103 in `_sass/_icons.scss`, 58 match the free HugeIcons set (4.5.0) exactly; 17 outlines and 28 filled shapes do not. Confirm their source against the `LICENSE` notice, or swap in the free drawing.
+- **Main Nav: three small gaps from the 2026-12-16 audit** (traced in the source, not run).
+  - Ctrl-click on a same-page link in the nav scrolls the page instead of opening a new tab: the link handler in `addGlobalListeners` takes every click. Do this one first, it is a small guard.
+  - A breakpoint crossing in the 200 ms of a menu switch still opens the queued menu: `isAnyOpen()` does not count `toggleTimer`. Rare, and Escape closes the menu.
+  - A route change while the drawer still closes can put the tapped link's hash on the new address: the held scroll (`afterClose`) does not check that the address is the same. Rare.
 
 ### Parked features (owner calls)
 
