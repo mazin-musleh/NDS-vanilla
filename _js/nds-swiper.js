@@ -969,13 +969,13 @@
             if (document.hidden) this._autoplayHolds.add('tab');
             // Reduced motion turned on while the row plays. Only the change: a play() after it is the user's or the site's choice.
             let isReduced = NDS.prefersReducedMotion;
-            const syncMotion = () => {
+            const handleMotionChange = () => {
                 const wasReduced = isReduced;
                 isReduced = NDS.prefersReducedMotion;
                 if (isReduced && !wasReduced) this.pause();
             };
-            matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', syncMotion, { signal });
-            signal.addEventListener('abort', NDS.onAttributeChange('html', ['data-a11y'], syncMotion));
+            matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', handleMotionChange, { signal });
+            signal.addEventListener('abort', NDS.onAttributeChange('html', ['data-a11y'], handleMotionChange));
             if (isReduced) this.pause(); else this._syncAutoplay();
         }
 

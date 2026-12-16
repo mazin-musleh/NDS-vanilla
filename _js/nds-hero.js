@@ -87,13 +87,13 @@
             hero.addEventListener('nds:swiper:play', () => this._setHeld(false), { signal });
             // Reduced motion turned on during the visit. Only the change: a Play after it is the visitor's choice.
             let isReduced = NDS.prefersReducedMotion;
-            const syncMotion = () => {
+            const handleMotionChange = () => {
                 const wasReduced = isReduced;
                 isReduced = NDS.prefersReducedMotion;
                 if (isReduced && !wasReduced) this._setHeld(true);
             };
-            matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', syncMotion, { signal });
-            signal.addEventListener('abort', NDS.onAttributeChange('html', ['data-a11y'], syncMotion));
+            matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', handleMotionChange, { signal });
+            signal.addEventListener('abort', NDS.onAttributeChange('html', ['data-a11y'], handleMotionChange));
 
             // Held for want of a file, not by choice: a rebuild with a good file starts as new.
             this._isFailHeld = !this._isHeld && !this._hasPlayable();

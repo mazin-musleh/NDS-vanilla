@@ -810,7 +810,7 @@
             started = true;
             new MutationObserver(mutations => {
                 const trips = new Map(), parents = new Set(); // node → its first and last change in the batch
-                const note = (node, change) => {
+                const recordChange = (node, change) => {
                     if (node.nodeType !== 1) return;
                     const trip = trips.get(node);
                     if (trip) trip.last = change; else trips.set(node, { first: change, last: change });
@@ -825,9 +825,9 @@
                         let parent = mutation.target;
                         while (parent && !trips.has(parent)) parent = parent.parentNode;
                         const isNew = trips.get(parent)?.first === 'added';
-                        mutation.removedNodes.forEach(node => { if (isNew) note(node, 'added'); note(node, 'removed'); });
+                        mutation.removedNodes.forEach(node => { if (isNew) recordChange(node, 'added'); recordChange(node, 'removed'); });
                     }
-                    mutation.addedNodes.forEach(node => note(node, 'added'));
+                    mutation.addedNodes.forEach(node => recordChange(node, 'added'));
                 }
                 // A reparent (e.g. NDS.markHome, then appendChild elsewhere) emits
                 // both a remove and an add for the same node in one batch. Treat

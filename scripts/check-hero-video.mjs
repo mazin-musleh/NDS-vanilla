@@ -80,7 +80,8 @@ async function open(path, opts = {}) {
         window.__cls = 0;
         new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true });
     });
-    if (opts.route) await page.route('**/*.mp4', opts.route);
+    // A route turns the HTTP cache off: jekyll serve can answer a cached video's range with a 304, which Chrome cannot play.
+    await page.route('**/*.mp4', opts.route || ((route) => route.continue()));
     await page.goto(BASE + path, { waitUntil: 'load' });
     await page.addStyleTag({ content: '#nds-cookies-panel { display: none !important; }' });
     return page;
