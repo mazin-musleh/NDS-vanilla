@@ -58,7 +58,7 @@ Every page is Arabic (RTL) first, with English (LTR) support. The docs show a li
 - **Students and fresh graduates** who learn HTML, CSS, and plain JavaScript from a readable, production-grade codebase.
 - **Teachers and trainers** who use real components, templates, and patterns in courses and workshops.
 
-> **Important:** The default visual identity (design tokens, colors, logos, and the digital-stamp component) is **for Saudi Arabia government entities only**. Any other project must replace it with its own identity before it goes live. See the [Disclaimer](#disclaimer).
+> **Important:** The default visual identity (brand colors, look, logos, and the digital-stamp component) is **for Saudi Arabia government entities only**. Any other project must replace it with its own identity before it goes live. See the [Disclaimer](#disclaimer).
 
 ## How should I use this?
 
@@ -181,7 +181,7 @@ This is an independent implementation, based on the public DGA design specificat
 **The default visual identity is for Saudi Arabia government entities only.** If you are not a Saudi government organization, replace all of the following before you go live:
 
 - **Logos and marks**: [`assets/img/dga-logo-icon.svg`](assets/img/dga-logo-icon.svg), [`2030-vision.svg`](assets/img/2030-vision.svg), and [`palm_swords.svg`](assets/img/palm_swords.svg) are official government trademarks.
-- **Design tokens**: the DGA brand in [`_sass/themes/_dga.scss`](_sass/themes/_dga.scss) and the typography and spacing primitives in [`_sass/tokens/_primitives.scss`](_sass/tokens/_primitives.scss) are the DGA identity. Re-theme them to your brand through the 4-tier token system (see [_sass/sass.md](_sass/sass.md)).
+- **Brand colors and look**: the default colors are the DGA palette in [`_sass/themes/_dga.scss`](_sass/themes/_dga.scss). Use a theme to set your own colors and look, such as the font, corners, and card fills (see [foundations/themes.md](foundations/themes.md)).
 - **Digital-stamp component**: the DGA digital stamp in the top bar ([`_includes/topbar.html`](_includes/topbar.html), styled in [`_sass/components/_digital-stamp.scss`](_sass/components/_digital-stamp.scss)) is a Saudi government compliance feature. Remove it, or replace it with your own.
 - **Copy**: `.gov.sa` email domains, "Digital Government Authority" labels, and Saudi-specific demo content in `_data/` and the demo pages.
 

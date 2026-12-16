@@ -123,7 +123,7 @@ bundle_sizes:
                     <div class="nds-alert-content">
                         <div class="nds-alert-text">
                             <span class="nds-alert-title">Important</span>
-                            <p class="nds-alert-description">The default visual identity is exclusive to Saudi Arabia government entities. It covers design tokens, colors, logos, and the digital-stamp component. Non-government projects must replace these with their own identity before they go live.</p>
+                            <p class="nds-alert-description">The default visual identity is exclusive to Saudi Arabia government entities. It covers the brand colors, look, logos, and the digital-stamp component. Non-government projects must replace these with their own identity before they go live.</p>
                         </div>
                         <div class="nds-alert-actions">
                             <a href="{{ '/foundations/themes' | relative_url }}" class="nds-link">Theming guide</a>
