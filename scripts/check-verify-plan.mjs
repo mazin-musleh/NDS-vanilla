@@ -1,0 +1,65 @@
+// nds-verify ends by naming a page its NDS-PLAN.md marks done that has audit errors in the run.
+// Stub pages with a stub audit, so no build is needed.
+//   node scripts/check-verify-plan.mjs
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const TOOL = join(ROOT, 'scripts/release-template/nds-verify.mjs');
+const DIR = join(ROOT, 'tmp/check-verify-plan');
+rmSync(DIR, { recursive: true, force: true });
+mkdirSync(DIR, { recursive: true });
+let fails = 0;
+const ok = (name, pass, detail = '') => { if (!pass) fails++; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : '\n' + detail}`); };
+
+// The path's last word picks the audit's answer.
+const server = createServer((req, res) => {
+    const path = req.url.split('?')[0];
+    const severity = /clean/.test(path) ? null : /warn/.test(path) ? 'warn' : 'error';
+    const findings = severity ? [{ severity, rule: 'stub', message: 'broken' }] : [];
+    res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><html lang="en" data-nds-loaded><title>t</title><link rel="icon" href="data:,"><p>Page</p>
+        <script>window.NDS = { init: { audit: async () => ${JSON.stringify(findings)} } }</script></html>`);
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const origin = `http://127.0.0.1:${server.address().port}`;
+
+// Runs the tool on these paths with this plan; returns the lines of its mismatch block.
+async function run(paths, plan, base = origin) {
+    if (plan) writeFileSync(join(DIR, 'NDS-PLAN.md'), plan); else rmSync(join(DIR, 'NDS-PLAN.md'), { force: true });
+    writeFileSync(join(DIR, 'config.json'), JSON.stringify({ base, widths: [1280], themes: ['light'], pages: paths.map((path) => ({ path })) }));
+    const child = spawn(process.execPath, [TOOL, 'config.json', '--text'], { cwd: DIR });
+    let out = '';
+    child.stdout.on('data', (d) => { out += d; });
+    child.stderr.on('data', (d) => { out += d; });
+    const timer = setTimeout(() => { out += '\nTIMED OUT after 60 s'; child.kill(); }, 60000);
+    const code = await new Promise((r) => child.on('exit', r));
+    clearTimeout(timer);
+    const block = out.split('NDS-PLAN.md does not match this run:\n')[1]?.split('\nSet each')[0];
+    return { out, code, lines: block ? block.trim().split(/\r?\n/) : [] };
+}
+const table = (...rows) => `Managed by NDS IQ\n\n| Page | Route | Legacy libraries | NDS target | Status |\n|---|---|---|---|---|\n${rows.map(([page, route, status]) => `| ${page} | ${route} | none | \`/cart\` look | ${status} |`).join('\n')}\n`;
+const expect = async (name, paths, plan, wanted, base) => {
+    const r = await run(paths, plan, base);
+    const got = r.lines.map((l) => l.split(' in the plan')[0]);
+    ok(name, JSON.stringify(got) === JSON.stringify(wanted) && !/run stopped|TIMED OUT/.test(r.out), r.out);
+};
+
+await expect('names both done statuses, and only pages with errors', ['/cart', '/orders', '/clean', '/warn', '/open'], table(
+    ['Cart', '`/cart`', '**Awaiting Verification**'], ['Orders', '`/orders/` (`src/Orders.js`)', 'Built and Verified'], ['Clean', '/clean', 'Awaiting Verification'],
+    ['Warn', '/warn', 'Awaiting Verification'], ['Open', '/open', 'In Progress']), ['/cart: Awaiting Verification', '/orders: Built and Verified']);
+await expect('a route with a parameter matches, and an exact row wins over it', ['/items/42', '/items/new'], table(
+    ['Item', '`/items/:id`', 'Awaiting Verification'], ['New item', '`/items/new`', 'Planned']), ['/items/42: Awaiting Verification']);
+await expect('the home row takes no other page', ['/', '/other'], table(['Home', '`/`', 'Awaiting Verification']), ['/: Awaiting Verification']);
+await expect('a hash route and a query match', ['/app/#/records?tab=2', '/list?page=2'], table(
+    ['Records', '`#/old`; `/app/#/records`', 'Awaiting Verification'], ['List', '`/list`', 'Awaiting Verification']), ['/app/#/records?tab=2: Awaiting Verification', '/list?page=2: Awaiting Verification']);
+await expect('a base in a folder matches a plan that writes the folder', ['/cart'], table(['Cart', '`/shop/cart`', 'Awaiting Verification']), ['/cart: Awaiting Verification'], `${origin}/shop`);
+await expect('a page the plan does not name gets no claim', ['/other'], table(['Cart', '/cart', 'Awaiting Verification']), []);
+await expect('no plan, no claim', ['/cart'], null, []);
+
+server.close();
+rmSync(DIR, { recursive: true, force: true });
+console.log(fails ? `\n${fails} failed` : '\nall passed');
+process.exit(fails ? 1 : 0);

@@ -47,6 +47,7 @@ node scripts/check-form-validate.mjs             # what NDS.Form.validate says f
 node scripts/check-form-interact.mjs             # how every field canon reacts to real clicks and keys (focus, typing, clear, number buttons and hold, password toggle, select, boxes, switch, submit, reset), a past commit (BASE=) vs today; a difference counts only when a rerun repeats it
 node scripts/profile-load.mjs [page] [ms]       # V8 CPU profile of a page load: self/total time per function in the NDS bundles
 node scripts/release-template/nds-verify.mjs <config.json>  # consumer verify tool, shipped at the zip root: every page and state, both widths, light and dark, audit + console + a sheet beside the reference; to try it here, NDS_SITE=<a release zip's _site>
+node scripts/check-verify-plan.mjs              # nds-verify names a page its NDS-PLAN.md marks done that has audit errors; stub pages, no build needed
 ```
 
 **`nds-audit.min.js` embeds data from all over the repo, so a commit with no JS change can leave it behind.** It holds every `nds-*` name in the doc pages, includes, `_data` and scripts, the class/attribute/id/property rows of `_data/migrations.yml`, and each banner's Requires lines. The `pre-commit` hook (`scripts/hooks`, installed once per clone with `git config core.hooksPath scripts/hooks`) stops a commit that leaves it behind and names what moved: run `ruby _plugins/js_processor.rb` and stage the bundle in that same commit.

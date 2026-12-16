@@ -51,6 +51,7 @@
 // judge the look.
 // With an NDS-PLAN.md (in the working folder, or the folder above this script), it ends with the rows
 // left under `whole plan` pacing, and, from the last open row on, a reminder to file NDS findings in NDS-REPORT.md.
+// It also names each page the plan marks Awaiting Verification or Built and Verified that has audit errors in this run.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -463,6 +464,7 @@ async function shootOnce(url, { width, theme, cookies = [], storage = {}, fail, 
 // --- run --------------------------------------------------------------------------------------
 const slug = (t) => t.replace(/^\/+|\/+$/g, '').replace(/[^\w.-]+/g, '-') || 'home';
 const problems = [];
+const auditErrors = new Map(); // page path → its distinct audit errors
 const report = [], DATE = new Date().toISOString().slice(0, 10);
 // Another theme breaks on the site's own colors, not per state or width: only a page's first state
 // takes it, at the widest width.
@@ -572,7 +574,10 @@ try {
             // Each distinct line once per state, with the shots it showed in.
             const where = (hits) => hits.size === cols.length ? 'every shot' : [...hits].join(', ');
             for (const [key, hits] of returned) report.push(`${at} ${key} (${where(hits)})`);
-            for (const [key, hits] of seen) problems.push(`${at} ${key} (${where(hits)})`);
+            for (const [key, hits] of seen) {
+                problems.push(`${at} ${key} (${where(hits)})`);
+                if (key.startsWith('audit: error ')) (auditErrors.get(pg.path) || auditErrors.set(pg.path, new Set()).get(pg.path)).add(key);
+            }
             rows.push({ name: st.name, cells, ref, cols });
         }
         // One sheet per state, the reference row above it (a sheet of every state shrinks too far
@@ -643,4 +648,28 @@ if (open.length && /^whole[ -]plan\b/i.test(pacing.trim())) console.log(`\nPacin
 // From the last open row on: agents mark that row done after this check, so "none open" never shows (rig 5 run 22).
 if (open.length <= 1 && done.length) console.log(`\n${open.length ? 'One plan row is still open: this may be the last page.' : 'Every plan row is Awaiting Verification.'} ` +
     'Before you end the run, file each NDS finding (a missing API or event, a doc or canon contradiction, a reproducible bug, a rule gap) in NDS-REPORT.md, not only in the plan.');
+// An agent named its audit errors and still left the rows done: say the mismatch last, where the run ends.
+const DONE = ['Awaiting Verification', 'Built and Verified'];
+const asPath = (p) => p.replace(/^https?:\/\/[^/]+/, '').replace(/^#/, '/#').replace(/\?[^#]*/, '').replace(/\/+$/, '') || '/';
+// A route's parameter (`:id`, `[id]`, `{id}`, `<id>`) holds any one segment; `[...slug]` holds the rest.
+const asPattern = (p) => new RegExp(`^${p.split('/').map((part) => /^\[+\.{3}.+\]$/.test(part) ? '.+'
+    : /^(:.+|\[.+\]|\{.+\}|<.+>)$/.test(part) ? '[^/]+' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('/')}$`);
+let routeAt = 2; // page, route, …: the plan's own column order, until a header row names it
+const planned = [];
+for (const cells of rows) {
+    const named = cells.findIndex((c) => /^routes?\b/i.test(c));
+    if (named > 0 && cells.some((c) => /^status$/i.test(c))) { routeAt = named; continue; }
+    const paths = (cells[routeAt] || '').split(/[\s,;()]+/).filter((p) => /^(https?:\/\/|\/|#)/.test(p)).map(asPath);
+    planned.push({ paths, status: cells.find((c) => DONE.includes(c)) });
+}
+const mismatched = [...auditErrors].flatMap(([path, errors]) => {
+    // The plan may write the route with or without the base's own folder.
+    const mine = [asPath(path), asPath(BASE + path)];
+    const exact = planned.filter((r) => r.paths.some((p) => mine.includes(p)));
+    const found = exact.length ? exact : planned.filter((r) => r.paths.some((p) => mine.some((m) => asPattern(p).test(m))));
+    // Two rows that name the route and disagree: no claim.
+    return found.length && found.every((r) => r.status) ? [`${path}: ${found[0].status} in the plan, ${errors.size} audit error(s) in this run`] : [];
+});
+if (mismatched.length) console.log(`\nNDS-PLAN.md does not match this run:\n${mismatched.join('\n')}\n` +
+    'Set each of these rows back to In Progress until its checks pass, and name the mismatch in your report to the dev.');
 process.exit(problems.length ? 1 : 0);
