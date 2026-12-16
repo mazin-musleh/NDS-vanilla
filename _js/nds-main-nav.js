@@ -11,7 +11,8 @@
  *                                    bundle ran, or was replaced by a route change, is wired
  *                                    again; a live one is left as is. NDS.init.refresh() calls it
  *   NDS.MainNav.destroy()            release every listener, observer and the backdrop; the
- *                                    markup stays, and init() wires it again
+ *                                    markup stays, and init() wires it again.
+ *                                    NDS.init.destroy(view) calls it when the nav is inside view
  *   NDS.MainNav.open() / close()     open or close the drawer (toggle() flips it)
  *   NDS.MainNav.openMenu(trigger)    open the menu of the .nds-has-menu that holds trigger
  *   NDS.MainNav.closeMenus()         close every open menu
@@ -170,8 +171,18 @@
         syncOverHero(); // the over-hero header held solid for this open
     };
 
-    // A closing drawer keeps 'open' until its slide ends: a close then is queued as a toggle, which re-opens it.
-    const isDrawerOpen = () => hasState(dom.collapse, 'open') && !hasState(dom.collapse, 'closing');
+    // A drawer told to close first waits for the menus inside it: the timer of that wait.
+    let drawerCloseTimer = null;
+    // A closing drawer keeps 'open' until its slide ends.
+    const isDrawerOpen = () => hasState(dom.collapse, 'open') && !hasState(dom.collapse, 'closing') && !drawerCloseTimer;
+
+    // Where the last call leaves each one, counting what is queued: a toggle flips this. The drawer also
+    // counts its wait: one under the drawer's own backdrop is a pinned menu handing off to the drawer.
+    const isDrawerWanted = () => state.pendingAction?.type === 'navbar' ? state.pendingAction.open
+        : isDrawerOpen() || (!!toggleTimer && navBackdropOwner === 'navbar');
+    const isMenuWanted = (dropdownItem) => state.pendingAction?.type === 'dropdown'
+        ? state.pendingAction.target === dropdownItem && state.pendingAction.open
+        : openDropdowns.has(dropdownItem);
 
     // Resolve the animation target for a dropdown element. needsHeight + animTarget
     // derive from state.isMinimal, which changes at runtime.
@@ -200,6 +211,9 @@
         NDS.Backdrop.show({ zIndex: 999, onClick: () => closeWithFocusBack(owner, onClick), replace: replacing });
     };
 
+    const showMenuBackdrop = () => showNavBackdrop('dropdown', () => dropdown.closeAll());
+    const showDrawerBackdrop = () => showNavBackdrop('navbar', () => { if (isDrawerOpen()) setDrawer(false); });
+
     // Escape from inside a menu or the drawer hands focus back to its button, not <body>.
     // An outside click moved focus off the nav first, so it keeps where it landed.
     const closeWithFocusBack = (owner, close) => {
@@ -223,8 +237,8 @@
     // Set of open or opening dropdown elements; a menu leaves it when its close
     // starts. Maintained inside dropdown.toggle when state actually flips, and read by
     // scheduleUpdate's mode-flip cleanup + the same-page anchor handler as the
-    // "is anything open" signal (`.size` / iteration). The open-marker
-    // equivalent of membership is `.nds-has-menu[data-state~="open"]`.
+    // "is anything open" signal (`.size` / iteration). Not the same as
+    // data-state~="open", which a closing menu keeps until its slide ends.
     const openDropdowns = new Set();
 
     // ==============================================
@@ -322,10 +336,6 @@
     // ==============================================
     // LAYOUT UPDATES
     // ==============================================
-    function removeCollapseHidden() {
-        dom.collapse?.removeAttribute('hidden');
-    }
-
     function syncMode() {
         const should = state.isMinimal;
         const isNavMin = dom.nav.classList.contains('nds-minimal');
@@ -432,6 +442,7 @@
                     this.processPending();
                 }
                 onComplete?.();
+                settle();
             };
 
             const finishClose = () => { syncOpenFlags(); dispatchNavEvent(element, 'closed'); };
@@ -477,14 +488,32 @@
             if (!state.pendingAction) return;
             const action = state.pendingAction;
             state.pendingAction = null;
-            if (action.type === 'dropdown') toggleMenu(action.target);
-            else if (action.type === 'navbar') toggleNavbar();
+            if (action.type === 'dropdown') setMenu(action.target, action.open);
+            else setDrawer(action.open);
         },
 
-        queue(type, target = null) {
-            state.pendingAction = { type, target };
+        // The wanted state, not a flip: the last call wins whatever ran in between.
+        queue(type, open, target = null) {
+            state.pendingAction = { type, open, target };
         }
     };
+
+    // One call held until nothing moves. A fixed delay is too short for a drawer with an open menu (two
+    // slides), and the scroll unlock at the end puts the old scroll position back.
+    let afterClose = null;
+    const isMoving = () => state.isAnimating || !!drawerCloseTimer || !!toggleTimer;
+    // Runs after every slide, and after a call that only cancelled a wait. A microtask: with reduced motion
+    // a hand-off closes and opens in one go, and the gap between the two is not a settled nav.
+    const settle = () => queueMicrotask(() => {
+        if (isMoving()) return;
+        const isClosed = !isDrawerOpen() && !openDropdowns.size;
+        // A cancelled hand-off leaves the backdrop with an owner that never opened.
+        if (isClosed && navBackdropOwner) hideNavBackdrop(navBackdropOwner);
+        const callback = afterClose;
+        afterClose = null;
+        // Opened again meanwhile: the person moved on.
+        if (isClosed) callback?.();
+    });
 
     // Center .nds-fit dropdown menus on their trigger and clamp into the viewport.
     // SCSS centers via `left: 50%` + `transform: translateX(-50%)`; this helper
@@ -527,12 +556,13 @@
     // ==============================================
     const dropdown = {
         closeAll(except = null) {
-            // A menu switch waits on toggleTimer to open the next menu: a close-all cancels it.
+            // The next menu of a switch is queued, or waits on toggleTimer: a close-all cancels both.
+            if (!except && state.pendingAction?.type === 'dropdown') state.pendingAction = null;
             if (!except && toggleTimer) {
                 cancelToggleAction();
                 // The phone path handed the drawer's backdrop to the menu: the drawer's slide-out takes it back.
                 if (hasState(dom.collapse, 'open')) { if (navBackdropOwner === 'dropdown') navBackdropOwner = 'navbar'; }
-                else if (!openDropdowns.size) hideNavBackdrop('dropdown');
+                else settle();
             }
             let maxDuration = 0;
             openDropdowns.forEach(dropdownItem => {
@@ -564,11 +594,7 @@
             NDS.aria.expanded(navLink, open);
 
             const collapseHandlesBackdrop = !isInMinimal && hasState(dom.collapse, 'open');
-            if (open && !collapseHandlesBackdrop) {
-                showNavBackdrop('dropdown', () => {
-                    openDropdowns.forEach(dropdownItem => dropdown.toggle(dropdownItem, false));
-                });
-            }
+            if (open && !collapseHandlesBackdrop) showMenuBackdrop();
 
             animate.run(el, open, {
                 getMenu: () => animationTarget,
@@ -609,22 +635,21 @@
     // ==============================================
     // NAVBAR MANAGEMENT
     // ==============================================
+    function markToggler(open) {
+        if (open) addState(dom.toggler, 'open');
+        else removeState(dom.toggler, 'open');
+        NDS.aria.expanded(dom.toggler?.querySelector('button[aria-controls="nds-nav-collapse"]'), open);
+    }
+
     const navbar = {
         toggle(open) {
             if (!dom.collapse) return;
 
             const collapseContent = dom.collapseContent;
-            const toggleButton = dom.toggler?.querySelector('button[aria-controls="nds-nav-collapse"]');
+            markToggler(open);
 
             if (open) {
-                addState(dom.toggler, 'open');
-                NDS.aria.expanded(toggleButton, true);
-
-                if (state.isMinimal) {
-                    showNavBackdrop('navbar', () => {
-                        if (isDrawerOpen()) toggleNavbar();
-                    });
-                }
+                if (state.isMinimal) showDrawerBackdrop();
 
                 animate.run(dom.collapse, true, {
                     getMenu: () => state.isMinimal ? (collapseContent || dom.collapse) : null,
@@ -632,20 +657,21 @@
                     onComplete: () => { syncDrawerOverflow(); overflow.schedule('low'); }
                 });
             } else {
-                removeState(dom.toggler, 'open');
-                NDS.aria.expanded(toggleButton, false);
                 const closeDelay = dropdown.closeAll();
 
-                // A queued toggle may have closed it in the wait: a second run fires 'closed' twice.
-                runAfterDelay(closeDelay, () => {
+                const slideOut = () => {
+                    drawerCloseTimer = null;
                     if (isDrawerOpen()) animate.run(dom.collapse, false, {
                         getMenu: () => state.isMinimal ? (collapseContent || dom.collapse) : null,
                         // Defer hideNavBackdrop until the drawer finishes closing —
                         // Backdrop.hide()'s synchronous scrollLock.unlock() reflow would
                         // otherwise land in the toggle click frame and inflate INP.
-                        onComplete: () => { hideNavBackdrop('navbar'); syncDrawerOverflow(); overflow.schedule('low'); }
+                        // A queued open has run by now: the backdrop is that drawer's.
+                        onComplete: () => { if (!isDrawerOpen()) hideNavBackdrop('navbar'); syncDrawerOverflow(); overflow.schedule('low'); }
                     });
-                });
+                };
+                if (closeDelay) drawerCloseTimer = setTimeout(slideOut, closeDelay);
+                else slideOut();
             }
         }
     };
@@ -668,29 +694,23 @@
     function scheduleDropdownOpen(isInMinimal, closeDelay, open) {
         let delay = closeDelay;
         if (isInMinimal && state.isMinimal && hasState(dom.collapse, 'open')) {
-            showNavBackdrop('dropdown', () => {
-                openDropdowns.forEach(dropdownItem => {
-                    if (dropdownItem.closest('.nds-nav-minimal')) dropdown.toggle(dropdownItem, false);
-                });
-            });
-            // toggleMenu already closed every other menu, so only the drawer's slide is left to wait on.
+            showMenuBackdrop();
+            // setMenu already closed every other menu, so only the drawer's slide is left to wait on.
             delay = state.getDuration(dom.collapseContent || dom.collapse) * 1.2;
             navbar.toggle(false);
         }
         scheduleToggleAction(delay, open);
     }
 
-    function toggleMenu(dropdownItem) {
-        if (!dropdownItem) return;
-
-        const isOpen = hasState(dropdownItem, 'open');
+    function setMenu(dropdownItem, open) {
         const { animTarget: animationTarget, isInMinimal, isInPrimary } = getDropdownAnimationTarget(dropdownItem);
         const duration = state.getDuration(animationTarget);
 
-        if (state.isAnimating) { animate.queue('dropdown', dropdownItem); return; }
+        if (state.isAnimating) { animate.queue('dropdown', open, dropdownItem); return; }
         cancelToggleAction();
+        if (open === openDropdowns.has(dropdownItem)) { settle(); return; }
 
-        if (isOpen) {
+        if (!open) {
             dropdown.toggle(dropdownItem, false);
             if (isInPrimary && hasState(dom.collapse, 'open')) runAfterDelay(duration, syncDrawerOverflow);
             return;
@@ -698,29 +718,34 @@
 
         const closeDelay = dropdown.closeAll(dropdownItem);
 
-        const open = () => {
+        scheduleDropdownOpen(isInMinimal, closeDelay, () => {
             dropdown.toggle(dropdownItem, true);
             if (isInPrimary && hasState(dom.collapse, 'open')) runAfterDelay(duration * 0.1, syncDrawerOverflow);
-        };
-
-        scheduleDropdownOpen(isInMinimal, closeDelay, open);
+        });
     }
+    const toggleMenu = (dropdownItem) => setMenu(dropdownItem, !isMenuWanted(dropdownItem));
 
-    function toggleNavbar() {
-        if (state.isAnimating) { animate.queue('navbar'); return; }
+    function setDrawer(open) {
+        if (state.isAnimating) { animate.queue('navbar', open); return; }
         cancelToggleAction();
 
-        const isOpen = hasState(dom.collapse, 'open');
+        if (open && drawerCloseTimer) {
+            // Its menus have closed but it has not moved: call the close off.
+            clearTimeout(drawerCloseTimer);
+            drawerCloseTimer = null;
+            afterClose = null;
+            markToggler(true);
+            return;
+        }
+        if (open === isDrawerOpen()) { settle(); return; }
 
-        if (!isOpen) {
+        if (open) {
             const minimalDropdowns = [...openDropdowns].filter(dropdownItem => dropdownItem.closest('.nds-nav-minimal'));
             if (minimalDropdowns.length) {
                 const collapseContent = dom.collapseContent;
                 const duration = state.getDuration(collapseContent || dom.collapse);
 
-                showNavBackdrop('navbar', () => {
-                    if (isDrawerOpen()) toggleNavbar();
-                });
+                showDrawerBackdrop();
 
                 minimalDropdowns.forEach(dropdownItem => dropdown.toggle(dropdownItem, false));
                 scheduleToggleAction(duration, () => navbar.toggle(true));
@@ -728,8 +753,9 @@
             }
         }
 
-        navbar.toggle(!isOpen);
+        navbar.toggle(open);
     }
+    const toggleNavbar = () => setDrawer(!isDrawerWanted());
 
     // ==============================================
     // EVENT HANDLERS (open-only)
@@ -747,26 +773,16 @@
 
         // Close navbar if click outside
         if (collapseOpen) {
-            const elements = [dom.collapse, dom.toggler];
-            if (state.isMinimal) {
-                openDropdowns.forEach(dropdownItem => {
-                    if (!dropdownItem.closest('.nds-nav-actions')) return;
-                    if (dom.collapse && !dom.collapse.contains(dropdownItem)) return;
-                    const menu = dropdownItem.querySelector('.nds-nav-menu');
-                    if (menu && !menu.closest('.nds-nav-minimal')) elements.push(menu);
-                });
-            }
-            if (!elements.some(el => el?.contains(target))) toggleNavbar();
+            if (!dom.collapse.contains(target) && !dom.toggler.contains(target)) setDrawer(false);
         }
 
         // Close dropdowns if click outside
         openDropdowns.forEach(dropdownItem => {
-            const menu = dropdownItem.querySelector('.nds-nav-menu');
-            if (![dropdownItem, menu].some(el => el?.contains(target))) {
+            if (!dropdownItem.contains(target)) {
                 const needsRecalc = (dropdownItem.closest('.nds-nav-primary') || dropdownItem.closest('.nds-nav-actions')) &&
                     hasState(dom.collapse, 'open');
                 dropdown.toggle(dropdownItem, false);
-                if (needsRecalc) runAfterDelay(state.getDuration(menu), syncDrawerOverflow);
+                if (needsRecalc) runAfterDelay(state.getDuration(dropdownItem.querySelector('.nds-nav-menu')), syncDrawerOverflow);
             }
         });
     }
@@ -856,9 +872,9 @@
             dropdown.closeAll();
 
             if (isDrawerOpen()) {
-                navBackdropOwner = 'navbar';
+                if (navBackdropOwner) navBackdropOwner = 'navbar';
                 cancelToggleAction();
-                toggleNavbar();
+                setDrawer(false);
                 return;
             }
 
@@ -991,8 +1007,9 @@
         // sits on a clean overlay (a menu item that opens a panel left the menu over it).
         // Closing the drawer cascades to close any dropdowns inside it via navbar.toggle().
         const closeForOverlay = () => {
-            if (isDrawerOpen()) toggleNavbar();
-            else dropdown.closeAll();
+            if (isDrawerOpen()) { setDrawer(false); return; }
+            state.pendingAction = null; // a queued open would land on top of the overlay
+            dropdown.closeAll();
         };
         document.addEventListener('nds:modal:opened', closeForOverlay, { signal });
         document.addEventListener('nds:panel:opened', closeForOverlay, { signal });
@@ -1004,8 +1021,6 @@
 
             const href = anchor.getAttribute('href');
             const hashIndex = href.indexOf('#');
-            if (hashIndex === -1) return;
-
             const path = href.substring(0, hashIndex);
             const hash = href.substring(hashIndex + 1);
             if (!hash) return;
@@ -1018,24 +1033,15 @@
 
             e.preventDefault();
 
-            // A closing drawer still delays the scroll, but is not closed again.
-            const wasNavOpen = hasState(dom.collapse, 'open');
-            const openCount = openDropdowns.size;
-
-            if (isDrawerOpen()) toggleNavbar();
+            if (isDrawerOpen()) setDrawer(false);
             else dropdown.closeAll();
 
-            const delay = wasNavOpen || openCount ? NDS.transitionSpeed() + 100 : 0;
-
-            setTimeout(() => {
+            afterClose = () => {
                 target.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
                 // A router keeps its state. A srcdoc frame has no address: the browser throws on the write.
                 if (location.protocol !== 'about:') history.replaceState(history.state, '', `#${hash}`);
-            }, delay);
-        }, { signal });
-
-        dom.collapse?.addEventListener('transitionend', (e) => {
-            if (e.target === dom.collapse && e.propertyName === 'height') scheduleUpdate();
+            };
+            settle();
         }, { signal });
     }
 
@@ -1056,8 +1062,8 @@
         // CSS flex owns the width budget, but JS still owns the has-more
         // overflow flag — `.nds-nav-primary`'s clientWidth changes whenever
         // the container shrinks, and only `overflow.check()` flips has-more
-        // (which un-hides `.nds-show-more` via the sibling selector at
-        // _main-nav.scss:241). Without this call, resizing past the items'
+        // (which un-hides `.nds-show-more` via the has-more sibling selector
+        // in _main-nav.scss). Without this call, resizing past the items'
         // intrinsic width leaves the nav scroll-only with no show-more.
         const onNavResize = NDS.debounce(() => {
             primaryMaxHeightCached = null;
@@ -1132,11 +1138,14 @@
         // [hidden] counts only after a first init: the markup ships the collapse hidden.
         if (dom.nav !== live || !dom.collapse?.isConnected
             || (initDone && dom.collapse.hasAttribute('hidden'))) {
+            if (dom.nav !== live || !dom.collapse?.isConnected) { clearTimeout(drawerCloseTimer); drawerCloseTimer = null; }
+            destroy(); // the nav it wired: an open one holds the backdrop and the scroll lock
             if (!captureDom()) return;
-            initDone = false;
         }
         if (initDone || !dom.collapse) return;
         initDone = true;
+        // NDS.init.destroy(view) finds instances through an nds* backref on the element.
+        dom.nav.ndsMainNav = { destroy };
 
         // syncMode calls managePinnedItemPlacement when the state transitions;
         // only run the explicit pass when it didn't, otherwise PAB placement
@@ -1150,7 +1159,7 @@
         // minimal mode is set first, then the collapse becomes visible in
         // its correct breakpoint layout (display:none mobile /
         // display:flex desktop). Hamburger click can now animate freely.
-        removeCollapseHidden();
+        dom.collapse.removeAttribute('hidden');
         // Closed is the start state, and dropdown.toggle only writes on a flip.
         // Ours ships the attribute; stamp it for consumer markup that doesn't.
         dom.nav.querySelectorAll('.nds-has-menu > .nds-nav-link:not([aria-expanded])')
@@ -1170,6 +1179,13 @@
         // CSS-visible with nothing to expose, and .nds-nav-actions unstamped.
         checkNavComposition();
 
+        // destroy() leaves the markup as it is: what is still open gets its close paths back.
+        dom.nav.querySelectorAll('.nds-has-menu').forEach(dropdownItem => {
+            if (hasState(dropdownItem, 'open') && !hasState(dropdownItem, 'closing')) openDropdowns.add(dropdownItem);
+        });
+        if (state.isMinimal && isDrawerOpen()) showDrawerBackdrop();
+        else if (openDropdowns.size && !isDrawerOpen()) showMenuBackdrop();
+
         if (hasState(dom.collapse, 'open')) syncDrawerOverflow();
         setupInteractions();
         setupOverHero();
@@ -1179,8 +1195,7 @@
         // leave the nav unflagged for ~100ms after init at desktop widths
         // where items overflow (e.g. 1040px on a dense nav). Running it
         // here lets has-more (and the show-more button) settle in the
-        // first rendered frame instead. Stays a direct eager call (overflow
-        // is in the shell).
+        // first rendered frame instead.
         overflow.schedule('immediate');
     }
 
@@ -1199,7 +1214,9 @@
     function destroy() {
         if (!initDone) return;
         initDone = false;
+        delete dom.nav.ndsMainNav;
         cancelToggleAction();
+        afterClose = null;
         clearTimeout(state.pendingOverflowCheck);
         state.pendingOverflowCheck = null;
         state.pendingAction = null; // a queued second tap would re-dim the page on a dead nav
@@ -1219,12 +1236,12 @@
     NDS.MainNav = {
         init,
         destroy,
-        open: () => { if (!isDrawerOpen()) toggleNavbar(); },
-        close: () => { if (isDrawerOpen()) toggleNavbar(); },
+        open: () => { if (!isDrawerWanted()) setDrawer(true); },
+        close: () => { if (isDrawerWanted()) setDrawer(false); },
         toggle: () => toggleNavbar(),
         openMenu: (trigger) => {
             const dropdownItem = trigger?.closest('.nds-has-menu');
-            if (dropdownItem && !hasState(dropdownItem, 'open')) toggleMenu(dropdownItem);
+            if (dropdownItem && !isMenuWanted(dropdownItem)) setMenu(dropdownItem, true);
         },
         closeMenus: () => { dropdown.closeAll(); },
     };

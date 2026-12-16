@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Fixed
+- **Main Navigation** — After quick taps, the drawer and the menus end as the last tap asked. The page no longer stays dimmed or locked when nothing is open, also when a framework replaces the header under an open drawer. A queued menu no longer opens after Escape or over a modal. A link to a section of the same page scrolls there from a drawer with an open menu too. `NDS.init.destroy(view)` releases a main navigation inside the view.
 - **Swiper** — A swiper with one slide loads its lazy image, and a spotlight with one slide shows it at full size. The arrow keys work on a row with no arrow buttons, and Alt+Left goes back a page again instead of moving the slides. Tab no longer leaves the wrong spotlight slide open. `destroy()` puts the arrow buttons back as written, and a destroyed swiper fires no late event. A swiper that your script calls while its section first draws sets up once, not twice.
 
 ## [2.3.1] - 2026-12-12

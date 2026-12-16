@@ -155,6 +155,125 @@ async function timedClick(page, sel, label) {
   await ctx.close();
 }
 
+// ── Calls that land while something still moves: the last one wins, and the dim layer follows what is open ──
+// Each case starts on a fresh page. t: the in-page helpers below.
+async function sequence(name, dev, run, expect) {
+  const { ctx, page, errors } = await open(dev);
+  await page.evaluate(() => {
+    const q = (s) => document.querySelector(s);
+    window.t = {
+      wait: (ms) => new Promise((r) => setTimeout(r, ms)),
+      tap: () => q('.nds-nav-toggler button').click(),
+      link: (n) => q(`[data-check="p${n}"] > .nds-nav-link`),
+      escape: () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
+      fresh: async () => new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html').querySelector('.nds-main-nav'),
+      read: () => ({
+        drawer: NDS.state.has(q('#nds-nav-collapse'), 'open'),
+        expanded: q('.nds-nav-toggler button').getAttribute('aria-expanded') === 'true',
+        menus: [...document.querySelectorAll('.nds-main-nav .nds-has-menu[data-state~="open"]')].map((li) => li.dataset.check || 'other').join(),
+        dim: !!q('.nds-backdrop[data-state~="active"]'), lock: document.body.hasAttribute('data-nds-scroll-lock'),
+      }),
+    };
+  });
+  const got = await page.evaluate(run);
+  const bad = Object.keys(expect).filter((k) => got[k] !== expect[k]);
+  ok(name, !bad.length && !errors.length, bad.length || errors.length ? JSON.stringify(got) + errors.join(' | ') : '');
+  await ctx.close();
+}
+const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true };
+const DESKTOP = { viewport: { width: 1280, height: 800 } };
+const DRAWER_OPEN = { drawer: true, expanded: true, dim: true, lock: true };
+const ALL_CLOSED = { drawer: false, expanded: false, menus: '', dim: false, lock: false };
+
+await sequence('phone: a double tap on an open drawer reopens it, dimmed', PHONE, async () => {
+  t.tap(); await t.wait(700); t.tap(); await t.wait(50); t.tap(); await t.wait(1000); return t.read();
+}, DRAWER_OPEN);
+await sequence('phone: Escape closes a drawer reopened by a double tap', PHONE, async () => {
+  t.tap(); await t.wait(700); t.tap(); await t.wait(50); t.tap(); await t.wait(1000); t.escape(); await t.wait(700); return t.read();
+}, ALL_CLOSED);
+await sequence('phone: open(), close(), open() ends open', PHONE, async () => {
+  NDS.MainNav.open(); NDS.MainNav.close(); NDS.MainNav.open(); await t.wait(1400); return t.read();
+}, DRAWER_OPEN);
+await sequence('phone: close(), open(), close() ends closed', PHONE, async () => {
+  NDS.MainNav.open(); await t.wait(700); NDS.MainNav.close(); NDS.MainNav.open(); NDS.MainNav.close(); await t.wait(1400); return t.read();
+}, ALL_CLOSED);
+await sequence('phone: open() cancels a close that still waits on a sub-menu', PHONE, async () => {
+  t.tap(); await t.wait(700); t.link(1).click(); await t.wait(700); NDS.MainNav.close(); await t.wait(50); NDS.MainNav.open(); await t.wait(1400); return t.read();
+}, DRAWER_OPEN);
+await sequence('phone: closeMenus() as a pinned menu hands off to the drawer leaves no dim layer', PHONE, async () => {
+  NDS.MainNav.openMenu(document.querySelector('.nds-nav-minimal .nds-search')); await t.wait(700);
+  NDS.MainNav.open(); await t.wait(50); NDS.MainNav.closeMenus(); await t.wait(1200); return t.read();
+}, ALL_CLOSED);
+await sequence('phone: close() as a pinned menu hands off to the drawer leaves all closed', PHONE, async () => {
+  NDS.MainNav.openMenu(document.querySelector('.nds-nav-minimal .nds-search')); await t.wait(700);
+  NDS.MainNav.open(); await t.wait(50); NDS.MainNav.close(); await t.wait(1200); return t.read();
+}, ALL_CLOSED);
+await sequence('phone: three taps on a pinned menu while the drawer slides shut leave all closed', PHONE, async () => {
+  const search = document.querySelector('.nds-nav-minimal .nds-search > .nds-nav-link');
+  t.tap(); await t.wait(700); for (let i = 0; i < 3; i++) { search.click(); await t.wait(30); } await t.wait(1400); return t.read();
+}, ALL_CLOSED);
+await sequence('phone: open() then close() as the drawer hands off to a pinned menu leaves all closed', PHONE, async () => {
+  t.tap(); await t.wait(700); NDS.MainNav.openMenu(document.querySelector('.nds-nav-minimal .nds-search')); NDS.MainNav.open(); NDS.MainNav.close(); await t.wait(1400); return t.read();
+}, ALL_CLOSED);
+await sequence('phone: two taps on a pinned menu that hands off to the drawer leave all closed', PHONE, async () => {
+  const search = document.querySelector('.nds-nav-minimal .nds-search > .nds-nav-link');
+  search.click(); await t.wait(700); t.tap(); await t.wait(30); search.click(); await t.wait(30); search.click(); await t.wait(1400); return t.read();
+}, ALL_CLOSED);
+await sequence('phone: open() right after a nav swap opens the new drawer', PHONE, async () => {
+  const fresh = await t.fresh(); t.tap(); await t.wait(700); t.link(1).click(); await t.wait(700); NDS.MainNav.close();
+  document.querySelector('.nds-main-nav').replaceWith(document.adoptNode(fresh)); NDS.MainNav.init(); NDS.MainNav.open(); await t.wait(1400); return t.read();
+}, DRAWER_OPEN);
+await sequence('phone: a modal that opens drops a queued reopen of the drawer', PHONE, async () => {
+  t.tap(); await t.wait(700); t.tap(); await t.wait(50); t.tap();
+  document.dispatchEvent(new CustomEvent('nds:modal:opened')); await t.wait(1200); return t.read();
+}, ALL_CLOSED);
+await sequence('phone: a nav replaced under an open drawer leaves no dim layer', PHONE, async () => {
+  const fresh = await t.fresh(); t.tap(); await t.wait(700);
+  document.querySelector('.nds-main-nav').replaceWith(document.adoptNode(fresh)); NDS.MainNav.init(); await t.wait(700); return t.read();
+}, ALL_CLOSED);
+await sequence('phone: a replaced nav opens its drawer', PHONE, async () => {
+  const fresh = await t.fresh(); t.tap(); await t.wait(700);
+  document.querySelector('.nds-main-nav').replaceWith(document.adoptNode(fresh)); NDS.MainNav.init(); await t.wait(700); t.tap(); await t.wait(700); return t.read();
+}, DRAWER_OPEN);
+await sequence('phone: a same-page link under an open sub-menu scrolls to its target', PHONE, async () => {
+  const target = document.createElement('div'); target.id = 'nav-check-target'; target.style.height = '2000px'; document.querySelector('main, footer').append(target);
+  const a = document.querySelector('.nds-nav-primary > li:not(.nds-has-menu) > a'); a.setAttribute('href', '#nav-check-target');
+  t.tap(); await t.wait(700); t.link(1).click(); await t.wait(700); a.click(); await t.wait(3000);
+  return { ...t.read(), hash: location.hash, atTarget: Math.abs(target.getBoundingClientRect().top) < 200 };
+}, { ...ALL_CLOSED, hash: '#nav-check-target', atTarget: true });
+await sequence('phone: a same-page link in a plain drawer scrolls to its target', PHONE, async () => {
+  const target = document.createElement('div'); target.id = 'nav-check-target'; target.style.height = '2000px'; document.querySelector('main, footer').append(target);
+  const a = document.querySelector('.nds-nav-primary > li:not(.nds-has-menu) > a'); a.setAttribute('href', '#nav-check-target');
+  t.tap(); await t.wait(700); a.click(); await t.wait(3000);
+  return { ...t.read(), hash: location.hash, atTarget: Math.abs(target.getBoundingClientRect().top) < 200 };
+}, { ...ALL_CLOSED, hash: '#nav-check-target', atTarget: true });
+await sequence('desktop: a same-page link scrolls with nothing open', DESKTOP, async () => {
+  const target = document.createElement('div'); target.id = 'nav-check-target'; target.style.height = '2000px'; document.querySelector('main, footer').append(target);
+  const a = document.querySelector('.nds-nav-primary > li:not(.nds-has-menu) > a'); a.setAttribute('href', '#nav-check-target');
+  a.click(); await t.wait(2500); return { hash: location.hash, atTarget: Math.abs(target.getBoundingClientRect().top) < 200 };
+}, { hash: '#nav-check-target', atTarget: true });
+await sequence('desktop: closeMenus() drops a queued menu', DESKTOP, async () => {
+  NDS.MainNav.openMenu(t.link(1)); NDS.MainNav.openMenu(t.link(2)); NDS.MainNav.closeMenus(); await t.wait(1200); return t.read();
+}, ALL_CLOSED);
+await sequence('desktop: Escape during a menu switch leaves both closed', DESKTOP, async () => {
+  t.link(1).click(); await t.wait(700); t.link(2).click(); await t.wait(50); t.escape(); await t.wait(1200); return t.read();
+}, ALL_CLOSED);
+await sequence('desktop: openMenu() reopens a menu that is closing', DESKTOP, async () => {
+  NDS.MainNav.openMenu(t.link(1)); await t.wait(700); NDS.MainNav.closeMenus(); NDS.MainNav.openMenu(t.link(1)); await t.wait(1200);
+  return { ...t.read(), shown: !document.querySelector('[data-check="p1"] .nds-nav-menu').hidden };
+}, { menus: 'p1', dim: true, lock: true, shown: true });
+await sequence('desktop: a menu left open by destroy() closes on Escape after init()', DESKTOP, async () => {
+  t.link(1).click(); await t.wait(700); NDS.MainNav.destroy(); NDS.MainNav.init(); await t.wait(500);
+  const back = t.read(); t.escape(); await t.wait(700); return { ...t.read(), back: back.menus === 'p1' && back.dim };
+}, { ...ALL_CLOSED, back: true });
+await sequence('NDS.init.destroy(header) releases the nav, mount() starts it again', PHONE, async () => {
+  const header = document.querySelector('header'); t.tap(); await t.wait(700);
+  NDS.init.destroy(header); await t.wait(500); const freed = t.read();
+  t.tap(); await t.wait(700); const dead = t.read().expanded === freed.expanded;
+  await NDS.init.mount(header); await t.wait(500); t.tap(); await t.wait(700);
+  return { ...t.read(), freed: !freed.dim && !freed.lock, dead };
+}, { ...ALL_CLOSED, freed: true, dead: true });
+
 if (TIMING) console.log('\nclick cost at CPU x6.6 (ms):', JSON.stringify(timings));
 console.log(`\n${ENGINE}: ${fails ? fails + ' failed' : 'all passed'}`);
 await browser.close();
