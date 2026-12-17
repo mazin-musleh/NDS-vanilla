@@ -448,7 +448,7 @@
         // Tooltips first: one open on a row holds document listeners its removal would strand.
         _clearList() {
             this._fileList.querySelectorAll('.nds-tooltip').forEach(el => el.ndsTooltip?.destroy());
-            this._fileList.innerHTML = '';
+            this._fileList.replaceChildren();
         }
 
         destroy() {
@@ -682,7 +682,7 @@
 
             if (!this._fallbackTemplate) {
                 this._fallbackTemplate = document.createElement('template');
-                this._fallbackTemplate.innerHTML = DEFAULT_FILE_ITEM_HTML;
+                this._fallbackTemplate.innerHTML = NDS.toTrustedHtml(DEFAULT_FILE_ITEM_HTML);
             }
             return this._fallbackTemplate.content.querySelector('.nds-file-item');
         }

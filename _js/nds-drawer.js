@@ -310,7 +310,7 @@
         const style = { outline: '', lighter: ' nds-lighter' }[drawer.getAttribute('data-search-style')] ?? ' nds-darker';
         // Right above the list, so a part written before it (the rail's menu button) stays on top.
         const listTop = [...drawer.children].find(child => child.contains(list));
-        listTop.insertAdjacentHTML('beforebegin', `<div class="nds-form-container${style} nds-drawer-search">
+        listTop.insertAdjacentHTML('beforebegin', NDS.toTrustedHtml(`<div class="nds-form-container${style} nds-drawer-search">
                 <div class="nds-form-control">
                     <i class="nds-icon nds-hgi-search-01" aria-hidden="true"></i>
                     <input type="text" class="nds-search-input">
@@ -324,7 +324,7 @@
             <div class="nds-empty-placeholder" data-nds-empty-placeholder hidden aria-live="polite">
                 <i class="nds-icon nds-hgi-search-01" aria-hidden="true"></i>
                 <span class="nds-empty-message"></span>
-            </div>`);
+            </div>`));
         const empty = listTop.previousElementSibling;
         const box = empty.previousElementSibling;
         const input = box.querySelector('.nds-search-input');

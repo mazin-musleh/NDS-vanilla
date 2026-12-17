@@ -92,7 +92,7 @@
 
     // Built when it first opens, then kept for the next time.
     function build(id, markup) {
-        if (!document.getElementById(id)) document.body.insertAdjacentHTML('beforeend', markup());
+        if (!document.getElementById(id)) document.body.insertAdjacentHTML('beforeend', NDS.toTrustedHtml(markup()));
         return document.getElementById(id);
     }
 

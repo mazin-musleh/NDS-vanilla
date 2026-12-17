@@ -140,7 +140,7 @@
         shell.disabled = true;  // inert affordance — keeps it out of the tab order while loading
         shell.setAttribute('data-loading-slot', '');
         strings.set(shell, 'aria-label', 'loading');
-        shell.innerHTML = '<i class="nds-icon" aria-hidden="true"></i>';
+        shell.innerHTML = NDS.toTrustedHtml('<i class="nds-icon" aria-hidden="true"></i>');
         action.appendChild(shell);
         return shell;
     }

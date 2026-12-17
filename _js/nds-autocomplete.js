@@ -291,7 +291,7 @@
 
             // Delegated click for dropdown items — one listener for the instance
             // lifetime instead of 20 fresh listeners per render (torn down by
-            // the next innerHTML='').
+            // the next replaceChildren()).
             this._scroll.addEventListener('click', (e) => {
                 var btn = e.target.closest('.nds-dropmenu-item');
                 if (!btn || !this._scroll.contains(btn)) return;
@@ -448,7 +448,7 @@
         _loadFailed(query, error) {
             this._fetchFailed = true;
             if (!this._dispatchEvent('nds:autocomplete:error', { query, error: error.message }, true)) { this._close(); return; }
-            this._scroll.innerHTML = '';
+            this._scroll.replaceChildren();
             this._items = [];
             this._activeIndex = -1;
             this._input.removeAttribute('aria-activedescendant');
@@ -482,7 +482,7 @@
         // ==============================================
 
         _renderResults(data, query) {
-            this._scroll.innerHTML = '';
+            this._scroll.replaceChildren();
             this._activeIndex = -1;
             this._items = [];
 
@@ -519,11 +519,11 @@
                     var labelSpan = document.createElement('span');
                     labelSpan.className = 'nds-label';
                     if (this._customRender) {
-                        // Developer owns escaping in the custom render path.
+                        // The site's own HTML: escaping it and its Trusted Types approval are the developer's.
                         labelSpan.innerHTML = this._customRender(item, query);
                     } else {
                         var text = String(item[this._nameField] || '');
-                        labelSpan.innerHTML = this._highlightMatch(text, highlightRegex);
+                        labelSpan.innerHTML = NDS.toTrustedHtml(this._highlightMatch(text, highlightRegex));
                     }
                     btn.appendChild(labelSpan);
                 }
@@ -548,7 +548,7 @@
                 const field = slot.getAttribute('data-field');
                 const value = item[field];
                 if (value == null || value === '') (slot.closest('.nds-meta-item') || slot).remove();
-                else if (field === this._nameField) slot.innerHTML = this._highlightMatch(String(value), highlightRegex);
+                else if (field === this._nameField) slot.innerHTML = NDS.toTrustedHtml(this._highlightMatch(String(value), highlightRegex));
                 else slot.textContent = String(value);
             });
             return row;

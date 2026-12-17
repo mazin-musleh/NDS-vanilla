@@ -588,7 +588,7 @@
             </div>
         `;
 
-        document.body.insertAdjacentHTML('beforeend', overlayHtml);
+        document.body.insertAdjacentHTML('beforeend', NDS.toTrustedHtml(overlayHtml));
     }
 
     // Initialization (called by nds-loader.js). The overlay builds lazily in

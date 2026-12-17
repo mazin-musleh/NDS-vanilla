@@ -197,7 +197,7 @@
             this.abortController.abort();
             if (this.renderAbortController) { this.renderAbortController.abort(); this.renderAbortController = null; }
             if (this._offResize) { this._offResize(); this._offResize = null; }
-            this._element.innerHTML = '';
+            this._element.replaceChildren();
             NDS.state.remove(this._element, 'dots');
             if (this._heldMin != null) this._element.style.minHeight = this._heldMin;
             // Drop the init sentinel with the instance: leaving it on makes teardown
@@ -488,7 +488,7 @@
             // instead of accumulating on the instance-lifetime this.abortController until destroy.
             if (this.renderAbortController) this.renderAbortController.abort();
             this.renderAbortController = new AbortController();
-            this._element.innerHTML = '';
+            this._element.replaceChildren();
             if (this._heldMin != null) { this._element.style.minHeight = this._heldMin; this._heldMin = null; }
             this._element.classList.add('nds-chart');
             this._element.setAttribute('data-chart-type', this._options.type);
@@ -1088,7 +1088,7 @@
 
         _showTooltip(e, html) {
             if (!this._options.tooltip?.show || !this._tooltip) return;
-            this._tooltip.innerHTML = html;
+            this._tooltip.innerHTML = NDS.toTrustedHtml(html);
             NDS.state.add(this._tooltip, 'visible');
             this._moveTooltip(e);
         }

@@ -1046,7 +1046,8 @@
             setContent(content) {
                 const el = findSub(tr);
                 const cell = (el ? linkSub(tr, el) : buildSub(tr)).firstElementChild;
-                if (typeof content === 'string') cell.innerHTML = content;
+                // Its Trusted Types approval is the site's too: a TrustedHTML, or a default policy.
+                if (typeof content === 'string' || window.trustedTypes?.isHTML(content)) cell.innerHTML = content;
                 else cell.replaceChildren(content);
                 setToggleLoading(tr, false);
                 setupTables(cell);   // wire a nested .nds-table in the new content

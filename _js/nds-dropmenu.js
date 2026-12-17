@@ -263,7 +263,7 @@
                     </div>
                 </div>
             </div>`;
-            this._menu.insertAdjacentHTML('afterbegin', searchHtml);
+            this._menu.insertAdjacentHTML('afterbegin', NDS.toTrustedHtml(searchHtml));
             // Hold the node we just injected — destroy() removes exactly this one,
             // rather than re-querying (which can mis-hit a nested menu's box).
             const searchBox = this._menu.firstElementChild;
@@ -291,7 +291,7 @@
                 <i class="nds-icon nds-hgi-search-01" aria-hidden="true"></i>
                 <span class="nds-empty-message"></span>
             </div>`;
-            scroll.insertAdjacentHTML('afterbegin', emptyHtml);
+            scroll.insertAdjacentHTML('afterbegin', NDS.toTrustedHtml(emptyHtml));
             const emptyEl = scroll.firstElementChild;
             const emptyMessage = emptyEl.querySelector('.nds-empty-message');
             const customEmpty = this.dropmenu.getAttribute('data-search-empty');

@@ -208,7 +208,12 @@
         const id = 'nds-theme-js-' + value;
         if (document.getElementById(id)) return;
         const script = document.createElement('script');
-        script.id = id; script.src = src; script.defer = true;
+        script.id = id; script.defer = true;
+        // Trusted Types can refuse another origin's script: the switcher must not stop on it.
+        try { script.src = NDS.toTrustedScriptUrl(src); } catch (error) {
+            console.warn(`NDS Theme: the theme script was refused (${src})`, error);
+            return;
+        }
         document.head.appendChild(script);
     }
     function runHook(value, name) {

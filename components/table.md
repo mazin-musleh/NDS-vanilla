@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.2.0"
-last_edit: "29/11/2026 - 12:57 PM"
+updated: "2.3.x"
+last_edit: "17/12/2026 - 09:07 AM"
 ---
 
 <section id="table-overview" class="nds-content-section nds-doc-overview">
@@ -940,7 +940,7 @@ The `NDS.Table` script loads after the page shows. Until it loads, each call loa
 | `NDS.Table.destroy(el)` | Undoes whichever of the three that lives on `el`: sorting, the scroll box or the column menu |
 | `NDS.Table.setColumnHidden(table, index, hidden)` | Hides or shows the column at this index: it sets `hidden` on the header cell and on its cell in every row, and fires `nds:table:columns`. In a total row, it may narrow the label's span instead. The checkbox and badge of the column menu follow it, but the menu does not save this change |
 | `NDS.Table.getRow(tr).sub` | The handle of a row's sub-row. `tr` is the row or its sub-row |
-| `.sub.setContent(html)` | Puts your markup or node in the sub-row. It builds the sub-row when there is none, and stops the spinner. It returns the handle |
+| `.sub.setContent(html)` | Puts your markup or node in the sub-row. It builds the sub-row when there is none, and stops the spinner. It returns the handle. Under [Trusted Types](../ui-shell/head#trusted-types), pass a `TrustedHTML` value or a node |
 | `.sub.open()`, `.close()`, `.toggle()` | Opens, closes or flips the sub-row. `open()` with no sub-row fires `nds:table:sub-request`. Each returns the handle |
 | `.sub.el` | The `tr.nds-sub`, or `null` |
 {: .nds-table .nds-responsive}

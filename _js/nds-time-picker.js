@@ -430,9 +430,9 @@
         _buildPanel() {
             const panel = document.createElement('div');
             panel.className = 'nds-time-picker-panel';
-            panel.innerHTML = '<div class="nds-time-picker-units">'
+            panel.innerHTML = NDS.toTrustedHtml('<div class="nds-time-picker-units">'
                 + this._units.map((unit) => buildUnitMarkup(unit, strings.text(unit), this._buildOptions(unit))).join('')
-                + '</div>';
+                + '</div>');
 
             // After the input, inside the same form-control — date-picker's shape.
             this.elements.input.insertAdjacentElement('afterend', panel);
@@ -611,7 +611,7 @@
             // already run by the time a late option is inserted.
             btn.className = 'nds-btn nds-subtle nds-select-option nds-dropmenu-item';
             btn.dataset.value = value;
-            btn.innerHTML = '<span class="nds-option-text"><span class="nds-label">' + NDS.escapeHtml(pad(value)) + '</span></span>';
+            btn.innerHTML = NDS.toTrustedHtml('<span class="nds-option-text"><span class="nds-label">' + NDS.escapeHtml(pad(value)) + '</span></span>');
             box.insertBefore(btn, Array.from(box.children).find((child) => Number(child.dataset.value) > Number(value)) || null);
         }
 

@@ -510,15 +510,6 @@
     // A bundle that failed stops counting as pending, until a new request for it starts.
     const failedBundles = new Set();
 
-    // Trusted Types sink for script.src. A policy name the consumer did not allowlist
-    // falls back to a plain string for their default policy.
-    let trustedTypesPolicy;
-    if (window.trustedTypes && trustedTypes.createPolicy) {
-        try {
-            trustedTypesPolicy = trustedTypes.createPolicy('nds', { createScriptURL: (url) => url });
-        } catch (e) { /* policy name not allowed — fall back to plain string */ }
-    }
-
     // The CSS folder, not the JS one, which a consumer's bundler may move. Marker first
     // (the preload never gets a `.sheet`); two queries, because a comma list resolves by
     // document order and the earlier preload would win.
@@ -577,7 +568,7 @@
             const url = getBundleUrl(file);
             const script = document.createElement('script');
             // Trusted Types can refuse the plain string. A retry meets the same policy, so this failure stays cached.
-            try { script.src = trustedTypesPolicy ? trustedTypesPolicy.createScriptURL(url) : url; } catch (error) {
+            try { script.src = NDS.toTrustedScriptUrl(url); } catch (error) {
                 console.warn(`[NDS] bundle '${name}' was refused (${url})`, error);
                 failedBundles.add(name);
                 resolve();

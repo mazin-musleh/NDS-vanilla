@@ -152,7 +152,7 @@
         await strings.load();
         if (!document.getElementById(PANEL_ID)) {
             const template = document.createElement('template');
-            template.innerHTML = buildPanelMarkup();
+            template.innerHTML = NDS.toTrustedHtml(buildPanelMarkup());
             document.body.appendChild(template);
         }
         return NDS.fromTemplate(PANEL_ID);

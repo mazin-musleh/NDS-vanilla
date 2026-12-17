@@ -644,6 +644,7 @@
             if (!this._targetContainer || !this.targetId) return eventDetail;
 
             const parser = new DOMParser();
+            // The server's HTML: the site's own default Trusted Types policy approves it, never NDS's.
             const parsedDocument = parser.parseFromString(data, 'text/html');
             const targetInResponse = parsedDocument.getElementById(this.targetId);
 
@@ -1215,7 +1216,7 @@
 
             // A removed chip takes focus with it: the chip now in its place gets it, else the Filter button.
             const focusAt = [...chipsContainer.children].findIndex(chip => chip.contains(document.activeElement));
-            chipsContainer.innerHTML = '';
+            chipsContainer.replaceChildren();
             this._refocusChips(chipsContainer, focusAt);
 
             // When a [data-filter-query] slot is present, the search keyword is routed
@@ -1847,7 +1848,7 @@
                     note = document.createElement('div');
                     note.className = 'nds-empty-placeholder';
                     note.setAttribute('data-filter-empty-note', '');
-                    note.innerHTML = '<i class="nds-icon nds-hgi-filter" aria-hidden="true"></i><span class="nds-empty-message"></span>';
+                    note.innerHTML = NDS.toTrustedHtml('<i class="nds-icon nds-hgi-filter" aria-hidden="true"></i><span class="nds-empty-message"></span>');
                     strings.set(note.lastChild, 'text', 'no_options');
                     scroll.prepend(note);
                 }
@@ -1915,7 +1916,7 @@
 
             // Per-filter-element controller: refresh()/renderFilter()/onDomAdd
             // cascades may re-call _setupManualFilter on the same element with a
-            // fresh input set (or the same set after innerHTML='' rebuild).
+            // fresh input set (or the same set after a replaceChildren() rebuild).
             // Aborting+resetting here releases the prior listener-target entries
             // atomically so they don't accumulate on the long-lived this.abortController.signal
             // until destroy(). The per-input boundInputs mark is preserved
@@ -2468,7 +2469,7 @@
             const id = `nds-filter-acc-${NDS.getUniqueId()}`;
             const item = document.createElement('div');
             item.className = 'nds-accordion-item';
-            item.innerHTML =
+            item.innerHTML = NDS.toTrustedHtml(
                 `<h3 class="nds-accordion-header">` +
                     `<button class="nds-btn nds-subtle nds-menu-btn nds-accordion-btn" type="button" ` +
                         `aria-expanded="false" aria-controls="${id}" data-no-auto-close>` +
@@ -2481,7 +2482,7 @@
                     `<div class="nds-accordion-content">` +
                         `<div class="nds-accordion-body"></div>` +
                     `</div>` +
-                `</div>`;
+                `</div>`);
             const existingRoot = fieldset.parentNode.closest('.nds-accordion');
             if (existingRoot) {
                 fieldset.parentNode.insertBefore(item, fieldset);
@@ -2533,7 +2534,7 @@
                     fieldset.classList.add('nds-dropmenu-group');
                 }
                 const existingLegend = fieldset.querySelector('legend');
-                fieldset.innerHTML = '';
+                fieldset.replaceChildren();
                 if (existingLegend || legendText) {
                     const legend = document.createElement('legend');
                     legend.className = 'nds-label';
@@ -2574,7 +2575,7 @@
                     container.classList.add('nds-dropmenu-item');
                 }
             }
-            container.innerHTML = '';
+            container.replaceChildren();
             return container;
         }
 
@@ -3154,7 +3155,7 @@
                     if (element.hasAttribute('data-filter-values') || filterType === 'slider') return;
 
                     // Clear existing inputs first
-                    element.innerHTML = '';
+                    element.replaceChildren();
 
                     // Regenerate (may replace element with fieldset)
                     this._setupDynamicFilter(element, filterName, filterType);

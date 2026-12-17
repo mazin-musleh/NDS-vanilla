@@ -122,7 +122,7 @@
             const row = prose && isTableRow(lines[i]) ? ' nds-code-table-row' : '';
             html += '<span class="nds-code-line' + row + '">' + renderTokens(lines[i]) + '</span>\n';
         }
-        codeElement.innerHTML = html.trim();
+        codeElement.innerHTML = NDS.toTrustedHtml(html.trim());
         codeElement.querySelectorAll('[data-code-swatch]').forEach(swatchEl => { swatchEl.style.background = swatchEl.dataset.codeSwatch; });
         setLanguageLabel(codeElement, lang);
         codeElement.dataset.ndsCodeHighlighted = 'true';

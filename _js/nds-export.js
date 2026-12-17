@@ -340,7 +340,7 @@
 
         const frameDocument = iframe.contentDocument;
         frameDocument.open();
-        frameDocument.write(html);
+        frameDocument.write(NDS.toTrustedHtml(html));
         frameDocument.close();
 
         const printWindow = iframe.contentWindow;

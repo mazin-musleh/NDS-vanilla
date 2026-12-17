@@ -146,7 +146,7 @@
                 `;
             }
 
-            alert.innerHTML = html;
+            alert.innerHTML = NDS.toTrustedHtml(html);
             const closeBtn = alert.querySelector('.nds-alert-close');
             if (closeBtn) strings.set(closeBtn, 'aria-label', 'close');
 

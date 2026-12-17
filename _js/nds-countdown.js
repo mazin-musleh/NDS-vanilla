@@ -253,7 +253,7 @@
             if (Number.isFinite(serverNow)) offsets.set(el, serverNow - Date.now());
             else console.warn('NDS Countdown: data-countdown-now is not a date', src);
         }
-        if (!el.querySelector('[data-unit]')) el.insertAdjacentHTML('afterbegin', DEFAULT_MARKUP);
+        if (!el.querySelector('[data-unit]')) el.insertAdjacentHTML('afterbegin', NDS.toTrustedHtml(DEFAULT_MARKUP));
         // A time is left to right in every script. Without this, the sized largest unit (an inline box,
         // which bidi treats as a neutral) flips "02:03" to "03:02" on an Arabic page.
         if (!el.hasAttribute('dir')) el.dir = 'auto';

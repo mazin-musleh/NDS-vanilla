@@ -42,6 +42,7 @@
  *     NDS.cache.get / .clear (key) · .set (key, value, minutes)   localStorage with expiry
  *     NDS.cookie.get / .delete (name) · .set (name, value, days)   a cookie, no consent check; delete covers parent domains
  *     NDS.formatNumber(n, opts) · NDS.toLatinDigits(s) · NDS.escapeHtml(s) · NDS.toSafeUrl(url) · NDS.getUniqueId(prefix)
+ *     NDS.toTrustedHtml(html) · NDS.toTrustedScriptUrl(url)   the Trusted Types wrap every NDS HTML or script.src write takes; cleans nothing
  *     NDS.splitList(s)                a list attribute's value → its items: spaces or commas both split
  *     NDS.readFlag(el, name)          a flag attribute: on when present, unless false, 0, no or off
  *     NDS.Date                         dates in Gregorian and Hijri: _js/nds-date.js
@@ -1243,6 +1244,30 @@
     // Usage: el.innerHTML = `<span title="${NDS.escapeHtml(v)}">${NDS.escapeHtml(v)}</span>`
     const htmlEscapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
     NDS.escapeHtml = (text) => text == null ? '' : String(text).replace(/[&<>"']/g, (char) => htmlEscapes[char]);
+
+    // ── Trusted Types ────────────────────────────────────────────────
+    // A site may block plain strings in innerHTML, script.src and the like
+    // (CSP require-trusted-types-for). These approve NDS's own. They clean nothing:
+    // escape first, and never pass HTML the site or its server supplied, whose
+    // approval is the site's. Wrap the whole value: adding to it makes a string again.
+    // Usage: el.innerHTML = NDS.toTrustedHtml(`<b>${NDS.escapeHtml(v)}</b>`);
+    let trustedTypesPolicy;
+    try {
+        trustedTypesPolicy = window.trustedTypes?.createPolicy('nds', { createHTML: (html) => html, createScriptURL: (url) => url });
+    } catch { /* name not allowed: plain strings reach the site's default policy */ }
+    NDS.toTrustedHtml = (html) => trustedTypesPolicy ? trustedTypesPolicy.createHTML(html) : html;
+
+    // Approves the page's origin and the ones NDS loads from. Any other URL stays a plain
+    // string: it loads as before, and only a site that enforces Trusted Types refuses it.
+    // document.baseURI, as the browser resolves script.src: an injected <base> must not pass as ours.
+    const getOrigin = (url) => {
+        try {
+            const { protocol, origin } = new URL(url, document.baseURI);
+            return /^(https?|file):$/.test(protocol) ? origin : null;
+        } catch { return null; }
+    };
+    const scriptOrigins = new Set([location.href, scriptSrc, ASSETS_BASE].filter(Boolean).map(getOrigin).filter(Boolean));
+    NDS.toTrustedScriptUrl = (url) => trustedTypesPolicy && scriptOrigins.has(getOrigin(url)) ? trustedTypesPolicy.createScriptURL(url) : url;
 
     // ── Unique ID ─────────────────────────────────────────────────────
     // Short collision-resistant ID for DOM-scoped needs (input names,

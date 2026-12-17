@@ -260,7 +260,7 @@
     // hidden page's author control into the shell's scroll container.
     function buildEllipsisItem(entries, activePageNumber) {
         const template = document.createElement('template');
-        template.innerHTML = buildEllipsisShell();
+        template.innerHTML = NDS.toTrustedHtml(buildEllipsisShell());
         const item = template.content.firstElementChild;
         const scroll = item.querySelector('.nds-dropmenu-scroll');
         entries.forEach(e => scroll.appendChild(stampControl(e, activePageNumber, true)));
@@ -445,7 +445,7 @@
             // build-all-then-collapse round trip). data-page-url (a
             // "?page={page}" template) makes the controls navigable links
             // for no-JS, server-reload pagination; without it they're buttons.
-            container.innerHTML = buildPaginationHtml(totalPages, activePage, container.getAttribute('data-page-url'));
+            container.innerHTML = NDS.toTrustedHtml(buildPaginationHtml(totalPages, activePage, container.getAttribute('data-page-url')));
             setupGeneratedPagination(container, activePage, totalPages);
         }
 
@@ -756,7 +756,7 @@
 
         if (totalPages <= 1) {
             items.forEach(item => item.hidden = false);
-            nav.innerHTML = '';
+            nav.replaceChildren();
             setRecordSlots(content, items.length, 1, perPage); // showPage is bypassed
             return 0;
         }
@@ -764,7 +764,7 @@
         const page = Math.min(Math.max(1, desiredPage), totalPages);
         // Generate the collapsed list directly (no build-all-then-collapse),
         // show the page's items, wire the ellipsis dropmenu + active state.
-        nav.innerHTML = buildPaginationHtml(totalPages, page);
+        nav.innerHTML = NDS.toTrustedHtml(buildPaginationHtml(totalPages, page));
         showPage(items, page, perPage);
         setupGeneratedPagination(nav, page, totalPages);
         // The fresh <ul> has no listener. Items are re-read per click, so a later filter change counts.
@@ -1011,7 +1011,7 @@
         document.addEventListener('nds:dropmenu:closed', (e) => {
             const scroll = findLazyScroll(e);
             if (!scroll) return;
-            scroll.innerHTML = '';
+            scroll.replaceChildren();
             scroll.scrollTop = 0;
             lazyWindows.delete(scroll);
             // Reset the jump input (it lives outside the scroll and survives).
@@ -1042,7 +1042,7 @@
         const { from, to } = lazyRanges.get(scroll);
         const active = list ? getCurrentPage(list) : from;
 
-        scroll.innerHTML = ''; // rapid-toggle leftovers (see closed handler)
+        scroll.replaceChildren(); // rapid-toggle leftovers (see closed handler)
         const lazyWindow = {
             start: 0, end: 0, pitch: LAZY_ROW, active,
             url: toUrlFunction(nav && nav.getAttribute('data-page-url')),
@@ -1104,11 +1104,11 @@
     function ensureJumpBox(nav, scroll) {
         const menu = scroll.closest('.nds-dropmenu-menu');
         if (!menu || menu.querySelector('.nds-pagination-jump')) return;
-        menu.insertAdjacentHTML('afterbegin', `<div class="nds-form-container nds-dropmenu-search nds-pagination-jump">
+        menu.insertAdjacentHTML('afterbegin', NDS.toTrustedHtml(`<div class="nds-form-container nds-dropmenu-search nds-pagination-jump">
             <div class="nds-form-control">
                 <input type="text" inputmode="numeric" dir="ltr" aria-label="${getLabelHtml('jump')}" data-i18n-aria-label="pagination.jump" placeholder="${lazyRanges.get(scroll).to + 1}">
             </div>
-        </div>`);
+        </div>`));
         const box = menu.firstElementChild;
         // Forms init ran before this injection: wire the jump box's clear button and states.
         NDS.Form.create(box);
@@ -1192,15 +1192,15 @@
         let chunk = '';
         for (let pageNumber = start; pageNumber <= end; pageNumber++) {
             if (rowIndex < rows.length && readPageNumber(rows[rowIndex]) === pageNumber) {
-                if (chunk) { rows[rowIndex].insertAdjacentHTML('beforebegin', chunk); chunk = ''; }
+                if (chunk) { rows[rowIndex].insertAdjacentHTML('beforebegin', NDS.toTrustedHtml(chunk)); chunk = ''; }
                 rowIndex++;
             } else {
                 chunk += buildMenuItem(pageNumber, active, url);
             }
         }
         if (chunk) {
-            if (rowIndex < rows.length) rows[rowIndex].insertAdjacentHTML('beforebegin', chunk);
-            else scroll.insertAdjacentHTML('beforeend', chunk);
+            if (rowIndex < rows.length) rows[rowIndex].insertAdjacentHTML('beforebegin', NDS.toTrustedHtml(chunk));
+            else scroll.insertAdjacentHTML('beforeend', NDS.toTrustedHtml(chunk));
         }
 
         // 3. Fresh spacers: one per uncovered gap.
@@ -1627,7 +1627,7 @@
             if (totalPages <= 1) {
                 paginationNav.replaceChildren(); // CSS hides a nav with no list
             } else {
-                paginationNav.innerHTML = buildPaginationHtml(totalPages, target, paginationNav.getAttribute('data-page-url'));
+                paginationNav.innerHTML = NDS.toTrustedHtml(buildPaginationHtml(totalPages, target, paginationNav.getAttribute('data-page-url')));
                 setupGeneratedPagination(paginationNav, target, totalPages); // ellipsis dropmenu + active stamp (prev/next come baked)
             }
             addManualNavClickListeners(paginationNav);

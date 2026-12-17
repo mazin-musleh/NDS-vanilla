@@ -1398,7 +1398,7 @@
         // as the built-in FAB markup ships.
         if (!document.getElementById(id) && ![...document.querySelectorAll('template')].some(item => item.content.getElementById(id))) {
             const template = document.createElement('template');
-            template.innerHTML = buildPanelMarkup(side);
+            template.innerHTML = NDS.toTrustedHtml(buildPanelMarkup(side));
             document.body.appendChild(template);
         }
         const injected = NDS.fromTemplate(id);

@@ -124,7 +124,7 @@
             // Create the expand button
             this._expandButton = document.createElement('button');
             this._expandButton.className = 'nds-btn nds-subtle nds-expand-btn nds-menu-btn nds-md';
-            this._expandButton.innerHTML = '<span class="nds-label"></span>';
+            this._expandButton.innerHTML = NDS.toTrustedHtml('<span class="nds-label"></span>');
             this._syncButton();
 
             // Add button to the parent container (not the content element)

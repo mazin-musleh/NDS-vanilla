@@ -817,7 +817,7 @@
             const hidden = pageCount <= 1;
             const display = hidden ? 'none' : '';
             this._pagination.style.display = display;
-            this._pagination.innerHTML = '';
+            this._pagination.replaceChildren();
             if (this._prevButton) this._prevButton.style.display = display;
             if (this._nextButton) this._nextButton.style.display = display;
             this.wrapper.style.overflow = hidden ? 'unset' : '';
@@ -1284,7 +1284,7 @@
             if (this._spotlight) this._slides.forEach(slide => NDS.state.remove(slide, 'active', 'after'));
             this.wrapper.style.removeProperty('overflow');
             this.wrapper.removeAttribute('data-swiper-moving');
-            if (this._pagination) { this._pagination.style.removeProperty('display'); this._pagination.innerHTML = ''; }
+            if (this._pagination) { this._pagination.style.removeProperty('display'); this._pagination.replaceChildren(); }
             if (this._navigation) this._navigation.toggleAttribute('hidden', this._navHadHidden);
             if (this._prevButton) { this._prevButton.style.removeProperty('display'); this._prevButton.disabled = this._prevHadDisabled; }
             if (this._nextButton) { this._nextButton.style.removeProperty('display'); this._nextButton.disabled = this._nextHadDisabled; }

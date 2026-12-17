@@ -7,8 +7,8 @@ breadcrumb: [["UI Shell", "/components/?shelf=UI%20Shell"]]
 lang: en
 direction: ltr
 since: "1.1.0"
-updated: "2.1.0"
-last_edit: "19/11/2026 - 10:42 AM"
+updated: "2.3.x"
+last_edit: "17/12/2026 - 09:07 AM"
 ---
 
 <section id="head-overview" class="nds-content-section nds-doc-overview">
@@ -333,7 +333,7 @@ A strict policy blocks inline code, so the gate and the inline script each need 
 | UI icons (`nds-icon`) | `img-src data:`: each icon is an inline SVG mask |
 | Content icons (`hgi`) | `font-src data:`: an inline font holds each icon's space while the icon font loads |
 | A `style` attribute on your markup (`style="--gap: 16px"`) | `'unsafe-inline'`. No nonce or hash covers an attribute, so move the value to a class |
-| Trusted Types (`require-trusted-types-for 'script'`) | The policy name `nds` in `trusted-types` |
+| Trusted Types (`require-trusted-types-for 'script'`) | The policy name `nds` in `trusted-types`. See [Trusted Types](#trusted-types) |
 {: .nds-table .nds-responsive}
 
 A policy that covers it all:
@@ -365,6 +365,29 @@ Your server makes a new random value for each response: a fixed value gives an a
 **The hash** is the SHA-256 of the bytes between the tags, never the tags, in base64. It covers those bytes exactly, indentation and line endings included. A file saved with CRLF line endings hashes differently from the same file with LF, and a formatter or minifier breaks the match too. When the policy blocks a block, the browser prints the hash it expected in the console error. Add that hash to the policy as `'sha256-…'`. Do it again whenever anything edits the block.
 
 A policy that allows no injected scripts can still run NDS: add each bundle's own `<script>` tag with its nonce or `integrity`. The loader skips a bundle that already has a tag.
+
+### Trusted Types
+{: .nds-block-title #trusted-types}
+
+With `require-trusted-types-for 'script'`, the browser refuses plain text where a script writes HTML or loads another script. NDS approves the HTML its components write through a policy named `nds`. Allow that name:
+
+<script type="text/html" id="head-trusted-types" data-canon data-preview="none" data-lang="plaintext">
+Content-Security-Policy:
+  require-trusted-types-for 'script';
+  trusted-types nds;
+</script>
+
+NDS does not approve HTML that comes from your site. Add your own policy name to `trusted-types` for these:
+
+| Your HTML | Approval |
+|---|---|
+| [Autocomplete](../components/autocomplete) `renderItem()` | Return a `TrustedHTML` value from your policy |
+| [Table](../components/table) `.sub.setContent()` | Pass a `TrustedHTML` value from your policy, or a node |
+| [Filter](../components/filter) HTML responses (`data-ajax`) | A policy named `default`. The browser runs it on every plain text write, so check the HTML in it. A JSON response needs none |
+| A theme script from another origin (`data-theme-js`) | A policy named `default` with `createScriptURL`. NDS approves your page's origin and the origin of the NDS files |
+{: .nds-table .nds-responsive}
+
+The event theme packs are not supported under this directive.
 
 ### Inline Knobs
 {: .nds-block-title}

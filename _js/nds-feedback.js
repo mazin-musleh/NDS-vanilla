@@ -149,7 +149,7 @@
                 html += `<span class="nds-feedback-message">${NDS.escapeHtml(message)}</span>`;
             }
 
-            feedback.innerHTML = html;
+            feedback.innerHTML = NDS.toTrustedHtml(html);
 
             // Attach to target
             if (target) {

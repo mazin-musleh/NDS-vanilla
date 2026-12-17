@@ -498,9 +498,10 @@
     }
 
     function sanitizeHtml(dirty) {
+        // Unclean HTML may take the policy here only: a DOMParser document is inert, and what leaves is sanitized.
         // Parse bare into <body>: wrapping in a root element lets a stray </div>
         // close it early and strand the tail outside what we serialize back.
-        const parsedDocument = new DOMParser().parseFromString(dirty, 'text/html');
+        const parsedDocument = new DOMParser().parseFromString(NDS.toTrustedHtml(dirty), 'text/html');
         const root = parsedDocument.body;
 
         const converted = interpretMarkup(root);
@@ -567,7 +568,7 @@
     // ---------- Pretty printer (source view / form value) ----------
 
     function formatHtml(html) {
-        const parsedDocument = new DOMParser().parseFromString(`<div id="r">${html}</div>`, 'text/html');
+        const parsedDocument = new DOMParser().parseFromString(NDS.toTrustedHtml(`<div id="r">${html}</div>`), 'text/html');
         return formatNode(parsedDocument.getElementById('r'), 0).replace(/\n+$/, '');
     }
 
@@ -970,7 +971,7 @@
         _hydrate() {
             this._history = [];
             this._historyIndex = -1;
-            this._editable.innerHTML = sanitizeHtml(this.source.value) || '<p><br></p>';
+            this._editable.innerHTML = NDS.toTrustedHtml(sanitizeHtml(this.source.value) || '<p><br></p>');
             this._normalizeLooseBlocks();
             this._syncLinks();
             this._syncColumnAlign();
@@ -1286,7 +1287,7 @@
             const html = buildToolbarHtml(spec, NDS.escapeHtml(this._idBase));
             if (!html) return null;
             const anchor = this._editable.closest('.nds-form-control') || this._editable;
-            anchor.insertAdjacentHTML('beforebegin', html);
+            anchor.insertAdjacentHTML('beforebegin', NDS.toTrustedHtml(html));
             const toolbar = anchor.previousElementSibling;
             // Dropmenu (main) finished its sweep before editor init — wire the
             // generated elements directly. Tooltip rides the delegated bundle;
@@ -1406,7 +1407,7 @@
                 }
             } else {
                 // Sanitize whatever was typed in source view before it becomes visual DOM.
-                this._editable.innerHTML = sanitizeHtml(this.source.value) || '<p><br></p>';
+                this._editable.innerHTML = NDS.toTrustedHtml(sanitizeHtml(this.source.value) || '<p><br></p>');
                 this._normalizeLooseBlocks();
                 this._syncLinks();
                 this._syncColumnAlign();
@@ -1629,7 +1630,7 @@
             // paragraph to continue in. Trailing inline content is no trap;
             // trailing whitespace is trimmed so Chrome doesn't wrap it into a
             // junk paragraph.
-            const last = new DOMParser().parseFromString(insert, 'text/html').body.lastElementChild;
+            const last = new DOMParser().parseFromString(NDS.toTrustedHtml(insert), 'text/html').body.lastElementChild;
             if (last && !FLOW_EXIT_TAGS.test(last.tagName) && !isInlineNode(last)) {
                 insert = insert.replace(/\s+$/, '') + '<p><br></p>';
             }
@@ -1639,9 +1640,9 @@
                 // blank first line around block inserts.
                 // ponytail: bypasses execCommand, so this paste makes no native
                 // undo entry — the editor history covers it (_syncSource snapshots).
-                const probe = new DOMParser().parseFromString(insert, 'text/html').body;
+                const probe = new DOMParser().parseFromString(NDS.toTrustedHtml(insert), 'text/html').body;
                 const inlineOnly = [...probe.children].every(child => inlineTags.has(child.tagName));
-                this._editable.innerHTML = inlineOnly ? `<p>${insert}</p>` : insert;
+                this._editable.innerHTML = NDS.toTrustedHtml(inlineOnly ? `<p>${insert}</p>` : insert);
                 this._normalizeLooseBlocks();
                 const range = document.createRange();
                 range.selectNodeContents(this._editable);
@@ -1689,9 +1690,9 @@
         _insertPasted(html) {
             const selection = window.getSelection();
             if (!selection.rangeCount) return false;
-            const probe = new DOMParser().parseFromString(html, 'text/html').body;
+            const probe = new DOMParser().parseFromString(NDS.toTrustedHtml(html), 'text/html').body;
             if (!probe.querySelector('[class*="nds-"]')
-                && document.execCommand('insertHTML', false, html)) return true;
+                && document.execCommand('insertHTML', false, NDS.toTrustedHtml(html))) return true;
 
             const range = selection.getRangeAt(0);
             // Never mutate outside the editing host — a stray selection would
@@ -1954,7 +1955,7 @@
             const selection = window.getSelection();
             const range = document.createRange();
             if (!this._editable.firstElementChild && !this._editable.textContent.trim()) {
-                this._editable.innerHTML = '<p><br></p>';
+                this._editable.innerHTML = NDS.toTrustedHtml('<p><br></p>');
                 range.selectNodeContents(this._editable.firstElementChild);
             } else {
                 range.setStart(parent, Math.min(index, parent.childNodes.length));
@@ -2015,7 +2016,7 @@
             this._historyIndex = index;
             const snap = this._history[index];
             this._histSuspend = true;
-            this._editable.innerHTML = snap.v ? sanitizeHtml(snap.v) : '<p><br></p>';
+            this._editable.innerHTML = NDS.toTrustedHtml(snap.v ? sanitizeHtml(snap.v) : '<p><br></p>');
             this._normalizeLooseBlocks();
             this._syncLinks();
             this._syncColumnAlign();
@@ -2080,9 +2081,9 @@
             const list = menu?.querySelector('[data-editor-remove-levels]');
             if (!list) return;
             const chain = this._removeChain;
-            list.innerHTML = chain.map((el, i) => ({ el, i })).reverse().map(({ el, i }, depth) =>
+            list.innerHTML = NDS.toTrustedHtml(chain.map((el, i) => ({ el, i })).reverse().map(({ el, i }, depth) =>
                 `<button type="button" class="nds-btn nds-subtle nds-destructive nds-dropmenu-item" data-editor-remove-level="${i}"><span class="nds-label">${depth ? '– ' : ''}${escapeHtml(getComponentName(el))}</span></button>`
-            ).join('');
+            ).join(''));
             // Indent knob via CSSOM, never a style attribute — a strict style-src blocks the attribute form.
             list.querySelectorAll('[data-editor-remove-level]').forEach((btn, depth) => btn.style.setProperty('--_remove-depth', depth));
         }
@@ -2173,8 +2174,8 @@
                     tail.setStart(range.startContainer, range.startOffset);
                     tail.setEndAfter(block.lastChild);
                     newBlock.appendChild(tail.extractContents());
-                    if (!newBlock.hasChildNodes()) newBlock.innerHTML = '<br>';
-                    if (!block.hasChildNodes()) block.innerHTML = '<br>';
+                    if (!newBlock.hasChildNodes()) newBlock.innerHTML = NDS.toTrustedHtml('<br>');
+                    if (!block.hasChildNodes()) block.innerHTML = NDS.toTrustedHtml('<br>');
                     block.parentNode.insertBefore(newBlock, block.nextSibling);
                     const caretRange = document.createRange();
                     caretRange.selectNodeContents(newBlock);
@@ -2525,7 +2526,7 @@
                 // Typed/changed text (or no selection): the anchor replaces the
                 // selection whole — built complete so no post-insert lookup is needed.
                 document.execCommand('insertHTML', false,
-                    `<a class="nds-link${colored ? ' nds-primary' : ''}" href="${escapeHtml(url)}"${external ? ' target="_blank"' : ''}${noExternal ? ' data-no-external=""' : ''} rel="noopener noreferrer">${escapeHtml(text || url)}</a>`);
+                    NDS.toTrustedHtml(`<a class="nds-link${colored ? ' nds-primary' : ''}" href="${escapeHtml(url)}"${external ? ' target="_blank"' : ''}${noExternal ? ' data-no-external=""' : ''} rel="noopener noreferrer">${escapeHtml(text || url)}</a>`));
             }
             this._syncLinks();
             this._commit();
@@ -2744,8 +2745,8 @@
         _insertImage(src, alt, width, height) {
             this._editable.focus();
             document.execCommand('insertHTML', false,
-                `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}"`
-                + `${width > 0 ? ` width="${width}"` : ''}${height > 0 ? ` height="${height}"` : ''}>`);
+                NDS.toTrustedHtml(`<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}"`
+                + `${width > 0 ? ` width="${width}"` : ''}${height > 0 ? ` height="${height}"` : ''}>`));
             this._commit();
         }
 
@@ -2771,7 +2772,7 @@
             // for Enter by _guardRegionEnter; this click path has no caret to
             // guard, so it never even reaches the atom check).
             const paragraph = document.createElement('p');
-            paragraph.innerHTML = '<br>';
+            paragraph.innerHTML = NDS.toTrustedHtml('<br>');
             this._editable.appendChild(paragraph);
             range.selectNodeContents(paragraph);
             range.collapse(false);
@@ -2917,7 +2918,7 @@
             const last = this._editable.lastElementChild;
             if (!last || FLOW_EXIT_TAGS.test(last.tagName)) return;
             const paragraph = document.createElement('p');
-            paragraph.innerHTML = '<br>';
+            paragraph.innerHTML = NDS.toTrustedHtml('<br>');
             this._editable.appendChild(paragraph);
         }
 

@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.1.0"
-last_edit: "16/11/2026 - 09:13 PM"
+updated: "2.3.x"
+last_edit: "17/12/2026 - 09:07 AM"
 ---
 
 <section id="filter-overview" class="nds-content-section nds-doc-overview">
@@ -521,6 +521,8 @@ filter.addEventListener('nds:filter:success', function (e) {
 </script>
 
 On a failure the items stay as they were, and so do the chips, the badge, the options and the URL: the script puts them back to match the items. An unapplied pick in the open menu is lost. The script shows an error toast, unless a listener calls `preventDefault()` on `nds:filter:error`. The no-results alert never shows in form mode: call `showNoResultsAlert()` from your response handler.
+
+Under [Trusted Types](../ui-shell/head#trusted-types), an HTML response needs your site's `default` policy.
 
 ### Your Own Request
 {: .nds-block-title}

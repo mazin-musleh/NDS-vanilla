@@ -8,7 +8,7 @@
  *
  * Rules, decided or listed for the reader:
  *   JSP  01, 02, 03, 04 (a)(b), 05, 06 (a)(c), 07, 08, 09, 10, 11, 12
- *   JSS  01, 02, 04, 05, 06
+ *   JSS  01, 02, 04, 05, 06, 07
  *   JSD  01, 02, 03, 04, 05 (a)(b), 06, 07, 08, 09, 10, 11, 12, 13, 14 (a)-(e), 15 (PERSONA entry 11), 16, 17, 18, 19, 20 (b) soft Rides
  *   JSA  01, 02, 03, 04, 05 (registry hygiene), 06, 07, 09, 11 (length + concerns), 13, 21 (a), 22, 23 (a), 25
  * Left to the reader whole: JSD-15's other PERSONA entries, the rest of JSD-20 (check-banners.mjs), and the JSA rules that are judgment only.
@@ -1046,13 +1046,25 @@ function checkFile(file, source = readFileSync(file, 'utf8')) {
         return null;
     };
 
+    // The argument of an NDS.toTrusted*() that is the WHOLE value at `at`; null for none, or with anything after it (a plain string again).
+    const wrapped = (at) => {
+        const open = /^\s*NDS\.toTrusted(?:Html|ScriptUrl)\(/.exec(code.slice(at));
+        if (!open) return null;
+        const inner = argsAt(code, bare, at + open[0].length - 1)[0];
+        return inner && /^\s*,?\s*\)\s*(?:[;,)}\]]|$)/.test(code.slice(code.indexOf(inner.text, inner.at) + inner.text.length)) ? inner : null;
+    };
+
     // JSS-01 an HTML sink fed a template or concatenation with a substitution no rule proves safe.
-    for (const m of code.matchAll(/\.(innerHTML|outerHTML)\s*(?:\+?=)(?!=)\s*|\.insertAdjacentHTML\s*\(|\b(?:document|doc|[\w$]+\.contentDocument|[\w$]+\.document)\.write(?:ln)?\s*\(/g)) {
+    for (const m of code.matchAll(/\.(innerHTML|outerHTML)\s*(?:\+?=)(?!=)\s*|\.insertAdjacentHTML\s*\(|\b(?:\w*[dD]ocument|doc|[\w$]+\.contentDocument|[\w$]+\.document)\.write(?:ln)?\s*\(/g)) {
         const isCall = m[0].trim().endsWith('(');
         const arg = isCall ? argsAt(code, bare, m.index + m[0].length - 1).at(m[0].includes('insertAdjacent') ? 1 : 0) : null;
-        const rhsAt = isCall ? arg?.at : m.index + m[0].length;
+        let rhsAt = isCall ? arg?.at : m.index + m[0].length;
         if (rhsAt === undefined) continue;
         let rhs = isCall ? arg.text : code.slice(rhsAt, Math.min(...[code.indexOf(';', rhsAt), blockEnd(bare, innerFn(bare, rhsAt)) - 1].filter((x) => x > 0)));
+        const inner = wrapped(rhsAt);
+        if (inner) { // the wrap cleans nothing (JSS-07): judge what is inside it
+            rhs = inner.text; rhsAt = inner.at;
+        }
         let pieces = [rhs];
         if (/^[\w$]+$/.test(rhs.trim())) { // a variable: judge every string it was built from
             const v = rhs.trim();
@@ -1070,6 +1082,16 @@ function checkFile(file, source = readFileSync(file, 'utf8')) {
         if (!unproven.length) continue;
         hit('JSS-01', m.index, `${m[1] || 'HTML sink'} with ${unproven.slice(0, 3).map((s) => '${' + s.slice(0, 40) + '}').join(' ')}${unproven.length > 3 ? ' …' : ''}`,
             'each must be escaped, numeric, or a fixed value; an annotation naming its source may exempt it');
+    }
+
+    // JSS-07 a write Trusted Types blocks: an HTML sink or script.src without NDS's wrap, or '' where replaceChildren() does.
+    for (const m of code.matchAll(/\.(?:innerHTML|outerHTML|srcdoc)\s*\+?=(?!=)\s*|\.insertAdjacentHTML\s*\(|\.(?:parseFromString|createContextualFragment|setHTMLUnsafe)\s*\(|\.execCommand\(\s*['"]insertHTML['"]|\b[\w$.]*(?:[dD]ocument|\bdoc)\.write(?:ln)?\s*\(|\b\w*[sS]cript\w*\.src\s*=(?!=)\s*/g)) {
+        const open = code.indexOf('(', m.index);
+        const at = /=\s*$/.test(m[0]) ? m.index + m[0].length
+            : argsAt(code, bare, open)[m[0].includes('insertAdjacent') ? 1 : m[0].includes('execCommand') ? 2 : 0]?.at;
+        if (at === undefined || wrapped(at)) continue;
+        if (!m[0].includes('.src') && /site[\s\S]*Trusted Types|Trusted Types[\s\S]*site/.test(annotated(m.index))) continue; // the site's own HTML: its approval, not NDS's
+        hit('JSS-07', m.index, /^(['"`])\1\s*[;,)}]/.test(code.slice(at)) ? `${m[0].trim()} '': use replaceChildren()` : `${m[0].trim()} without NDS.toTrustedHtml / NDS.toTrustedScriptUrl`);
     }
 
     // JSS-05 navigation to an expression: noopener (window.open needs a feature string) and scheme.
@@ -1191,8 +1213,8 @@ const CASES = [
     [`const { add: addState } = NDS.state; addState(el, 'open'); root.querySelectorAll('.x[data-state~="open"]');`, ['JSD-01c']],
     [`root.querySelectorAll('li[data-state~="active"]');`, []], // never written here: foreign
     [`// root.querySelector('[data-state~="open"]')\nNDS.state.add(el, 'open');`, []], // comment
-    [`NDS.state.add(b, 'open'); el.innerHTML = '<button data-state="open">';`, ['JSD-01c']],
-    [`el.innerHTML = '<div data-state="open">';`, []], // another component's canon
+    [`NDS.state.add(b, 'open'); el.innerHTML = NDS.toTrustedHtml('<button data-state="open">');`, ['JSD-01c']],
+    [`el.innerHTML = NDS.toTrustedHtml('<div data-state="open">');`, []], // another component's canon
     [`NDS.state.add(a, 'active'); report('uses data-state="active" here');`, []], // prose
     [`NDS.state.onAdd('disabled', '.x', on); NDS.state.onRemove('disabled', '.x', off);`, ['JSD-01d?']],
     [`NDS.state.onAdd('open', '.x', f);`, []], // no pair
@@ -1200,6 +1222,22 @@ const CASES = [
     [`if (el.dataset.status === 'success') x();`, ['JSD-02']],
     [`window.addEventListener('resize', fn);`, ['JSP-01']],
     [`NDS.onResize(fn);`, []],
+    [`el.innerHTML = NDS.toTrustedHtml('<b></b>');`, []],
+    [`el.innerHTML = '<b></b>';`, ['JSS-07']],
+    [`el.innerHTML = '';`, ['JSS-07']],
+    [`el.replaceChildren();`, []],
+    [`(function(){ function f(v) { el.innerHTML = NDS.toTrustedHtml(\`<b>\${v}</b>\`); } })();`, ['JSS-01?']], // the wrap cleans nothing
+    [`(function(){ function f(v) { el.innerHTML = NDS.toTrustedHtml(\`<b>\${NDS.escapeHtml(v)}</b>\`); } })();`, []],
+    [`(function(){ function f(v) { el.innerHTML = NDS.toTrustedHtml('<b></b>') + v; } })();`, ['JSS-01?', 'JSS-07']], // a plain string again
+    [`el.insertAdjacentHTML('beforeend', '<b></b>');`, ['JSS-07']],
+    [`el.insertAdjacentHTML('beforeend', NDS.toTrustedHtml('<b></b>'));`, []],
+    [`new DOMParser().parseFromString(text, 'text/html');`, ['JSS-07']],
+    [`document.execCommand('insertHTML', false, '<b></b>');`, ['JSS-07']],
+    [`document.execCommand('insertHTML', false, NDS.toTrustedHtml('<b></b>'));`, []],
+    [`document.execCommand('bold');`, []],
+    [`script.src = url;`, ['JSS-07']],
+    [`script.src = NDS.toTrustedScriptUrl(url); img.src = url;`, []],
+    [`// The site's own HTML: its Trusted Types policy approves it.\nnew DOMParser().parseFromString(text, 'text/html');`, []],
     [`eval(code);`, ['JSS-02']],
     [`const f = new Function('a', body);`, ['JSS-02']],
     [`setTimeout('go()', 10);`, ['JSS-02']],
@@ -1255,7 +1293,7 @@ const CASES = [
     [`(function(){ document.addEventListener('click', onDoc); })();`, []], // module body runs once
     [`(function(){ function wire(list) { list.forEach((b) => { b.addEventListener('click', go); }); } function destroy() {} })();`, ['JSP-06a?']],
     [`(function(){ function wire(list) { list.forEach((b) => { b.addEventListener('click', go); b.addEventListener('keydown', go); }); } function destroy() {} })();`, ['JSP-06a?']], // one line per loop
-    [`(function(){ function render(box, items) { box.innerHTML = ''; items.forEach((b) => { b.addEventListener('click', go); }); } })();`, []], // old nodes left
+    [`(function(){ function render(box, items) { box.replaceChildren(); items.forEach((b) => { b.addEventListener('click', go); }); } })();`, []], // old nodes left
     [`(function(){ const built = new WeakSet(); class A { constructor(el) { if (!el.id) return; } } function sweep(el) { new A(el); built.add(el); } })();`, ['JSD-18?']],
     [`(function(){ const built = new WeakSet(); class A { constructor(el) { if (!el.id) return; } } function sweep(el) { new A(el); if (el.ndsA) built.add(el); } })();`, []],
     [`(function(){ class A { constructor(el) { if (!el.id) return; el.ndsA = this; } } function create(el) { const a = new A(el); return el.ndsA === a ? a : null; } })();`, []], // a check, not a stamp

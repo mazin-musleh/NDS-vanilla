@@ -532,7 +532,7 @@
                     '</div>' +
                 '</div>';
 
-            dropdown.innerHTML = calendarHtml;
+            dropdown.innerHTML = NDS.toTrustedHtml(calendarHtml);
 
             // Clear is opt-in — remove the button unless data-clearable or
             // range mode. Removed here (not hidden via CSS) so the shared
@@ -907,9 +907,9 @@
             }
 
             // Clear rendered content
-            if (this._elements.monthDropdownMenu) this._elements.monthDropdownMenu.innerHTML = '';
-            if (this._elements.yearDropdownMenu) this._elements.yearDropdownMenu.innerHTML = '';
-            if (this._elements.datesContainer) this._elements.datesContainer.innerHTML = '';
+            if (this._elements.monthDropdownMenu) this._elements.monthDropdownMenu.replaceChildren();
+            if (this._elements.yearDropdownMenu) this._elements.yearDropdownMenu.replaceChildren();
+            if (this._elements.datesContainer) this._elements.datesContainer.replaceChildren();
 
             // Reset all inline positioning styles
             if (this._elements.dropdown) {
@@ -1273,7 +1273,7 @@
             var weekdaysContainer = this._elements.dropdown.querySelector('.nds-date-picker-weekdays');
             if (!weekdaysContainer) return;
 
-            weekdaysContainer.innerHTML = '';
+            weekdaysContainer.replaceChildren();
 
             var weekdayNames = NDS.Date.getWeekdayNames(this._getLanguage(), NDS.Date.getWeekStart(this._elements.container));
 
@@ -1312,7 +1312,7 @@
             var sameMode = this._renderedMode === this._state.mode;
             this._renderedMode = this._state.mode;
 
-            grid.innerHTML = '';
+            grid.replaceChildren();
 
             // Month/year modes render a picker grid in place of day cells.
             if (this._state.mode === 'month') {
@@ -1808,7 +1808,7 @@
         _renderMonthOptions: function () {
             if (!this._elements.monthDropdownMenu) return;
 
-            this._elements.monthDropdownMenu.innerHTML = '';
+            this._elements.monthDropdownMenu.replaceChildren();
 
             var self = this;
             var isHijri = this._state.calendarType === 'hijri';
@@ -1860,7 +1860,7 @@
         _renderYearOptions: function () {
             if (!this._elements.yearDropdownMenu) return;
 
-            this._elements.yearDropdownMenu.innerHTML = '';
+            this._elements.yearDropdownMenu.replaceChildren();
 
             var range = this._getYearRange();
             var currentYear = this._getCurrentYear();

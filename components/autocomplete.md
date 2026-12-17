@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "16/11/2026 - 09:13 PM"
+last_edit: "17/12/2026 - 09:07 AM"
 ---
 
 <section id="autocomplete-overview" class="nds-content-section nds-doc-overview">
@@ -340,7 +340,7 @@ The `NDS.Autocomplete` script loads after the page shows. Until it loads, each c
 | Option | Default | Effect |
 |---|---|---|
 | `filter(items, query)` | a match in the `data-display-field` field | Returns the results to show. It runs in both fetch modes: with `each`, on the server's results |
-| `renderItem(item, query)` | the `data-display-field` field, with the match marked | Returns the HTML of one row. The script inserts it as HTML, so escape the text yourself. The match is not marked: add `<mark>` yourself if you need it |
+| `renderItem(item, query)` | the `data-display-field` field, with the match marked | Returns the HTML of one row. The script inserts it as HTML, so escape the text yourself. The match is not marked: add `<mark>` yourself if you need it. Under [Trusted Types](../ui-shell/head#trusted-types), return a `TrustedHTML` value |
 | `items` | none | The results your page already holds, in place of `data-url`. Pass an array, or a function that returns one: the script calls it on each search, so it can return the list for the page language. The field needs no `data-url`, and it searches the list as `data-fetch="once"` does |
 {: .nds-table .nds-responsive}
 
