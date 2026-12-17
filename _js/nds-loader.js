@@ -507,7 +507,7 @@
     const bundleMap = window.__NDS_BUNDLES || {};
     const bundleByNamespace = {};
     for (const bundle in bundleMap) for (const namespace of (bundleMap[bundle].ns || [])) bundleByNamespace[namespace] = bundle;
-    // A bundle that failed stops counting as pending; a later load that succeeds clears it.
+    // A bundle that failed stops counting as pending, until a new request for it starts.
     const failedBundles = new Set();
 
     // Trusted Types sink for script.src. A policy name the consumer did not allowlist
@@ -555,10 +555,11 @@
     }
 
     // Idempotent; resolves on load OR error so callers never hang. A failed fetch is
-    // removed and uncached, so the lazy stub can retry once.
+    // removed and uncached, so the next call requests it again.
     const bundlePromises = {};
     function loadBundle(name) {
         if (bundlePromises[name]) return bundlePromises[name];
+        failedBundles.delete(name);
         const file = bundleMap[name] && bundleMap[name].file;
         // Sheets first, before any early return: a self-hosted or inlined bundle still needs them.
         if (bundleMap[name]) for (const sheet of bundleMap[name].css || []) addSheet(sheet);
@@ -575,10 +576,16 @@
         bundlePromises[name] = new Promise((resolve) => {
             const url = getBundleUrl(file);
             const script = document.createElement('script');
-            script.src = trustedTypesPolicy ? trustedTypesPolicy.createScriptURL(url) : url;
+            // Trusted Types can refuse the plain string. A retry meets the same policy, so this failure stays cached.
+            try { script.src = trustedTypesPolicy ? trustedTypesPolicy.createScriptURL(url) : url; } catch (error) {
+                console.warn(`[NDS] bundle '${name}' was refused (${url})`, error);
+                failedBundles.add(name);
+                resolve();
+                return;
+            }
             script.fetchPriority = 'low';
             if (mainScript && mainScript.nonce) script.nonce = mainScript.nonce;
-            script.onload = () => { failedBundles.delete(name); resolve(); };
+            script.onload = () => resolve();
             script.onerror = () => {
                 console.warn(`[NDS] bundle '${name}' failed to load (${url})`);
                 failedBundles.add(name);
@@ -661,6 +668,7 @@
             if (config.enableLogging) {
                 console.warn('[NDS] Initialization disabled (config.disableAll = true)');
             }
+            stampWhenStyled();  // the page still has to show: only this stamp releases the CSS holds
             resolveReady();     // nothing will start, so nothing to wait for
             document.documentElement.setAttribute('data-nds-i18n', '');   // nothing translates: release the hold
             return;
@@ -672,6 +680,7 @@
         splitPaged();
 
         let criticalComponents, deferredComponents, injectedGroups;
+        const groupLoads = {};
 
         const runInit = (component) => {
             const start = config.enableTiming ? performance.now() : 0;
@@ -810,7 +819,11 @@
                 // (core caps it at 3 s): these components write their text at init.
                 for (const name in injectedGroups) {
                     const group = injectedGroups[name];
-                    Promise.all([loadBundle(name), NDS.i18n.settled]).then(() => drainList(group, finishList));
+                    Promise.all([groupLoads[name], NDS.i18n.settled]).then(() => {
+                        // Failed or refused: an init() here would only meet the stub.
+                        if (failedBundles.has(name)) finishList();
+                        else drainList(group, finishList);
+                    });
                 }
 
                 stampWhenStyled();
@@ -865,8 +878,9 @@
             else deferredComponents.push(component);                     // code already in main
         }
 
-        // Start downloads now so they overlap the critical pass.
-        for (const name in injectedGroups) loadBundle(name);
+        // Start downloads now so they overlap the critical pass. The second call is
+        // the one retry: a loaded bundle answers from the cache. ready waits for it.
+        for (const name in injectedGroups) groupLoads[name] = loadBundle(name).then(() => loadBundle(name));
         loadIconTokens(findMainCssLink());
 
         if (config.enableLogging) {
@@ -1062,6 +1076,7 @@
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', initialize);
         } else {
+            // Its own task: running the bundle and starting the components are one long task otherwise.
             setTimeout(initialize, 0);
         }
     }

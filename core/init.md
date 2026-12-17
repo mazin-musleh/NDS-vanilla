@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.7.0"
 updated: "2.0.0"
-last_edit: "16/12/2026 - 01:53 PM"
+last_edit: "17/12/2026 - 08:26 AM"
 ---
 
 <section id="init-overview" class="nds-content-section nds-doc-overview">
@@ -305,7 +305,7 @@ Keep the `<style>` gate and the inline script out of your bundler. A minifier ch
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Startup Promise</span>
-              <p class="nds-card-description"><code class="nds-inline-code lang-js">NDS.init.ready</code> resolves once the last component on the page has started, the ones from late bundles included. A bundle that fails to load does not hold it.</p>
+              <p class="nds-card-description"><code class="nds-inline-code lang-js">NDS.init.ready</code> resolves once the last component on the page has started, the ones from late bundles included. A bundle that fails to load is requested once more, then no longer holds it.</p>
             </div>
           </div>
         </li>
@@ -460,7 +460,7 @@ NDS.init.ready.then(function () {
 |---|---|---|
 | `data-no-auto-init` | `<html>` | No component starts at load. On when present; `false`, `0`, `no` or `off` keeps it off. Call `NDS.init.initialize()` yourself, or remove the attribute before NDS loads. `NDS.init.ready` waits for the start |
 | `data-no-init-all` | `<html>` | `initialize()` starts no component. On when present; `false`, `0`, `no` or `off` keeps it off. Call each one's `init()` yourself |
-| `data-nds-loaded` | `<html>` | The loader sets it once the main CSS has applied and the first components started. Do not set it yourself |
+| `data-nds-loaded` | `<html>` | The loader sets it once the main CSS has applied and the first components started. With `data-no-init-all` it waits for the main CSS only. Do not set it yourself |
 {: .nds-table .nds-responsive}
 
 ### Configuration
