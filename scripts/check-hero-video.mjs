@@ -1,7 +1,7 @@
 // Hero video and single hero, in a browser: builds its pages from the built home page and the hero
 // canon into _site/check-hero-video/, then checks play/pause, the slider pause, reduced motion,
 // phone files, failed and missing files, a swapped video, the audit rule, and CLS.
-//   node scripts/check-hero-video.mjs [baseUrl]   needs a server on the built _site (bundle exec jekyll serve)
+//   node scripts/check-hero-video.mjs [baseUrl]   needs a server on the built _site (bundle exec jekyll serve); SITE=<dir> for another build dir
 //   VIDEO=<mp4> [VIDEO_SM=<mp4>]  a sample video; with none and no demo files, Chrome records a 2 s test clip
 // A site rebuild deletes the pages; each run writes them again.
 import { launch } from './lib/browser.mjs';
@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
-const SITE = join(ROOT, '_site');
+const SITE = process.env.SITE || join(ROOT, '_site'); // the build the server serves
 const BASE = (process.argv[2] || 'http://localhost:4002/NDS-vanilla').replace(/\/$/, '');
 const PREFIX = new URL(BASE).pathname.replace(/\/$/, '');
 
@@ -168,6 +168,14 @@ const state = (page) => page.evaluate(() => {
         return slides.indexOf(document.querySelector('video.nds-hero-video').closest('.nds-swiper-slide')) === swiper.ndsSwiper.realIndex;
     });
     ok('after play: stays on the video slide, video plays', atVideo && !s.paused, `atVideo ${atVideo} paused ${s.paused}`);
+    const api = await page.evaluate(async () => {
+        const hero = document.querySelector('.nds-hero-section'), v = hero.querySelector('video.nds-hero-video'), button = hero.querySelector('.nds-pause');
+        NDS.Hero.pause(hero);
+        const paused = { video: v.paused, pressed: button.getAttribute('aria-pressed') };
+        NDS.Hero.play(hero); await new Promise(r => setTimeout(r, 300));
+        return { paused, played: { video: v.paused, pressed: button.getAttribute('aria-pressed') } };
+    });
+    ok('NDS.Hero.pause() and play() take the slider along', api.paused.video && api.paused.pressed === 'true' && !api.played.video && api.played.pressed === 'false', JSON.stringify(api));
     ok('no page errors', !page.errors.length, page.errors.join(' | '));
     await page.close();
 }
@@ -208,6 +216,17 @@ const state = (page) => page.evaluate(() => {
     await page.waitForTimeout(3000);
     const s = await state(page);
     ok('reduced motion: no video download, offers Play', !reqs.length && s.paused && s.pressed === 'true', `${reqs.length} requests, ${s.pressed}`);
+    await page.close();
+}
+
+// 4b. Save-Data in an autoplay slider: the slider's button offers Play too
+{
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
+    await page.goto(BASE + '/check-hero-video/autoplay.html', { waitUntil: 'load' });
+    await page.waitForFunction(() => document.querySelector('.nds-hero-section')?.ndsHero, null, { timeout: 10000 });
+    const s = await page.evaluate(() => ({ paused: document.querySelector('video.nds-hero-video').paused, pressed: document.querySelector('.nds-hero .nds-pause').getAttribute('aria-pressed') }));
+    ok('Save-Data: the autoplay slider waits and offers Play', s.paused && s.pressed === 'true', JSON.stringify(s));
     await page.close();
 }
 

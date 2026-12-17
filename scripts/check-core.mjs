@@ -130,6 +130,25 @@ const region = await page.evaluate(async () => {
 });
 check('a modal leaves the live region heard', region.open && !region.silent && region.text === 'inside', JSON.stringify(region));
 check('no page errors', !page.errors.length, page.errors.join(' | '));
+
+// A subscriber that throws: reported, and the ones after it still run
+const pools = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const ran = [], boom = () => { throw new Error('probe boom'); };
+    const el = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'probe-pool' }));
+    el.style.height = '10px';
+    NDS.onDomAdd('.probe-pool-b', boom); NDS.onDomAdd('.probe-pool-b', () => ran.push('domAdd'));
+    NDS.onElementResize(el, boom); NDS.onElementResize(el, () => { ran.push('resize'); });
+    NDS.onIntersect(el, boom); NDS.onIntersect(el, () => ran.push('intersect'));
+    NDS.state.onAdd('selected', '.probe-pool', boom); NDS.state.onAdd('selected', '.probe-pool', () => ran.push('state'));
+    let threw = false;
+    try { NDS.state.add(el, 'selected'); } catch { threw = true; }
+    document.body.append(Object.assign(document.createElement('p'), { className: 'probe-pool-b' }));
+    await wait(200);
+    return { ran: [...new Set(ran)].sort().join(), threw };
+});
+check('a throwing subscriber leaves the rest running', pools.ran === 'domAdd,intersect,resize,state' && !pools.threw, JSON.stringify(pools));
+check('and it is reported', page.errors.length >= 4 && page.errors.every((m) => m.includes('probe boom')), page.errors.join(' | '));
 await page.close();
 
 // Scroll position after a reload
@@ -159,6 +178,14 @@ const scrollTo = async (p, y) => { await p.evaluate((top) => scrollTo({ top, beh
         return { ...out, y: Math.round(scrollY) };
     });
     check('a page back from the cache is locked again, at its place, and an unlock on the way out keeps the place', !again.left && again.back && again.same && Math.abs(again.y - at) < 5, JSON.stringify(again));
+    // A modal that opens while the reload still restores: its unlock lands on the place.
+    await p.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), at);
+    // At 0 first: the browser's own restore lands short when the guessed heights are short.
+    await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { scrollTo(0, 0); NDS.scrollLock.lock(); }));
+    await p.reload({ waitUntil: 'load' });
+    await settledY(p);
+    const early = await p.evaluate(() => { NDS.scrollLock.unlock(); return Math.round(scrollY); });
+    check('a modal opened during the reload keeps the place', Math.abs(early - at) < 5, `${at} -> ${early}`);
     await p.close();
 }
 {

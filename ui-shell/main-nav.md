@@ -7,8 +7,8 @@ breadcrumb: [["UI Shell", "/components/?shelf=UI%20Shell"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "29/11/2026 - 12:26 AM"
+updated: "2.3.x"
+last_edit: "17/12/2026 - 07:54 AM"
 ---
 
 <section id="mainnav-overview" class="nds-content-section nds-doc-overview">

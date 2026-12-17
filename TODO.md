@@ -17,10 +17,6 @@ Cleaned 2026-12-12 at v2.3.1: no open item shipped in it; all carried forward. G
   - Idea: own font and class for content icons (the Saudi Culture group is the gain), and one opt-in CSS file that refills the `--nds-icon-*` tokens for the chrome. No official font: build one (`evenodd` holes need `skia-pathops`).
   - Check the set again first: 825 of the outline icons are exact copies (`home-01` = `home-02`, 26 landmarks share one drawing), and npm and Figma may differ.
   - **Then decide on our own UI icons.** Of 103 in `_sass/_icons.scss`, 58 match the free HugeIcons set (4.5.0) exactly; 17 outlines and 28 filled shapes do not. Confirm their source against the `LICENSE` notice, or swap in the free drawing.
-- **Core: one subscriber that throws stops the ones after it** (audit, 2026-12-17), in every pool: `callEach`, `markDrawn`, `onElementResize`, `onIntersect` in `_js/nds-core.js`. Fix idea: `try` each call and `reportError()`. Owner call: `NDS.state.add()` would then no longer throw a hook's error to its caller.
-  - Rare, same file: a modal that opens while a reload still restores the scroll position can lose it.
-- **Hero: `NDS.Hero.pause()` in an autoplay slider** (audit, 2026-12-17) stops the video, but the slides move on and `.nds-pause` still offers Pause. With the data saver on, that button offers Pause too, while `ui-shell/hero.md` says Play. Owner call: pause the slider as well (changes live sites), or correct the doc.
-- **`ui-shell/main-nav.md`: `updated` still says 2.0.0**, and the script changed after v2.3.1. Set it to `2.3.x` before the release sweep.
 
 ### Parked features (owner calls)
 

@@ -632,9 +632,11 @@
         list.push(sub);
         return () => { const i = list.indexOf(sub); if (i !== -1) list.splice(i, 1); };
     };
+    // A subscriber that throws is reported, as a DOM listener's error is, and the rest still run.
+    const callSafely = (fn, ...args) => { try { return fn(...args); } catch (e) { reportError(e); } };
     // A callback that calls its own off() shifts the list: step back, or the next subscriber is skipped.
     const callEach = (list, call) => {
-        for (let i = 0; i < list.length; i++) { const sub = list[i]; call(sub); if (list[i] !== sub) i--; }
+        for (let i = 0; i < list.length; i++) { const sub = list[i]; callSafely(call, sub); if (list[i] !== sub) i--; }
     };
 
     // ── Window Resize Bus ────────────────────────────────────────────
@@ -658,7 +660,7 @@
         section.setAttribute('data-nds-drawn', '');
         const waits = drawnWaits.get(section);
         // The Set stays in the map while it empties: one fn may cancel another that still waits.
-        if (waits) waits.forEach((fn) => { waits.delete(fn); fn(); });
+        if (waits) waits.forEach((fn) => { waits.delete(fn); callSafely(fn); });
     };
     const drawAll = () => document.querySelectorAll('.nds-content-section:not([data-nds-drawn])').forEach(markDrawn);
     if (canSkip) {
@@ -702,11 +704,11 @@
                 for (let i = 0; i < entries.length; i++) {
                     const listeners = map.get(entries[i].target);
                     if (listeners) listeners.forEach(fn => {
-                        const write = fn(entries[i]);
+                        const write = callSafely(fn, entries[i]);
                         if (typeof write === 'function') writes.push(write);
                     });
                 }
-                for (let i = 0; i < writes.length; i++) writes[i]();
+                for (let i = 0; i < writes.length; i++) callSafely(writes[i]);
             })
             : null;
 
@@ -741,7 +743,7 @@
                 const intersectionObserver = new IntersectionObserver(entries => {
                     for (let i = 0; i < entries.length; i++) {
                         const listeners = map.get(entries[i].target);
-                        if (listeners) listeners.forEach(fn => fn(entries[i]));
+                        if (listeners) listeners.forEach(fn => callSafely(fn, entries[i]));
                     }
                 }, { threshold: opts.threshold || 0, rootMargin: opts.rootMargin || '0px' });
                 group = { io: intersectionObserver, map };
@@ -1869,7 +1871,11 @@
                     if (!pending) return;
                     pending = 0;
                     drawAll();
-                    if (navType === 'reload' || !window.scrollY) window.scrollTo(0, y);
+                    const body = document.body;
+                    // A modal opened first: the page is pinned, and its unlock scrolls to the pinned place.
+                    if (body.hasAttribute('data-nds-scroll-lock')) {
+                        if (navType === 'reload' || !parseFloat(body.style.top)) body.style.top = `-${y}px`;
+                    } else if (navType === 'reload' || !window.scrollY) window.scrollTo(0, y);
                 };
                 if (root.hasAttribute('data-nds-loaded')) restore();
                 else {

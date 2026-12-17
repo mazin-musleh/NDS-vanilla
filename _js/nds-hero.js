@@ -3,8 +3,8 @@
  * Methods:
  *   NDS.Hero.init()          wire every hero that holds a video.nds-hero-video
  *   NDS.Hero.create(el)      wire one hero (el = the hero section or anything in it); returns its instance (hero.ndsHero)
- *   NDS.Hero.play(el)        play the hero's videos, as the visitor's Play does
- *   NDS.Hero.pause(el)       pause the hero's videos, as the visitor's Pause does
+ *   NDS.Hero.play(el)        play the hero's videos, as the visitor's Play does (an autoplay slider too)
+ *   NDS.Hero.pause(el)       pause the hero's videos, as the visitor's Pause does (an autoplay slider too)
  *   NDS.Hero.destroy(el)     unwire one hero
  *   instance.destroy()
  * Events:
@@ -109,6 +109,10 @@
             else window.addEventListener('load', start, { once: true, signal });
         }
 
+        _getAutoplaySwiper() {
+            return this._hero.querySelector('.nds-swiper[data-swiper-autoplay]')?.ndsSwiper;
+        }
+
         _hasPlayable() {
             return this._videos.some(isPlayable);
         }
@@ -175,15 +179,22 @@
         const instance = hero.ndsHero = new NdsHero(hero);
         // A rebuild keeps the visitor's pause or play.
         if (old && !old._isFailHeld && (old._isHeld || old._isStarted)) instance._setHeld(old._isHeld);
+        // Held from the start (Save-Data): the slider waits too, so its button, the hero's, offers Play.
+        else if (instance._isHeld && !instance._isFailHeld) instance._getAutoplaySwiper()?.pause();
         return instance;
     }
 
+    // With autoplay the slider's button is the visitor's Play and Pause: the slides go with the videos.
     function play(el) {
-        create(el)?._setHeld(false);
+        const instance = create(el);
+        instance?._getAutoplaySwiper()?.play();
+        instance?._setHeld(false);
     }
 
     function pause(el) {
-        create(el)?._setHeld(true);
+        const instance = create(el);
+        instance?._getAutoplaySwiper()?.pause();
+        instance?._setHeld(true);
     }
 
     function destroy(el) {

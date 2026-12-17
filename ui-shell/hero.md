@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "17/12/2026 - 01:09 AM"
+last_edit: "17/12/2026 - 07:54 AM"
 ---
 
 <section id="hero-overview" class="nds-content-section nds-doc-overview">
@@ -539,8 +539,8 @@ The Swiper script runs the main hero, and the Share script runs the Share menu: 
 
 | Method | Does |
 |---|---|
-| `NDS.Hero.play(el)` | Plays the hero's videos, as the visitor's Play does. `el` is the hero or anything in it |
-| `NDS.Hero.pause(el)` | Pauses the hero's videos, as the visitor's Pause does |
+| `NDS.Hero.play(el)` | Plays the hero's videos, as the visitor's Play does: with autoplay, the slides too. `el` is the hero or anything in it |
+| `NDS.Hero.pause(el)` | Pauses the hero's videos, as the visitor's Pause does: with autoplay, the slides too |
 | `NDS.Hero.create(el)` | Starts a hero with a video that was added after the page loaded. Returns its instance |
 | `NDS.Hero.destroy(el)` | Stops the script on one hero |
 {: .nds-table .nds-responsive}
