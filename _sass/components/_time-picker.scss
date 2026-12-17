@@ -30,14 +30,19 @@
         // "02", and comes out ~520px. Pin the units through the forms knob and
         // don't let them grow; the panel then wraps them tightly.
         > .nds-select {
-            --form-width: 5.5rem;
+            --form-width: 6.5rem; // "Minute" beside the 28px the caret takes
             flex: 0 1 auto;
             min-width: 0;
         }
 
-        // Meridiem holds one glyph (ص/م), so it needs less than a digit pair.
+        > [data-time-picker-unit="second"] {
+            --form-width: 6.75rem;
+        }
+
+        // Meridiem holds "AM" or one glyph (ص/م), so it needs less than a word.
         > [data-time-picker-unit="meridiem"] {
-            --form-width: 4.5rem;
+            --form-width: 4.75rem;
+            flex-shrink: 0; // on a phone the wider units give way, or "PM" is cut
         }
     }
 }
