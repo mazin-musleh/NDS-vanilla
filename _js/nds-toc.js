@@ -95,15 +95,15 @@
                     heading.id = id;
                 }
 
-                const depth = parseInt(heading.tagName[1], 10) - minLevel;
+                let depth = parseInt(heading.tagName[1], 10) - minLevel;
+                stack.length = depth + 1;
+                // A skipped level (h2 then h4, or an h3 before any h2) nests under the nearest heading above.
+                while (!stack[depth] && !stack[depth - 1]?.lastElementChild) depth--;
                 stack.length = depth + 1;
 
                 if (!stack[depth]) {
-                    const parentUl = stack[depth - 1];
-                    const parentItem = parentUl && parentUl.lastElementChild;
-                    if (!parentItem) continue; // orphan heading — skip
                     const ul = document.createElement('ul');
-                    parentItem.appendChild(ul);
+                    stack[depth - 1].lastElementChild.appendChild(ul);
                     stack[depth] = ul;
                 }
 

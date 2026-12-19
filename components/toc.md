@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.0.0"
-last_edit: "05/11/2026 - 12:02 PM"
+last_edit: "19/12/2026 - 06:28 PM"
 ---
 
 <section id="toc-overview" class="nds-content-section nds-doc-overview">
@@ -151,7 +151,7 @@ You write the links. Nest a `<ul>` inside an `<li>` for each level.
 ### Auto-built List
 {: .nds-block-title}
 
-`data-toc-source` on `.nds-toc` names the container to read, as a CSS selector. At init, the script replaces the list with a link to each heading in it, nested by level. `data-toc-levels` picks the levels, such as `h2` for a flat list. The script builds the list once. After the headings change, call `NDS.Toc.destroy(toc)`, then `NDS.Toc.create(toc)`. A heading with no `id` gets one made from its text, Arabic included, so its link works. Until the list fills in, it keeps the height of `--toc-skeleton-rows` links, so the content under it does not move. A TOC that finds no headings at load stays empty, and `NDS.init.refresh()` builds it once the headings are in the page.
+`data-toc-source` on `.nds-toc` names the container to read, as a CSS selector. At init, the script replaces the list with a link to each heading in it, nested by level. A heading that skips a level, such as an `h4` right after an `h2`, nests under the nearest heading above it, and an `h3` that comes before the first `h2` goes at the top of the list. `data-toc-levels` picks the levels, such as `h2` for a flat list. The script builds the list once. After the headings change, call `NDS.Toc.destroy(toc)`, then `NDS.Toc.create(toc)`. A heading with no `id` gets one made from its text, Arabic included, so its link works. Until the list fills in, it keeps the height of `--toc-skeleton-rows` links, so the content under it does not move. A TOC that finds no headings at load stays empty, and `NDS.init.refresh()` builds it once the headings are in the page.
 
 ### Manual List
 {: .nds-block-title}
