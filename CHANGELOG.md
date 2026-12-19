@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 - **Side Menu** — The peek button follows the mouse only where the peek shows: the slide-in menu below 960px. In top bar mode and on a desktop, the script no longer adds or removes `nds-peek`.
+- **Table of Contents** — A parent link in a written-out list shows medium weight, like a list built from the page's headings. The current section stays semibold.
 
 ### Fixed
 - **Autocomplete** — A field that the user focuses or types in before its script loads shows suggestions as they type.
