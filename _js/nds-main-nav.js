@@ -175,6 +175,8 @@
     let drawerCloseTimer = null;
     // A closing drawer keeps 'open' until its slide ends.
     const isDrawerOpen = () => hasState(dom.collapse, 'open') && !hasState(dom.collapse, 'closing') && !drawerCloseTimer;
+    // The element the drawer slides on: it keys the slide's duration.
+    const drawerPanel = () => dom.collapseContent || dom.collapse;
 
     // Where the last call leaves each one, counting what is queued: a toggle flips this. The drawer also
     // counts its wait: one under the drawer's own backdrop is a pinned menu handing off to the drawer.
@@ -201,14 +203,15 @@
 
     // Nav backdrop ownership — prevents flicker during navbar↔dropdown transitions
     let navBackdropOwner = null;
+    let navBackdropHandle = null; // our turn on the shared stack: a Side Menu may sit above it
 
     const showNavBackdrop = (owner, onClick) => {
         if (navBackdropOwner === owner) return;
-        const replacing = navBackdropOwner !== null;
+        const replace = navBackdropOwner !== null && navBackdropHandle;
         navBackdropOwner = owner;
-        // `replace` swaps ownership atomically — no tear-down/re-init flicker
+        // `replace` swaps our own turn atomically — no tear-down/re-init flicker
         // between sibling flyouts.
-        NDS.Backdrop.show({ zIndex: 999, onClick: () => closeWithFocusBack(owner, onClick), replace: replacing });
+        navBackdropHandle = NDS.Backdrop.show({ zIndex: 999, onClick: () => closeWithFocusBack(owner, onClick), replace });
     };
 
     const showMenuBackdrop = () => showNavBackdrop('dropdown', () => dropdown.closeAll());
@@ -228,7 +231,7 @@
     const hideNavBackdrop = (owner) => {
         if (navBackdropOwner !== owner) return;
         navBackdropOwner = null;
-        NDS.Backdrop.hide();
+        NDS.Backdrop.hide(navBackdropHandle);
     };
 
     // ==============================================
@@ -645,14 +648,14 @@
         toggle(open) {
             if (!dom.collapse) return;
 
-            const collapseContent = dom.collapseContent;
+            const getMenu = () => state.isMinimal ? drawerPanel() : null;
             markToggler(open);
 
             if (open) {
                 if (state.isMinimal) showDrawerBackdrop();
 
                 animate.run(dom.collapse, true, {
-                    getMenu: () => state.isMinimal ? (collapseContent || dom.collapse) : null,
+                    getMenu,
                     onStart: () => { if (state.isMinimal) overflow.schedule('high'); },
                     onComplete: () => { syncDrawerOverflow(); overflow.schedule('low'); }
                 });
@@ -662,7 +665,7 @@
                 const slideOut = () => {
                     drawerCloseTimer = null;
                     if (isDrawerOpen()) animate.run(dom.collapse, false, {
-                        getMenu: () => state.isMinimal ? (collapseContent || dom.collapse) : null,
+                        getMenu,
                         // Defer hideNavBackdrop until the drawer finishes closing —
                         // Backdrop.hide()'s synchronous scrollLock.unlock() reflow would
                         // otherwise land in the toggle click frame and inflate INP.
@@ -682,7 +685,7 @@
     // The drawer's links may overflow once it settles: re-check then (minimal only).
     function syncDrawerOverflow() {
         if (!state.isMinimal || !isDrawerOpen()) return;
-        runAfterDelay(state.getDuration(dom.collapseContent || dom.collapse) + 50, () => overflow.schedule());
+        runAfterDelay(state.getDuration(drawerPanel()) + 50, () => overflow.schedule());
     }
 
     // ==============================================
@@ -696,7 +699,7 @@
         if (isInMinimal && state.isMinimal && hasState(dom.collapse, 'open')) {
             showMenuBackdrop();
             // setMenu already closed every other menu, so only the drawer's slide is left to wait on.
-            delay = state.getDuration(dom.collapseContent || dom.collapse) * 1.2;
+            delay = state.getDuration(drawerPanel()) * 1.2;
             navbar.toggle(false);
         }
         scheduleToggleAction(delay, open);
@@ -712,7 +715,6 @@
 
         if (!open) {
             dropdown.toggle(dropdownItem, false);
-            if (isInPrimary && hasState(dom.collapse, 'open')) runAfterDelay(duration, syncDrawerOverflow);
             return;
         }
 
@@ -742,8 +744,7 @@
         if (open) {
             const minimalDropdowns = [...openDropdowns].filter(dropdownItem => dropdownItem.closest('.nds-nav-minimal'));
             if (minimalDropdowns.length) {
-                const collapseContent = dom.collapseContent;
-                const duration = state.getDuration(collapseContent || dom.collapse);
+                const duration = state.getDuration(drawerPanel());
 
                 showDrawerBackdrop();
 
@@ -778,12 +779,7 @@
 
         // Close dropdowns if click outside
         openDropdowns.forEach(dropdownItem => {
-            if (!dropdownItem.contains(target)) {
-                const needsRecalc = (dropdownItem.closest('.nds-nav-primary') || dropdownItem.closest('.nds-nav-actions')) &&
-                    hasState(dom.collapse, 'open');
-                dropdown.toggle(dropdownItem, false);
-                if (needsRecalc) runAfterDelay(state.getDuration(dropdownItem.querySelector('.nds-nav-menu')), syncDrawerOverflow);
-            }
+            if (!dropdownItem.contains(target)) dropdown.toggle(dropdownItem, false);
         });
     }
 
@@ -882,7 +878,7 @@
             if (navBackdropOwner) {
                 navBackdropOwner = null;
                 cancelToggleAction();
-                if (NDS.Backdrop.isActive()) NDS.Backdrop.hide();
+                if (NDS.Backdrop.isActive()) NDS.Backdrop.hide(navBackdropHandle);
             }
         }
 
@@ -903,12 +899,10 @@
     // ==============================================
     // EVENT LISTENERS
     // ==============================================
-    // All document/window/element listeners attached in setupEventListeners +
-    // init() are scoped to this AbortController. Re-running init detaches the
-    // prior batch atomically instead of stacking listeners on document/window
-    // (the JSP-06 sub-shape (c) hazard). Pooled subscribers from NDS.onResize
-    // and NDS.onElementResize return their own unsubscribe handles — tracked
-    // separately because they can't use the AbortController signal.
+    // Three teardown channels, each re-armed by init() so a re-run never stacks listeners:
+    // eventsAbortController (setupEventListeners), interactionsAbortController
+    // (setupInteractions), and the pooled handles offResize / offElementResizes /
+    // offDomWatches, which can't take a signal.
     let eventsAbortController = null;
     let offResize = null;
     const offElementResizes = [];
@@ -1022,13 +1016,16 @@
             // A new tab, a new window or a download: the browser's click.
             if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
 
-            const href = anchor.getAttribute('href');
-            const hashIndex = href.indexOf('#');
-            const path = href.substring(0, hashIndex);
-            const hash = href.substring(hashIndex + 1);
+            // Resolved against the page, not a <base href>: absolute, relative and encoded links count too.
+            let url, hash;
+            try {
+                url = new URL(anchor.getAttribute('href'), location.href);
+                hash = decodeURIComponent(url.hash.slice(1));
+            } catch { return; }
             if (!hash) return;
 
-            const isSamePage = !path || path === location.pathname || path === location.pathname.replace(/\/$/, '');
+            const trim = path => path.replace(/\/$/, '');
+            const isSamePage = url.origin === location.origin && trim(url.pathname) === trim(location.pathname) && url.search === location.search;
             if (!isSamePage) return;
 
             const target = document.getElementById(hash);
@@ -1036,22 +1033,21 @@
 
             e.preventDefault();
 
-            if (isDrawerOpen()) setDrawer(false);
-            else dropdown.closeAll();
+            closeForOverlay();
 
             const pageUrl = location.href;
             afterClose = () => {
                 if (location.href !== pageUrl) return; // a route change came first
                 target.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
                 // A router keeps its state. A srcdoc frame has no address: the browser throws on the write.
-                if (location.protocol !== 'about:') history.replaceState(history.state, '', `#${hash}`);
+                if (location.protocol !== 'about:') history.replaceState(history.state, '', url.hash);
             };
             settle();
         }, { signal });
     }
 
     function addMutationAndResizeListeners() {
-        // Captured, unlike before: init() re-runs this, and an uncaptured pooled
+        // Captured: init() re-runs this, and an uncaptured pooled
         // subscriber would stack one closure per re-run for the page lifetime.
         offDomWatches.splice(0).forEach(off => off());
         // Added or removed links change the overflow, and primary's own size may not
@@ -1120,8 +1116,8 @@
     // bundle ran (a framework consumer whose chrome mounts after the deferred script — the
     // cold-load case, where every dom ref captured null and the nav was inert for the whole
     // session), and a nav REPLACED at runtime by a route change, where the refs point at
-    // detached nodes. Neither used to recover, and neither said anything: CSS paints the
-    // chrome either way, so it looks correct and no click does anything.
+    // detached nodes. CSS paints the chrome either way, so it looks correct and no
+    // click does anything.
     //
     // Only a CHANGE OF NODE counts — or, under a kept root, a swapped-out collapse or a
     // reverted [hidden] on it, which is how a diffing framework re-renders the nav (the

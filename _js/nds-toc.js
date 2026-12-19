@@ -28,12 +28,6 @@
  *     with the box's top in place of the nav.
  *   - The instance lives on the element as el.ndsToc.
  */
-/**
- * NDS TOC (Table of Contents)
- * Scrollspy for `.nds-drawer.nds-toc`: sets `data-state="active"` on the
- * <li> whose anchor target is currently at the top of the viewport, and
- * on the clicked link before the scroll settles.
- */
 
 (function () {
     'use strict';
@@ -188,8 +182,8 @@
             return (nav ? nav.offsetHeight : 0) + 40;
         }
 
-        // Nearest ancestor that scrolls the headings, or null for the page. Click-time only:
-        // before the first scroll event there is no event target to learn it from.
+        // Nearest ancestor that scrolls the headings, or null for the page. Click time and the first
+        // idle pass: before the first scroll event there is no event target to learn it from.
         _findBox() {
             for (let el = this._entries[0].target.parentElement; el && el !== document.body; el = el.parentElement) {
                 const overflow = getComputedStyle(el).overflowY;
@@ -260,11 +254,7 @@
         destroy() {
             this.abortController?.abort();
             // The current-section mark is measured: a re-create marks it again.
-            if (this._active) {
-                NDS.state.remove(this._active.li, 'active');
-                NDS.state.remove(this._active.link, 'active');
-                NDS.aria.current(this._active.link, null);
-            }
+            this._setActive(null);
             this._toc.removeAttribute('data-nds-toc-initialized');
             // A surviving backref would hand create() this dead instance.
             if (this._toc.ndsToc === this) delete this._toc.ndsToc;

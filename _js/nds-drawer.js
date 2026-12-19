@@ -357,7 +357,6 @@
         // The branches open before the first query, so clearing the box puts the menu back as it was.
         let before = null;
         const filter = () => {
-            if (!searchTeardowns.has(drawer)) return; // a debounced call after destroy()
             const query = normalizeText(input.value.trim());
             const getGroups = () => [...list.querySelectorAll('li')].filter(listItem => listItem.querySelector(':scope > ul'));
             if (query && !before) before = getGroups().filter(isOpen);
@@ -371,7 +370,8 @@
         };
 
         const controller = new AbortController();
-        input.addEventListener('input', NDS.debounce(filter, 120), { signal: controller.signal });
+        const filterSoon = NDS.debounce(filter, 120);
+        input.addEventListener('input', filterSoon, { signal: controller.signal });
         input.addEventListener('keydown', (e) => {
             // First Escape clears the query; the next one goes to the page.
             if (e.key !== 'Escape' || !input.value) return;
@@ -379,10 +379,12 @@
             input.value = '';
             input.dispatchEvent(new Event('input', { bubbles: true }));
             filter();
+            filterSoon.cancel();
         }, { signal: controller.signal });
 
         searchTeardowns.set(drawer, () => {
             controller.abort();
+            filterSoon.cancel();
             input.value = '';
             filter();
             box.remove();

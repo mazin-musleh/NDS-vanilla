@@ -46,6 +46,9 @@
         drawer.style.setProperty('--drawer-max-height', Math.max(window.innerHeight - visibleHeader - 16, 100) + 'px');
     };
 
+    // Bumped on every open: invalidates a stale z-index removal and a pending scroll lock.
+    let menuEpoch = 0;
+
     // Top bar: scroll the bar to its sticky spot, then lock. A lock mid-scroll would
     // stop it short, so wait for the scroll to settle (a touch can interrupt it).
     const scrollBarUpAndLock = (menuState) => {
@@ -75,9 +78,6 @@
         setTimeout(lock, 500);
     };
 
-    // Epoch counter to invalidate stale z-index removals
-    let menuEpoch = 0;
-
     const openMenu = (menuState) => {
         const { accMenu: sidemenu, animTarget: animationTarget, toggleBtn, isTopMode, drawer } = menuState;
         menuEpoch++;
@@ -92,7 +92,7 @@
         // After the open state: the lock checks it.
         if (isTopMode) scrollBarUpAndLock(menuState);
 
-        NDS.Backdrop.show({
+        menuState.backdrop = NDS.Backdrop.show({
             zIndex: backdropZ,
             preventScroll: !isTopMode,
             onClick: () => closeMenu(menuState)
@@ -108,7 +108,7 @@
         clearState(toggleBtn);
         NDS.aria.expanded(toggleBtn, false);
         drawer.style.removeProperty('--drawer-max-height');
-        NDS.Backdrop.hide();
+        NDS.Backdrop.hide(menuState.backdrop);
     };
 
     const closeMenu = (menuState) => {
@@ -119,7 +119,7 @@
         addState(animationTarget, 'closing');
 
         // Kept for destroy(): a second reset() pops another owner's backdrop and scroll lock.
-        menuState.cancelClose?.();
+        // No handle is pending here: the closing guard above returns while one is.
         menuState.cancelClose = NDS.onTransitionEnd(animationTarget, () => {
             menuState.cancelClose = null;
             reset(menuState);
@@ -387,7 +387,7 @@
                 const sliding = [layout, sidemenu];
                 sliding.forEach(el => { el.style.transition = 'none'; });
                 layout.toggleAttribute('data-sidemenu-collapsed', stored === '1');
-                requestAnimationFrame(() => requestAnimationFrame(() => sliding.forEach(el => el.style.removeProperty('transition'))));
+                NDS.onNextPaint(() => sliding.forEach(el => el.style.removeProperty('transition')));
             }
         } catch {}
         // The layout holds the fold now; the head script's copy would outlive the next press.
@@ -400,9 +400,11 @@
         }, { signal });
         // A group pressed while folded, or during a slide, waits for the menu; the drawer never sees it.
         drawer?.addEventListener('click', (e) => {
-            const btn = e.target.closest('.nds-drawer-list > li > button.nds-btn');
+            // Drawer's toggle test: a button, or an href="#" link.
+            const btn = e.target.closest('.nds-drawer-list > li > .nds-btn:is(button, [href="#"])');
             if (!btn || (!isBusy && !isFolded())) return;
             e.stopPropagation();
+            e.preventDefault(); // an href="#" toggle would jump to the top
             request(() => (isFolded() ? expand(btn) : NDS.Drawer.toggle(btn)));
         }, { capture: true, signal });
         // A folded or cut-off name shows in a Tooltip. Checked at hover and focus, so a

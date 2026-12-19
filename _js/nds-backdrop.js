@@ -1,11 +1,13 @@
 /* NDS.Backdrop — public surface (internal: the dim layer of Main Nav, Side Menu and the Image Popup Viewer; a page uses Modal, Panel or Drawer)
  * Rides: (none — base component)
  * Methods:
- *   NDS.Backdrop.show(config)   raise the shared overlay and become its owner. config
- *                               {zIndex, onClick, onShow, onHide, preventScroll,
- *                               escapeClose, clickToClose, replace}
- *   NDS.Backdrop.hide()         release your turn — the previous owner takes the overlay
- *                               back, or it tears down when you were the last
+ *   NDS.Backdrop.show(config)   raise the shared overlay and become its owner; returns a
+ *                               handle for hide(). config {zIndex, onClick, onShow, onHide,
+ *                               preventScroll, escapeClose, clickToClose, replace}
+ *   NDS.Backdrop.hide(handle?)  release your turn — the previous owner takes the overlay
+ *                               back, or it tears down when you were the last. With the
+ *                               handle show() returned, only that turn goes, even when
+ *                               another owner sits on top
  *   NDS.Backdrop.isActive()     is the overlay up?
  * Events:
  *   (none — pass onShow / onHide / onClick in the config instead)
@@ -17,7 +19,8 @@
  *   - There is no init(): the component is not loader-registered. It builds its DOM on
  *     the first show().
  *   - config.replace swaps the CURRENT owner in place instead of stacking — for handing
- *     the overlay between sibling flyouts with no flicker.
+ *     the overlay between sibling flyouts with no flicker. Pass your handle as replace to
+ *     swap your own turn when another owner may sit above it.
  *   - preventScroll, escapeClose and clickToClose all default to true.
  *   - onClick is what ESC and an outside click call: no handler means no dismiss.
  */
@@ -110,11 +113,14 @@
     // replace: swap the current top-of-stack owner in place (atomic hand-off),
     // instead of stacking on top. Used by mainnav to switch owners between
     // sibling flyouts without a tear-down/re-init flicker.
-    if (config.replace && wasActive) stack.pop();
-    stack.push(newConfig);
+    // A handle as replace swaps that turn where it sits, so an owner above it stays on top.
+    const at = !config.replace || !wasActive ? -1
+      : config.replace === true ? stack.length - 1 : stack.indexOf(config.replace);
+    if (at !== -1) stack.splice(at, 1, newConfig);
+    else stack.push(newConfig);
     syncTop();
 
-    if (wasActive) return;
+    if (wasActive) return newConfig;
 
     // First time showing - set up everything
     // Show backdrop — delay active state and scroll lock after component transition
@@ -132,13 +138,20 @@
     if (newConfig.onShow) {
       newConfig.onShow();
     }
+    return newConfig;
   }
 
   /**
    * Hide backdrop
    */
-  function hide() {
+  function hide(handle) {
     if (!stack.length || !backdropElement) return;
+    if (handle && handle !== getTopConfig()) {
+      // An owner under the top leaves: the top keeps the overlay. A replaced turn is gone already.
+      const i = stack.indexOf(handle);
+      if (i !== -1) stack.splice(i, 1);
+      return;
+    }
 
     const popped = stack.pop();
 

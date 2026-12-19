@@ -173,7 +173,7 @@
             critical: true,
         },
         {
-            // Critical: data-toc-source builds the list at init; its height is unknown, so no skeleton can reserve it.
+            // Critical: data-toc-source builds the list at init; the skeleton only estimates its height (--toc-skeleton-rows), so a late fill shifts the page.
             name: 'Toc',
             selector: '.nds-toc',
             critical: true,
