@@ -65,8 +65,9 @@
     // wrapper); min/max-width clamp it on narrow / wide screens. menu-padding
     // is 0 because the calendar sections supply their own internal padding.
     --dropmenu-width: 100%;
-    // A min-width beats max-width, so cap it at the viewport too: 350px overflowed a 320px phone.
-    --dropmenu-min-width: min(350px, calc(100vw - 2 * var(--nds-viewport-padding)));
+    // 430px fits the longest Arabic weekday name (الخميس, 55px a column); 350px ran the header together.
+    // A min-width beats max-width, so cap it at the viewport too: a fixed width overflowed a 320px phone.
+    --dropmenu-min-width: min(430px, calc(100vw - 2 * var(--nds-viewport-padding)));
     --dropmenu-max-width: min(500px, calc(100vw - 2 * var(--nds-viewport-padding)));
     --menu-padding: 0;
     background-color: var(--form-field-background-default);

@@ -349,7 +349,7 @@ Set them in a rule on `.nds-date-picker-menu`, the calendar.
 | Property | Default | Controls |
 |---|---|---|
 | `--dropmenu-width` | `100%` | The width of the calendar, as a share of the field |
-| `--dropmenu-min-width` | `min(350px, 100vw - 2 * var(--nds-viewport-padding))` | The smallest width of the calendar. It never grows past the page gutters |
+| `--dropmenu-min-width` | `min(430px, 100vw - 2 * var(--nds-viewport-padding))` | The smallest width of the calendar. It never grows past the page gutters |
 | `--dropmenu-max-width` | `min(500px, 100vw - 2 * var(--nds-viewport-padding))` | The largest width of the calendar |
 {: .nds-table .nds-responsive}
 
