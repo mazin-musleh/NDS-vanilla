@@ -34,6 +34,8 @@
 
     @include oncolor {
         @include link-colors(oncolor);
+        // DGA footer divider is white 30, not the global white 10.
+        --divider-color: var(--colors-alpha-white-30);
     }
 }
 
@@ -224,7 +226,7 @@
     // Light mode: force dark-bg appearance since green bg stays dark regardless of theme
     :root:not([data-theme~="dark"]) &:not(#{$dark-area}) {
         color: var(--text-oncolor-primary);
-        --divider-color: var(--colors-alpha-white-10);
+        --divider-color: var(--colors-alpha-white-30);
 
         // DUPE-02 intentional: mirrors _buttons.scss's on-color knob set (@at-root,
         // .nds-oncolor / dark arm) — mutually exclusive: that arm is dark-only.

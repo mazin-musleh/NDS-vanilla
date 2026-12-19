@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.1.0"
-last_edit: "20/11/2026 - 08:11 PM"
+last_edit: "19/12/2026 - 06:52 PM"
 ---
 
 <section id="footer-overview" class="nds-content-section nds-doc-overview">
@@ -102,7 +102,6 @@ The main navigation belongs in the [Header](../ui-shell/header), and the navigat
       </div>
     </div>
   </nav>
-  <hr class="nds-divider nds-lg">
   <div class="nds-footer-bottom">
     <div class="nds-footer-meta">
       <div class="nds-footer-links">
@@ -162,7 +161,6 @@ The main navigation belongs in the [Header](../ui-shell/header), and the navigat
 | `.nds-footer-column` | One `.nds-footer-heading` and one `ul.nds-footer-list` of `a.nds-link.nds-footer-link` links. A link can start with an icon. An item can also hold plain text, such as an address, with or without an icon. A column can hold text instead of the list, such as a `<p>` with the working hours | No |
 | `.nds-footer-column.nds-footer-icons` | The social and app groups, side by side | No |
 | `.nds-footer-icon-group` | One `.nds-footer-heading` and one `.nds-footer-icon-row` of icon buttons. An app-store button adds `.nds-xl`, with the mark `nds-icon-apple`, `nds-icon-google-play` or `nds-icon-huawei` | No |
-| `hr.nds-divider.nds-lg` | The line between the columns and the bottom bar | No |
 | `.nds-footer-bottom` | `.nds-footer-meta` on the start side and `.nds-footer-logos` on the end side | Yes |
 | `.nds-footer-links` | A row of underlined links, such as a site map | No |
 | `.nds-footer-legal` | `.nds-footer-copyright`, then `.nds-footer-policy` | Yes |
@@ -329,7 +327,7 @@ The main navigation belongs in the [Header](../ui-shell/header), and the navigat
 | Property | Default | Controls |
 |---|---|---|
 | `--background-footer` | Theme token | The deprecated `.nds-brand` footer's background: the deep primary surface in light mode, a primary wash in dark mode |
-| `--divider-color` | Theme token | The heading underline and the divider line. The brand footer sets `--colors-alpha-white-10` |
+| `--divider-color` | Theme token | The heading underline. The brand footer sets `--colors-alpha-white-30` |
 {: .nds-table .nds-responsive}
 
 </div>

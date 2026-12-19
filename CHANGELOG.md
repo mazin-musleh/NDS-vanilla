@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Verify** — When `NDS-PLAN.md` marks a page done and the run finds audit errors on it, the browser check names the page at the end.
 
 ### Changed
+- **Footer** — On the brand surface, the line under each column heading is stronger, as in the DGA design. The canon drops the divider line above the bottom bar; a footer that keeps it still works.
 - **Side Menu** — The peek button follows the mouse only where the peek shows: the slide-in menu below 960px. In top bar mode and on a desktop, the script no longer adds or removes `nds-peek`. A rail with no `nav.nds-drawer`, which the menu requires, now stops at setup instead of half-working on a desktop.
 - **Table of Contents** — A parent link in a written-out list shows medium weight, like a list built from the page's headings. The current section stays semibold.
 
