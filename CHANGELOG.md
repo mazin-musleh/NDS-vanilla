@@ -10,6 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Trusted Types** — Components work on a site that enforces the browser's Trusted Types rule. Allow the policy name `nds`, and approve the HTML that your own site supplies: see [Head](https://ndsvanilla.dev/ui-shell/head.html#trusted-types). The event theme packs do not support it.
 - **Verify** — When `NDS-PLAN.md` marks a page done and the run finds audit errors on it, the browser check names the page at the end.
 
+### Changed
+- **Side Menu** — The peek button follows the mouse only where the peek shows: the slide-in menu below 960px. In top bar mode and on a desktop, the script no longer adds or removes `nds-peek`.
+
 ### Fixed
 - **Autocomplete** — A field that the user focuses or types in before its script loads shows suggestions as they type.
 - **Core** — New rows that a script adds and sorts in one step get their components and words. A screen reader hears the shared messages, such as a copy confirmation, with a modal open. A reload with a modal or a drawer open keeps the scroll position, and a reload after a client-side route change uses the new route's. Ctrl and the wheel, or a pinch, zoom the page over the tabs and the main navigation. The count on an icon-only button keeps its name in the page language. `NDS.request` gives the abort error when the caller aborts while an error page loads. An error in one of your callbacks no longer stops the other callbacks.

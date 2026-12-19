@@ -158,13 +158,18 @@
         signal.addEventListener('abort', () => sidemenu.style.removeProperty('--_sidemenu-top-offset'));
     }
 
-    function setupScrollPeek(toggleBtn, abortController) {
-        if (!toggleBtn.classList.contains('nds-peek')) return;
+    function setupScrollPeek(toggleBtn, isTopMode, abortController) {
+        // The peek only paints on the slide-in toggle below 960px (_sidemenu.scss).
+        if (isTopMode || !toggleBtn.classList.contains('nds-peek')) return;
+        const small = window.matchMedia(NDS.breakpoints['tablet-max']);
 
         const { signal } = abortController;
         // Flash peek on page load
-        toggleBtn.classList.remove('nds-peek');
-        const flash = setTimeout(() => toggleBtn.classList.add('nds-peek'), 1500);
+        let flash = null;
+        if (small.matches) {
+            toggleBtn.classList.remove('nds-peek');
+            flash = setTimeout(() => toggleBtn.classList.add('nds-peek'), 1500);
+        }
 
         const threshold = 60;
         let cachedRect = null;
@@ -181,6 +186,7 @@
         };
 
         const mousemoveHandler = NDS.throttleToFrame((e) => {
+            if (!small.matches) return;
             const rect = getRect();
             const cx = rect.left + rect.width / 2;
             const cy = rect.top + rect.height / 2;
@@ -504,7 +510,7 @@
         menuState.wasHidden = toggleBtn.hidden;
         toggleBtn.removeAttribute('hidden');
         syncToggleLabel(sidemenu, toggleBtn, isTopMode);
-        setupScrollPeek(toggleBtn, abortController);
+        setupScrollPeek(toggleBtn, isTopMode, abortController);
         if (isRail) {
             menuState.layout = layout;
             setupRail(menuState);
