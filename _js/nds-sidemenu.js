@@ -4,7 +4,7 @@
  *        Escape or a click outside)
  * Requires:
  *   .nds-sidemenu needs .nds-sidemenu-toggle — the menu is inert
- *   .nds-sidemenu needs .nds-drawer — the first open throws
+ *   .nds-sidemenu needs .nds-drawer — the first open throws, and a rail's setup
  * Methods:
  *   NDS.Sidemenu.init()      wire the one sidemenu on the page (destroys the previous
  *                            instance first, so calling it again re-wires)
@@ -360,7 +360,7 @@
             if (isFolded()) return finish();
             // A query left in the box would fold to its matches only. Escape is the drawer's
             // clear that restores the open groups at once, not after its input debounce.
-            const searchInput = drawer?.querySelector('.nds-drawer-search .nds-search-input');
+            const searchInput = drawer.querySelector('.nds-drawer-search .nds-search-input');
             if (searchInput?.value) searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
             const openItem = sidemenu.querySelector('.nds-drawer-list > li:is([data-state~="open"], [data-state~="opening"])');
             const groupBtn = openItem?.querySelector(':scope > .nds-btn');
@@ -405,7 +405,7 @@
             request(() => (isFolded() ? expand() : fold()));
         }, { signal });
         // A group pressed while folded, or during a slide, waits for the menu; the drawer never sees it.
-        drawer?.addEventListener('click', (e) => {
+        drawer.addEventListener('click', (e) => {
             // Drawer's toggle test: a button, or an href="#" link.
             const btn = e.target.closest('.nds-drawer-list > li > .nds-btn:is(button, [href="#"])');
             if (!btn || (!isBusy && !isFolded())) return;
@@ -415,15 +415,15 @@
         }, { capture: true, signal });
         // A folded or cut-off name shows in a Tooltip. Checked at hover and focus, so a
         // language or width change needs nothing.
-        drawer?.addEventListener('pointerover', (e) => {
+        drawer.addEventListener('pointerover', (e) => {
             const btn = e.target.closest('.nds-drawer-list > li > .nds-btn');
             if (btn) tooltips.sync(btn);
         }, { signal });
         // Folded, the box is all icon: a click there focuses the input, which opens the menu.
-        drawer?.addEventListener('click', (e) => {
+        drawer.addEventListener('click', (e) => {
             if (isFolded()) e.target.closest('.nds-drawer-search')?.querySelector('.nds-search-input')?.focus();
         }, { signal });
-        drawer?.addEventListener('focusin', (e) => {
+        drawer.addEventListener('focusin', (e) => {
             // The folded search icon: focus opens the menu, and the box keeps the focus.
             if (isFolded() && e.target.closest('.nds-drawer-search')) return request(() => { if (isFolded()) expand(); });
             const btn = e.target.closest('.nds-drawer-list > li > .nds-btn');
