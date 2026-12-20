@@ -640,7 +640,8 @@
                 var input = context.input;
                 var cleaned = input.value.replace(/[؀-ۿ]/g, '');
                 if (cleaned === input.value) return;
-                NDS.setValue(input, cleaned, { change: false });
+                // The prototype setter, no event: this event carries the cleaned value on to every binding.
+                Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value').set.call(input, cleaned);
                 messagedEvents.add(e);
                 if (context.container) statusManager.set({ element: context.container, status: 'error', message: strings.text('no_arabic') });
             },
