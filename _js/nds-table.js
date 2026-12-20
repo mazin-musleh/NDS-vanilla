@@ -761,7 +761,7 @@
             if (!this._list.querySelector('.nds-form-container')) {
                 // Populate on first open, not at init: reading <thead> and building
                 // a row per column costs more than an unopened menu is worth. Same
-                // deferred-build hook nds-filter.js uses (_wireDeferredFilterDropmenus):
+                // deferred-build hook nds-filter.js uses (_addDeferredDropmenuListeners):
                 // data-delay shows a loading state on the trigger, emits
                 // nds:dropmenu:prepare so we build, then opens with the content already
                 // in place — never empty, never mis-measured. One-shot; later opens are

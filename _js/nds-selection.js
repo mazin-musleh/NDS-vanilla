@@ -30,7 +30,7 @@
  *     keeps only its own rows, and sub rows (tr.nds-sub) are never items, so a nested
  *     table is its own list. An item's box is its FIRST input.nds-checkbox-input.
  *   - The count covers EVERY selected item, including other pages and items a filter hides —
- *     the bulk-action truth export sends. Select-all skips the items a filter hides.
+ *     the bulk-action truth. Export leaves out the ones a filter hides. Select-all skips them too.
  *   - An item with a checkbox mirrors it into data-state="selected". An item without one
  *     counts by its data-state: the page sets it, and selectAll() and clear() write it.
  *   - A disabled box (:disabled, a disabled fieldset too) is the page's to set: select-all,
@@ -96,8 +96,7 @@
     }
 
     // Select-all boxes, counters, then the event.
-    function sync(list, fire) {
-        const items = getItems(list);
+    function sync(list, fire, items = getItems(list)) {
         const selected = items.filter(isSelected);
         const count = selected.length;
 
@@ -144,8 +143,9 @@
     function recount(list) {
         list = NDS.resolveElement(list);
         if (!list) return;
-        mirror(getItems(list));
-        sync(list, false);
+        const items = getItems(list);
+        mirror(items);
+        sync(list, false, items);
     }
 
     function recountAll() {
@@ -156,14 +156,15 @@
         init();
         list = NDS.resolveElement(list);
         if (!list) return;
-        const shown = getScope(getItems(list), scope === 'page').filter(canSelect);
+        const items = getItems(list);
+        const shown = getScope(items, scope === 'page').filter(canSelect);
         // Every item takes the state, a box-less one too, as clear() clears it.
         shown.forEach(item => {
             const box = getBox(item);
             if (box) box.checked = on;
             NDS.state[on ? 'add' : 'remove'](item, 'selected');
         });
-        sync(list, true);
+        sync(list, true, items);
     }
 
     // Every item, filter-hidden and box-less ones too, but not a disabled box: the reset after a bulk action.
@@ -194,10 +195,11 @@
         let list = null;
         for (const candidate of getLists()) if (candidate.contains(box) && (!list || list.contains(candidate))) list = candidate;
         if (!list) return;
-        const item = getItems(list).find(i => i.contains(box));
+        const items = getItems(list);
+        const item = items.find(i => i.contains(box));
         if (!item || getBox(item) !== box) return;
         NDS.state[box.checked ? 'add' : 'remove'](item, 'selected');
-        sync(list, true);
+        sync(list, true, items);
     }
 
     function handleClick(e) {
@@ -216,7 +218,7 @@
     // A page turn moves which items a select-all box covers, with no change event.
     // Wired on first sight of a box, so pages without one never add `hidden` to the shared observer.
     function watchPages() {
-        if (pagesOff || !controller) return;
+        if (pagesOff) return;
         pagesOff = NDS.onAttributeChange('.nds-page-item', ['hidden'], resyncFor);
     }
 

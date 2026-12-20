@@ -39,28 +39,6 @@
  *   - The row-selection checkbox column is detected and dropped automatically.
  *   - "pdf" opens a print window — the user saves as PDF. No PDF file is generated.
  */
-/**
- * NDS Export — source-agnostic CSV / Excel / PDF export.
- *
- * Declarative: place a [data-export] button (data-export="csv|xls|pdf",
- * data-export-target="<selector>") and the loader-registered init() wires a
- * delegated click handler. Imperative API also available — consumers call:
- *   NDS.Export.export(source, format, scope?, opts?)
- *     source: Element | selector  (a <table>, .nds-table, or any container with data-export-rows)
- *     format: 'csv' | 'xls' | 'pdf'
- *     scope : 'selected' | 'all' | 'auto'  default 'auto'
- *             auto → 'selected' if NDS.Selection.isSelected finds a row (data-state or a checked box), else 'all'
- *     opts  : { filename?, title?, dir? }
- *
- * Two adapters:
- *   - tableAdapter   auto-picked for <table> / .nds-table; reads thead/tbody, respects
- *                    pagination (.nds-paged-content), skips checkbox + [data-export-skip] cols.
- *   - genericAdapter for any container with data-export-rows="<selector>" — discovers fields
- *                    from [data-export-field="key"] descendants per row.
- *
- * Cell value precedence (both adapters):
- *   data-export-value > NDS.getCellText / textContent
- */
 (function () {
     'use strict';
 
@@ -354,7 +332,7 @@
             if (done) return;
             done = true;
             clearTimeout(fallbackTimer);
-            if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+            iframe.remove();
             if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
                 previouslyFocused.focus();
             }
@@ -407,7 +385,8 @@
 
     function buildDefaultFilename(source, extension) {
         const raw = source && source.dataset && source.dataset.exportName;
-        const name = sanitizeFilename(raw);
+        // 53 + the 11-char date stays within download()'s 64-char clamp, which would cut the date.
+        const name = sanitizeFilename(raw).slice(0, 53);
         return name + '-' + getToday() + '.' + extension;
     }
 

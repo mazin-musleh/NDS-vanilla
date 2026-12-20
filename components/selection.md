@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.4.0"
 updated: "2.0.0"
-last_edit: "05/11/2026 - 12:51 AM"
+last_edit: "20/12/2026 - 10:54 PM"
 ---
 
 <section id="selection-overview" class="nds-content-section nds-doc-overview">
@@ -312,7 +312,7 @@ Use it on a paged list, so one line serves both browsing and selecting. The coun
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Full-Selection Count</span>
-              <p class="nds-card-description">The count includes selected items on other pages and items a filter hides. It matches what <a href="../components/export">Export</a> sends when its scope is the selection.</p>
+              <p class="nds-card-description">The count includes selected items on other pages and items a filter hides. <a href="../components/export">Export</a> sends only the selected items the filter shows.</p>
             </div>
           </div>
         </li>

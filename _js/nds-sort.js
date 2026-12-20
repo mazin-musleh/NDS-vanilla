@@ -54,17 +54,10 @@
  * Triggers, a11y target, and value accessor are provided by the consumer, so
  * the same engine serves both widgets without copy-pasted comparator logic.
  *
- * Public API:
- *   NDS.Sort.create(root, options)      — factory → NdsSort instance
- *   NDS.Sort.getInstance(root)          — retrieve existing instance
- *   NDS.Sort.detectType(sampleValues, dateFormat, calendar)   — pure helper
- *   NDS.Sort.parseValue(raw, type, dateFormat, calendar)      — pure helper
- *   NDS.Sort.compare(a, b, type, order, dateFormat, calendar)   — pure helper
- *
  * Options (passed to create):
  *   items          — selector | NodeList | Array | () => NodeList  (required)
  *   reorderIn      — Element (parent to re-append into); default: items[0].parentElement
- *   triggers       — selector for clickable elements inside `root` (required)
+ *   triggers       — selector | NodeList | Array | () => NodeList  (required)
  *   accessor       — (item, key) => raw value; default: item.getAttribute('data-sort-' + key)
  *   keyFrom        — (trigger) => key; default: trigger.getAttribute('data-sort') || ''
  *   mode           — 'direct' | 'cycle'   default: 'direct'
@@ -78,8 +71,6 @@
  *   initialState   — { key, order } | null to seed state without reordering (HTML pre-sorted)
  *   urlSync        — false | { keyParam, orderParam } — read at init, write on change
  *   onChange       — ({ key, order, orderedItems, state }) => void
- *
- * Event: dispatches `nds:sort:change` on `root` with detail { key, order, orderedItems, sort }.
  */
 (function() {
     'use strict';
@@ -140,6 +131,8 @@
         for (let i = 0; i < values.length; i++) {
             if (isDateString(values[i], dateFormat, calendar)) dates++;
             else if (!DATE_LIKE.test(values[i]) && !isNaN(unwrapNumber(values[i]))) numbers++;
+            // A value that is neither settles it: the rest would only pay the date parses.
+            if (dates <= i && numbers <= i) return 'string';
         }
         if (dates === values.length) return 'date';
         if (numbers === values.length) return 'number';
@@ -522,10 +515,8 @@
         destroy() {
             this.abortController.abort();
             // The sorted-* states, aria-sort and the trigger icon stay: the rows stay in that order, and a re-create seeds from them.
-            if (this.root) {
-                delete this.root.ndsSort;
-                this.root.removeAttribute('data-nds-sort-initialized');
-            }
+            delete this.root.ndsSort;
+            this.root.removeAttribute('data-nds-sort-initialized');
         }
     }
 

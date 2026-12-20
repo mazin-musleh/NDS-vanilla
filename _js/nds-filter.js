@@ -655,7 +655,9 @@
                 this._targetContainer = newContainer;
                 this.items = this._resolveItems();
                 this._cacheBuilt = false;
-                this._resyncSort();
+                // A new engine replays a URL sort through onChange: this request already reported, and pages below.
+                this._refreshing = true;
+                try { this._resyncSort(); } finally { this._refreshing = false; }
                 this._revealTargetContainer();
                 // New results open on page 1, as a client-side filter change does.
                 this._syncPagination();
@@ -727,7 +729,7 @@
             console.error('NDS Filter: AJAX submission failed:', error);
 
             this._releaseSubmitUi();
-            if (appliedUrl !== undefined) this._rollbackApplied(appliedUrl);
+            this._rollbackApplied(appliedUrl);
 
             // Cancelable so a consumer with its own error UI can suppress the
             // toast — same opt-out idiom as nds:filter:request.
@@ -1433,7 +1435,8 @@
                 if (!dropmenu.querySelector('[data-filter-action="apply"]')) return;
                 // Its own open and close only: a menu inside it (a Date Picker's calendar) bubbles the same events.
                 dropmenu.addEventListener('nds:dropmenu:opened', (e) => {
-                    if (e.target !== dropmenu) return;
+                    // A reopen during the close transition cancels `closed`: keep the snapshot taken before the draft.
+                    if (e.target !== dropmenu || this._appliedFilters) return;
                     this._appliedFilters = JSON.parse(JSON.stringify(this.criteria.filters));
                 }, { signal });
                 dropmenu.addEventListener('nds:dropmenu:closed', (e) => {
@@ -1715,7 +1718,7 @@
                 if (e.key === 'Enter' && !NDS.isComposing(e)) {
                     e.preventDefault();
 
-                    // Centralized logic: _runDirectSearch → syncFilters (handles both modes)
+                    // _runDirectSearch submits in form mode, else runs syncFilters.
                     this._runDirectSearch(searchInput);
                 }
             }, { signal });
@@ -1760,7 +1763,7 @@
         }
 
         /**
-         * Submit the form (only called from user actions, not programmatically)
+         * Submit the form: the one submit path for user actions, the API setters and reset()
          */
         submitForm(triggerBtn) {
             if (!this._submissionForm) return;
@@ -2733,8 +2736,7 @@
             // Dismiss any feedback in filter container
             NDS.Feedback.dismissAll(this._filterContainer);
 
-            // In form mode, just update state (don't submit form programmatically)
-            // Form submission only happens from explicit user actions via submitForm()
+            // Form mode only updates state here: submitting is submitForm()'s job.
             if (this.isFormMode) {
                 this._commitAppliedUi();
                 this._dispatchFilterEvent();
@@ -2743,7 +2745,6 @@
 
             // If no criteria, show all items and update UI
             if (!this._hasActiveCriteria()) {
-                // Un-hide every item — same as _showItem() (used by reset()/destroy()).
                 this.items.forEach(item => this._showItem(item));
 
                 // Dismiss no-results alert if exists

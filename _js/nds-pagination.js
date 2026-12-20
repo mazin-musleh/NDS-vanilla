@@ -739,8 +739,8 @@
         paginationNav.setAttribute('data-nds-auto-pagination-initialized', 'true');
     }
 
-    // THE rebuild step for an auto nav — the first paint (setupAutoContainer) and both
-    // rebuild paths (setAutoPagination's --per-page change, syncAutoPagination's
+    // THE rebuild step for an auto nav — the first paint (setupAutoContainer), setPage and both
+    // rebuild paths (the resize callback's --per-page change, syncAutoPagination's
     // filter/add/remove) route here, so they can't drift. Tears down the old ellipsis menu, then either collapses
     // to nothing (≤1 page: every item shown, records stamped, and the empty nav
     // self-hides via .nds-pagination:not(:has(>.nds-pagination-list)) — no inline
@@ -770,17 +770,6 @@
         // The fresh <ul> has no listener. Items are re-read per click, so a later filter change counts.
         addAutoClickListeners(nav.querySelector('.nds-pagination-list'), () => getPagedItems(content), perPage);
         return page;
-    }
-
-    // Rebuild an auto-pagination nav for the given --per-page, preserving the
-    // current page. Caller: addAutoNavListeners's resize callback; setupAutoContainer
-    // and syncAutoPagination call rebuildAutoNav directly.
-    function setAutoPagination(paginationNav, items, perPage) {
-        // Preserve the current page across a --per-page change — read it before
-        // rebuildAutoNav destroys the list it lives on.
-        const pagination = paginationNav.querySelector('.nds-pagination-list');
-        const currentPage = pagination ? getCurrentPage(pagination) : 1;
-        rebuildAutoNav(paginationNav, findNavContent(paginationNav), items, perPage, currentPage);
     }
 
     // ── HTML builders ────────────────────────────────────────────────
@@ -1396,8 +1385,10 @@
             const currentPerPage = readPerPage(contentContainer);
             if (currentPerPage === perPageSizes.get(contentContainer)) return;
             perPageSizes.set(contentContainer, currentPerPage);
-            // Items re-queried live, so a filter change since init is respected.
-            setAutoPagination(paginationNav, getPagedItems(contentContainer), currentPerPage);
+            // Items re-queried live, so a filter change since init is respected. The current page
+            // is read before rebuildAutoNav destroys the list it lives on.
+            const list = paginationNav.querySelector('.nds-pagination-list');
+            rebuildAutoNav(paginationNav, contentContainer, getPagedItems(contentContainer), currentPerPage, list ? getCurrentPage(list) : 1);
         }, 150)));
 
         // Release pooled ResizeObserver subscriptions when paged-content
@@ -1564,11 +1555,6 @@
             const { page: clickedElement, prev: prevElement, next: nextElement } = resolveClickedControl(pagination, e.target);
             if (!clickedElement && !prevElement && !nextElement) return;
 
-            // Defensive: if auto-pagination wiring landed on this nav after init
-            // (a `data-auto-pagination` resolved late), let its own handler
-            // own the click.
-            if (paginationNav.hasAttribute('data-nds-auto-pagination-initialized')) return;
-
             // Resolve target page once; the element set serves both
             // bounds-finding (prev/next) and the post-change prev/next reconcile.
             const allPageElements = getAllPageElements(pagination);
@@ -1666,6 +1652,20 @@
         refresh: syncAutoPagination,
         destroy: destroyPaginationNav,
         setPage: function(container, pageNumber) {
+            const nav = resolveNav(container);
+            // A content nav shows its own items: rebuild around the page, as a --per-page change does.
+            if (nav.hasAttribute('data-nds-auto-pagination-initialized')) {
+                const content = findNavContent(nav, true);
+                if (!content || !Number.isInteger(pageNumber) || pageNumber < 1) return;
+                const perPage = perPageSizes.get(content) || readPerPage(content);
+                const items = getPagedItems(content);
+                if (pageNumber > Math.ceil(items.length / perPage)) return;
+                const page = rebuildAutoNav(nav, content, items, perPage, pageNumber);
+                if (!page) return;
+                scrollOnPageChange(resolveList(nav));
+                writePageParam(nav, page);
+                return;
+            }
             const pagination = resolveList(container);
             const { min, max } = getPageBounds(getAllPageElements(pagination));
             // Same check as a click: a page the nav lacks would clear the highlight and land in ?page=.
