@@ -696,11 +696,20 @@
 
     // Messages: typing drops a message, leaving the field checks it again once it shows an error,
     // and a reset clears every message. The clear button follows the value.
+    // A group without its own rule drops its message on an edit.
+    function clearUnruledGroup(formControl) {
+        var group = formControl.closest('.nds-form-group');
+        if (group && NDS.status.get(group) !== ''
+            && !group.hasAttribute('data-min-checked') && !group.hasAttribute('data-max-checked') && !NDS.validation.isRequired(group)) {
+            statusManager.clear(group);
+        }
+    }
     NDS.field.addType('status', {
         setupInput: function(input, formControl) { syncClear(input, formControl); },
         refresh: function(input, formControl, opts) {
             syncClear(input, formControl);
-            if (opts.validate) validateInput(input, formControl);
+            // A switch's toggle edits through here: its input is no field's own, so the input part never sees it.
+            if (opts.validate) { validateInput(input, formControl); clearUnruledGroup(formControl); }
         },
         on: {
             focusout: function(e, context) {
@@ -714,12 +723,7 @@
                 if (!context || messagedEvents.has(e)) return;
                 syncClear(context.input, context.control);
                 if (context.container && NDS.status.get(context.container) !== '') statusManager.clear(context.container);
-                // A group without its own rule drops its message on input too.
-                var group = context.control.closest('.nds-form-group');
-                if (group && NDS.status.get(group) !== ''
-                    && !group.hasAttribute('data-min-checked') && !group.hasAttribute('data-max-checked') && !NDS.validation.isRequired(group)) {
-                    statusManager.clear(group);
-                }
+                clearUnruledGroup(context.control);
             },
             change: function(e, context) {
                 if (!context) return;
@@ -870,10 +874,12 @@
                     container.classList.remove('nds-required');
                 }
                 // Propagate to inputs, skip radios (always in groups, validated at group level). An input whose
-                // value a component owns never stamps required, judged by its own field, as setup does (OTP's boxes).
+                // value a component owns never stamps required but still announces it, judged by its own field, as
+                // setup does (OTP's boxes).
                 container.querySelectorAll('input, textarea, select').forEach(function(input) {
-                    if (input.type === 'radio' || NDS.validation.isOwned(input.closest('.nds-form-container') || container)) return;
-                    input.required = add;
+                    if (input.type === 'radio') return;
+                    add ? input.setAttribute('aria-required', 'true') : input.removeAttribute('aria-required');
+                    if (!NDS.validation.isOwned(input.closest('.nds-form-container') || container)) input.required = add;
                 });
             } else {
                 add ? NDS.state.add(container, stateName) : NDS.state.remove(container, stateName);

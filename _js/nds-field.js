@@ -140,6 +140,7 @@
         if (input.type !== 'radio' && input.type !== 'checkbox' && container.hasAttribute('data-required') !== input.required
             && !NDS.validation.isOwned(container)) {
             container.toggleAttribute('data-required', input.required);
+            input.required ? input.setAttribute('aria-required', 'true') : input.removeAttribute('aria-required');
         }
     }
 
@@ -265,8 +266,8 @@
         start();
         getSelfAndInner(el, '.nds-form-control').forEach((formControl) => {
             if (formControl.closest('code')) return;
-            // A slider's inputs sit in its track, one level down.
-            formControl.querySelectorAll(':scope > input, :scope > textarea, :scope > select, :scope > .nds-slider-track > input').forEach((input) => {
+            // A slider's inputs sit in its track and a switch's in its toggle, one level down.
+            formControl.querySelectorAll(':scope > input, :scope > textarea, :scope > select, :scope > .nds-slider-track > input, :scope > .nds-switch-toggle > input').forEach((input) => {
                 setupInput(input, formControl);
                 settingUp = true;
                 try { for (const part of parts) if (part.setupInput) part.setupInput(input, formControl); } finally { settingUp = false; }
