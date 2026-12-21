@@ -10,10 +10,10 @@
  *   NDS.Panel.close(idOrEl)        close it
  *   NDS.Panel.toggle(idOrEl)       open or close it
  *   NDS.Panel.isOpen(idOrEl)       open and not closing?
- * Events (bubble from the .nds-panel, AFTER the slide finishes):
- *   nds:panel:opened   detail {panel}
- *   nds:panel:closed   detail {panel}
- *   nds:panel:resized  detail {panel, size}
+ * Events (bubble from the .nds-panel):
+ *   nds:panel:opened   detail {panel} — after the slide finishes
+ *   nds:panel:closed   detail {panel} — after the slide finishes
+ *   nds:panel:resized  detail {panel, size} — as the size changes, before its transition
  * Hooks:
  *   data-panel-toggle   on any button anywhere — the id of the panel it opens
  *   data-panel-close    on a control inside the panel; the first one also takes focus
@@ -260,6 +260,8 @@
             // A parked panel was still open to its owner, so it gets its closed event.
             if (silentPanels.has(panel)) {
                 silentPanels.delete(panel);
+                // Its close ends here, not in the slide callback that drops the opener.
+                openers.delete(panel);
                 if (!hasState(panel, 'open')) panel.dispatchEvent(buildClosedEvent(panel));
             }
             return;
@@ -424,6 +426,8 @@
             if (resizer && resizer.closest(SELECTOR) === panel) resize(panel, resizer.dataset.panelResize === 'grow' ? 1 : -1);
         }, { signal });
         syncResize(panel);
+        // init()'s page scan misses the toggles of a panel created later.
+        findToggles(panel).forEach(btn => { if (!btn.hasAttribute('aria-expanded')) NDS.aria.expanded(btn, false); });
 
         panel.setAttribute(INIT_ATTRIBUTE, 'true');
     }

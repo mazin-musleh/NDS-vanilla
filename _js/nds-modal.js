@@ -37,6 +37,7 @@
   let initDone = false;
   let opener = null; // element focused before the first open; the last close returns focus to it
   const closeTimers = new WeakMap(); // modal → its fade-out timer; a re-open cancels it
+  let openSeq = 0; // a close + re-open inside two frames leaves the first open's paint callback stale
 
   function open(target) {
     // A page with no modal at load never runs init(), so open() wires the close controls too.
@@ -66,8 +67,9 @@
     activeModal = modal;
 
     // The from-state paints first, so the CSS transition runs.
+    const seq = ++openSeq;
     NDS.onNextPaint(() => {
-      if (activeModal !== modal) return;
+      if (activeModal !== modal || seq !== openSeq) return;
       NDS.state.set(modal, 'open');
       modal.dispatchEvent(new CustomEvent('nds:modal:opened', { bubbles: true }));
     });

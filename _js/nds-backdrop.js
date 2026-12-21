@@ -23,6 +23,8 @@
  *     swap your own turn when another owner may sit above it.
  *   - preventScroll, escapeClose and clickToClose all default to true.
  *   - onClick is what ESC and an outside click call: no handler means no dismiss.
+ *   - onShow runs when the overlay first goes up, onHide when it is gone; preventScroll is read
+ *     from that first owner. A stacked or replaced turn gets neither callback.
  */
 (function () {
   'use strict';
@@ -67,8 +69,9 @@
    */
   function handleEscape(e) {
     const topConfig = getTopConfig();
-    // defaultPrevented: a Modal above handled it.
-    if (e.key === 'Escape' && !e.defaultPrevented && topConfig?.onClick) {
+    // defaultPrevented: a Modal above handled it. A modal dialog above (NDS.dialog's stamp) owns
+    // Escape even when its listener runs after this one.
+    if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[data-nds-modal]') && topConfig?.onClick) {
       topConfig.onClick();
     }
   }

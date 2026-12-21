@@ -28,6 +28,9 @@
   const POPOVER = 'showPopover' in HTMLElement.prototype;
   const open = []; // modal dialogs, bottom to top
   let inerted = new Set(); // what this core made inert
+  // The pending post-slide syncInert and its dialog: closed mid-slide, it would catch the close's transitionend.
+  let cancelSync = null;
+  let syncFor = null;
   const skip = new Set(['SCRIPT', 'TEMPLATE', 'STYLE', 'LINK', 'NOSCRIPT']);
 
   const getTop = () => open[open.length - 1];
@@ -82,8 +85,11 @@
     dialog.addEventListener('cancel', (e) => e.preventDefault(), { signal });
     // Until the page is inert, nothing behind may take a click.
     document.addEventListener('click', (e) => { if (isAway(dialog, e)) { e.preventDefault(); e.stopPropagation(); } }, { capture: true, signal });
-    // Re-opened during its fade, it is still open.
-    if (dialog.open) return;
+    // Re-opened during its fade, it is still open; its own close may have skipped the inert step.
+    if (dialog.open) {
+      if (POPOVER) armSync(dialog);
+      return;
+    }
     if (!POPOVER) { dialog.showModal(); return; }
     // The dialog under it may have made this one inert; focus cannot move in until it is not.
     inerted.forEach((el) => { if (el.contains(dialog)) { el.inert = false; inerted.delete(el); } });
@@ -95,11 +101,25 @@
       NDS.setTopLayer(layer, false);
       NDS.setTopLayer(layer, true);
     });
-    // After the open slide: its frames would wait on the restyle.
-    NDS.onTransitionEnd(dialog, syncInert, { fallbackMs: NDS.transitionSpeed() + 150 });
+    armSync(dialog);
+  }
+
+  // After the open slide: its frames would wait on the restyle. A dialog its owner is closing
+  // (Modal and Panel both stamp closing) is on its way out: the page stays as it is.
+  function armSync(dialog) {
+    cancelSync?.();
+    syncFor = dialog;
+    cancelSync = NDS.onTransitionEnd(dialog, () => {
+      cancelSync = syncFor = null;
+      if (!NDS.state.has(dialog, 'closing')) syncInert();
+    }, { fallbackMs: NDS.transitionSpeed() + 150 });
   }
 
   function close(dialog) {
+    if (syncFor === dialog) {
+      cancelSync();
+      cancelSync = syncFor = null;
+    }
     hideMenus(dialog);
     NDS.setTopLayer(dialog, false);
     if (dialog.open) dialog.close();
