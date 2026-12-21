@@ -968,7 +968,9 @@
         return instance;
     }
 
+    let isStarted = false;
     function init() {
+        isStarted = true;
         document.querySelectorAll('.nds-time-input, .nds-time-fields').forEach((el) => create(el));
     }
 
@@ -979,6 +981,10 @@
         const input = findInput(el);
         return input ? input.ndsTimePicker || null : null;
     };
+
+    // The loader replays a call made before this bundle landed ahead of init(): build the picker then.
+    // Not after init(), so a destroyed picker stays destroyed.
+    const getPicker = (el) => getInstance(el) || (isStarted ? null : create(el));
 
     // The boxes' check: NDS.validation runs it at submit, validate(el) is its public face. A field-mode
     // picker stamps setCustomValidity on its input, so the native pass covers it.
@@ -1006,8 +1012,8 @@
             instance.destroy();
             return true;
         },
-        setValue: (el, value) => { const i = getInstance(el); return i ? i.setValue(value) : false; },
-        getValue: (el) => { const i = getInstance(el); return i ? i.getValue() : ''; },
-        clear: (el) => { const i = getInstance(el); return i ? i.clear() : false; }
+        setValue: (el, value) => { const i = getPicker(el); return i ? i.setValue(value) : false; },
+        getValue: (el) => { const i = getPicker(el); return i ? i.getValue() : ''; },
+        clear: (el) => { const i = getPicker(el); return i ? i.clear() : false; }
     };
 })();

@@ -27,6 +27,8 @@ async function open(path) {
     await page.addStyleTag({ content: '#nds-cookies-panel { display: none !important; }' });
     await page.waitForFunction(() => window.NDS?.setValue && document.documentElement.hasAttribute('data-nds-ready')
         || window.NDS?.setValue, null, { timeout: 15000 });
+    // An injected bundle can land after load: until its init, a call answers with a promise.
+    await page.evaluate(() => NDS.init.ready);
     // Log input/change in dispatch order, named by the field's own class (or type).
     await page.evaluate(() => {
         window.__log = [];
@@ -206,6 +208,36 @@ for (const v of REACT) {
     });
     ok('OTP: .nds-otp-value gets the digits with input + change', res && res.value.startsWith('12')
         && res.log.join() === 'input:nds-otp-value,change:nds-otp-value', JSON.stringify(res));
+    await page.close();
+}
+
+// ---- BEFORE THE BUNDLE ----------------------------------------------------
+// Page code that writes a value while the pickers' bundle is still on its way: the value lands.
+for (const [path, name, selector, value, want] of [
+    ['components/time-picker.html', 'TimePicker', '.nds-time-input', '09:30', '09:30'],
+    ['components/date-picker.html', 'DatePicker', '.nds-date-picker:not(.nds-date-range, [data-calendar], [data-format]) .nds-date-input', '2026-03-04', '04/03/2026'],
+]) {
+    const page = await browser.newPage();
+    let release;
+    const held = new Promise((r) => { release = r; });
+    await page.route(/nds-extras\.min\.js/, async (r) => { await held; r.continue(); });
+    await page.goto(`${BASE}/${path}`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.documentElement.hasAttribute('data-nds-loaded'));
+    const early = await page.evaluate(([name, selector, value]) => {
+        window.__field = document.querySelector(selector);
+        window.__done = NDS[name].setValue(window.__field, value);
+        return !!NDS[name].__ndsStub;
+    }, [name, selector, value]);
+    release();
+    const res = await page.evaluate(async (name) => {
+        const done = await window.__done;
+        await NDS.init.ready;
+        const field = window.__field, kept = field.value, answer = NDS[name].getValue(field);
+        NDS[name].destroy(field);
+        return { done, kept, answer, afterDestroy: NDS[name].setValue(field, answer) };
+    }, name);
+    ok(`${name}: a value set before its bundle lands is kept; a destroyed one stays destroyed`,
+        early && res.done === true && res.kept === want && res.answer === value && res.afterDestroy === false, JSON.stringify({ early, ...res }));
     await page.close();
 }
 

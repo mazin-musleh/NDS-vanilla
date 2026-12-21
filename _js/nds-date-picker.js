@@ -2093,12 +2093,17 @@
         var el = NDS.resolveElement(ref);
         if (!el || !el.closest) return null;
         var input = el.matches('.nds-date-input') ? el : (el.closest(SELECTORS.container) || el).querySelector('.nds-date-input');
-        return (input && input.ndsDatePicker) || null;
+        if (!input) return null;
+        // The loader replays a call made before this bundle landed ahead of init(): build the picker then.
+        // Not after init(), so a destroyed picker stays destroyed.
+        return input.ndsDatePicker || (isStarted ? null : createInstance(input));
     }
 
     // Self-driven: sweep every .nds-date-input and attach a calendar. create()
     // is idempotent (skips inputs already wired) so this is re-init-safe.
+    var isStarted = false;
     function setupCalendar() {
+        isStarted = true;
         document.querySelectorAll('.nds-date-input').forEach((input) => createInstance(input));
     }
 
