@@ -230,6 +230,8 @@ const lineStart = (text, at, back = 0) => {
 const DEPRECATIONS = readFileSync(join(REPO, 'DEPRECATIONS.md'), 'utf8');
 // The namespaces the loader registers (JSP-10 scopes to them).
 const REGISTERED = new Set(loaderNames());
+// JSP-11 skips the helpers its rule row names: a deferred read on an element content-visibility never skips.
+const LAYOUT_ALLOW = [{ file: 'nds-theme.js', fn: 'syncThemeColor' }]; // the top bar and <body>
 // The ones it inits after the reveal: no critical: true (JSP-11's hint).
 const DEFERRED = new Set([...readFileSync(join(REPO, '_js', 'nds-loader.js'), 'utf8').matchAll(/\{([^{}]*?\bname:\s*'([^']+)'[^{}]*?)\}/g)]
     .filter((m) => !/\bcritical:\s*true/.test(m[1])).map((m) => m[2]));
@@ -551,6 +553,7 @@ function checkFile(file, source = readFileSync(file, 'utf8')) {
             if (!removed && inFn(m.index, /^(constructor|init|setup\w*)$/)) hit('JSP-06c', m.index, `${m[1]}.addEventListener('${m[3]}') per instance, no signal`);
             continue;
         }
+        if (m[3] === 'abort' && /signal$/i.test(m[1])) continue; // a signal's abort listener is the teardown: it fires once
         const loop = blocksAround(bare, m.index).find((o) => /(?:\.forEach|\.map)\s*\(\s*(?:\(?[\w$, ]*\)?\s*=>|function\b[^(]*\([^)]*\))\s*$|\bfor\s*\([^)]*\)\s*$/.test(bare.slice(Math.max(0, o - 120), o).trimEnd()));
         if (loop === undefined || removed) continue;
         if (/\.innerHTML\s*=\s*['"`]{2}|replaceChildren\s*\(|\.remove\s*\(\s*\)/.test(scope.slice(0, m.index - fn))) continue; // old nodes left with their listeners
@@ -620,6 +623,7 @@ function checkFile(file, source = readFileSync(file, 'utf8')) {
             const at = open + r.index;
             if (later(open, at) || seenRead.has(at)) continue;
             seenRead.add(at);
+            if (LAYOUT_ALLOW.some((a) => a.file === name && via.endsWith(`→ ${a.fn}`))) continue;
             hit('JSP-11', at, `${r[0].replace(/\s*\($/, '()')} on the ${via} path`, [...own].some((n) => DEFERRED.has(n))
                 ? 'deferred tier, after the reveal: a finding only when the element can sit in a section content-visibility skips'
                 : 'a read on an element not yet in the page, or one JSA-02 already flags, is exempt');
@@ -1319,6 +1323,7 @@ const CASES = [
     [`(function(){ document.addEventListener('click', onDoc); })();`, []], // module body runs once
     [`(function(){ function wire(list) { list.forEach((b) => { b.addEventListener('click', go); }); } function destroy() {} })();`, ['JSP-06a?']],
     [`(function(){ function wire(list) { list.forEach((b) => { b.addEventListener('click', go); b.addEventListener('keydown', go); }); } function destroy() {} })();`, ['JSP-06a?']], // one line per loop
+    [`(function(){ function wire(list, signal) { list.forEach((v) => { signal.addEventListener('abort', off); }); } function destroy() {} })();`, []], // the teardown hook
     [`(function(){ function render(box, items) { box.replaceChildren(); items.forEach((b) => { b.addEventListener('click', go); }); } })();`, []], // old nodes left
     [`(function(){ const built = new WeakSet(); class A { constructor(el) { if (!el.id) return; } } function sweep(el) { new A(el); built.add(el); } })();`, ['JSD-18?']],
     [`(function(){ const built = new WeakSet(); class A { constructor(el) { if (!el.id) return; } } function sweep(el) { new A(el); if (el.ndsA) built.add(el); } })();`, []],
@@ -1500,6 +1505,9 @@ if (args[0] === '--self-test') {
     bundled('nds-sort.js', evented('root.ndsSort = this;').replace('root.ndsSort = instance;\n', ''), 'JSA-25', '');
     bundled('nds-sort.js', evented('').replace('sort: this.root', 'index: 1'), 'JSA-25', ''); // no element in the detail
     bundled('nds-chart.js', `(function(){ function f(el) { el = typeof el === 'string' ? document.querySelector(el) : el; } })();`, 'JSD-10', 'verify');
+    const themed = (fn) => `(function(){ function ${fn}() { return getComputedStyle(document.body).color; } function init() { ${fn}(); } })();`;
+    bundled('nds-theme.js', themed('syncThemeColor'), 'JSP-11', ''); // named in the rule row
+    bundled('nds-theme.js', themed('syncAccent'), 'JSP-11', 'verify');
     // Naming: one file per case; then a `_` member another file declares.
     for (const [src, want] of NAME_CASES) {
         const got = checkNames(['case.js'], () => src).map((f) => f.rule + (f.verify ? '?' : '')).sort();
