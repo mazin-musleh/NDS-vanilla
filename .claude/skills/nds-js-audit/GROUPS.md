@@ -75,6 +75,9 @@ Seams:
 - form clear and autofill parts → `NDS.field.refresh` → formatted `refresh` re-stamp, which may pick a country (form's refresh Gotcha names it).
 - core `NDS.setValue` → field `click:capture`: a checkbox or switch write clicks the box; field cancels that click on a readonly box and `setValue` falls through to a plain write, so `Checkbox.setValue` / `Switch.setValue` write a readonly box while Switch's `toggle()` refuses readonly.
 - validation `findOwnField` ↔ field `findOwnInput`: two copies of a container's own input; the native pass checks one, `statusManager` puts `aria-invalid` / `aria-describedby` on the other. Validation keeps its copy on purpose (its comment: `NDS.findOwnParts` would give a group one).
+- a rule's element inside a native field ↔ that field's status: a required Dropmenu picker (in @menus) in a phone shares the phone's status host (`STATUS_HOST`), and form clears by host. So `validateForm` clears a `passed` element only when `isHostFailed` says nothing on its host failed, and `validateField` re-shows what `getHolderMessage` still finds on the container's own input. `getHolderMessage` repeats `checkAll`'s native pass for one field (group, `isOwned`, disabled, range): a new skip there goes in both.
+- password match source → form status of the confirm field: an `input` on the first password changes the confirm input's validity, and form re-checks a field on its own events only. So the source's listener calls `NDS.Form.clearStatus` when `check()` turns the confirm input from invalid to valid.
+- field re-sweep → each part's `setupInput` and `create`: `onDomAdd` runs `create(root)` on the outermost form of an added control. Field's own `setupInput` skips an input it has set up (`initializedInputs`); the parts' do not, so theirs must be safe to run again on a field in use (formatted-input re-stamps, form's status part re-syncs the clear button, switch's `create` refreshes every switch).
 
 ## @menus
 
