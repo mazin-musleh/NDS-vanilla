@@ -7,7 +7,7 @@
  *   node scripts/check-js-rules.mjs [file …]   default: every _js/nds-*.js in the audit's scope
  *
  * Rules, decided or listed for the reader:
- *   JSP  01, 02, 03, 04 (a)(b), 05, 06 (a)(c), 07, 08, 09, 10, 11, 12
+ *   JSP  01, 02, 03, 04 (a)(b), 05, 06 (a)(c), 07, 08, 09, 10, 11, 12, 13
  *   JSS  01, 02, 04, 05, 06, 07
  *   JSD  01, 02, 03, 04, 05 (a)(b), 06, 07, 08, 09, 10, 11, 12, 13, 14 (a)-(e), 15 (PERSONA entry 11), 16, 17, 18, 19, 20 (b) soft Rides
  *   JSA  01, 02, 03, 04, 05 (registry hygiene), 06, 07, 09, 11 (length + concerns), 13, 21 (a), 22, 23 (a), 25
@@ -247,6 +247,13 @@ for (const f of readdirSync(join(REPO, '_js')).filter((x) => /^nds-.*\.js$/.test
     for (const m of src.matchAll(/(?<![\w.$])(?:window\.)?NDS\.([A-Za-z]\w*)\s*=(?!=)/g)) HOME[m[1]] ??= f;
 }
 const inMain = (ns) => BUNDLE[HOME[ns]] === 'main';
+// JSP-13: [attribute, selector] for every NDS.onAttributeChange. class and data-state are left out:
+// classList and NDS.state write them everywhere, so the rule would be noise there.
+// ponytail: literal selectors only; a computed one (nds-grid.js ITEM_SELECTOR) is skipped. Resolve constants if one starts to matter.
+const watchedIn = (src) => [...src.matchAll(/onAttributeChange\(\s*(['"])([^'"]+)\1\s*,\s*\[([^\]]*)\]/g)]
+    .flatMap((m) => [...m[3].matchAll(/['"]([\w-]+)['"]/g)].map((n) => [n[1], m[2]])).filter(([n]) => n !== 'class' && n !== 'data-state');
+const WATCHED = readdirSync(join(REPO, '_js')).filter((f) => /^nds-.*\.js$/.test(f))
+    .flatMap((f) => watchedIn(readFileSync(join(REPO, '_js', f), 'utf8')));
 const POOLS = 'Resize|ElementResize|Intersect|OutsideScroll|AttributeChange|DomAdd|DomRemove|ChildrenChange';
 // JSD-08's core-utility allowlist; the values among them are read, not called, so only `?.` guards them.
 const CORE_UTILS = ['state', 'status', 'breakpoints', 'lang', 'isRtl', 'isArabic', 'langKey', 'escapeHtml', 'debounce',
@@ -638,6 +645,30 @@ function checkFile(file, source = readFileSync(file, 'utf8')) {
         const fn = innerFn(bare, m.index);
         if (/^\{\s*if\s*\([^)]*\)\s*return\b/.test(code.slice(fn, fn + 300))) continue; // early return on state
         hit('JSP-12', m.index, `${m[1]} re-armed without cancelling the prior handle`, annotated(m.index) ? 'the comment above may say why a second run is harmless' : undefined);
+    }
+
+    // JSP-13 a watched attribute rewritten in a loop with no unchanged-value guard: a same-value
+    // setAttribute still queues a record for every subscriber. `hidden = false` on an absent
+    // attribute queues nothing, so only a true or computed value counts.
+    // A write reaches a subscriber whose selector is `*`, or a class this file names (an html/body watch never matches a loop's items).
+    const watched = new Set([...WATCHED, ...watchedIn(code)]
+        .filter(([, sel]) => sel === '*' || (/^\.[\w-]+$/.test(sel) && code.includes(sel.slice(1)))).map(([n]) => n));
+    const SAME_GUARD = /hasAttribute\(|getAttribute\(|\.hidden\s*[!=]==|!\s*[\w$.]+\.hidden\b|\.hidden\s*\)/;
+    for (const m of code.matchAll(/\.setAttribute\(\s*(['"])([\w-]+)\1|\.(hidden)\s*=(?!=)(?!\s*false\b)/g)) {
+        const attr = m[2] || m[3];
+        if (!watched.has(attr)) continue;
+        const loopAt = (at) => {
+            const fn = innerFn(bare, at);
+            return /(?:forEach|map)\(\s*(?:\([^)]*\)|[\w$]+)\s*=>\s*\{?\s*$|(?:forEach|map)\(\s*function\b[^{]*\{\s*$/.test(code.slice(Math.max(0, fn - 80), fn + 1))
+                || /\bfor\s*\(/.test(code.slice(lineStart(code, at, 2), at))
+                || /(?:forEach|map)\([^;]*$/.test(code.slice(lineStart(code, at), at));
+        };
+        // One call deep: a per-item helper (`_hideItem(item)`) a loop calls.
+        const helper = fnName(bare, innerFn(bare, m.index));
+        const inLoop = loopAt(m.index) || (helper && [...code.matchAll(new RegExp(`(?<![\\w$])${helper.replace(/\$/g, '\\$')}\\s*\\(`, 'g'))]
+            .some((c) => innerFn(bare, c.index) !== innerFn(bare, m.index) && loopAt(c.index)));
+        if (!inLoop || SAME_GUARD.test(code.slice(lineStart(code, m.index, 2), m.index))) continue;
+        hit('JSP-13', m.index, `${attr} written in a loop with no unchanged-value guard`, 'a finding when the loop re-runs over items that already hold the value');
     }
 
     // ── DRY / consistency ───────────────────────────────────────────────────
@@ -1341,6 +1372,14 @@ const CASES = [
     [`(function(){ document.querySelectorAll('.x').forEach((n) => n.setAttribute('a', '')); NDS.Theme = {}; })();`, ['JSP-10']], // a registered namespace
     [`(function(){ class A { init() { NDS.onIdle(() => { this._find(); }); } _find() { getComputedStyle(document.body); } } })();`, []], // an idle callback's helper
     [`(function(){ class A { close() { this.cancel = NDS.onTransitionEnd(el, done); } } })();`, ['JSP-12']],
+    [`(function(){ NDS.onAttributeChange('*', ['data-filtered'], f); function hide(items) { items.forEach(item => item.setAttribute('data-filtered', 'true')); } })();`, ['JSP-13?']],
+    [`(function(){ NDS.onAttributeChange('*', ['data-filtered'], f); function hide(items) { items.forEach(item => { if (!item.hasAttribute('data-filtered')) item.setAttribute('data-filtered', 'true'); }); } })();`, []],
+    [`(function(){ NDS.onAttributeChange('.x', ['hidden'], f); function show(items, a) { items.forEach((item, i) => { item.hidden = i < a; }); } })();`, ['JSP-13?']],
+    [`(function(){ NDS.onAttributeChange('.x', ['hidden'], f); function show(items, a) { items.forEach((item, i) => { const h = i < a; if (item.hidden !== h) item.hidden = h; }); } })();`, []],
+    [`(function(){ NDS.onAttributeChange('.x', ['hidden'], f); function show(items) { items.forEach(item => { item.hidden = false; }); } })();`, []], // false on an absent attribute queues nothing
+    [`(function(){ function hide(items) { items.forEach(item => item.setAttribute('data-x-unwatched', '')); } })();`, []],
+    [`(function(){ NDS.onAttributeChange('*', ['data-filtered'], f); function hideItem(item) { item.setAttribute('data-filtered', 'true'); } function sync(items) { items.forEach(item => hideItem(item)); } })();`, ['JSP-13?']], // one call deep
+    [`(function(){ NDS.onAttributeChange('html', ['dir'], f); function set(els) { els.forEach(el => el.setAttribute('dir', 'rtl')); } })();`, []], // an html watch never matches a loop's items
     [`(function(){ class A { close() { this.cancel?.(); this.cancel = NDS.onTransitionEnd(el, done); } } })();`, []],
     [`(function(){ class A { close() { if (!this.open) return; this.cancel = NDS.onTransitionEnd(el, done); } } })();`, []], // early return
     [`(function(){ const f = () => NDS.state?.add(el, 'x'); })();`, ['JSD-08']], // an expression arrow runs later
