@@ -22,7 +22,8 @@
  *   data-search-value="…"      on an <li>: more words the item is found by
  * Gotchas:
  *   - A search opens every branch with a match; clearing it restores the branches open
- *     before it, so a branch the user toggled mid-search goes back too.
+ *     before it, so a branch the user toggled mid-search goes back too. The branch of an
+ *     active mark that moved mid-search opens as well.
  *   - Opening a submenu closes its siblings — one open branch per level — unless always-open.
  *   - toggle() takes the BUTTON, not the <li>.
  *   - An <li> marked data-state="active" opens every ancestor branch at init; moving the
@@ -110,6 +111,7 @@
     const pendingEnd = new WeakMap();
     const togglesAbortControllers = new WeakMap();
     const searchTeardowns = new WeakMap();
+    const searching = new WeakSet(); // drawers with a query in the box
     function cancelPending(submenu) {
         pendingEnd.get(submenu)?.();
         pendingEnd.delete(submenu);
@@ -241,7 +243,10 @@
             const btn = item.querySelector(':scope > .nds-btn');
             const submenu = item.querySelector(':scope > ul');
             if (!animate) return setBranch(item, true);
-            if (btn && submenu) { toggle(btn); sliding.push(submenu); }
+            if (!btn || !submenu) return;
+            // During a search the branches beside it hold matches: they stay open.
+            searching.has(drawer) ? showSubmenu(item, btn, submenu) : toggle(btn);
+            sliding.push(submenu);
         });
         // Each level measured the ones below it still shut: grow it by them, or the inner slide is cut and pops in at the end.
         for (let i = sliding.length - 1; i > 0; i--) {
@@ -367,15 +372,26 @@
         };
         // The branches open before the first query, so clearing the box puts the menu back as it was.
         let before = null;
+        let activeBefore = null;
+        const getActive = () => list.querySelector('li[data-state~="active"]');
         const filter = () => {
             const query = normalizeText(input.value.trim());
             const getGroups = () => [...list.querySelectorAll('li')].filter(listItem => listItem.querySelector(':scope > ul'));
-            if (query && !before) before = getGroups().filter(isOpen);
+            if (query && !before) {
+                before = getGroups().filter(isOpen);
+                activeBefore = getActive();
+                searching.add(drawer);
+            }
             let found = 0;
             for (const listItem of list.children) found += visit(listItem, query, !query);
             if (!query && before) {
                 getGroups().forEach(listItem => setOpen(listItem, before.includes(listItem)));
                 before = null;
+                searching.delete(drawer);
+                // A page opened during the search keeps the way to it open.
+                const active = getActive();
+                if (active && active !== activeBefore) activateItem(drawer, active, false);
+                activeBefore = null;
             }
             empty.hidden = !query || found > 0;
         };

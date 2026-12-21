@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.1.0"
-last_edit: "21/11/2026 - 12:03 AM"
+updated: "2.3.x"
+last_edit: "21/12/2026 - 11:31 PM"
 ---
 
 <section id="drawer-overview" class="nds-content-section nds-doc-overview">
@@ -422,7 +422,7 @@ A [Scroll More](../components/scroll-more) wrapper around the list holds the dra
 ### Search
 {: .nds-block-title}
 
-`data-search` adds a search box above the list. The list filters as the user types: an item stays when its label matches, and each submenu with a match opens. A match on a submenu's own label keeps every item under it. A message shows when nothing matches. When the box is cleared, the submenus that were open before the search open again, and the rest close. The search ignores case and accents, as the [Dropmenu](../components/dropmenu) search does. `data-search-style` picks the box's field style from [Forms](../components/form): darker (the default), lighter or outline.
+`data-search` adds a search box above the list. The list filters as the user types: an item stays when its label matches, and each submenu with a match opens. A match on a submenu's own label keeps every item under it. A message shows when nothing matches. When the box is cleared, the submenus that were open before the search open again, and the rest close. If the current page changed during the search, the submenus above it stay open too. The search ignores case and accents, as the [Dropmenu](../components/dropmenu) search does. `data-search-style` picks the box's field style from [Forms](../components/form): darker (the default), lighter or outline.
 
 </div>
   </div>

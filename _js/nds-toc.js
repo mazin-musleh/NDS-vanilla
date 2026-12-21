@@ -84,9 +84,10 @@
             const levels = (this._toc.dataset.tocLevels || 'h2,h3,h4')
                 .split(',').map(level => level.trim()).filter(Boolean);
             const headings = Array.from(source.querySelectorAll(levels.join(',')));
+            // Before the return: a rebuild for an article with no headings must not keep the last one's links.
+            list.replaceChildren();
             if (!headings.length) return;
 
-            list.replaceChildren();
             // Smallest level, not the first heading's: a shallower heading later would go negative and drop the rest.
             const minLevel = Math.min(...headings.map(heading => parseInt(heading.tagName[1], 10)));
             // Stack indexed by depth — stack[0] is the root <ul>, stack[1] is
@@ -261,7 +262,7 @@
             this.abortController?.abort();
             // The current-section mark is measured: a re-create marks it again.
             this._setActive(null);
-            this._toc.removeAttribute('data-nds-toc-initialized');
+            // The init stamp stays: without it the links paint as the loading skeleton.
             // A surviving backref would hand create() this dead instance.
             if (this._toc.ndsToc === this) delete this._toc.ndsToc;
         }

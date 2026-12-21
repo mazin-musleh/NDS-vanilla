@@ -342,6 +342,92 @@ run('toc: encoded links and modified clicks', DESKTOP, null, { test: async (page
     ok('toc: a modified click is the browser\'s, a plain one scrolls', result.modified.every((p) => p === false) && result.plain === true, result);
 } });
 
+run('toc: destroy() leaves the links readable, not as loading bars', DESKTOP, null, { test: async (page) => {
+    const result = await page.evaluate(async (toc) => {
+        $('main').insertAdjacentHTML('afterbegin', '<div id="article"><h2 id="x">x</h2><h2 id="y">y</h2></div>');
+        $('main').insertAdjacentHTML('beforebegin', toc);
+        $('#toc').dataset.tocSource = '#article';
+        NDS.Toc.create('#toc'); await wait(300);
+        const look = () => { const s = getComputedStyle($('#toc .nds-label')); return [s.color, s.backgroundColor, s.backgroundImage, getComputedStyle($('#toc')).animationName].join(); };
+        const before = look();
+        NDS.Toc.destroy('#toc'); await wait(300);
+        const after = look();
+        const again = NDS.Toc.create('#toc');
+        return { before, after, again: !!again && document.querySelectorAll('#toc a').length };
+    }, toc);
+    ok('toc: destroy() leaves the links readable, not as loading bars', result.before === result.after && result.again === 2, result);
+} });
+run('toc: a rebuild with no headings leaves no old links', DESKTOP, null, { test: async (page) => {
+    const result = await page.evaluate(async (toc) => {
+        $('main').insertAdjacentHTML('afterbegin', '<div id="article"><h2 id="x">x</h2><h2 id="y">y</h2></div>');
+        $('main').insertAdjacentHTML('beforebegin', toc);
+        $('#toc').dataset.tocSource = '#article';
+        NDS.Toc.create('#toc');
+        const count = () => document.querySelectorAll('#toc a').length;
+        const built = count();
+        $('#article').innerHTML = '<p>No headings</p>';
+        NDS.Toc.destroy('#toc'); NDS.Toc.create('#toc');
+        const empty = count();
+        $('#article').innerHTML = '<h2>Back</h2>';
+        NDS.init.refresh(); await wait(300);
+        return { built, empty, back: count() };
+    }, toc);
+    ok('toc: a rebuild with no headings leaves no old links', result.built === 2 && result.empty === 0 && result.back === 1, result);
+} });
+for (const menuClass of ['', 'nds-top']) {
+    const mode = menuClass ? 'top bar' : 'slide-in';
+    run(`sidemenu: a panel opened from the ${mode} menu closes it, and one Escape closes the panel`, PHONE, null, { test: async (page) => {
+        const result = await page.evaluate(async (menuClass) => {
+            const { toggle, drawer } = setSidemenu(['A', 'B'], { menuClass });
+            $('.nds-drawer-list', drawer).insertAdjacentHTML('beforeend', '<li><button class="nds-btn" id="panel-opener" data-panel-toggle="late-panel">Panel</button></li>');
+            document.body.insertAdjacentHTML('beforeend', '<dialog class="nds-panel" id="late-panel"><div class="nds-panel-body"><button>Inside</button></div></dialog>');
+            await NDS.init.mount(document.body); await wait(500);
+            toggle.click(); await wait(1200);
+            const open = has(toggle, 'open');
+            $('#panel-opener').focus(); $('#panel-opener').click(); await wait(1200);
+            const withPanel = { menu: has(toggle, 'open'), panel: $('#late-panel').open };
+            escape(); await wait(900);
+            return { open, withPanel, panelAfter: $('#late-panel').open, locked: locked(), focused: document.activeElement === toggle };
+        }, menuClass);
+        ok(`sidemenu: a panel opened from the ${mode} menu closes it, and one Escape closes the panel`,
+            result.open && !result.withPanel.menu && result.withPanel.panel && !result.panelAfter && !result.locked && result.focused, result);
+    } });
+}
+run('sidemenu: the main drawer closes it, and a same-page link then scrolls', PHONE, async () => {
+    const { toggle } = setSidemenu(['A', 'B']);
+    $('main').insertAdjacentHTML('beforeend', '<h2 id="far">Far</h2><div style="height:900px"></div>');
+    nav.menus[0].insertAdjacentHTML('beforebegin', '<li class="nds-nav-item"><a class="nds-nav-link" id="jump" href="#far">Far</a></li>');
+    await wait(300);
+    toggle.click(); await wait(900);
+    const open = has(toggle, 'open');
+    nav.toggler.click(); await wait(900);
+    const menu = has(toggle, 'open'), drawer = has(nav.drawer, 'open'), held = locked();
+    $('#jump').click(); await wait(2500);
+    const top = Math.round($('#far').getBoundingClientRect().top);
+    return { pass: open && !menu && drawer && held && !locked() && top >= 0 && top < 400, open, menu, drawer, held, locked: locked(), top };
+});
+run('drawer: clearing a search keeps the way to a page opened during it', DESKTOP, async () => {
+    const drawer = addDrawer([['A', ['A1']], ['B', ['B1']], ['C', ['C1']]], 'data-search');
+    NDS.state.add(li('A1'), 'active'); await wait(700);
+    const input = $('.nds-search-input', drawer);
+    const type = async (value) => { input.value = value; input.dispatchEvent(new Event('input', { bubbles: true })); await wait(300); };
+    const open = () => ['A', 'B', 'C'].filter((id) => has(li(id), 'open')).join('');
+    await type('b1'); await type('');
+    const same = open();
+    await type('b1');
+    NDS.state.remove(li('A1'), 'active'); NDS.state.add(li('B1'), 'active'); await wait(600);
+    await type('');
+    return { pass: same === 'A' && has(li('B'), 'open') && !has(li('C'), 'open'), same, end: open() };
+});
+run('drawer: a page opened during a search leaves the other matches open', DESKTOP, async () => {
+    const drawer = addDrawer([['A', ['match one']], ['B', ['match two']], ['C', ['C1']]], 'data-search');
+    const input = $('.nds-search-input', drawer);
+    input.value = 'match'; input.dispatchEvent(new Event('input', { bubbles: true })); await wait(300);
+    const before = has(li('A'), 'open') && has(li('B'), 'open');
+    NDS.state.add(li('C1'), 'active'); await wait(700);
+    return { pass: before && has(li('A'), 'open') && has(li('B'), 'open') && has(li('C'), 'open'), before, A: li('A').dataset.state, B: li('B').dataset.state, C: li('C').dataset.state };
+});
+
 await Promise.all(Array.from({ length: AT_ONCE }, async () => { while (cases.length) await runCase(...cases.shift()); }));
 await browser.close();
 console.log(fails ? `${fails} failed` : 'all passed');

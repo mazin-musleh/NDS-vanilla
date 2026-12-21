@@ -12,10 +12,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 - **Date Picker** — The calendar is at least 430px wide, up from 350px, so the Arabic weekday names no longer run together over a narrow field. It still never grows past the page gutters on a phone.
+- **Drawer** — When the current page changes during a search, the submenus above it stay open after the box is cleared, and the other matches stay open while it is not.
 - **Filter, Pagination and Selection** — Less repeated work on each change in long lists.
 - **Footer** — On the brand surface, the line under each column heading is stronger, as in the DGA design. The canon drops the divider line above the bottom bar; a footer that keeps it still works.
-- **Side Menu** — The peek button follows the mouse only where the peek shows: the slide-in menu below 960px. In top bar mode and on a desktop, the script no longer adds or removes `nds-peek`. A rail with no `nav.nds-drawer`, which the menu requires, now stops at setup instead of half-working on a desktop.
-- **Table of Contents** — A parent link in a written-out list shows medium weight, like a list built from the page's headings. The current section stays semibold.
+- **Side Menu** — The peek button follows the mouse only where the peek shows: the slide-in menu below 960px. In top bar mode and on a desktop, the script no longer adds or removes `nds-peek`. A rail with no `nav.nds-drawer`, which the menu requires, now stops at setup instead of half-working on a desktop. Below 960px, a panel that opens, or the drawer of the main navigation, closes the open side menu.
+- **Table of Contents** — A parent link in a written-out list shows medium weight, like a list built from the page's headings. The current section stays semibold. `data-nds-toc-initialized` stays after `destroy()`, so the links no longer turn into loading bars. With `data-toc-source`, a list with no headings to show is empty: links written inside it, or left from the last article, are cleared.
 
 ### Fixed
 - **Autocomplete** — A field used before its script loads shows suggestions. Escape, a pick or a clear cancels a search still on its way, so the menu no longer opens again. A held arrow key keeps the highlighted suggestion.
@@ -48,7 +49,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Documentation
 - **Export** — [Selection](https://ndsvanilla.dev/components/selection.html) now says that Export sends only the selected items that the filter shows.
-- **Init** — [Init](https://ndsvanilla.dev/core/init.html) names the five components that keep their init marker after `destroy()`.
+- **Init** — [Init](https://ndsvanilla.dev/core/init.html) names the six components that keep their init marker after `destroy()`.
 - **Tooltip** — [Tooltip](https://ndsvanilla.dev/components/tooltip.html) no longer says that the open balloon moves to `<body>`. It stays inside its `.nds-tooltip`.
 
 ## [2.3.1] - 2026-12-12

@@ -26,7 +26,7 @@
  *   - One sidemenu per page: init() takes the FIRST .nds-sidemenu it finds.
  *   - init() does not start the drawer: new markup needs NDS.init.refresh().
  *   - .nds-top scrolls its bar to the top and locks the page before it opens.
- *   - A width change closes it.
+ *   - A width change, a panel that opens, or the main navigation's drawer closes it.
  *   - The top bar label is the active <li>'s label, and follows the mark when it moves.
  */
 // Side Menu Navigation
@@ -517,6 +517,19 @@
         toggleBtn.removeAttribute('hidden');
         syncToggleLabel(sidemenu, toggleBtn, isTopMode);
         setupScrollPeek(toggleBtn, isTopMode, abortController);
+        // One layer at a time: a panel, or the main navigation's drawer, closes the open slide-in or top bar menu.
+        // The toggle, not the aside: a rail on a desktop writes open on the aside, and stays.
+        const closeForLayer = () => { if (hasState(toggleBtn, 'open')) closeMenu(menuState); };
+        document.addEventListener('nds:panel:opened', () => {
+            if (!hasState(toggleBtn, 'open')) return;
+            closeForLayer();
+            // The panel hands focus back to its opener, hidden in the closed menu by then: the menu's button takes it.
+            document.addEventListener('nds:panel:closed', (e) => {
+                const active = document.activeElement; // still in the panel here, until the browser drops it
+                if (active === document.body || e.detail.panel.contains(active)) toggleBtn.focus({ preventScroll: true });
+            }, { once: true, signal: abortController.signal });
+        }, { signal: abortController.signal });
+        document.addEventListener('nds:main-nav:opened', (e) => { if (e.target.id === 'nds-nav-collapse') closeForLayer(); }, { signal: abortController.signal });
         if (isRail) {
             menuState.layout = layout;
             setupRail(menuState);

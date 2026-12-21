@@ -7,8 +7,8 @@ breadcrumb: [["UI Shell", "/components/?shelf=UI%20Shell"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.1.0"
-last_edit: "20/11/2026 - 07:56 PM"
+updated: "2.3.x"
+last_edit: "21/12/2026 - 11:31 PM"
 ---
 
 <section id="sidemenu-overview" class="nds-content-section nds-doc-overview">
@@ -660,7 +660,7 @@ Below 960px, a rail is the slide-in menu, with its menu button at the screen edg
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Close Triggers</span>
-              <p class="nds-card-description">A second press on the menu button, Escape, a click outside the menu, or a change of the screen width closes it.</p>
+              <p class="nds-card-description">A second press on the menu button, Escape, a click outside the menu, or a change of the screen width closes it. So does a panel that opens, or the drawer of the main navigation.</p>
             </div>
           </div>
         </li>

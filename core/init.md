@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.7.0"
 updated: "2.0.0"
-last_edit: "17/12/2026 - 08:26 AM"
+last_edit: "21/12/2026 - 11:31 PM"
 ---
 
 <section id="init-overview" class="nds-content-section nds-doc-overview">
@@ -111,7 +111,7 @@ The loader calls `NDS.init.initialize()` at load. The components the first scree
 ### Destroy
 {: .nds-block-title}
 
-`destroy(el)` releases every component instance inside `el`, in page order, and returns how many it released. Each component removes its listeners, and `refresh()` or `mount()` can start the same markup again later. Accordion, Breadcrumb, Filter, Pagination and Stepper keep their init marker, so the loading skeleton does not come back over the content. `refresh()` releases nothing: without `destroy()`, each removed view leaves its listeners and observers running.
+`destroy(el)` releases every component instance inside `el`, in page order, and returns how many it released. Each component removes its listeners, and `refresh()` or `mount()` can start the same markup again later. Accordion, Breadcrumb, Filter, Pagination, Stepper and Table of Contents keep their init marker, so the loading skeleton does not come back over the content. `refresh()` releases nothing: without `destroy()`, each removed view leaves its listeners and observers running.
 
 Some parts reach outside `el`. A FAB docks on `<body>`, an open menu sits in the browser's top layer, and an open modal holds a backdrop and a scroll lock. `destroy()` puts each one back or releases it, so nothing stays on the page after the view.
 
