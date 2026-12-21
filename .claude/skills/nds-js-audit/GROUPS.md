@@ -97,11 +97,17 @@ Seams:
 Files: nds-popup.js, nds-dropmenu.js, nds-tooltip.js
 
 Seams:
-- dropmenu, tooltip → popup (base): `NDS.popup.getSpace(trigger, popup, opts)`; both read `popupRect` / `triggerRect` / `box` / `topEdge` / `spaceBelow` and recompute the space above from `triggerRect`, because `topEdge` is the unclamped visible top. Dropmenu passes `respectNav: false` inside a modal (`_respectNav`). Bundle: popup in main before dropmenu; tooltip rides delegated.
+- dropmenu, tooltip → popup (base): `NDS.popup.getSpace(trigger, popup, opts)`; both read `popupRect` / `triggerRect` / `box` / `topEdge` / `spaceBelow` and recompute the space above from `triggerRect`, because `topEdge` is the unclamped visible top. Neither passes `respectNav`: `getSpace` itself skips the nav for a trigger in a modal, and looks the nav up on every call. Bundle: popup in main before dropmenu; tooltip rides delegated.
 - dropmenu, tooltip → popup, the anchor: `setPosition(el, top, left, trigger)` returns true when anchored; each keeps it in `_anchored` and calls `clearPosition(el, trigger)` on close only when true. Dropmenu passes a `null` anchor once one was refused (`_anchored === false`).
 - dropmenu ↔ tooltip, one trigger: a trigger that is both (the topbar theme button, `.nds-dropmenu-trigger.nds-tooltip`) gets one `anchor-name` from `anchorNames`; `anchorUsers` keeps it until the last popup on it clears, so the tooltip closing on a click leaves the menu anchored.
 - popup → main-nav (in @nav): `getSpace` makes `.nds-main-nav`'s bottom + `navGap` the top edge only for a trigger below the nav and not inside it.
-- dropmenu, tooltip → core `NDS.setTopLayer`: the open popup is in the top layer; `setPosition` measures and corrects against the containing block that gives it.
+- dropmenu, tooltip → core `NDS.setTopLayer`: the open popup is in the top layer; `setPosition` measures and corrects against the containing block that gives it. Each follows a popover something else hid through its own `toggle` listener.
+- dropmenu, tooltip → core `NDS.onIntersect`, one trigger: both read the first report as the state at open (`shown`), and close once the trigger leaves view. The browser reports once per `observe()`, so the pool replays its `last` entry to a later subscriber on the same element.
+- dropmenu → tooltip, the click: a Dropmenu trigger (and `armTemplateDropmenu`) stops its click at bubble, so every outside-click listener sits on document at capture. Hover and focus do not open the tooltip over its trigger's open menu (`_hasOpenMenu`); a script's `open()` does.
+- tooltip → dropmenu, and modal, panel (in @dialogs), topbar (in @nav), Escape: one key closes one surface, the innermost. The tooltip claims it on window at capture, before Dropmenu's document capture (`_listenDocument`) and the dialog's own keydown; it closes without claiming it when `NDS.dialog.getTop()` is a modal that does not hold its root.
+- dialog `hideMenus` (in @dialogs) → dropmenu, tooltip: it hides every open popover in the dialog, balloons included; the owners' state follows on the queued `toggle`, so their closed event comes a task later.
+- dropmenu ↔ tooltip, the DOM: the balloon is a child of its trigger or item, so Dropmenu reads and writes their text through `getOwnText` / `setOwnText`; the tooltip's `open()` puts back a balloon another script wrote over.
+- the check: `scripts/check-popups.mjs` (Chrome, and `ENGINE=webkit`) drives these joins; `BASE=<ref>` proves a new case fails on older code.
 
 ## @dates
 
