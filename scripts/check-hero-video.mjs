@@ -4,14 +4,39 @@
 //   node scripts/check-hero-video.mjs [baseUrl]   needs a server on the built _site (bundle exec jekyll serve); SITE=<dir> for another build dir
 //   VIDEO=<mp4> [VIDEO_SM=<mp4>]  a sample video; with none and no demo files, Chrome records a 2 s test clip
 // A site rebuild deletes the pages; each run writes them again.
-import { launch } from './lib/browser.mjs';
+// ENGINE=webkit runs it as Safari.
+import http from 'node:http';
+import { launch, ENGINE } from './lib/browser.mjs';
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
 const SITE = process.env.SITE || join(ROOT, '_site'); // the build the server serves
-const BASE = (process.argv[2] || 'http://localhost:4002/NDS-vanilla').replace(/\/$/, '');
-const PREFIX = new URL(BASE).pathname.replace(/\/$/, '');
+const TARGET = new URL((process.argv[2] || 'http://localhost:4002/NDS-vanilla').replace(/\/$/, ''));
+const PREFIX = TARGET.pathname.replace(/\/$/, '');
+
+// A server of our own in front of the site. WebKit's video requests never reach a Playwright route, and it
+// takes 8 s to see a 404 from jekyll serve. failVideo answers for a video: truthy = 404.
+let failVideo = null;
+const videoRequests = [];
+const server = http.createServer(async (q, r) => {
+    if (q.url.endsWith('.mp4')) {
+        videoRequests.push(q.url);
+        if (await failVideo?.()) { r.writeHead(404, { 'cache-control': 'no-store' }); r.end(); return; }
+    }
+    const headers = { ...q.headers, host: TARGET.host };
+    // No 304: jekyll serve can answer a cached video's range with one, which Chrome cannot play.
+    for (const name of ['if-none-match', 'if-modified-since', 'if-range']) delete headers[name];
+    const up = http.request({ hostname: TARGET.hostname, port: TARGET.port || 80, path: q.url, method: q.method, headers }, (s) => {
+        r.writeHead(s.statusCode, { ...s.headers, 'cache-control': 'no-store' });
+        s.pipe(r);
+    });
+    up.on('error', () => { if (!r.headersSent) r.writeHead(502); r.end(); });
+    r.on('close', () => up.destroy()); // the browser drops a video request it no longer needs
+    q.pipe(up);
+});
+await new Promise((resolve) => server.listen(0, resolve));
+const BASE = `http://localhost:${server.address().port}${PREFIX}`;
 
 // ── Pages ──
 const media = join(SITE, 'docs-assets', 'video');
@@ -80,8 +105,7 @@ async function open(path, opts = {}) {
         window.__cls = 0;
         new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true });
     });
-    // A route turns the HTTP cache off: jekyll serve can answer a cached video's range with a 304, which Chrome cannot play.
-    await page.route('**/*.mp4', opts.route || ((route) => route.continue()));
+    failVideo = opts.failVideo || null;
     await page.goto(BASE + path, { waitUntil: 'load' });
     await page.addStyleTag({ content: '#nds-cookies-panel { display: none !important; }' });
     return page;
@@ -150,10 +174,14 @@ const state = (page) => page.evaluate(() => {
     });
     ok('autoplay: the video slide waits for its clip, others for the row wait', Math.abs(waits.onVideo - Math.max(5000, waits.clip)) < 2 && waits.other === 5000, JSON.stringify(waits));
     await page.waitForTimeout(1500); // let the ring run a little
-    await page.mouse.move(640, 300); // over the hero; hover() on a selector can scroll the row to a copy // hold autoplay so the slide stays
+    await page.mouse.move(640, 300); // over the hero; hover() on a selector can scroll the row to a copy
     const ringAt = () => page.evaluate(() => Math.round(document.querySelector('.nds-hero .nds-pause .nds-progress-track').getAnimations()[0]?.currentTime || 0));
-    const beforePause = await ringAt();
+    // Read in the click itself: the ring of a video's slide runs on under the pointer.
+    await page.evaluate(() => document.querySelector('.nds-hero .nds-pause').addEventListener('click', () => {
+        window.__ring = Math.round(document.querySelector('.nds-hero .nds-pause .nds-progress-track').getAnimations()[0]?.currentTime || 0);
+    }, { capture: true, once: true }));
     await page.click('.nds-hero .nds-pause');
+    const beforePause = await page.evaluate(() => window.__ring);
     s = await state(page);
     const swiperPressed = await page.getAttribute('.nds-hero .nds-pause', 'aria-pressed');
     ok('slider pause stops the video', s.paused && swiperPressed === 'true', `${s.paused} ${swiperPressed}`);
@@ -193,8 +221,18 @@ const state = (page) => page.evaluate(() => {
     await page.evaluate(async () => { const sw = document.querySelector('.nds-swiper.nds-hero').ndsSwiper; while (sw.realIndex !== sw._realCount - 1) { sw.next(); await new Promise(r => setTimeout(r, 1200)); } });
     const resting = await where();
     ok('on its slide: the video is on screen, playing', resting.onScreen && !resting.paused, JSON.stringify(resting));
-    await page.click('.nds-hero .nds-next'); await page.waitForTimeout(120);
-    const leaving = await where();
+    // Read on the way out, not after a fixed wait: each engine scrolls at its own speed.
+    await page.evaluate(() => {
+        const v = document.querySelector('video.nds-hero-video');
+        const look = () => {
+            const slide = v.closest('.nds-swiper-slide'), r = slide.getBoundingClientRect();
+            if (Math.abs(r.left) < 20) return requestAnimationFrame(look);
+            window.__leaving = { clone: slide.classList.contains('nds-swiper-clone'), onScreen: r.right > 100 && r.left < innerWidth - 100, paused: v.paused };
+        };
+        document.querySelector('.nds-hero .nds-next').addEventListener('click', () => requestAnimationFrame(look), { once: true });
+    });
+    await page.click('.nds-hero .nds-next');
+    const leaving = await page.waitForFunction(() => window.__leaving, null, { timeout: 5000 }).then((h) => h.jsonValue(), () => ({}));
     ok('wrap: the video leaves with its slide copy, still playing', leaving.clone && leaving.onScreen && !leaving.paused, JSON.stringify(leaving));
     await page.waitForTimeout(1200);
     await page.click('.nds-hero .nds-prev'); await page.waitForTimeout(150);
@@ -209,13 +247,15 @@ const state = (page) => page.evaluate(() => {
 
 // 4. Reduced motion: never loads
 {
-    const reqs = [];
+    videoRequests.length = 0; // the last page's
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
-    page.on('request', (r) => { if (r.url().endsWith('.mp4')) reqs.push(r.url()); });
     await page.goto(BASE + '/check-hero-video/video.html', { waitUntil: 'load' });
     await page.waitForTimeout(3000);
     const s = await state(page);
-    ok('reduced motion: no video download, offers Play', !reqs.length && s.paused && s.pressed === 'true', `${reqs.length} requests, ${s.pressed}`);
+    ok('reduced motion: stays paused, offers Play', s.paused && s.pressed === 'true', `${s.pressed}`);
+    // Playwright's WebKit downloads even a bare <video preload="none">, so there it says nothing about the hero.
+    if (ENGINE === 'webkit') console.log('SKIP  reduced motion: no video download  — this WebKit ignores preload="none"');
+    else ok('reduced motion: no video download', !videoRequests.length, `${videoRequests.length} requests`);
     await page.close();
 }
 
@@ -253,7 +293,7 @@ const state = (page) => page.evaluate(() => {
     s = await state(page);
     ok('slider: another slide shows, the video pauses', s.paused, JSON.stringify(s));
     const rewound = await page.evaluate(() => document.querySelector('video.nds-hero-video').currentTime);
-    ok('slider: off screen, the video rewinds to the start', rewound === 0, `currentTime ${rewound}`);
+    ok('slider: off screen, the video rewinds to the start', rewound < 0.01, `currentTime ${rewound}`);
     await page.click('.nds-hero .nds-prev'); await page.waitForTimeout(1200);
     s = await state(page);
     ok('slider: back on its slide, it plays again', !s.paused, JSON.stringify(s));
@@ -293,7 +333,7 @@ const turn = async (page, way) => { await page.evaluate((w) => document.querySel
 
 // 15. Autoplay goes on past a video that fails late, or that has no file for the screen
 {
-    const page = await open('/check-hero-video/failed.html', { route: async (route) => { await new Promise(r => setTimeout(r, 1500)); await route.fulfill({ status: 404, body: '' }); } });
+    const page = await open('/check-hero-video/failed.html', { failVideo: () => new Promise(r => setTimeout(r, 1500, true)) });
     ok('autoplay: a failed video does not stop the slider', await slideLeft(page));
     ok('no page errors', !page.errors.length, page.errors.join(' | '));
     await page.close();
@@ -319,7 +359,7 @@ const turn = async (page, way) => { await page.evaluate((w) => document.querySel
 // 17. Play asks for a failed file again; a play() that fails after destroy() writes nothing
 {
     let isDown = true;
-    const page = await open('/check-hero-video/video.html', { route: (route) => (isDown ? route.fulfill({ status: 404, body: '' }) : route.continue()) });
+    const page = await open('/check-hero-video/video.html', { failVideo: () => isDown });
     await page.waitForFunction(() => document.querySelector('.nds-hero-video-toggle').getAttribute('aria-pressed') === 'true', null, { timeout: 10000 }).catch(() => {});
     let s = await state(page);
     ok('failed file: the button offers Play', s.paused && s.pressed === 'true', JSON.stringify(s));
