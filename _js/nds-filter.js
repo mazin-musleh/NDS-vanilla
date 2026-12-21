@@ -2125,7 +2125,11 @@
                 // the days as given: the picker's bundle may land after this, and a URL carries both ends.
                 // A write from the URL, a chip or a reset: its caller commits, the user did not pick.
                 this._writingDates = true;
-                NDS.setValue(filterInput.input, low ? (high && !filterInput.single ? `${low} - ${high}` : low) : '');
+                // Through the picker when it is there: the raw day reads as one the user typed, with a
+                // "Converted from" note. A day it refuses still shows, with its error.
+                const picker = filterInput.input.ndsDatePicker;
+                const written = low && picker && (filterInput.single ? picker.setValue(low) : high && picker.setValues([low, high]));
+                if (!written) NDS.setValue(filterInput.input, low ? (high && !filterInput.single ? `${low} - ${high}` : low) : '');
                 this._writingDates = false;
                 this.criteria.filters[filterName] = low || high ? [low + '..' + (high || (filterInput.single ? low : ''))] : [];
                 return;

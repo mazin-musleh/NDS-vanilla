@@ -41,23 +41,12 @@
         return true;
     }
 
-    let tickTimer = null;
-    function scheduleTick() {
-        const now = new Date();
-        tickTimer = setTimeout(() => {
-            tickTimer = null;
-            startTick();
-        }, (60 - now.getSeconds()) * 1000 - now.getMilliseconds());
-    }
-
+    let tickTimer;
     function startTick() {
-        if (document.hidden || !syncClocks()) return stopTick();
-        if (!tickTimer) scheduleTick();
-    }
-
-    function stopTick() {
         clearTimeout(tickTimer);
-        tickTimer = null;
+        if (document.hidden || !syncClocks()) return;
+        const now = new Date();
+        tickTimer = setTimeout(startTick, (60 - now.getSeconds()) * 1000 - now.getMilliseconds());
     }
 
     let initDone = false;

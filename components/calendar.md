@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "2.0.0"
-updated: "2.1.0"
-last_edit: "28/11/2026 - 04:03 PM"
+updated: "2.3.x"
+last_edit: "21/12/2026 - 09:28 PM"
 ---
 
 <section id="calendar-overview" class="nds-content-section nds-doc-overview">
@@ -441,7 +441,7 @@ Every option goes on `.nds-calendar`, except No view switch, which removes `.nds
 ### Views
 {: .nds-block-title}
 
-Grid shows a column for each day, and each day stacks its events. In a calendar narrower than 860px, Grid shows a row for each day: the day at the start, and the day's events beside it, two to a line. A day with no events says "No events on this day". In Grid, the days only head their columns or rows: a press on one does nothing, and they are not a Tab stop. Rows shows the events as one list, each with its date tile. Month shows a month of days beside the list. `data-calendar-view="grid"`, `"rows"` and `"month"` on a button switch the view, and the script marks the current one as pressed. When the view changes, the calendar keeps the picked day in view, else today, else the first day shown.
+Grid shows a column for each day, and each day stacks its events. In a calendar narrower than 860px, Grid shows a row for each day: the day at the start, and the day's events beside it, two to a line. A day with no events says "No events on this day". In Grid, the days only head their columns or rows: a press on one does nothing, and they are not a Tab stop. Rows shows the events as one list, each with its date tile. Month shows a month of days beside the list. `data-calendar-view="grid"`, `"rows"` and `"month"` on a button switch the view, and the script marks the current one as pressed. When the view changes, the calendar keeps the picked day in view, else today when it shows, else the date it last moved to.
 
 ### Month View
 {: .nds-block-title}
@@ -472,7 +472,7 @@ The script writes each event's Date Tile from its `datetime`: the weekday, the d
 ### Date and View in the Address
 {: .nds-block-title}
 
-The calendar keeps the shown week or month in the address as `?date=2026-10-25`, its first day, as a [Filter](../components/filter) keeps its filters. A reload or a shared link then opens the same week or month. The script reads it once at load, and it wins over `data-date`. When the user goes back to the week or the month the calendar opened on, the script removes `?date=` from the address. The address changes with no new Back-button step, as in [Pagination](../components/pagination). `data-date-param` sets another name: `data-date-param="exam-date"`. Give each calendar on a page its own name.
+The calendar keeps the shown week or month in the address as `?date=2026-10-25`, its first day, as a [Filter](../components/filter) keeps its filters. A reload or a shared link then opens the same week or month. The script reads it once at load, and it wins over `data-date` and `data-day`. When the user goes back to the week or the month the calendar opened on, the script removes `?date=` from the address. The address changes with no new Back-button step, as in [Pagination](../components/pagination). `data-date-param` sets another name: `data-date-param="exam-date"`. Give each calendar on a page its own name.
 
 The view stays in the address the same way, as `?view=month`. The script reads it once at load, and it wins over `data-view`. Back on the view the calendar opened on, the script removes `?view=`. `data-view-param` sets another name.
 

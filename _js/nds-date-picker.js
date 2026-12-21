@@ -212,6 +212,8 @@
             orders = [kinds];
         } else {
             groups = text.split(/[\/.\-\s,]+/);
+            // A full day, year first, in a Month or Year field (a Filter writes one): its month or year.
+            if (kinds.length < 3 && groups.length === 3 && groups[0].length === 4) kinds = ['Y', 'M', 'D'];
             if (groups.length !== kinds.length || groups.some(function (group) { return !/^\d+$/.test(group); })) return null;
             var monthFirst = kinds.indexOf('M') < kinds.indexOf('D') && kinds[0] !== 'Y';
             var keep = function (order) { return order.filter(function (kind) { return kinds.indexOf(kind) >= 0; }); };
@@ -391,16 +393,18 @@
             this._elements.input.addEventListener('change', function () {
                 // A date converted from the other calendar says so: the user sees why the field changed.
                 var typed = self._elements.input.value;
-                if (self._readTyped()) {
+                var converted = self._adoptCalendar();
+                if (self._readTyped() || converted) {
                     var key = self._state.calendarType === 'hijri' ? 'converted_gregory' : 'converted_hijri';
                     NDS.Form.setStatus(self._elements.container, 'neutral', { message: strings.text(key, { date: typed.trim() }, self._getLanguage()) });
                 }
                 self._validateInput();
                 self._syncValueInputs();
+                self._syncOpenPanel();
             }, { signal: signal });
             // A form reset restores the field after this event, and a hidden input keeps what JS wrote.
             // The old value's error goes too; Forms clears the message.
-            NDS.field.onReset(this._elements.input.form, function () { self._readTyped(); self._validateInput(true); self._syncValueInputs(); }, { signal: signal });
+            NDS.field.onReset(this._elements.input.form, function () { self._adoptCalendar(); self._readTyped(); self._validateInput(true); self._syncValueInputs(); self._syncOpenPanel(); }, { signal: signal });
             // Typing is shaped to the format (NDS.typing); a paste in any common form is that date, kept in
             // its own calendar until the change converts it, as a typed one is.
             if (!/MMM/.test(this._state.format)) NDS.typing.addTypingListeners(this._elements.input, {
@@ -431,6 +435,43 @@
             var converted = value !== this._readDates(input.value, true);
             NDS.setValue(input, value, { change: false });
             return converted;
+        },
+
+        // A script may change data-calendar at any time. The text moves to the new calendar with the
+        // state, so no reader takes one calendar's text for the other's. True when a date was converted.
+        _adoptCalendar: function () {
+            var type = this._detectCalendarType();
+            if (type === this._state.calendarType) return false;
+            this._state.calendarType = type;
+            this._readBounds();
+            var converted = this._readTyped();
+            this._validateInput(true);
+            this._syncValueInputs();
+            var input = this._elements.input;
+            if (input.dataset.convertedDate) {
+                var days = this._getIsoDays().map(toDay);
+                if (days.length) input.dataset.convertedDate = days.map(this._getConvertedDate, this).join(' - ');
+                else delete input.dataset.convertedDate;
+            }
+            // At once, also during a press: the drawn cells count months as the old calendar does.
+            if (this._state.isInitialized) {
+                this._parseInitialValue();
+                this._render();
+            }
+            return converted;
+        },
+
+        // An open calendar follows a value typed, set by code or restored by a reset. Text the field
+        // refuses leaves the pick as it is.
+        _syncOpenPanel: function () {
+            if (!this._state.isInitialized) return;
+            // A press on a day blurs the input first: a new grid now would swallow that click.
+            this._isSyncPending = this._isGridPressed;
+            if (this._isSyncPending) return;
+            var text = this._elements.input.value.trim();
+            if (text && this._validationError(text)) return;
+            this._parseInitialValue();
+            this._render();
         },
 
         // Adopt NDS.Dropmenu for the calendar's open/close/escape/outside-click
@@ -695,9 +736,13 @@
             if (!this._hasDayToPick()) this._state.currentDate = shown;
         },
 
+        _getMonthLength: function (year, month) {
+            return this._state.calendarType === 'hijri' ? getHijriMonthLength(year, month) : new Date(year, month + 1, 0).getDate();
+        },
+
         _hasDayToPick: function () {
             var year = this._getCurrentYear(), month = this._getCurrentMonth();
-            var length = this._state.calendarType === 'hijri' ? getHijriMonthLength(year, month) : new Date(year, month + 1, 0).getDate();
+            var length = this._getMonthLength(year, month);
             for (var day = 1; day <= length; day++) {
                 if (this._isDateAllowed(this._makeDay(year, month, day))) return true;
             }
@@ -865,8 +910,7 @@
         },
 
         _setupPanel: function () {
-            // Each time: a script may change data-calendar between opens.
-            this._state.calendarType = this._detectCalendarType();
+            this._adoptCalendar();
             this._state.isInitialized = true;
             this._readBounds();
             this._parseInitialValue();
@@ -910,11 +954,6 @@
             if (this._elements.monthDropdownMenu) this._elements.monthDropdownMenu.replaceChildren();
             if (this._elements.yearDropdownMenu) this._elements.yearDropdownMenu.replaceChildren();
             if (this._elements.datesContainer) this._elements.datesContainer.replaceChildren();
-
-            // Reset all inline positioning styles
-            if (this._elements.dropdown) {
-                this._elements.dropdown.style.cssText = '';
-            }
 
             // Reset states
             this._resetState();
@@ -1022,11 +1061,22 @@
                     self._handleGridKeydown(e);
                 }, { signal: signal });
             }
+            // A press on the grid holds back _syncOpenPanel; a press that picked nothing runs it at the end.
+            this._isGridPressed = this._isSyncPending = false;
+            this._elements.datesContainer.addEventListener('mousedown', function (e) { self._isGridPressed = e.button === 0; }, { signal: signal });
+            document.addEventListener('mouseup', function () {
+                if (!self._isGridPressed) return;
+                // Macrotask: past the click that follows mouseup, whose pick wins over the typed value.
+                setTimeout(function () {
+                    self._isGridPressed = false;
+                    if (self._isSyncPending) self._syncOpenPanel();
+                }, 0);
+            }, { signal: signal, capture: true });
         },
 
         // Move focus within the day grid by `offset` cells. If the target
         // would fall outside the rendered grid, navigate to the adjacent
-        // month/year and focus the corresponding position after re-render.
+        // month/year and focus that day after re-render.
         // `offset` is in cells (1 = next day, 7 = next week). Maintains the
         // roving tabindex: only the focused cell stays tabbable.
         // step: how to walk past a day that can't be picked (a disabled button takes no focus);
@@ -1045,26 +1095,15 @@
                 return;
             }
 
-            // Outside the grid: navigate to the adjacent month, then re-pick
-            // a cell at the equivalent position. The grid is 6 weeks × 7 days
-            // = 42 cells; moving "off the top" by N cells = move into previous
-            // month then focus index (42 + target). Moving "off the bottom" by
-            // N = move into next month then focus index (target - 42).
-            var direction = target < 0 ? -1 : 1;
-            // At the year range's edge the month stays: so does the focus. So at a bound, when the
-            // next month has no day to pick: the walk past the off days must not show it.
-            var shown = this._state.currentDate;
-            if (!this._stepMonth(direction)) return;
-            if (!this._isMonthAllowed(this._getCurrentYear(), this._getCurrentMonth())) {
-                this._state.currentDate = shown;
-                return;
-            }
+            // Outside the grid: show the adjacent month and find the day there. By date, as the two
+            // months' grids share a week or two.
+            var start = this._gridStart;
+            var date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + target);
+            // At the year range's edge or a bound the month stays: so does the focus.
+            if (!this._stepMonth(target < 0 ? -1 : 1)) return;
             this._syncView();
             var newCells = Array.from(this._elements.datesContainer.querySelectorAll('.nds-date-cell'));
-            var newIndex = direction === -1
-                ? newCells.length + target  // target is negative
-                : target - newCells.length;
-            newIndex = Math.max(0, Math.min(newCells.length - 1, newIndex));
+            var newIndex = Math.round((date - this._gridStart) / 864e5);
             while (newCells[newIndex] && newCells[newIndex].disabled) newIndex += step;
             // _focusCell also clears the re-rendered grid's own tab stop. No day to pick that
             // way: the grid's own tab stop, so the focus is not lost with the old grid.
@@ -1145,19 +1184,30 @@
             if (firstDay) this._focusCell(firstDay);
         },
 
-        // Advance currentDate by one month WITHOUT rendering; returns false
-        // when the step would leave the year range. Multi-step callers
-        // (Shift+PageUp/Down) step N times and render once.
-        _stepMonth: function (direction) {
+        // The month next to the shown one, or null when it lies past the year range or a bound on that
+        // side. Only that side: a value outside them can still step back in.
+        _getNextMonth: function (direction) {
             var range = this._getYearRange();
             var first = this._getFirstMonth();
             var month = this._getCurrentMonth() + direction;
             var year = this._getCurrentYear();
             if (month < first) { month = first + 11; year--; }
             else if (month > first + 11) { month = first; year++; }
-            if (year < range.start || year > range.end) return false;
+            if (direction < 0 ? year < range.start : year > range.end) return null;
+            var min = this._state.minDate, max = this._state.maxDate;
+            if (direction < 0 && min && this._makeDay(year, month, this._getMonthLength(year, month)) < min) return null;
+            if (direction > 0 && max && this._makeDay(year, month, 1) > max) return null;
+            return { year: year, month: month };
+        },
+
+        // Advance currentDate by one month WITHOUT rendering; returns false
+        // when _getNextMonth has none. Multi-step callers
+        // (Shift+PageUp/Down) step N times and render once.
+        _stepMonth: function (direction) {
+            var next = this._getNextMonth(direction);
+            if (!next) return false;
             // Day 1: a day-29..31 date would roll past the target month.
-            this._state.currentDate = this._makeDay(year, month, 1);
+            this._state.currentDate = this._makeDay(next.year, next.month, 1);
             return true;
         },
 
@@ -1329,11 +1379,14 @@
                 this._buildDayCells(calendarData);
             }
 
-            // Emptying the grid dropped the focused cell: focus the one in its place, or the grid's tab stop.
+            // Emptying the grid dropped the focused cell: focus the one in its place, or the grid's tab stop,
+            // or the month menu when the month has no day to pick (a disabled button takes no focus).
             if (prevIndex > -1) {
                 var buttons = grid.querySelectorAll('button');
-                var target = (sameMode && buttons[prevIndex]) || grid.querySelector('[tabindex="0"]') || buttons[0];
-                if (target && target.classList.contains('nds-date-cell')) this._focusCell(target);
+                var target = [sameMode && buttons[prevIndex], grid.querySelector('[tabindex="0"]'), buttons[0], this._elements.monthDropdownButton]
+                    .find(function (button) { return button && !button.disabled; });
+                // Months and years are plain Tab stops: only the day grid has one roving stop.
+                if (target && this._state.mode === 'day' && grid.contains(target)) this._focusCell(target);
                 else if (target) target.focus();
             }
 
@@ -1427,6 +1480,7 @@
         // unit (with lower units forced to 1) and mirrors it into
         // state.selectedDate so _saveAndClose commits without synthesizing.
         _selectUnit: function (unit, value) {
+            this._isSyncPending = false;
             var year = unit === 'year' ? value : this._getCurrentYear();
             var month = unit === 'month' ? value : (unit === 'year' ? this._getFirstMonth() : this._getCurrentMonth());
             this._state.currentDate = this._makeDay(year, month, 1);
@@ -1448,32 +1502,30 @@
         _navigateYear: function (direction) {
             var range = this._getYearRange();
             var year = this._getCurrentYear() + direction;
-            if (year < range.start || year > range.end) return;
+            if (direction < 0 ? year < range.start : year > range.end) return;
             // Day 1: 29 February would roll into March in a non-leap year.
             this._state.currentDate = this._makeDay(year, this._getCurrentMonth(), 1);
             this._syncView();
         },
 
-        // Disable prev/next when the next step would go outside the year range.
+        // Disable prev/next when the next step would go outside the year range or a bound.
         // Also disables Today when today itself falls outside [min, max]. Called
         // after every navigation and at the end of render(); silent when arrows
         // aren't present (year mode hides them).
         _syncNavArrows: function () {
             if (this._elements.todayButton) {
-                this._elements.todayButton.disabled = !this._isDateAllowed(NDS.Date.getToday());
+                this._elements.todayButton.disabled = !this._isDateAllowed(this._getTodayPick());
             }
             if (!this._elements.prevButton || !this._elements.nextButton) return;
-            var range = this._getYearRange();
-            var currentYear = this._getCurrentYear();
             var atStart, atEnd;
             if (this._state.mode === 'month') {
+                var range = this._getYearRange();
+                var currentYear = this._getCurrentYear();
                 atStart = currentYear <= range.start;
                 atEnd = currentYear >= range.end;
             } else {
-                var currentMonth = this._getCurrentMonth();
-                var firstMonth = this._getFirstMonth();
-                atStart = currentYear <= range.start && currentMonth <= firstMonth;
-                atEnd = currentYear >= range.end && currentMonth >= firstMonth + 11;
+                atStart = !this._getNextMonth(-1);
+                atEnd = !this._getNextMonth(1);
             }
             this._elements.prevButton.disabled = atStart;
             this._elements.nextButton.disabled = atEnd;
@@ -1485,6 +1537,7 @@
             var first = calendarData.firstDay;
             var isHijri = this._state.calendarType === 'hijri';
             var start = NDS.Date.getStartOfWeek(first, NDS.Date.getWeekStart(this._elements.container));
+            this._gridStart = start;
             for (var i = 0; i < 42; i++) {
                 var date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
                 if (isHijri) {
@@ -1513,7 +1566,7 @@
             // over them stay as-is.
             var selected = null;
             for (var i = 0; i < cells.length; i++) {
-                if (NDS.state.has(cells[i], 'selected') || NDS.state.has(cells[i], 'range-start')) {
+                if (!cells[i].disabled && (NDS.state.has(cells[i], 'selected') || NDS.state.has(cells[i], 'range-start'))) {
                     selected = cells[i];
                     break;
                 }
@@ -1635,6 +1688,7 @@
 
         // Date selection handlers
         _selectDate: function (date) {
+            this._isSyncPending = false;
             if (this._isRangeMode()) {
                 this._selectRange(date);
             } else {
@@ -1648,19 +1702,21 @@
             this._renderCalendarDates();
         },
 
+        // Today as this picker picks it: a Month or Year picker picks the first day of it, as its cells do.
+        _getTodayPick: function () {
+            var parts = NDS.Date.toParts(NDS.Date.getToday(), this._state.calendarType === 'hijri' ? 'hijri' : 'gregory');
+            var first = this._getFirstMonth(), mode = this._state.mode;
+            return this._makeDay(parts.year, mode === 'year' ? first : parts.month - 1 + first, mode === 'day' ? parts.day : 1);
+        },
+
         _selectToday: function () {
-            var today = NDS.Date.getToday();
-            var isHijri = this._state.calendarType === 'hijri';
-            if (isHijri) {
-                var hijriDate = toHijri(today);
-                stampHijri(today, hijriDate.year, hijriDate.month, hijriDate.day);
-            }
+            var today = this._getTodayPick();
 
             // In range mode, just navigate to today's month (preserve selection)
             if (!this._isRangeMode()) {
                 this._state.selectedDate = copyDateWithHijri(today);
             }
-            this._state.currentDate = isHijri ? fromHijri(hijriDate.year, hijriDate.month, 1) : new Date(today);
+            this._state.currentDate = today;
 
             this._syncView();
             // Today only mutates state; Save commits (matches _selectDate).
@@ -1712,14 +1768,14 @@
                 convertedValue = this._getConvertedDate(this._state.selectedDate);
             }
 
-            NDS.setValue(this._elements.input, value);
-
-            // Store converted date in dataset
+            // Before the value: a change listener reads both.
             if (convertedValue) {
                 this._elements.input.dataset.convertedDate = convertedValue;
             } else {
                 delete this._elements.input.dataset.convertedDate;
             }
+
+            NDS.setValue(this._elements.input, value);
         },
 
         // Fill each .nds-date-value from the field's text, in its own format and calendar.
@@ -1728,7 +1784,7 @@
             var outs = this._elements.container.querySelectorAll('.nds-date-value');
             if (!outs.length) return;
             var format = this._state.format;
-            var type = this._detectCalendarType();
+            var type = this._state.calendarType;
             var text = this._elements.input.value.trim();
             // A day the field refuses (out of bounds, unavailable) is no value to send.
             if (text && this._validationError(text)) text = '';
@@ -1758,6 +1814,7 @@
         // Write days in the field's format and calendar, as a pick does. False, nothing written, when the
         // field would refuse them. No days: empty the field.
         _writeDays: function (days) {
+            this._adoptCalendar();
             var calendar = this._getCurrentCalendar(), format = this._state.format, input = this._elements.input;
             var text = days.map(function (day) { return calendar.formatDate(day, format); }).join(' - ');
             if (text && this._validationError(text)) return false;
@@ -1910,23 +1967,14 @@
             }, 10);
         },
 
-        // Setup language observer.
-        // _setupLanguageObserver runs every time the calendar is (re-)initialized
-        // (_setupPanel), so release the
-        // prior subscription before registering a new one — otherwise each
-        // re-init stacks a fresh closure on the pool's array. The handle is
-        // also released in destroy() so a calendar instance teardown drops
-        // its language listener instead of leaking it for the page lifetime.
+        // Runs on every open (_setupPanel): release the prior listener first, or each
+        // open adds one. destroy() releases the last.
         _setupLanguageObserver: function () {
             if (this._offLangChange) this._offLangChange();
             var self = this;
             // Once the page's new pack is in; a field with its own language waits for its pack below.
             var handleLanguageChange = function () {
                 if (self._state.isInitialized) {
-                    self._renderWeekdays();
-                    self._renderButtonLabels();
-                    self._syncDropdowns();
-                    // The day cells' names and the panel's controls are drawn by the render.
                     self._render();
                     self._renderWhenStringsLand();
                 }
@@ -1966,7 +2014,7 @@
                 this._dropmenuInstance = null;
             }
 
-            // Release the lang-attr subscriber registered in _setupLanguageObserver.
+            // Release the language listener registered in _setupLanguageObserver.
             // Lives across open/close cycles (cleanup() doesn't drop it), so the
             // release belongs in destroy() — instance-lifetime, not panel-lifetime.
             if (this._offLangChange) { this._offLangChange(); this._offLangChange = null; }
@@ -2046,6 +2094,7 @@
         NDS.onAttributeChange('.nds-date-input', ['data-min-date', 'data-max-date', 'data-disabled-weekdays', 'data-disabled-dates'], (inputs) => inputs.forEach((input) => {
             var instance = input.ndsDatePicker;
             if (!instance) return;
+            instance._adoptCalendar();
             instance._readBounds();
             instance._validateInput(true);
             instance._syncValueInputs();

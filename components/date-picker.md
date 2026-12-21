@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.1.1"
-last_edit: "25/11/2026 - 08:40 PM"
+updated: "2.3.x"
+last_edit: "21/12/2026 - 09:28 PM"
 ---
 
 <section id="date-picker-overview" class="nds-content-section nds-doc-overview">
@@ -338,7 +338,7 @@ The picker checks the field at each `change`, typed text included. A date that d
 | `data-disabled-dates` | `.nds-date-input` | Days the user cannot pick, in the field's format and calendar or as `YYYY-MM-DD`, with commas between them. `start - end` turns off every day from the start to the end. A part with spaces that is not one date or one range splits again on spaces. A change applies at once. See Unavailable Days |
 | `data-year-before`, `data-year-after` | `.nds-date-input` | How many years before and after this year the year menu lists. The defaults are `5` and `0`. See Year List |
 | `data-lang` | `.nds-date-input` | The language of the calendar text, such as `ar` or `en`. Without it, the picker reads the nearest `lang`, the input's own included. See [Internationalization](../core/i18n) |
-| `data-converted-date` | `.nds-date-input` | The script writes the date in the other calendar, in the field's format, when the user presses Save, and when the calendar opens on a field that holds a date. Clear, and Save with no date, remove it. A typed date does not update it |
+| `data-converted-date` | `.nds-date-input` | The script writes the date in the other calendar, in the field's format, when the user presses Save, and when the calendar opens on a field that holds a date. Clear, and Save with no date, remove it. A typed date updates it only while the calendar is open |
 {: .nds-table .nds-responsive}
 
 ### CSS Custom Properties

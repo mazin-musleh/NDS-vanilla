@@ -200,8 +200,9 @@
                 const text = value.trim();
                 const match = DATETIME.exec(text);
                 if (!match) return null;
-                // 2026-02-31 and 2026-13-05 are no date.
-                if (!match[4]) return fromCalendarParts({ year: +match[1], month: +match[2], day: +match[3] }, 'gregory');
+                // 2026-02-31 and 2026-13-05 are no date, with a zone too: new Date() would roll them over.
+                const day = fromCalendarParts({ year: +match[1], month: +match[2], day: +match[3] }, 'gregory');
+                if (!day || !match[4]) return day;
                 const instant = new Date(text);
                 if (isNaN(instant)) return null;
                 const timeZone = readTimeZone();   // validated: a mistyped zone falls back, never throws
@@ -241,12 +242,13 @@
             // print the day in the page language; neither → the site format.
             format(date, opts = {}) {
                 if (!(date instanceof Date) || isNaN(date)) return '';
-                const { format: formatName, calendar, locale, numerals, era, ...intl } = opts;
+                const { format: formatOption, calendar, locale, numerals, era, ...intl } = opts;
+                const formatName = formatOption || (Object.keys(intl).length ? '' : getSiteFormat());
                 const format = formatName === 'long' ? strings.text('long_format', null, locale) : formatName;
                 const intlCalendar = toIntlCalendar(calendar);
-                if (format || !Object.keys(intl).length) {
+                if (format) {
                     const { year, month, day } = toCalendarParts(date, intlCalendar);
-                    let out = (format || getSiteFormat()).replace(TOKENS, (token) => {
+                    let out = format.replace(TOKENS, (token) => {
                         if (token === 'dddd') return getIntlNames(locale, { weekday: 'long' }, i => Date.UTC(2000, 0, 2 + i))[date.getDay()];
                         if (token === 'YYYY') return String(year);
                         if (token === 'YY') return String(year).slice(-2);
@@ -371,13 +373,18 @@
     }
     // Tiles fill() wrote: written again when the pack lands, while a written tile stays as written.
     const filledTiles = new WeakSet();
+    // An event's own tile is the Calendar's to write, in the calendar's calendar and language.
+    const isCalendarTile = (tile) => tile.closest('.nds-calendar .nds-calendar-events > li')?.querySelector('time[datetime]') === tile;
     function fill(root = document) {
         const tiles = root.matches?.(TILE_SELECTOR) ? [root] : [];
         tiles.push(...(root.querySelectorAll?.(TILE_SELECTOR) || []));
         for (const tile of tiles) {
-            if (tile.children.length && !filledTiles.has(tile)) continue;
+            if ((tile.children.length && !filledTiles.has(tile)) || isCalendarTile(tile)) continue;
             fillTile(tile);
             filledTiles.add(tile);
+            // Hijri month names come from the tile's own language: addLangListeners() waits for the page's only.
+            const lang = tile.closest('[lang]')?.lang;
+            if (NDS.Date.getCalendar(tile) === 'hijri' && !strings.ready(lang)) strings.load(lang).then(() => fillTile(tile));
         }
         const elements = root.matches?.(SELECTOR) ? [root] : [];
         elements.push(...(root.querySelectorAll?.(SELECTOR) || []));

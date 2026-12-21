@@ -35,6 +35,13 @@ for (const timezoneId of ['Asia/Tokyo', 'America/Los_Angeles']) {
         eq('arabic digits, U+06F0 form', iso(D.parse('۰۳/۰۴/۲۰۲۶', { format: 'DD/MM/YYYY' })), '2026-04-03');
         eq('bidi marks', iso(D.parse('‏03‏/04/2026؜', { format: 'DD/MM/YYYY' })), '2026-04-03');
         eq('format order', iso(D.parse('04/03/2026', { format: 'MM/DD/YYYY' })), '2026-04-03');
+        eq('readDay, impossible day', D.readDay('2026-02-31'), null);
+        eq('readDay, impossible day with a zone', D.readDay('2026-02-31T10:00Z'), null);
+        eq('readDay, a day with a zone', iso(D.readDay('2026-03-04T12:00:00+03:00')), '2026-03-04');
+        document.documentElement.dataset.dateFormat = 'long';
+        eq('site format long', D.format(new Date(2026, 2, 4), { locale: 'en' }), 'March 4, 2026');
+        eq('Intl options still win over the site format', D.format(new Date(2026, 2, 4), { locale: 'en', weekday: 'long' }), 'Wednesday');
+        delete document.documentElement.dataset.dateFormat;
         eq('YY', iso(D.parse('3.4.26', { format: 'D.M.YY' })), '2026-04-03');
         eq('month only', iso(D.parse('04/2026', { format: 'MM/YYYY' })), '2026-04-01');
         eq('31 April', D.parse('31/04/2026', { format: 'DD/MM/YYYY' }), null);

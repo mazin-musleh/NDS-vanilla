@@ -25,7 +25,7 @@
  *   data-day                 the picked day, YYYY-MM-DD (none: the whole week or month). Grid drops it:
  *                            its days only head their columns or rows
  *   data-date-param          the date's key in the address (none: date). The date stays there as
- *                            ?date=YYYY-MM-DD, as a Filter's filters do: read once at load, before
+ *                            ?date=YYYY-MM-DD, as a Filter's filters do: read once at load, before data-day and
  *                            data-date; the opening week or month drops it. Two calendars on a page take two keys
  *   data-view-param          the view's key in the address (none: view): ?view=month, the same way;
  *                            the opening view drops it
@@ -126,8 +126,20 @@
         NDS.state.onToggle('loading', SELECTOR, (el, on) => el.ndsCalendar?._setLoading(on), { className: 'nds-loading' });
         // A Filter on the list hides events: the empty message counts what is left.
         NDS.onAttributeChange('.nds-calendar-events > li', ['data-filtered'], (items) => {
-            new Set(items.map((item) => item.closest(SELECTOR)?.ndsCalendar)).forEach((calendar) => calendar?._sync());
+            new Set(items.map((item) => item.closest(SELECTOR)?.ndsCalendar)).forEach((calendar) => {
+                calendar?._scrollToTop();
+                calendar?._sync();
+            });
         });
+        // The today mark and the week tag move on at the site's midnight. ponytail: a check a minute, so a
+        // sleeping laptop catches up; ride Date's midnight timer if it ever serves callers.
+        let today = +NDS.Date.getToday();
+        setInterval(() => {
+            const now = +NDS.Date.getToday();
+            if (now === today) return;
+            today = now;
+            document.querySelectorAll(SELECTOR).forEach((el) => el.ndsCalendar?._sync());
+        }, 6e4);
         // A language change: titles, day names and Date Tiles in the new language.
         document.addEventListener('nds:language:change', () => document.querySelectorAll(SELECTOR).forEach((el) => el.ndsCalendar?._sync()));
     }
@@ -268,15 +280,16 @@
             if (first) {
                 // The date and view the page opens on without ?date= and ?view=: they drop the keys.
                 const params = new URLSearchParams(location.search);
-                this._openingDate = date || NDS.Date.getToday();
+                this._openingDate = day || date || NDS.Date.getToday();
                 this._openingView = view;
-                anchor = day || toDay(params.get(this._getParamName('date'))) || this._openingDate;
+                anchor = toDay(params.get(this._getParamName('date'))) || this._openingDate;
                 const paramView = params.get(this._getParamName('view'));
                 if (VIEWS.includes(paramView)) view = paramView;
             } else {
-                // A host that writes a date outside the shown range moves there, and a picked day outside it drops.
-                const isNewRange = date && !isSameDay(this._getRange(date, this._view).start, this._start);
-                anchor = isNewRange ? date : day || this._getAnchor();
+                // The script always writes the first day back, so any other date is a host's: it wins, and a
+                // picked day outside its range drops. Compared as a day: a view written with it may change the range.
+                const isHostDate = date && !isSameDay(date, this._start);
+                anchor = isHostDate ? date : day || this._getAnchor();
             }
             this._setState(anchor, view, day, first);
         }
@@ -286,19 +299,24 @@
             // A picked day outside the range drops: the range wins. Grid has none: its days head their own columns or rows.
             if (view === 'grid' || (day && (day < start || day > end))) day = null;
             const changed = !isSameDay(start, this._start) || view !== this._view || !isSameDay(day, this._day);
+            const basis = this._getBasis();
+            const isRebased = basis !== this._basis;
+            this._basis = basis;
             // A dropped value, such as data-day on Grid, leaves the hooks: they show the state again.
-            if (!changed && !first) {
+            if (!changed && !isRebased && !first) {
                 this._writeHooks();
                 return false;
             }
             // Only a new range moves it: "all" passes the first day, which a week can share with the month before.
-            if (!isSameDay(start, this._start)) this._anchor = anchor;
+            // A week that starts with its month shares the start, but may not hold the old anchor.
+            if (!isSameDay(start, this._start) || this._anchor > end) this._anchor = anchor;
             this._start = start;
             this._end = end;
             this._view = view;
             this._day = day;
+            if (changed && !first) this._scrollToTop();
             this._sync();
-            if (!first) {
+            if (changed && !first) {
                 this._writeParams();
                 this._dispatchChange();
             }
@@ -321,7 +339,23 @@
             NDS.writeUrlParams(params);
         }
 
+        // The settings the range is counted in.
+        _getBasis() {
+            return NDS.Date.getCalendar(this._element) + ' ' + NDS.Date.getWeekStart(this._element);
+        }
+
+        // Another week or month, or a new filter, reads from its first event.
+        _scrollToTop() {
+            const list = this._element.querySelector('.nds-calendar-events.nds-scroll-more-content');
+            if (list) list.scrollTop = 0;
+        }
+
         _sync() {
+            // A data-calendar or data-week-start changed since: count the range again, then draw it.
+            if (this._basis !== this._getBasis()) {
+                this._setState(this._getAnchor(), this._view, this._day);
+                return;
+            }
             const el = this._element;
             const calendar = NDS.Date.getCalendar(el);
             const second = el.getAttribute('data-calendar-second');
@@ -362,6 +396,7 @@
 
             // A month shows whole weeks, from the week that holds its first day.
             const gridStart = NDS.Date.getStartOfWeek(this._start, NDS.Date.getWeekStart(el));
+            this._gridStart = gridStart;
             this._dayCount = isMonth ? Math.ceil((getDayCount(gridStart, this._end) + 1) / 7) * 7 : 7;
             // From the grid itself: a data-week-start changed since it was read cannot misname a day.
             const names = NDS.Date.getWeekdayNames(lang, gridStart.getDay());
@@ -432,7 +467,6 @@
             // Not before it starts: its own first measure comes after layout.
             const list = el.querySelector('.nds-calendar-events.nds-scroll-more-content');
             if (list?.parentElement.hasAttribute('data-nds-scroll-more-initialized')) {
-                list.scrollTop = 0;
                 NDS.ScrollMore.refresh(list.parentElement);
             }
         }
@@ -495,19 +529,27 @@
             empty.querySelectorAll(`.nds-empty-message:not(${Object.values(EMPTY_PARTS).join(', ')})`)
                 .forEach((message) => { message.hidden = replaced; });
             // A pressed part that hides takes focus with it (Chrome drops it to <body>, others keep it
-            // on the hidden part): the days' Tab stop keeps it.
+            // on the hidden part): the days' Tab stop keeps it, or a view or step button in Grid, whose days are inert.
             if (hadFocus && (!empty.contains(document.activeElement) || document.activeElement.closest('[hidden]'))) {
-                this._dayButtons.find((btn) => btn.tabIndex === 0)?.focus();
+                const el = this._element;
+                const stop = (this._view !== 'grid' && this._getTabStop())
+                    || el.querySelector('[data-calendar-view][aria-pressed="true"]') || el.querySelector('[data-calendar-action]');
+                stop?.focus();
             }
         }
 
-        // The month: "October 2026". A week, or a month in the second calendar: "18 – 24 Oct 2026";
-        // the start names its month or year only when it differs from the end's.
+        // The one day button Tab reaches.
+        _getTabStop() {
+            return this._dayButtons.find((btn) => btn.tabIndex === 0);
+        }
+
         _getWeekTagKey() {
             const thisWeek = NDS.Date.getStartOfWeek(NDS.Date.getToday(), NDS.Date.getWeekStart(this._element));
             return WEEK_TAGS[getDayCount(thisWeek, this._start)];
         }
 
+        // The month: "October 2026". A week, or a month in the second calendar: "18 – 24 Oct 2026";
+        // the start names its month or year only when it differs from the end's.
         _getTitle(calendar, lang, isMonth) {
             if (isMonth) return NDS.Date.format(this._start, { calendar, locale: lang, format: 'MMMM YYYY', era: true });
             const start = NDS.Date.toParts(this._start, calendar);
@@ -541,8 +583,12 @@
             const index = this._dayButtons.indexOf(target);
             let moved = false;
             if (index > -1) {
-                const date = addDays(NDS.Date.getStartOfWeek(this._start, NDS.Date.getWeekStart(this._element)), index);
-                moved = this.setDay(isSameDay(date, this._day) ? null : date);
+                // From the drawn grid: a data-week-start changed since cannot pick another day than the button names.
+                const date = addDays(this._gridStart, index);
+                const isPick = !isSameDay(date, this._day);
+                moved = this.setDay(isPick ? date : null);
+                // A day of the month before or after redraws the buttons: the focus follows the day.
+                if (moved && isPick) this._getTabStop()?.focus();
             } else if (target.dataset.calendarView) {
                 this.setView(target.dataset.calendarView);
             } else {
@@ -613,6 +659,7 @@
             this._offWidth();
             this._weekdays.forEach((head) => head.remove());
             this._dayButtons.forEach((btn) => btn.remove());
+            this._dayEmpties.forEach((empty) => empty.remove());
             this._events.forEach(({ item }) => {
                 item.removeAttribute('data-calendar-day');
                 item.style.removeProperty('--_calendar-rows');
@@ -621,7 +668,7 @@
                 btn.removeAttribute('aria-pressed');
                 NDS.state.remove(btn, 'selected');
             });
-            NDS.state.remove(el, 'empty');
+            NDS.state.remove(el, 'empty', 'narrow');
             this._showEmptyParts(null);
             el.removeAttribute(INIT_ATTRIBUTE);
             delete el.ndsCalendar;
