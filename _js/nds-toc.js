@@ -81,8 +81,7 @@
             const list = this._toc.querySelector('.nds-drawer-list');
             if (!source || !list) return;
 
-            const levels = (this._toc.dataset.tocLevels || 'h2,h3,h4')
-                .split(',').map(level => level.trim()).filter(Boolean);
+            const levels = NDS.splitList(this._toc.dataset.tocLevels || 'h2,h3,h4');
             const headings = Array.from(source.querySelectorAll(levels.join(',')));
             // Before the return: a rebuild for an article with no headings must not keep the last one's links.
             list.replaceChildren();
@@ -170,10 +169,7 @@
             // idle slot keeps that read out of the component-init burst, where
             // the DOM is dirty and the read would force a synchronous reflow.
             // The scrollspy itself is already live via the scroll listener.
-            NDS.onIdle(() => {
-                if (this.abortController.signal.aborted) return; // destroyed while waiting: no marks on a dead instance
-                this.refresh();
-            }, 2000);
+            NDS.onIdle(() => this.refresh(), 2000);
             this._toc.setAttribute('data-nds-toc-initialized', 'true');
         }
 
@@ -233,6 +229,8 @@
         }
 
         refresh() {
+            // Destroyed while a frame or an idle slot waited: no marks on a dead instance.
+            if (this.abortController.signal.aborted) return;
             this._box = this._findBox();
             this._setActive(this._findActive());
         }
@@ -268,29 +266,27 @@
         }
     }
 
+    function createToc(el) {
+        el = NDS.resolveElement(el);
+        if (!el) return null;
+        // The instance, not the stamp: an empty TOC is stamped to release its skeleton,
+        // and builds on a later refresh once its headings arrive.
+        if (el.ndsToc) return el.ndsToc;
+        const instance = new NdsToc(el);
+        if (!instance._valid) return null;
+        el.ndsToc = instance;
+        return instance;
+    }
+
     function setupComponents() {
         document.querySelectorAll('.nds-toc').forEach(toc => {
-            if (toc.closest('code')) return;
-            // The instance, not the stamp: an empty TOC is stamped to release its skeleton,
-            // and builds on a later refresh once its headings arrive.
-            if (toc.ndsToc) return;
-            const instance = new NdsToc(toc);
-            // Expando only on successful construction (sentinel is stamped post-guard by init()).
-            if (instance._valid) toc.ndsToc = instance;
+            if (!toc.closest('code')) createToc(toc);
         });
     }
 
     NDS.Toc = {
         init: setupComponents,
-        create: (el) => {
-            el = NDS.resolveElement(el);
-            if (!el) return null;
-            if (el.ndsToc) return el.ndsToc;
-            const instance = new NdsToc(el);
-            if (!instance._valid) return null;
-            el.ndsToc = instance;
-            return instance;
-        },
+        create: createToc,
         destroy: (el) => NDS.resolveElement(el)?.ndsToc?.destroy()
     };
 

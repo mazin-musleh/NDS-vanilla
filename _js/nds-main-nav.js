@@ -876,30 +876,6 @@
         if (!initDone) return;
         const modeChanged = syncMode();
 
-        // A mode flip with something open: close the menus and the drawer, and drop
-        // a stale backdrop.
-        if (modeChanged && isAnyOpen()) {
-            state.pendingAction = null;
-            dropdown.closeAll();
-
-            if (isDrawerOpen()) {
-                if (navBackdropOwner) navBackdropOwner = 'navbar';
-                cancelToggleAction();
-                setDrawer(false);
-                return;
-            }
-
-            if (navBackdropOwner) {
-                navBackdropOwner = null;
-                cancelToggleAction();
-                if (NDS.Backdrop.isActive()) NDS.Backdrop.hide(navBackdropHandle);
-            }
-        }
-
-        if (isDrawerOpen()) {
-            syncDrawerOverflow();
-        }
-
         // Pure markup check (no layout reads) — re-run on composition changes
         // (PAB placement / mode flip / dom mutations), not on every resize.
         // Order matters: syncMode() above moved the PABs, so the
@@ -909,6 +885,25 @@
             // Only with one out of place: placing moves every pinned item, and a moved one loses focus.
             if (state.isMinimal && dom.nav.querySelector('.nds-nav-item.nds-pinned:not(.nds-nav-minimal *)')) managePinnedItemPlacement();
             checkNavComposition();
+        }
+
+        // A mode flip with something open: close the menus and the drawer, and drop
+        // a stale backdrop.
+        if (modeChanged && isAnyOpen()) {
+            state.pendingAction = null;
+            dropdown.closeAll();
+
+            if (isDrawerOpen()) {
+                if (navBackdropOwner) navBackdropOwner = 'navbar';
+                setDrawer(false);
+                return;
+            }
+
+            if (navBackdropOwner) hideNavBackdrop(navBackdropOwner);
+        }
+
+        if (isDrawerOpen()) {
+            syncDrawerOverflow();
         }
     });
 

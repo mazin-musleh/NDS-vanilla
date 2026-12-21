@@ -131,6 +131,16 @@
         });
     };
 
+    // Closes the slide-in or top bar menu with no slide: destroy(), and a rail's change across 960px.
+    const closeAtOnce = (menuState) => {
+        menuState.cancelClose?.();
+        menuState.cancelClose = null;
+        // The toggle, not the aside: a rail writes open on the aside too.
+        if (!hasState(menuState.toggleBtn, 'open')) return;
+        reset(menuState);
+        menuState.accMenu.style.removeProperty('z-index');
+    };
+
     function syncToggleLabel(sidemenu, toggleBtn, isTopMode) {
         const labelSpan = toggleBtn.querySelector('.nds-label');
         if (!labelSpan) return;
@@ -145,12 +155,13 @@
     // The top bar scrolls away under the sticky main nav. While part of it shows, it pushes the
     // sticky list down that far, so the list's height leaves it out.
     function setupTopOffset(sidemenu, signal) {
-        const topbar = document.querySelector('.nds-topbar');
-        const mainNav = document.querySelector('.nds-main-nav');
-        if (!topbar || !mainNav) return;
+        const getBars = () => [document.querySelector('.nds-topbar'), document.querySelector('.nds-main-nav')];
+        if (!getBars().every(Boolean)) return;
         let offset = -1;
         const syncOffset = () => {
-            if (offset === 0 && window.scrollY >= topbar.offsetHeight) return;
+            const [topbar, mainNav] = getBars(); // read each time: a route change can swap the header
+            if (!mainNav) return;
+            if (offset === 0 && window.scrollY >= (topbar?.offsetHeight ?? 0)) return;
             const next = Math.max(0, Math.round(NDS.getStickyHeaderBottom() - mainNav.offsetHeight));
             if (next === offset) return;
             offset = next;
@@ -222,28 +233,27 @@
             delete btn.dataset.tooltipHover;
             delete btn.dataset.position;
         };
-        // True when it made a new one.
+        // Returns a promise when it made a new one: Tooltip may still be the loader's stub, which answers later.
         const sync = (btn) => {
             const label = btn.querySelector(':scope > .nds-label');
-            if (!label) return false;
+            if (!label) return null;
             const text = label.textContent.trim();
             const isNeeded = isFolded() || label.scrollWidth > label.clientWidth;
-            if (btn.dataset.tooltipMessage === (isNeeded ? text : undefined)) return false;
+            if (btn.dataset.tooltipMessage === (isNeeded ? text : undefined)) return null;
             release(btn);
-            if (!isNeeded || btn.classList.contains('nds-tooltip')) return false;
+            if (!isNeeded || btn.classList.contains('nds-tooltip')) return null;
             owned.add(btn);
             btn.classList.add('nds-tooltip');
             btn.dataset.tooltipMessage = text;
             btn.dataset.tooltipHover = '500';
             btn.dataset.position = 'end';
-            NDS.Tooltip.create(btn);
-            // The label already names the button: a description would read it twice.
-            const balloonId = btn.ndsTooltip?.balloon?.id;
-            if (balloonId) {
+            return Promise.resolve(NDS.Tooltip.create(btn)).then(() => {
+                // The label already names the button: a description would read it twice.
+                const balloonId = btn.ndsTooltip?.balloon?.id;
+                if (!balloonId) return;
                 const rest = (btn.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== balloonId);
                 rest.length ? btn.setAttribute('aria-describedby', rest.join(' ')) : btn.removeAttribute('aria-describedby');
-            }
-            return true;
+            });
         };
         return { sync, releaseAll: () => owned.forEach(release) };
     }
@@ -269,14 +279,6 @@
         const dispatchRailEvent = (name) => sidemenu.dispatchEvent(new CustomEvent(`nds:sidemenu:${name}`, { bubbles: true }));
         // The settled state with no slide: at start, and on a width change across 960px.
         // Below 960px the slide-in owns the aside's state, and starts closed.
-        const closeSlideIn = () => {
-            menuState.cancelClose?.();
-            menuState.cancelClose = null;
-            // The toggle, not the aside: the rail writes open on the aside too.
-            if (!hasState(toggleBtn, 'open')) return;
-            reset(menuState);
-            sidemenu.style.removeProperty('z-index');
-        };
         const syncRail = () => {
             const folded = isFolded();
             clearState(sidemenu);
@@ -434,26 +436,17 @@
             if (isFolded() && e.target.closest('.nds-drawer-search')) return request(() => { if (isFolded()) expand(); });
             const btn = e.target.closest('.nds-drawer-list > li > .nds-btn');
             // A new tooltip missed this focus: open it as its own focus listener would.
-            if (btn && tooltips.sync(btn) && btn.matches(':focus-visible')) btn.ndsTooltip?.open();
+            if (btn) tooltips.sync(btn)?.then(() => { if (btn.matches(':focus-visible')) btn.ndsTooltip?.open(); });
         }, { signal });
         smallQuery.addEventListener('change', () => {
             cancelSlide();
-            closeSlideIn();
+            closeAtOnce(menuState);
             syncRail();
             // Only on the open desktop rail: a group opened below 960px would stay open in the fold.
             if (!smallQuery.matches && !isFolded()) reopenGroup();
         }, { signal });
-        // Below 960px a width change closes the slide-in, as the plain side menu's.
-        let prevWidth = window.innerWidth;
-        const offResize = NDS.onResize(() => {
-            if (window.innerWidth === prevWidth) return;
-            prevWidth = window.innerWidth;
-            if (smallQuery.matches && hasState(sidemenu, 'open')) closeMenu(menuState);
-        });
-        signal.addEventListener('abort', offResize);
         signal.addEventListener('abort', () => {
             cancelSlide();
-            closeSlideIn();
             foldedItem = null;
             clearState(sidemenu);
             layout.toggleAttribute('data-sidemenu-collapsed', menuState.wasCollapsed);
@@ -464,15 +457,9 @@
 
     function destroy() {
         if (currentInstance) {
-            const { abortController, accMenu: sidemenu, animTarget: animationTarget, toggleBtn } = currentInstance;
+            const { abortController, accMenu: sidemenu, toggleBtn } = currentInstance;
 
-            currentInstance.cancelClose?.();
-            // A rail undoes its own state on abort.
-            if (!currentInstance.layout && hasState(animationTarget, 'open')) {
-                reset(currentInstance);
-                sidemenu.style.removeProperty('z-index');
-            }
-
+            closeAtOnce(currentInstance);
             // One abort releases every listener plus the bridged pooled subscribers.
             abortController.abort();
             // The markup ships the button hidden until script can drive it.
@@ -519,17 +506,30 @@
         setupScrollPeek(toggleBtn, isTopMode, abortController);
         // One layer at a time: a panel, or the main navigation's drawer, closes the open slide-in or top bar menu.
         // The toggle, not the aside: a rail on a desktop writes open on the aside, and stays.
-        const closeForLayer = () => { if (hasState(toggleBtn, 'open')) closeMenu(menuState); };
-        document.addEventListener('nds:panel:opened', () => {
+        const closeIfOpen = () => { if (hasState(toggleBtn, 'open')) closeMenu(menuState); };
+        document.addEventListener('nds:panel:opened', (opened) => {
             if (!hasState(toggleBtn, 'open')) return;
-            closeForLayer();
+            closeIfOpen();
             // The panel hands focus back to its opener, hidden in the closed menu by then: the menu's button takes it.
-            document.addEventListener('nds:panel:closed', (e) => {
+            // Its own close only: a panel opened from it closes first.
+            const handleClosed = (e) => {
+                if (e.detail.panel !== opened.detail.panel) return;
+                document.removeEventListener('nds:panel:closed', handleClosed);
                 const active = document.activeElement; // still in the panel here, until the browser drops it
                 if (active === document.body || e.detail.panel.contains(active)) toggleBtn.focus({ preventScroll: true });
-            }, { once: true, signal: abortController.signal });
+            };
+            document.addEventListener('nds:panel:closed', handleClosed, { signal: abortController.signal });
         }, { signal: abortController.signal });
-        document.addEventListener('nds:main-nav:opened', (e) => { if (e.target.id === 'nds-nav-collapse') closeForLayer(); }, { signal: abortController.signal });
+        document.addEventListener('nds:main-nav:opened', (e) => { if (e.target.id === 'nds-nav-collapse') closeIfOpen(); }, { signal: abortController.signal });
+        // So does a width change.
+        let prevWidth = window.innerWidth;
+        const offResize = NDS.onResize(() => {
+            if (window.innerWidth === prevWidth) return;
+            prevWidth = window.innerWidth;
+            closeIfOpen();
+        });
+        // Pooled handle takes no signal — bridge it onto the same teardown.
+        abortController.signal.addEventListener('abort', offResize);
         if (isRail) {
             menuState.layout = layout;
             setupRail(menuState);
@@ -542,19 +542,6 @@
         // The label follows an active mark a client-side route moves.
         const offLabel = NDS.onAttributeChange('.nds-sidemenu li', ['data-state'], () => syncToggleLabel(sidemenu, toggleBtn, isTopMode));
         abortController.signal.addEventListener('abort', offLabel);
-
-        // Close on width change
-        let prevWidth = window.innerWidth;
-        const handleResize = () => {
-            const width = window.innerWidth;
-            if (width !== prevWidth) {
-                prevWidth = width;
-                if (hasState(animationTarget, 'open')) closeMenu(menuState);
-            }
-        };
-        // Pooled handle takes no signal — bridge it onto the same teardown.
-        const offResize = NDS.onResize(handleResize);
-        abortController.signal.addEventListener('abort', offResize);
     }
 
     NDS.Sidemenu = { init: setupSideMenu, destroy };

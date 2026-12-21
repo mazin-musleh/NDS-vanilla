@@ -10,7 +10,7 @@ const PHONE = { viewport: { width: 390, height: 800 } };
 const DESKTOP = { viewport: { width: 1280, height: 800 } };
 
 // Cases queue here and run a few at a time, each in its own page: more at once would stretch the timed taps.
-const AT_ONCE = 3;
+const AT_ONCE = 4;
 const cases = [];
 const run = (...args) => cases.push(args);
 
@@ -427,6 +427,114 @@ run('drawer: a page opened during a search leaves the other matches open', DESKT
     NDS.state.add(li('C1'), 'active'); await wait(700);
     return { pass: before && has(li('A'), 'open') && has(li('B'), 'open') && has(li('C'), 'open'), before, A: li('A').dataset.state, B: li('B').dataset.state, C: li('C').dataset.state };
 });
+
+run('nav: the drawer closed by a rotation leaves no "no actions" flag', PHONE, null, { test: async (page) => {
+    await page.evaluate(async () => {
+        document.querySelectorAll('.nds-nav-actions > .nds-nav-item').forEach((item) => item.classList.add('nds-pinned'));
+        // Re-wired, so the pins count from the start.
+        NDS.MainNav.destroy(); NDS.MainNav.init(); await wait(400);
+        nav.toggler.click(); await wait(900);
+    });
+    const flag = () => page.evaluate(() => $('.nds-nav-actions').hasAttribute('data-nav-empty'));
+    const phone = await flag();
+    await page.setViewportSize({ width: 1280, height: 800 }); await page.waitForTimeout(1200);
+    const result = await page.evaluate(() => ({ items: $('.nds-nav-actions').children.length, open: has(nav.drawer, 'open'), dimmed: dimmed(), locked: locked() }));
+    const desktop = await flag();
+    ok('nav: the drawer closed by a rotation leaves no "no actions" flag', phone && !desktop && result.items && !result.open && !result.dimmed && !result.locked, { phone, desktop, ...result });
+} });
+for (const [mode, options] of [['slide-in', {}], ['top bar', { menuClass: 'nds-top' }], ['rail', { layoutClass: 'nds-rail' }]]) {
+    run(`sidemenu: a width change, and destroy(), close the ${mode} menu`, PHONE, null, { test: async (page) => {
+        const open = () => page.evaluate(async () => { const toggle = $('.nds-sidemenu-toggle'); toggle.click(); await wait(1200); return has(toggle, 'open') && locked(); });
+        const closed = () => page.evaluate(() => { const aside = $('.nds-sidemenu'); return !has($('.nds-sidemenu-toggle'), 'open') && !has(aside, 'open') && !has($('.nds-drawer', aside), 'open') && !dimmed() && !locked() && !aside.style.zIndex; });
+        await page.evaluate((options) => { localStorage.removeItem('nds-sidemenu-collapsed'); setSidemenu(['A', 'B'], options); }, options);
+        const first = await open();
+        await page.setViewportSize({ width: 500, height: 800 }); await page.waitForTimeout(1200);
+        const resized = await closed();
+        const second = await open();
+        await page.evaluate(async () => { NDS.Sidemenu.destroy(); await wait(600); });
+        const destroyed = await closed();
+        await page.evaluate(() => NDS.Sidemenu.init());
+        const third = await open();
+        await page.setViewportSize({ width: 1280, height: 800 }); await page.waitForTimeout(1200);
+        const wide = await page.evaluate(() => !has($('.nds-sidemenu-toggle'), 'open') && !dimmed() && !locked());
+        const result = { first, resized, second, destroyed, third, wide };
+        ok(`sidemenu: a width change, and destroy(), close the ${mode} menu`, Object.values(result).every(Boolean), result);
+    } });
+}
+run('sidemenu: the top bar offset follows a header the page swapped', DESKTOP, async () => {
+    window.scrollTo({ top: 0, behavior: 'instant' }); NDS.Sidemenu.init(); await wait(300);
+    const read = () => parseFloat($('.nds-sidemenu').style.getPropertyValue('--_sidemenu-top-offset'));
+    const start = read();
+    const header = $('header'); header.replaceWith(header.cloneNode(true));
+    window.scrollTo({ top: 5, behavior: 'instant' }); await wait(400);
+    const want = Math.max(0, Math.round(NDS.getStickyHeaderBottom() - $('.nds-main-nav').offsetHeight));
+    return { pass: start > 0 && Math.abs(read() - want) <= 1, start, now: read(), want };
+});
+run('sidemenu: the top bar offset goes with a removed top bar', DESKTOP, async () => {
+    window.scrollTo({ top: 0, behavior: 'instant' }); NDS.Sidemenu.init(); await wait(300);
+    const read = () => parseFloat($('.nds-sidemenu').style.getPropertyValue('--_sidemenu-top-offset'));
+    const start = read();
+    $('.nds-topbar').remove();
+    window.scrollTo({ top: 5, behavior: 'instant' }); await wait(400);
+    return { pass: start > 0 && read() === 0, start, now: read() };
+});
+run('sidemenu: focus comes back after a panel that opened another panel', PHONE, async () => {
+    const { toggle, drawer } = setSidemenu(['A', 'B']);
+    $('.nds-drawer-list', drawer).insertAdjacentHTML('beforeend', '<li><button class="nds-btn" id="open-1" data-panel-toggle="panel-1">Panel</button></li>');
+    document.body.insertAdjacentHTML('beforeend', '<dialog class="nds-panel" id="panel-1"><div class="nds-panel-body"><button id="open-2" data-panel-toggle="panel-2">More</button></div></dialog><dialog class="nds-panel" id="panel-2" data-panel-modal><div class="nds-panel-body"><button>Inside</button></div></dialog>');
+    await NDS.init.mount(document.body); await wait(500);
+    toggle.click(); await wait(900);
+    $('#open-1').focus(); $('#open-1').click(); await wait(900);
+    $('#open-2').focus(); $('#open-2').click(); await wait(900);
+    const both = $('#panel-1').open && $('#panel-2').open;
+    NDS.Panel.close('panel-2'); await wait(900);
+    const inFirst = $('#panel-1').contains(document.activeElement);
+    NDS.Panel.close('panel-1'); await wait(900);
+    return { pass: both && inFirst && document.activeElement === toggle, both, inFirst, end: document.activeElement.className || document.activeElement.tagName };
+});
+run('sidemenu: a rail tooltip made before its script lands opens, and is not read twice', DESKTOP, async () => {
+    localStorage.removeItem('nds-sidemenu-collapsed');
+    const { toggle } = setSidemenu(['Alpha', 'Beta'], { layoutClass: 'nds-rail' });
+    await wait(300); toggle.click(); await wait(1200);
+    // As the loader's stub: each call waits for the bundle.
+    const real = NDS.Tooltip;
+    NDS.Tooltip = { create: (...args) => wait(300).then(() => real.create(...args)), destroy: (...args) => wait(300).then(() => real.destroy(...args)) };
+    button('Alpha').focus(); await wait(1200);
+    NDS.Tooltip = real;
+    const tip = button('Alpha').ndsTooltip;
+    const id = tip?.balloon?.id, described = button('Alpha').getAttribute('aria-describedby') || '';
+    const shown = !!tip?.balloon?.checkVisibility();
+    localStorage.removeItem('nds-sidemenu-collapsed');
+    return { pass: !!id && !described.includes(id) && shown, id, described, shown };
+});
+run('toc: a scroll just before destroy() marks nothing after it', DESKTOP, null, { test: async (page) => {
+    const result = await page.evaluate(async (toc) => {
+        $('main').insertAdjacentHTML('afterbegin', '<div id="article"><h2 id="x">x</h2><div style="height:900px"></div><h2 id="y">y</h2><div style="height:900px"></div></div>');
+        $('main').insertAdjacentHTML('beforebegin', toc);
+        $('#toc').dataset.tocSource = '#article';
+        const instance = NDS.Toc.create('#toc'); await wait(2300);
+        window.scrollTo({ top: $('#y').getBoundingClientRect().top + scrollY - 60, behavior: 'instant' });
+        // The scroll event has armed the frame; destroy runs before the frame does.
+        await new Promise((r) => document.addEventListener('scroll', r, { once: true }));
+        NDS.Toc.destroy('#toc'); await wait(400);
+        const afterScroll = document.querySelectorAll('#toc [aria-current], #toc li[data-state~="active"]').length;
+        instance.refresh();
+        return { afterScroll, afterRefresh: document.querySelectorAll('#toc [aria-current], #toc li[data-state~="active"]').length };
+    }, toc);
+    ok('toc: a scroll just before destroy() marks nothing after it', !result.afterScroll && !result.afterRefresh, result);
+} });
+run('toc: data-toc-levels takes spaces or commas', DESKTOP, null, { test: async (page) => {
+    const result = await page.evaluate((toc) => {
+        $('main').insertAdjacentHTML('afterbegin', '<div id="article"><h2 id="x">x</h2><h3 id="y">y</h3><h4 id="z">z</h4></div>');
+        $('main').insertAdjacentHTML('beforebegin', toc);
+        $('#toc').dataset.tocSource = '#article';
+        return ['h2 h3', 'h2,h3', 'h2, h3', null].map((levels) => {
+            if (levels) $('#toc').dataset.tocLevels = levels; else delete $('#toc').dataset.tocLevels;
+            NDS.Toc.create('#toc'); const count = document.querySelectorAll('#toc a').length; NDS.Toc.destroy('#toc'); return count;
+        });
+    }, toc);
+    ok('toc: data-toc-levels takes spaces or commas', result.join() === '2,2,2,3', result);
+} });
 
 await Promise.all(Array.from({ length: AT_ONCE }, async () => { while (cases.length) await runCase(...cases.shift()); }));
 await browser.close();
