@@ -1,9 +1,10 @@
-// nds-verify ends by naming a page its NDS-PLAN.md marks done that has audit errors in the run.
+// nds-verify ends by naming a page its NDS-PLAN.md marks done that has audit errors in the run, and
+// takes no picture of a "part" state unless the project's own CSS moves or sizes it.
 // Stub pages with a stub audit, so no build is needed.
 //   node scripts/check-verify-plan.mjs
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,12 +16,14 @@ mkdirSync(DIR, { recursive: true });
 let fails = 0;
 const ok = (name, pass, detail = '') => { if (!pass) fails++; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : '\n' + detail}`); };
 
+const CSS = { '/clean-knob': '.app .nds-btn { --btn-radius: 2px } p { margin: 0 }', '/clean-brand': '.nds-btn { color: red; border-radius: 0 9px; font-family: serif }', '/clean-scoped': '.app .nds-btn, .app-btn { padding: 9px }', '/clean-bare': 'button { margin: 9px }',
+    '/clean-elsewhere': '.nds-btn { padding: 9px }', '/clean-opened': '.nds-menu { padding: 9px }' };
 // The path's last word picks the audit's answer.
 const server = createServer((req, res) => {
     const path = req.url.split('?')[0];
     const severity = /clean/.test(path) ? null : /warn/.test(path) ? 'warn' : 'error';
-    const findings = severity ? [{ severity, rule: 'stub', message: 'broken' }] : [];
-    res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><html lang="en" data-nds-loaded><title>t</title><link rel="icon" href="data:,"><p>Page</p>
+    const findings = /knob|brand/.test(path) ? [{ severity: 'warn', rule: 'shared', message: 'same' }] : severity ? [{ severity, rule: 'stub', message: 'broken' }] : [];
+    res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><html lang="en" data-nds-loaded><title>t</title><link rel="icon" href="data:,">${CSS[path] ? `<style>${CSS[path]}</style>` : ''}<p>Page</p><button class="nds-btn app-btn">Go</button><div class="nds-menu" hidden>Menu</div>
         <script>window.NDS = { init: { audit: async () => ${JSON.stringify(findings)} } }</script></html>`);
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -58,6 +61,22 @@ await expect('a hash route and a query match', ['/app/#/records?tab=2', '/list?p
 await expect('a base in a folder matches a plan that writes the folder', ['/cart'], table(['Cart', '`/shop/cart`', 'Awaiting Verification']), ['/cart: Awaiting Verification'], `${origin}/shop`);
 await expect('a page the plan does not name gets no claim', ['/other'], table(['Cart', '/cart', 'Awaiting Verification']), []);
 await expect('no plan, no claim', ['/cart'], null, []);
+
+// The second state is a "part": which pages picture it?
+rmSync(join(DIR, 'NDS-PLAN.md'), { force: true });
+const paths = ['/clean', ...Object.keys(CSS)];
+writeFileSync(join(DIR, 'config.json'), JSON.stringify({ base: origin, widths: [1280, 390], themes: ['light'],
+    pages: paths.map((path) => ({ path, states: [{ name: 'default', part: true }, { name: 'open', part: true,
+        ...(/elsewhere|opened/.test(path) && { run: "document.querySelector('.nds-menu').hidden = false" }) }] })) }));
+const child = spawn(process.execPath, [TOOL, 'config.json', '--out', 'out'], { cwd: DIR, stdio: 'ignore' });
+const timer = setTimeout(() => child.kill(), 60000);
+await new Promise((r) => child.on('exit', r));
+clearTimeout(timer);
+const pictured = (state) => paths.filter((path) => existsSync(join(DIR, 'out', path.slice(1), `sheet-${state}.png`))).join(' ');
+const told = readFileSync(join(DIR, 'out', 'report.txt'), 'utf8').split('Problems:')[1];
+ok('a finding many states share is one line', told.split('audit: warn shared').length === 2 && /Also in \d+ more state/.test(told), told);
+ok('a page\'s first state is always pictured', pictured('default') === paths.join(' '), pictured('default'));
+ok('a part is pictured only when project CSS moves or sizes what it opened, not for a brand', pictured('open') === '/clean-scoped /clean-bare /clean-opened', pictured('open'));
 
 server.close();
 rmSync(DIR, { recursive: true, force: true });

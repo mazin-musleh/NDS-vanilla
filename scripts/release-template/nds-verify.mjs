@@ -36,12 +36,19 @@
 //         { "name": "left and back", "run": "…click to another view, then back…", "kept": true }
 //                                                    "kept": a kept-alive view (Vue's KeepAlive) is off the
 //                                                    page on purpose: list its parts, never fail on them
+//         { "name": "date open", "run": "…", "part": true }
+//                                                    "part": the state shows a part NDS draws from its canon (an open
+//                                                    date picker or menu, the stamp), or chrome another page already
+//                                                    shows: every check at the narrowest width, no shot
 //       ]
 //     }]
 //   }
 //
-// Writes, per page: each state at each width in the first theme, and per state a sheet-<state>.png
-// that shows it under the reference; its title, and report.txt, name the page's NDS version and the run date. A page's first state is also shot in the other themes, at the widest width.
+// A "part" state is shot after all, at every width, when the project's own CSS moves or sizes what it
+// opened. A brand (tokens, colors, corners, typefaces) does not. A page's first state is always shot.
+//
+// Writes, per page: each state at each width in the first theme, and per state a sheet-<state>.png.
+// The first state's sheet (and the first in each language) shows it under the reference; a sheet's title, and report.txt, name the page's NDS version and the run date. A page's first state is also shot in the other themes, at the widest width.
 // A page taller than a sheet gets more, one slice each: sheet-<state>-2.png and on. The reference takes the state's lang and direction, so an Arabic
 // page compares with a right-to-left reference in Arabic. Prints the audit findings, console errors (a CSP one names its
 // source), failed loads, sideways scroll, parts cut off past the screen edge, controls another part lies over, text below AA contrast, a wrong window.innerWidth, parts still loading after the page settled,
@@ -281,6 +288,7 @@ async function shootOnce(url, { width, theme, cookies = [], storage = {}, fail, 
         await stretch();
     }
     if (run) {
+        await evaluate(`window.__ndsSeen = new WeakSet([...document.body.querySelectorAll('*')].filter((el) => el.checkVisibility())), 0`);
         ran = await evaluate(`(async () => { ${run} })()`);
         await sleep(400);
         // A first open can build its part on the click (a Filter menu, ~0.5 s): wait out the spinner.
@@ -423,6 +431,38 @@ async function shootOnce(url, { width, theme, cookies = [], storage = {}, fail, 
             return name(el) + ' by ' + px + 'px' + (cause === el ? '' : ' (widened by ' + name(cause) + ')');
         });
     })()`);
+    // The project's own CSS that moves or sizes what the state opened (all NDS parts, when it opened nothing new).
+    // A brand stays out: tokens and knobs, or a color, corner, shadow or typeface, look the same in every state,
+    // and the contrast and cut-off checks read them. An unreadable sheet (another origin) counts.
+    // ponytail: a :hover or :focus rule matches only while it holds; add those pseudos if one ever misleads.
+    const restyled = await evaluate(`(() => {
+        const isOwn = (sheet) => /\\/(nds[-.][\\w.-]*|hgi-[\\w-]*)\\.css(\\?|#|$)/.test(sheet.href || '')
+            || (!sheet.href && (sheet.ownerNode?.hasAttribute?.('data-nds-event-style') || sheet.ownerNode?.textContent.includes(':where(.nds-topbar)')));
+        const isPaint = (name) => /^(--|(-webkit-)?(color|background|fill|stroke|corner-|box-shadow|text-shadow|text-decoration|font-(family|weight|style)|transition|cursor|accent-color|caret-color|(backdrop-)?filter)|border.*-(color|radius)$|outline-color$)/.test(name);
+        const all = [...document.body.querySelectorAll('*')];
+        const opened = window.__ndsSeen ? all.filter((el) => !window.__ndsSeen.has(el) && el.checkVisibility()) : [];
+        const targets = new Set(opened.length ? opened : all.filter((el) => el.tagName !== 'MAIN' && [...el.classList].some((c) => c.startsWith('nds-'))));
+        const find = (list) => {
+            for (const rule of list) {
+                if (rule.selectorText && [...rule.style].some((name) => !isPaint(name))) {
+                    // A pseudo-element matches nothing: test the element it sits on.
+                    const selector = rule.selectorText.replace(/::[\\w-]+(\\([^)]*\\))?/g, '').replace(/(^|,)\\s*(?=,|$)/g, '$1*');
+                    try { if ([...document.querySelectorAll(selector)].some((el) => targets.has(el))) return rule.selectorText; } catch (e) {}
+                }
+                const inner = rule.cssRules?.length && (!rule.media || matchMedia(rule.media.mediaText).matches) && find(rule.cssRules);
+                if (inner) return inner;
+            }
+            return '';
+        };
+        for (const sheet of document.styleSheets) {
+            if (isOwn(sheet) || sheet.disabled) continue;
+            let rules;
+            try { rules = sheet.cssRules; } catch (e) { return sheet.href + ' (another origin, not readable)'; }
+            const hit = find(rules);
+            if (hit) return hit.slice(0, 120) + ' in ' + (sheet.href || 'an inline <style>');
+        }
+        return '';
+    })()`);
     // The console's CSP lines name no source and carry a fresh nonce per load; the event names the script.
     const csp = (await evaluate('window.__ndsCsp || []')) || [];
     // The stretch moves parts that follow the viewport (the FAB tucks or returns): a shot taken
@@ -457,18 +497,19 @@ async function shootOnce(url, { width, theme, cookies = [], storage = {}, fail, 
     handlers.delete(sessionId);
     await send('Target.closeTarget', { targetId });
     await send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
-    return { png: Buffer.from(data, 'base64'), status, revealed, innerWidth, overflow, loading, covered, clipped, faint, blocked, ...locale, version, ran,
+    return { png: Buffer.from(data, 'base64'), status, revealed, innerWidth, overflow, loading, covered, clipped, faint, blocked, restyled, ...locale, version, ran,
         errors: [...errors.filter((e) => !/\[NDS\.[aA]udit\]|Content Security Policy/.test(String(e))), ...csp], findings, leaks };
 }
 
 // --- run --------------------------------------------------------------------------------------
 const slug = (t) => t.replace(/^\/+|\/+$/g, '').replace(/[^\w.-]+/g, '-') || 'home';
 const problems = [];
+const repeats = new Map(); // a finding → its line in problems, and the other states that show it too
 const auditErrors = new Map(); // page path → its distinct audit errors
 const report = [], DATE = new Date().toISOString().slice(0, 10);
 // Another theme breaks on the site's own colors, not per state or width: only a page's first state
 // takes it, at the widest width.
-const WIDEST = Math.max(...WIDTHS);
+const WIDEST = Math.max(...WIDTHS), NARROWEST = Math.min(...WIDTHS);
 const colsOf = (first) => WIDTHS.flatMap((w) => THEMES.map((t) => ({ w, t }))).filter(({ w, t }) => t === THEMES[0] || (first && w === WIDEST));
 // Runs the jobs JOBS at a time; results keep the jobs' order.
 const pool = async (jobs) => {
@@ -491,17 +532,31 @@ let stopped = false;
 try {
     // The pages first: each state's reference takes the lang and direction its page showed.
     // The first state keeps its other-theme shots when --states picks it.
-    const states = PAGES.flatMap((pg) => (pg.states || [{ name: 'default' }]).map((st, n) => ({ pg, st, cols: colsOf(n === 0) })))
+    const states = PAGES.flatMap((pg) => (pg.states || [{ name: 'default' }]).map((st, n) => {
+        const isPart = !!st.part && n > 0;
+        return { pg, st, isPart, cols: isPart ? [{ w: NARROWEST, t: THEMES[0] }] : colsOf(n === 0) };
+    }))
         .filter(({ st }) => !STATES || STATES.includes(st.name));
     const unknown = STATES?.filter((n) => !states.some(({ st }) => st.name === n));
     if (unknown?.length) throw new Error(`no state is named ${unknown.join(' or ')} on the pages checked`);
-    const shots = await pool(states.flatMap(({ pg, st, cols }) =>
-        cols.map(({ w, t }) => () => shoot(BASE + (st.path || pg.path), { ...st, width: w, theme: t, audit: true, shot: !TEXT }))));
+    const shootStates = (list) => pool(list.flatMap(({ pg, st, isPart, cols }) =>
+        cols.map(({ w, t }) => () => shoot(BASE + (st.path || pg.path), { ...st, width: w, theme: t, audit: true, shot: !TEXT && !isPart }))));
+    const shots = await shootStates(states);
     // Each state takes its own count of shots, in order.
     const deal = (list, all, key) => { let at = 0; list.forEach((s) => { s[key] = all.slice(at, at += s.cols.length); }); };
     deal(states, shots, 'shots');
-    // --text: no sheets, so no reference shots.
-    const withRef = TEXT ? [] : states.filter(({ pg }) => pg.reference);
+    const restyled = states.filter((s) => s.isPart && s.shots[0].restyled);
+    if (restyled.length) {
+        for (const s of restyled) {
+            report.push(`${s.pg.path} [${s.st.name}] a "part" the project's CSS changes, so it runs at every width${TEXT ? '' : ', with a sheet'}: ${s.shots[0].restyled}`); s.isPart = false; s.cols = colsOf(false); }
+        deal(restyled, await shootStates(restyled), 'shots');
+    }
+    // One reference per page and language: under every state it was the same picture again. --text takes none.
+    const compared = new Set();
+    const withRef = TEXT ? [] : states.filter(({ pg, isPart, shots: [first] }) => {
+        const key = `${pg.path}|${first.lang}|${first.dir}`;
+        return pg.reference && !isPart && !compared.has(key) && compared.add(key);
+    });
     const refs = await pool(withRef.flatMap(({ pg, cols, shots: [first] }) =>
         cols.map(({ w, t }) => () => reference(pg.reference, w, t, { lang: first.lang || '', dir: first.dir === 'rtl' ? 'rtl' : 'ltr' }))));
     deal(withRef, refs, 'refs');
@@ -524,7 +579,7 @@ try {
         const rows = [];
         const version = states.find((s) => s.pg === pg)?.shots[0]?.version || 'unknown';
         report.push(`${pg.path}: NDS ${version}, run ${DATE}`);
-        for (const { st, shots, refs, cols } of states.filter((s) => s.pg === pg)) {
+        for (const { st, isPart, shots, refs, cols } of states.filter((s) => s.pg === pg)) {
             const at = `${pg.path} [${st.name}]`;
             let ref = null;
             if (refs) {
@@ -552,7 +607,7 @@ try {
             for (const [i, { w, t }] of cols.entries()) {
                 const r = shots[i];
                 const file = `${slug(st.name)}-${w}-${t}.png`;
-                if (!TEXT) writeFileSync(join(dir, file), r.png);
+                if (!TEXT && !isPart) writeFileSync(join(dir, file), r.png);
                 cells.push(file);
                 const shot = `${w}px ${t}`;
                 if (r.innerWidth !== w) problems.push(`${at} ${shot}: innerWidth ${r.innerWidth}, not ${w}: the shot is not that width`);
@@ -575,12 +630,14 @@ try {
             const where = (hits) => hits.size === cols.length ? 'every shot' : [...hits].join(', ');
             for (const [key, hits] of returned) report.push(`${at} ${key} (${where(hits)})`);
             for (const [key, hits] of seen) {
-                problems.push(`${at} ${key} (${where(hits)})`);
+                if (repeats.has(key)) repeats.get(key).others.push(at);
+                else repeats.set(key, { line: problems.push(`${at} ${key} (${where(hits)})`) - 1, others: [] });
                 if (key.startsWith('audit: error ')) (auditErrors.get(pg.path) || auditErrors.set(pg.path, new Set()).get(pg.path)).add(key);
             }
-            rows.push({ name: st.name, cells, ref, cols });
+            if (!isPart) rows.push({ name: st.name, cells, ref, cols });
+            else if (!TEXT) report.push(`${at} checked at ${NARROWEST}px, no sheet: a part NDS draws`);
         }
-        // One sheet per state, the reference row above it (a sheet of every state shrinks too far
+        // One sheet per state (a sheet of every state shrinks too far
         // to read): a column per shot, shown at 3/8 size. Agents skipped sheets when each held four
         // shots (rigs 4, 5, 9, 10).
         const scale = 0.375;
@@ -625,6 +682,9 @@ try {
     try { rmSync(profile, { recursive: true, force: true }); } catch {}
 }
 
+// A site-wide finding (a brand sheet, the header) came back for every state: 209 lines that said 8 things.
+for (const { line, others } of repeats.values()) if (others.length)
+    problems[line] += ` Also in ${others.length} more state(s): ${others.slice(0, 5).join(', ')}${others.length > 5 ? ', …' : ''}`;
 writeFileSync(join(OUT, 'report.txt'), report.join('\n') + '\n\nProblems:\n' + (problems.join('\n') || 'none') + '\n');
 console.log(report.join('\n'));
 console.log(`\n${problems.length ? `${problems.length} problem(s):\n${problems.join('\n')}` : 'No problems found by script.'}`);
@@ -632,7 +692,7 @@ const sheetCount = report.filter((line) => line.includes('] sheet: ')).length;
 // A stopped run may list sheets it never wrote: send the agent back to the problem, not to the sheets.
 if (stopped) console.log('\nThe run stopped before it finished: fix the "run stopped" problem above, then run again.');
 else if (TEXT) console.log(`\nText only: no shots and no sheets. The sheets in ${OUT} are from the last full run: each title names its NDS version and date.`);
-else console.log(`\nOutput: ${OUT}\nNow open all ${sheetCount} sheet-*.png listed above and compare each state with the reference row above it.\n` +
+else console.log(`\nOutput: ${OUT}\nNow open all ${sheetCount} sheet-*.png listed above. Compare a sheet that has a reference row with it, and judge the others by their component's doc.\n` +
     `A sheet shrinks each shot: for detail, open the state's own <state>-<width>-<theme>.png beside its reference-…-<width>-<theme>.png, never another browser.`);
 // Agents stop a `whole plan` run after its first page (rigs 4 and 5), and keep NDS findings in the
 // plan instead of the report (rigs 4, 8 and 3): say both where they stop.
