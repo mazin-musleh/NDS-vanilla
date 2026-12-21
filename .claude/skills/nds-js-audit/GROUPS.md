@@ -148,9 +148,12 @@ Seams:
 - modal ↔ panel Escape: Modal's `handleEscape` calls `preventDefault()` and closes only when `getTop() === modal`; Panel's keydown returns on `e.defaultPrevented || !isTop(panel)`.
 - panel stacking: `opensModal(panel)` decides modal for both the open path and the swap — `data-panel-modal`, or a user-opened panel while `NDS.dialog.getTop()` is set; the swap skips every panel in `modalPanels`; a plain panel's outside click skips `.nds-modal, .nds-backdrop, [data-modal-target]`.
 - panel ← modal fade: `openPanel` / `isTop` read `NDS.dialog.getTop()`, which still returns a modal for its whole fade (Modal's `close()` clears `activeModal` first), so a panel opened in that window goes modal.
-- dialog → backdrop: `setBackdropUnder` toggles `data-nds-under` on the `.nds-backdrop` element that Backdrop's `show()` builds; dialog also writes `data-nds-modal` / `data-nds-under` that CSS reads.
+- dialog → backdrop: `setBackdropUnder` toggles `data-nds-under` on the `.nds-backdrop` element that Backdrop's `show()` builds, only on the first `show()` and only on an element that exists then: a backdrop built later while a dialog is open gets no stamp. Dialog also writes `data-nds-modal` / `data-nds-under` that CSS reads.
 - backdrop ↔ dialog, the `NDS.scrollLock` counter: Backdrop locks from its `showTimer` and unlocks in `hide()`; dialog locks on the first `show()` and unlocks on the last `close()`. A lock either side leaks blocks the other's final unlock.
-- backdrop ↔ modal Escape: both are document keydown listeners; Backdrop's `handleEscape` yields only on `e.defaultPrevented`, which Modal sets only when focus is inside the modal.
+- backdrop ↔ modal, panel Escape: all are document keydown listeners in registration order, and Backdrop's (registered when its owner shows) can run first. Backdrop's `handleEscape` yields on `e.defaultPrevented` or while a `dialog[data-nds-modal]` exists — dialog's stamp read from the DOM, since Backdrop ships in main and may not call delegated `NDS.dialog`. Backdrop never calls `preventDefault`.
+- dialog → backdrop clicks: while a dialog is on top, `show()`'s capture `click` (`isAway`) swallows clicks on `.nds-backdrop`, so Backdrop's `onClick` cannot fire under a dialog.
+- dialog `armSync` ← modal, panel `closing`: the post-slide `syncInert` skips a dialog stamped `closing`; Modal stamps it in `close()` and calls `NDS.dialog.close` only after its fade. A dialog re-opened during its fade re-arms the sync.
+- dropmenu (in @menus/@popups) → dialog: `_respectNav` reads `dialog[data-nds-modal]` to tell whether its trigger sits in a modal dialog.
 
 ## @nav
 
