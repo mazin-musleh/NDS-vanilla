@@ -185,7 +185,8 @@
         // optional password's chips still check what was typed. The innermost pending field answers;
         // Form's field classes are the structure every component sits in.
         const isFilled = (field) => { const input = findOwnField(field); return !!input && input.type !== 'checkbox' && input.type !== 'radio' && input.value !== ''; };
-        const waiting = [...form.querySelectorAll('.nds-form-container, .nds-form-group')].filter((field) =>
+        // Asked once for the form first: it is almost always no, and the pass reads styles per field.
+        const waiting = !NDS.init.isPending(form) ? [] : [...form.querySelectorAll('.nds-form-container, .nds-form-group')].filter((field) =>
             !answered.has(field) && isVisible(field, form) && !isDisabled(field, findOwnField(field))
             && (isRequired(field) || field.querySelector('[required]') || isFilled(field)) && NDS.init.isPending(field));
         waiting.filter((field) => !waiting.some((other) => other !== field && field.contains(other))).forEach((field) => {

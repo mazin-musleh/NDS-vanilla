@@ -174,7 +174,12 @@
             // source → confirm; without this, a confirm chip lingers on "pass"
             // when the user edits the source afterwards.
             if (this._matchSource) {
-                this._matchSource.addEventListener('input', function () { self.check(); }, { signal: signal });
+                this._matchSource.addEventListener('input', function () {
+                    var wasValid = self._input.validity.valid;
+                    self.check();
+                    // Form re-checks a field on its own events only: the fix came from the other field.
+                    if (!wasValid && self._input.validity.valid && NDS.status.get(self._container) === 'error') NDS.Form.clearStatus(self._container);
+                }, { signal: signal });
             }
 
             this._container.ndsPassword = this;

@@ -383,7 +383,11 @@
                 // A direct call on a page that had no field at load still re-checks after the fix.
                 addRecheckListeners();
                 if (!shown.valid) statusManager.set({ element: el, status: 'error', message: shown.message });
-                else statusManager.clear(el);
+                else {
+                    var holder = el.closest(STATUS_HOST), message = holder && holder !== el ? getHolderMessage(holder) : null;
+                    if (message !== null) statusManager.set({ element: holder, status: 'error', message: message });
+                    else statusManager.clear(el);
+                }
             }
             return shown;
         },
@@ -404,12 +408,14 @@
             if (options.showMessages) {
                 addRecheckListeners();
                 validationResult.errors.forEach(function(e) { statusManager.set({ element: e.field, status: 'error', message: e.message }); });
-                // A rule's field that passed drops the error it showed.
-                validationResult.passed.forEach(function(el) { statusManager.clear(el); });
+                // A rule's field that passed drops the error it showed, unless what it shares its status with
+                // failed (a country picker passes inside an empty phone).
+                var failedHosts = validationResult.invalidFields.map(function(el) { return el.closest(STATUS_HOST); });
+                var isHostFailed = function(el) { return failedHosts.indexOf(el.closest(STATUS_HOST)) !== -1; };
+                validationResult.passed.forEach(function(el) { if (!isHostFailed(el)) statusManager.clear(el); });
                 // "Still loading" on a field the native pass now passes: nothing else drops it.
-                var failed = validationResult.invalidFields;
                 (waitedOn.get(form) || []).forEach(function(el) {
-                    if (failed.indexOf(el) === -1 && validationResult.passed.indexOf(el) === -1 && NDS.status.get(el) !== '') statusManager.clear(el);
+                    if (!isHostFailed(el) && validationResult.passed.indexOf(el) === -1 && NDS.status.get(el) !== '') statusManager.clear(el);
                 });
                 waitedOn.set(form, waiting);
             }
@@ -454,6 +460,16 @@
                 document.addEventListener(type, syncShownMessages);
             });
         });
+    }
+
+    // The message a field showing an error still fails with on its own input, as checkAll's native pass
+    // reads it: a picker inside it that passes must not clear that. Null: nothing left to show.
+    function getHolderMessage(container) {
+        if (NDS.status.get(container) !== 'error' || !container.classList.contains('nds-form-container')
+            || container.closest('.nds-form-group') || NDS.validation.isOwned(container)) return null;
+        var input = NDS.field.findOwnInput(container);
+        if (!input || input.disabled) return null;
+        return input.checkValidity() ? getRangeMessage(container, input) : NDS.validation.getMessage(input);
     }
 
     // A number field is a text input with min/max, which checkValidity ignores on type="text".

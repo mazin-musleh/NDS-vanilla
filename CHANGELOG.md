@@ -22,13 +22,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Core** — New rows that a script adds and sorts in one step get their components. A screen reader hears the shared messages with a modal open. A reload with a modal or a drawer open keeps the scroll position. Ctrl and the wheel, or a pinch, zoom the page over the tabs and the main navigation. An error in one of your callbacks no longer stops the others.
 - **Export** — A long `data-export-name` keeps the full date in the file name.
 - **Filter** — A menu with Apply that is opened again while it closes no longer keeps unapplied ticks. An AJAX filter with a sort in the address fires one `nds:filter:change` per request, not two.
-- **Form** — An optional field is no longer read out as required after a script changes it. Flipping a switch clears its group's message. An Arabic letter typed into a password field no longer sends its events twice.
+- **Form** — An optional field is no longer read out as required after a script changes it. Flipping a switch clears its group's message. An Arabic letter typed into a password field no longer sends its events twice. An empty required phone field with a country picker shows its error.
 - **Hero** — A video that fails or is missing no longer stops the slider or the other videos, and Play loads it again. Videos stop when reduced motion is turned on. With autoplay, `NDS.Hero.play()` and `NDS.Hero.pause()` control the slides too.
 - **Loader** — A page with `data-no-init-all` shows its content. `NDS.init.ready` waits for the second try of a script file that failed to load.
 - **Main Navigation** — Quick taps end as the last tap asked, and the page no longer stays dimmed or locked with nothing open. A waiting menu no longer opens after Escape or over a modal. Links to a section of the same page work from an open drawer. The drawer closes on Escape or an outside tap with the side menu also open.
 - **Modal and Panel** — One Escape closes one layer. A quick close no longer leaves the page locked.
 - **Multiselect** — The search in the menu shows "No results" again after the options are rebuilt.
 - **Pagination** — `NDS.Pagination.setPage()` on a content nav shows that page's items, not only its number.
+- **Password** — The confirm field drops its mismatch error when the user corrects the first password.
 - **Swiper** — A row with one slide loads its image. The arrow keys work on a row with no arrow buttons, and Alt+Left goes back a page again. Tab no longer leaves the wrong spotlight slide open. Autoplay pauses as soon as reduced motion is turned on.
 - **Switch** — A disabled switch shows the disabled look again, such as the locked category in the cookie panel. A read-only or required switch marks its field too, so a required switch must be on to submit, as a checkbox must be checked.
 - **Table of Contents** — A list built from the page's headings keeps every heading. A heading that skips a level nests under the nearest heading above it, and an `h3` before the first `h2` goes at the top of the list.
