@@ -236,6 +236,7 @@
 
             // Track held keys to prevent fetch spam (e.g. holding backspace)
             this._keyHeld = false;
+            this._inputSkipped = false;
             // Set only while _writeText dispatches its own input event (below)
             this._suppressFetch = false;
 
@@ -251,7 +252,7 @@
                     this._dispatchEvent('nds:autocomplete:clear', {});
                 }
                 if (this._suppressFetch) return;
-                if (this._keyHeld) return;
+                if (this._keyHeld) { this._inputSkipped = true; return; }
 
                 var value = this._input.value.trim();
                 this._setPick('');
@@ -282,10 +283,18 @@
                 this._handleKeyDown(e);
             }, { signal });
 
-            // Fetch after held key is released
+            // Fetch after a held key is released, only if it typed: a held arrow skipped no input.
             this._input.addEventListener('keyup', () => {
-                if (!this._keyHeld) return;
                 this._keyHeld = false;
+                if (!this._inputSkipped) return;
+                this._inputSkipped = false;
+                this._onInput();
+            }, { signal });
+            // Focus left before the keyup: settle the skipped input now, or a later keyup would.
+            this._input.addEventListener('blur', () => {
+                this._keyHeld = false;
+                if (!this._inputSkipped) return;
+                this._inputSkipped = false;
                 this._onInput();
             }, { signal });
 
@@ -484,6 +493,7 @@
         _renderResults(data, query) {
             this._scroll.replaceChildren();
             this._activeIndex = -1;
+            this._input.removeAttribute('aria-activedescendant');
             this._items = [];
 
             if (!data || data.length === 0) {
@@ -579,6 +589,8 @@
 
         _close() {
             if (!this._dropmenu || !this._dropmenu.isOpen) return;
+            // Now, not on the closed event: taginput's Enter reads it within the close transition.
+            this._input.removeAttribute('aria-activedescendant');
             this._dropmenu.close();
         }
 

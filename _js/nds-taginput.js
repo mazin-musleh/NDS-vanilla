@@ -125,8 +125,9 @@
             // highlighted suggestion owns Enter (the pick lands through
             // nds:autocomplete:select below), and the mousedown-blur that
             // precedes a suggestion click must not commit the typed fragment.
+            // The live flag: the open state stays on through the close transition.
             const isAutocompleteMenuOpen = () => this._root.hasAttribute('data-url')
-                && NDS.state.has(this._formControl, 'open');
+                && !!this._formControl.ndsDropmenu?.isOpen;
 
             this._input.addEventListener('keydown', (e) => {
                 if (NDS.isComposing(e)) return;

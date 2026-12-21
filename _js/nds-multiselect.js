@@ -174,7 +174,8 @@
                 scroll.className = 'nds-dropmenu-scroll';
                 this._menu.prepend(scroll);
             }
-            scroll.replaceChildren();
+            // Keeps Dropmenu's search "No results" node, which it injected here and still toggles.
+            scroll.replaceChildren(...scroll.querySelectorAll(':scope > [data-nds-empty-placeholder]'));
 
             groups.forEach((group, i) => {
                 if (i) {
