@@ -84,7 +84,6 @@
 
     class NdsTable {
         constructor(tableElement) {
-            this._valid = false;
             this._table = tableElement;
             // Direct children throughout: a sub-row's nested <table> carries its
             // own thead/tbody, and an unscoped query sweeps the inner table's
@@ -100,7 +99,6 @@
 
             this._isSortable = this._sortButtons.length > 0;
 
-            this._valid = true;
             this._table.ndsTableControls = this;
             this.init();
         }
@@ -614,7 +612,8 @@
         NDS.onChildrenChange('table.nds-table, table.nds-table > tbody', (parents) => {
             new Set(parents.map(parent => parent.closest('table'))).forEach(table => {
                 const hidden = getHeadCells(table).flatMap((th, index) => th.hasAttribute('hidden') ? [index] : []);
-                if (hidden.length) getBodyRows(table).forEach(tr => hidden.forEach(index => tr.cells[index]?.setAttribute('hidden', '')));
+                // A sort or reorder re-append lands here too: skip cells already hidden, a same-value write still queues a record.
+                if (hidden.length) getBodyRows(table).forEach(tr => hidden.forEach(index => { const cell = tr.cells[index]; if (cell && !cell.hasAttribute('hidden')) cell.setAttribute('hidden', ''); }));
                 if (hidden.length) syncFooterColumns(table);
             });
         });
@@ -679,7 +678,6 @@
 
     class NdsTableColumnToggle {
         constructor(root) {
-            this._valid = false;
             this._root = root;
             this._table = NDS.resolveElement(root.getAttribute('data-columns-target') || '');
             this._list = root.querySelector('[data-columns-list]');
@@ -689,7 +687,6 @@
                 return;
             }
 
-            this._valid = true;
             // Stamped here so a programmatic create() is skipped by the next sweep.
             this._root.ndsColumnToggle = this;
             this._root.setAttribute('data-nds-columns-initialized', 'true');

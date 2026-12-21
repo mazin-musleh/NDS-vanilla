@@ -222,8 +222,16 @@
         pagesOff = NDS.onAttributeChange('.nds-page-item', ['hidden'], resyncFor);
     }
 
+    // A filtered page turn changes data-filtered and hidden in one batch, which reaches both
+    // subscribers: queue them so each list syncs once.
+    const resyncQueue = [];
     function resyncFor(elements) {
-        getLists().forEach(list => { if (elements.some(el => list.contains(el))) sync(list, false); });
+        if (!resyncQueue.length) queueMicrotask(() => {
+            const changed = resyncQueue.splice(0).flat();
+            if (!controller) return; // destroy() ran after the batch queued
+            getLists().forEach(list => { if (changed.some(el => list.contains(el))) sync(list, false); });
+        });
+        resyncQueue.push(elements);
     }
 
     function init() {
@@ -262,7 +270,14 @@
     // refresh, selectAll and clear call init() first: the loader starts Selection only when a
     // list is on the page at load, so a list added later gets the listeners from its first call.
     NDS.Selection = {
-        init, refresh: (list) => { init(); if (list) return recount(list); recountAll(); },
+        init, refresh: (list) => {
+            // A first init() has just recounted every list getLists() finds.
+            const fresh = !controller;
+            init();
+            if (!list) { if (!fresh) recountAll(); return; }
+            list = NDS.resolveElement(list);
+            if (list && !(fresh && getLists().has(list))) recount(list);
+        },
         selectAll, clear, getSelected, isSelected, destroy
     };
 })();

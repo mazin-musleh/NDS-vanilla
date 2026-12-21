@@ -163,7 +163,6 @@
     });
 
     const observedElements = new WeakSet(); // filter elements with a DOM-add watcher
-    const filterAbortControllers = new WeakMap(); // filter element / range root → its listener controller
     const boundInputs = new WeakSet(); // inputs whose change listener was wired
     const itemCaches = new WeakMap(); // item → { values, searchText }, built by _buildItemCache
 
@@ -261,10 +260,8 @@
             // calls; released atomically in destroy() so the per-element
             // closures don't outlive the filter instance.
             this._offDomAdds = [];
-            // Per-filter-element AbortControllers, kept in the
-            // filterAbortControllers map; tracked here so destroy()
-            // can release them all in one sweep.
-            this._filterElementAbortControllers = new Set();
+            // Filter element / range root → its listener controller; destroy() aborts them all.
+            this._filterElementAbortControllers = new Map();
             // In-flight AJAX submission controller. Re-created per submit so a
             // newer Apply click aborts the prior request before it can replace
             // fresh results with stale ones.
@@ -1926,10 +1923,9 @@
             // (it's used by the onDomAdd filter above to distinguish moves from
             // genuine inserts), but it no longer gates the bind itself — every
             // call re-wires every current input.
-            filterAbortControllers.get(element)?.abort();
+            this._filterElementAbortControllers.get(element)?.abort();
             const elementController = new AbortController();
-            filterAbortControllers.set(element, elementController);
-            this._filterElementAbortControllers.add(element);
+            this._filterElementAbortControllers.set(element, elementController);
 
             const applies = this._appliesOnPick(element);
             inputs.forEach(input => {
@@ -1984,10 +1980,9 @@
 
             // Per-element controller mirrors _setupManualFilter so destroy()
             // releases the thumb listener(s) atomically.
-            filterAbortControllers.get(root)?.abort();
+            this._filterElementAbortControllers.get(root)?.abort();
             const rootController = new AbortController();
-            filterAbortControllers.set(root, rootController);
-            this._filterElementAbortControllers.add(root);
+            this._filterElementAbortControllers.set(root, rootController);
 
             const handleInput = () => {
                 this._syncRangeCriteria(filterName);
@@ -2267,10 +2262,9 @@
                 outs
             };
 
-            filterAbortControllers.get(element)?.abort();
+            this._filterElementAbortControllers.get(element)?.abort();
             const elementController = new AbortController();
-            filterAbortControllers.set(element, elementController);
-            this._filterElementAbortControllers.add(element);
+            this._filterElementAbortControllers.set(element, elementController);
             // With no Apply in its surface and no form to submit it (a field beside the search box), a date
             // the user commits (Save, or typed) applies, as a search does on Enter. In a menu, a panel
             // with Apply or a form, it waits like the other groups. A range writes both its values in
@@ -2939,7 +2933,8 @@
         }
 
         _hideItem(item) {
-            item.setAttribute('data-filtered', 'true');
+            // A same-value write still queues a record for every data-filtered watcher (Selection, Grid).
+            if (!item.hasAttribute('data-filtered')) item.setAttribute('data-filtered', 'true');
         }
 
         // ==============================================
@@ -3247,10 +3242,7 @@
             this._offDomAdds.forEach(off => off());
             this._offDomAdds.length = 0;
             this._ownDelay?.forEach(dropmenu => dropmenu.removeAttribute('data-delay'));
-            this._filterElementAbortControllers.forEach(el => {
-                filterAbortControllers.get(el)?.abort();
-                filterAbortControllers.delete(el);
-            });
+            this._filterElementAbortControllers.forEach(controller => controller.abort());
             this._filterElementAbortControllers.clear();
             this.items.forEach(item => this._showItem(item));
             // Only release shared registry/backref state when THIS instance owns it.

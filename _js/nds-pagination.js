@@ -95,6 +95,7 @@
 
     const collapseSignatures = new WeakMap(); // nav → page-number signature last collapsed
     const perPageSizes = new WeakMap(); // paged content → current --per-page
+    const itemContents = new WeakMap(); // paged item → the content showPage placed it in
     const lazyRanges = new WeakMap(); // ellipsis scroll container → { from, to }
     const lazyWindows = new WeakMap(); // ellipsis scroll container → open window state (cleared on close)
     const scrollWiredMenus = new WeakSet(); // scroll containers with the window scroll listener
@@ -755,7 +756,7 @@
         destroyEllipsisMenu(nav); // nav is rebuilt either way
 
         if (totalPages <= 1) {
-            items.forEach(item => item.hidden = false);
+            items.forEach(item => { item.hidden = false; itemContents.set(item, content); });
             nav.replaceChildren();
             setRecordSlots(content, items.length, 1, perPage); // showPage is bypassed
             return 0;
@@ -1243,13 +1244,17 @@
     function showPage(items, pageNumber, perPage) {
         const start = (pageNumber - 1) * perPage;
         const end = start + perPage;
+        const content = items[0]?.closest('.nds-paged-content');
 
         items.forEach((item, index) => {
-            item.hidden = index < start || index >= end;
+            const hidden = index < start || index >= end;
+            // A same-value write still queues a record for every `hidden` watcher (Selection).
+            if (item.hidden !== hidden) item.hidden = hidden;
+            if (content) itemContents.set(item, content);
         });
         lockTableColumns(items);
 
-        if (items[0]) setRecordSlots(items[0].closest('.nds-paged-content'), items.length, pageNumber, perPage);
+        if (items[0]) setRecordSlots(content, items.length, pageNumber, perPage);
     }
 
     // Active page number, or null when nothing carries it. Rendered elements
@@ -1469,8 +1474,9 @@
     // Adds: the node is attached → route each to its .nds-paged-content via
     // closest(), and hide off-page items NOW (this callback is a microtask → runs
     // before paint) so fresh items don't flash during the debounce window.
-    // Removes: the node is detached (no closest()) → re-check every initialized
-    // auto nav; each recomputes from its own live items, and a removal adds nothing
+    // Removes: the node is detached (no closest()) → re-check the content showPage
+    // last placed it in (itemContents), so one list's swap never rebuilds every
+    // other auto nav; each recomputes from its own live items, and a removal adds nothing
     // visible so no pre-paint pass is needed. Only the costly nav rebuild is debounced.
     //
     // No feedback loop: pagination's own writes are item.hidden (attribute) and nav
@@ -1502,10 +1508,12 @@
             if (queued) flush();
         });
 
-        NDS.onDomRemove('.nds-page-item', () => {
-            const navs = document.querySelectorAll('.nds-pagination[data-nds-auto-pagination-initialized]');
+        NDS.onDomRemove('.nds-page-item', removed => {
             let queued = false;
-            navs.forEach(nav => { const content = findNavContent(nav); if (content) { pending.add(content); queued = true; } });
+            removed.forEach(item => {
+                const content = itemContents.get(item);
+                if (content?.isConnected) { pending.add(content); queued = true; }
+            });
             if (queued) flush();
         });
     }
