@@ -44,6 +44,8 @@ Foundation, component, layout, shell, utility and core docs live in `_source/<fo
 
 - **Head:** the canon in `_source/ui-shell/head.md`. Its asset URLs end in `?ver=` and the Liquid value `site.asset_ver`: write the runtime's `Version:` there, such as `?ver=2.0.0`, so an upgrade fetches the new files.
 - **Body:** each shape is a canon in `_source/layout/page-layout.md`: standard page, home, article, minimal, console, side menu, side info. The comments in a shape's header and footer name where those parts come from.
+- **Cookies:** the runtime opens a consent panel by itself about six seconds after load, on every page, until the visitor chooses. No canon shows its markup. The footer's `Cookie settings` button opens the same panel, so it is a real control: keep it. To stop the panel opening by itself, write `data-cookies-no-auto-open` on `<html>`. Read `_source/ui-shell/cookies.md`.
+- **Digital stamp:** the canon's registration number and its `href="#"` are samples. When the site holds the stamp, ask the dev for its DGA registration number and link in the same question. Until the dev gives them, write `[DGA registration number]` in place of the number, with a plan checkbox. Never invent a number.
 - The Overview table there names the chrome of each shape (`full`, `minimal`, `console`) and a live page that uses it.
 
 ## View the built site
