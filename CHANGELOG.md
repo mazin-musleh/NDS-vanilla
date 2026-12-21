@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 - **Core** — `NDS.onReducedMotion(fn)` calls your function each time reduced motion turns on, in the visitor's system or in the accessibility panel.
 - **Trusted Types** — Components work on a site that enforces the browser's Trusted Types rule. Allow the policy name `nds`, and approve the HTML that your own site supplies: see [Head](https://ndsvanilla.dev/ui-shell/head.html#trusted-types). The event theme packs do not support it.
-- **Verify** — When `NDS-PLAN.md` marks a page done and the run finds audit errors on it, the browser check names the page at the end. A state marked `"part": true` is checked with no picture, unless your own CSS moves or sizes it. A brand made of tokens, colors, corners and typefaces takes no extra picture. The reference shows once per page and language. A finding that many states share is one line.
+- **Verify** — When `NDS-PLAN.md` marks a page done and the run finds audit errors on it, the browser check names the page at the end. A state marked `"part": true` is checked with no picture, unless your own CSS moves or sizes it. A brand made of tokens, colors, corners and typefaces takes no extra picture. The reference shows once per page and language. A finding that many states share is one line. New checks name a card, chart or table that shows nothing, a sample link or stamp number left from a canon, and a data request that no state fails.
 
 ### Changed
 - **Audit** — `modal-scroll-more` also finds extra content inside a modal's `.nds-card-text`, such as a tag after the description.

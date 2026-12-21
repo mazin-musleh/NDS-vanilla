@@ -18,12 +18,18 @@ const ok = (name, pass, detail = '') => { if (!pass) fails++; console.log(`${pas
 
 const CSS = { '/clean-knob': '.app .nds-btn { --btn-radius: 2px } p { margin: 0 }', '/clean-brand': '.nds-btn { color: red; border-radius: 0 9px; font-family: serif }', '/clean-scoped': '.app .nds-btn, .app-btn { padding: 9px }', '/clean-bare': 'button { margin: 9px }',
     '/clean-elsewhere': '.nds-btn { padding: 9px }', '/clean-opened': '.nds-menu { padding: 9px }' };
+// What each later check must name, beside its look-alike that it must not.
+const BODY = {
+    '/clean-gaps': `<div class="nds-card nds-hollow"></div><div class="nds-chart"></div><div class="nds-card">Text</div>
+        <table class="nds-bare"><thead><tr><th>Name</th></tr></thead><tbody></tbody></table><a href="#">Nowhere</a><a href="/clean">Somewhere</a><a href="">Somewhere again</a>
+        <script>fetch('/api/items/12'); fetch('/api/tested'); fetch('/data.js')</script>`,
+};
 // The path's last word picks the audit's answer.
 const server = createServer((req, res) => {
     const path = req.url.split('?')[0];
     const severity = /clean/.test(path) ? null : /warn/.test(path) ? 'warn' : 'error';
     const findings = /knob|brand/.test(path) ? [{ severity: 'warn', rule: 'shared', message: 'same' }] : severity ? [{ severity, rule: 'stub', message: 'broken' }] : [];
-    res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><html lang="en" data-nds-loaded><title>t</title><link rel="icon" href="data:,">${CSS[path] ? `<style>${CSS[path]}</style>` : ''}<p>Page</p><button class="nds-btn app-btn">Go</button><div class="nds-menu" hidden>Menu</div>
+    res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><html lang="en" data-nds-loaded><title>t</title><link rel="icon" href="data:,">${CSS[path] ? `<style>${CSS[path]}</style>` : ''}<p>Page</p><button class="nds-btn app-btn">Go</button><div class="nds-menu" hidden>Menu</div>${BODY[path] || ''}
         <script>window.NDS = { init: { audit: async () => ${JSON.stringify(findings)} } }</script></html>`);
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -77,6 +83,18 @@ const told = readFileSync(join(DIR, 'out', 'report.txt'), 'utf8').split('Problem
 ok('a finding many states share is one line', told.split('audit: warn shared').length === 2 && /Also in \d+ more state/.test(told), told);
 ok('a page\'s first state is always pictured', pictured('default') === paths.join(' '), pictured('default'));
 ok('a part is pictured only when project CSS moves or sizes what it opened, not for a brand', pictured('open') === '/clean-scoped /clean-bare /clean-opened', pictured('open'));
+
+writeFileSync(join(DIR, 'config.json'), JSON.stringify({ base: origin, widths: [1280], themes: ['light'],
+    pages: [{ path: '/clean-gaps', states: [{ name: 'default' }, { name: 'failed', fail: '/api/tested', part: true }] }] }));
+const late = spawn(process.execPath, [TOOL, 'config.json', '--out', 'gaps'], { cwd: DIR, stdio: 'ignore' });
+const lateTimer = setTimeout(() => late.kill(), 60000);
+await new Promise((r) => late.on('exit', r));
+clearTimeout(lateTimer);
+const gaps = readFileSync(join(DIR, 'gaps', 'report.txt'), 'utf8').split('Problems:')[1];
+ok('names the empty card, chart and table, not the full card', /blank: 3 part\(s\) show nothing: div\.nds-card\.nds-hollow, div\.nds-chart, table\.nds-bare \(no rows\)/.test(gaps), gaps);
+ok('names the link to nowhere only', /sample: 1 .*"Nowhere"/.test(gaps) && !/Somewhere/.test(gaps), gaps);
+ok('names the request no state fails, not the tested one or a script', /when GET \/api\/items\/:id fails/.test(gaps) && !/tested fails|data\.js/.test(gaps), gaps);
+ok('a state that fails a request is pictured, whatever its mark', existsSync(join(DIR, 'gaps', 'clean-gaps', 'sheet-failed.png')));
 
 server.close();
 rmSync(DIR, { recursive: true, force: true });

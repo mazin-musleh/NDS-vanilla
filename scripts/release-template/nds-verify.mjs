@@ -29,6 +29,7 @@
 //         { "name": "arabic", "storage": { "app-lang": "ar" } },  set in localStorage before the page loads
 //         { "name": "empty", "path": "/cart?account=empty" },
 //         { "name": "failed", "fail": "/api/cart" },           every request whose URL holds it fails
+//                                                              (a request no state fails is a problem: name one)
 //         { "name": "none", "respond": { "/api/cart": [] } },  answers with this JSON; a number answers
 //                                                              with that status: { "/api/cart/9": 404 }
 //         { "name": "open menu", "run": "document.querySelector('.nds-btn').click()" },
@@ -39,7 +40,8 @@
 //         { "name": "date open", "run": "…", "part": true }
 //                                                    "part": the state shows a part NDS draws from its canon (an open
 //                                                    date picker or menu, the stamp), or chrome another page already
-//                                                    shows: every check at the narrowest width, no shot
+//                                                    shows: every check at the narrowest width, no shot. A state
+//                                                    with "fail" or "respond" is never a part
 //       ]
 //     }]
 //   }
@@ -51,7 +53,7 @@
 // The first state's sheet (and the first in each language) shows it under the reference; a sheet's title, and report.txt, name the page's NDS version and the run date. A page's first state is also shot in the other themes, at the widest width.
 // A page taller than a sheet gets more, one slice each: sheet-<state>-2.png and on. The reference takes the state's lang and direction, so an Arabic
 // page compares with a right-to-left reference in Arabic. Prints the audit findings, console errors (a CSP one names its
-// source), failed loads, sideways scroll, parts cut off past the screen edge, controls another part lies over, text below AA contrast, a wrong window.innerWidth, parts still loading after the page settled,
+// source), failed loads, sideways scroll, parts cut off past the screen edge, controls another part lies over, cards, charts and tables that show nothing, sample links and values left from a canon, data requests no state fails, text below AA contrast, a wrong window.innerWidth, parts still loading after the page settled,
 // a dialog open at load with no state to close it, and NDS parts still alive off the
 // page (a view that left without NDS.init.destroy: give a framework view a state whose run leaves it); exits 1 when there is
 // any. Prints each state's sheet and only what went wrong. Inspect every sheet: the script cannot
@@ -179,6 +181,14 @@ const send = (method, params = {}, sessionId) => new Promise((resolve, reject) =
     pending.set(id, { resolve: (v) => { clearTimeout(timer); resolve(v); }, reject: (e) => { clearTimeout(timer); reject(e); } });
     chrome.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + '\0');
 });
+// The app's host, or another under its domain (api.example.sa for www.example.sa).
+// ponytail: a site under a three-part domain (x.gov.sa) also takes its siblings' calls; a public suffix list if it misleads.
+const domainOf = (host) => /^[\d.]+$|^[^.]+$/.test(host) ? host : host.split('.').slice(-2).join('.');
+const isOwnCall = (requestUrl) => {
+    if (!/^https?:/.test(requestUrl)) return false;
+    const { hostname, pathname } = new URL(requestUrl);
+    return domainOf(hostname) === domainOf(new URL(BASE).hostname) && !/\.(m?js|css|svg|png|webp|jpe?g|woff2?|html?)$|\/i18n\//i.test(pathname);
+};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Runs in the page: resolves once nothing moves. Endless animations (a skeleton pulse) never end, so they do not count.
 const SETTLED = `(async () => {
@@ -206,7 +216,7 @@ async function shootOnce(url, { width, theme, cookies = [], storage = {}, fail, 
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
     const s = (m, p) => send(m, p, sessionId);
-    const errors = [];
+    const errors = [], calls = new Map(); // the page's own data requests: id → { key, failed }
     let loaded;
     const onLoad = new Promise((r) => { loaded = r; });
     handlers.set(sessionId, (method, p) => {
@@ -214,6 +224,15 @@ async function shootOnce(url, { width, theme, cookies = [], storage = {}, fail, 
         else if (method === 'Runtime.exceptionThrown') errors.push(p.exceptionDetails.exception?.description || p.exceptionDetails.text);
         else if (method === 'Runtime.consoleAPICalled' && p.type === 'error') errors.push(p.args.map((a) => a.value ?? a.description).join(' '));
         else if (method === 'Log.entryAdded' && p.entry.level === 'error' && !faked.some((f) => p.entry.url?.includes(f))) errors.push(p.entry.text + (p.entry.url ? ` (${p.entry.url})` : ''));
+        // The page's own data calls: no file (a script, a language pack), and no other company's (analytics).
+        else if (method === 'Network.requestWillBeSent' && /^(XHR|Fetch)$/.test(p.type) && isOwnCall(p.request.url)) {
+            const { origin, pathname } = new URL(p.request.url);
+            // One record's id is no other request: /api/loans/12 and /api/loans/13 are one.
+            const path = pathname.replace(/\/(\d+|[0-9a-f]{8}-[0-9a-f-]{27,})(?=\/|$)/gi, '/:id');
+            calls.set(p.requestId, { key: `${p.request.method} ${origin === new URL(BASE).origin ? '' : origin}${path}`, failed: false });
+        }
+        else if (method === 'Network.responseReceived' && p.response.status >= 400 && calls.has(p.requestId)) calls.get(p.requestId).failed = true;
+        else if (method === 'Network.loadingFailed' && !p.canceled && calls.has(p.requestId)) calls.get(p.requestId).failed = true;
         // An alert, confirm or leave-page prompt freezes the page and every call after it: accept it, name it.
         else if (method === 'Page.javascriptDialogOpening') {
             errors.push(`${p.type} dialog opened: "${p.message}"`);
@@ -411,6 +430,27 @@ async function shootOnce(url, { width, theme, cookies = [], storage = {}, fail, 
         }
         return out;
     })()`);
+    // A box that shows nothing: a chart, card or table whose data failed or never came, with no message in its place.
+    const blank = await evaluate(`(() => {
+        const name = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + [...el.classList].slice(0, 2).map((c) => '.' + c).join('');
+        const isShown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+        const shows = (el) => el.innerText?.trim() || getComputedStyle(el).backgroundImage !== 'none'
+            || [...el.querySelectorAll('img, svg, canvas, video, iframe, input:not([type="hidden"]), select, textarea, button, [class*="nds-hgi-"], .hgi')].some(isShown);
+        const out = [];
+        for (const el of document.querySelectorAll('.nds-card, .nds-chart, table')) {
+            if (!isShown(el) || el.closest('[aria-hidden="true"], .nds-loading, [data-state~="loading"]') || el.querySelector('.nds-loading, [data-state~="loading"]')) continue;
+            const isTable = el.tagName === 'TABLE';
+            if (isTable ? el.tHead && ![...el.tBodies].some((body) => [...body.rows].some(isShown)) : !shows(el)) out.push(name(el) + (isTable ? ' (no rows)' : ''));
+        }
+        return out;
+    })()`);
+    // What a canon ships as a sample: a link to nowhere, the stamp's number. href="" reloads the page: a real retry link.
+    const samples = await evaluate(`(() => {
+        const links = [...document.querySelectorAll('a[href="#"]')].filter((a) => !a.matches('[role="button"], [aria-controls], [data-nds-toc-link]'));
+        const stamp = [...document.querySelectorAll('.nds-digital-stamp-registration')].filter((el) => /^0+$/.test(el.textContent.trim()));
+        return [...new Set(links.map((a) => JSON.stringify((a.textContent.trim() || a.getAttribute('aria-label') || a.className).replace(/\\s+/g, ' ').slice(0, 30))))]
+            .concat(stamp.length ? 'the digital stamp\\'s registration number' : []);
+    })()`);
     // Past the screen edge with no way to scroll to it: <main> clips sideways, so the overflow check above passes.
     const clipped = await evaluate(`(() => {
         const out = [];
@@ -497,13 +537,14 @@ async function shootOnce(url, { width, theme, cookies = [], storage = {}, fail, 
     handlers.delete(sessionId);
     await send('Target.closeTarget', { targetId });
     await send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
-    return { png: Buffer.from(data, 'base64'), status, revealed, innerWidth, overflow, loading, covered, clipped, faint, blocked, restyled, ...locale, version, ran,
+    return { png: Buffer.from(data, 'base64'), status, revealed, innerWidth, overflow, loading, covered, clipped, faint, blocked, blank, samples, calls: [...calls.values()], restyled, ...locale, version, ran,
         errors: [...errors.filter((e) => !/\[NDS\.[aA]udit\]|Content Security Policy/.test(String(e))), ...csp], findings, leaks };
 }
 
 // --- run --------------------------------------------------------------------------------------
 const slug = (t) => t.replace(/^\/+|\/+$/g, '').replace(/[^\w.-]+/g, '-') || 'home';
 const problems = [];
+const untestedCalls = new Map(); // a data request no state fails → the pages that send it
 const repeats = new Map(); // a finding → its line in problems, and the other states that show it too
 const auditErrors = new Map(); // page path → its distinct audit errors
 const report = [], DATE = new Date().toISOString().slice(0, 10);
@@ -533,7 +574,8 @@ try {
     // The pages first: each state's reference takes the lang and direction its page showed.
     // The first state keeps its other-theme shots when --states picks it.
     const states = PAGES.flatMap((pg) => (pg.states || [{ name: 'default' }]).map((st, n) => {
-        const isPart = !!st.part && n > 0;
+        // A faked answer is the page's own data, whatever the mark says: a wrong mark must not hide a failed page.
+        const isPart = !!st.part && n > 0 && !st.fail && !st.respond;
         return { pg, st, isPart, cols: isPart ? [{ w: NARROWEST, t: THEMES[0] }] : colsOf(n === 0) };
     }))
         .filter(({ st }) => !STATES || STATES.includes(st.name));
@@ -575,6 +617,13 @@ try {
                 return p === pg && (/^(-\d+)?\.(png|html)$/.test(rest(`sheet-${n}`) ?? '') || /^\d+-\w+\.png$/.test(rest(`${n}-`) ?? ''));
             });
             if (mine) rmSync(join(dir, f));
+        }
+        // Every state of the page, or the untested call may be tested in a state this run left out.
+        if (!STATES) {
+            const calls = states.filter((s) => s.pg === pg).flatMap((s) => s.shots.flatMap((r) => r.calls || []));
+            const failed = new Set(calls.filter((c) => c.failed).map((c) => c.key));
+            const untested = [...new Set(calls.map((c) => c.key))].filter((key) => !failed.has(key));
+            for (const key of untested) (untestedCalls.get(key) || untestedCalls.set(key, []).get(key)).push(pg.path);
         }
         const rows = [];
         const version = states.find((s) => s.pg === pg)?.shots[0]?.version || 'unknown';
@@ -618,6 +667,8 @@ try {
                 if (r.clipped?.length) note('layout', `${r.clipped.length} part(s) reach past the screen edge and are cut off, with no way to scroll to them: ${r.clipped.slice(0, 5).join(', ')}${r.clipped.length > 5 ? ', …' : ''}`, shot);
                 if (r.faint?.length) note('contrast', `${r.faint.length} text(s) fall below WCAG AA contrast against the color behind them (4.5:1, or 3:1 for large text): ${r.faint.slice(0, 5).join(', ')}${r.faint.length > 5 ? ', …' : ''}`, shot);
                 if (r.blocked?.length) note('layout', `${r.blocked.length} control(s) lie under another part, so it hides them and takes their taps: ${r.blocked.slice(0, 5).join(', ')}${r.blocked.length > 5 ? ', …' : ''}`, shot);
+                if (r.blank?.length) note('blank', `${r.blank.length} part(s) show nothing: ${r.blank.slice(0, 5).join(', ')}${r.blank.length > 5 ? ', …' : ''}. Show an NDS Empty or an error message in their place, or leave them out`, shot);
+                if (r.samples?.length) note('sample', `${r.samples.length} sample link(s) or value(s) left from a canon: ${r.samples.slice(0, 5).join(', ')}${r.samples.length > 5 ? ', …' : ''}. Give each its real target or value, or remove it`, shot);
                 if (r.covered) note('covered', 'a dialog is open after load, so the shot shows only it: add a state whose run closes it, to check the page under it', shot);
                 if (r.findings === null) note('audit', 'unavailable (no NDS.init.audit)', shot);
                 (r.findings || []).forEach((f) => note('audit', f, shot));
@@ -682,6 +733,7 @@ try {
     try { rmSync(profile, { recursive: true, force: true }); } catch {}
 }
 
+for (const [key, pages] of untestedCalls) problems.push(`No state shows what happens when ${key} fails, on ${pages.slice(0, 5).join(', ')}${pages.length > 5 ? ` and ${pages.length - 5} more` : ''}: add a state with "fail", and check that the page says so`);
 // A site-wide finding (a brand sheet, the header) came back for every state: 209 lines that said 8 things.
 for (const { line, others } of repeats.values()) if (others.length)
     problems[line] += ` Also in ${others.length} more state(s): ${others.slice(0, 5).join(', ')}${others.length > 5 ? ', …' : ''}`;
