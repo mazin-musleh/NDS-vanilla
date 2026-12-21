@@ -212,15 +212,16 @@ for (const v of REACT) {
 }
 
 // ---- BEFORE THE BUNDLE ----------------------------------------------------
-// Page code that writes a value while the pickers' bundle is still on its way: the value lands.
-for (const [path, name, selector, value, want] of [
+// Page code that calls a component while its bundle is still on its way: the call lands.
+for (const [path, name, selector, value, want, bundle = 'extras'] of [
     ['components/time-picker.html', 'TimePicker', '.nds-time-input', '09:30', '09:30'],
     ['components/date-picker.html', 'DatePicker', '.nds-date-picker:not(.nds-date-range, [data-calendar], [data-format]) .nds-date-input', '2026-03-04', '04/03/2026'],
+    ['components/editor.html', 'Editor', '.nds-editor textarea', '<p>early</p>', '<p>early</p>', 'editor'],
 ]) {
     const page = await browser.newPage();
     let release;
     const held = new Promise((r) => { release = r; });
-    await page.route(/nds-extras\.min\.js/, async (r) => { await held; r.continue(); });
+    await page.route(new RegExp(`nds-${bundle}\\.min\\.js`), async (r) => { await held; r.continue(); });
     await page.goto(`${BASE}/${path}`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => document.documentElement.hasAttribute('data-nds-loaded'));
     const early = await page.evaluate(([name, selector, value]) => {
@@ -233,11 +234,37 @@ for (const [path, name, selector, value, want] of [
         const done = await window.__done;
         await NDS.init.ready;
         const field = window.__field, kept = field.value, answer = NDS[name].getValue(field);
-        NDS[name].destroy(field);
+        NDS[name].destroy(name === 'Editor' ? field.closest('.nds-editor') : field);
         return { done, kept, answer, afterDestroy: NDS[name].setValue(field, answer) };
     }, name);
     ok(`${name}: a value set before its bundle lands is kept; a destroyed one stays destroyed`,
         early && res.done === true && res.kept === want && res.answer === value && res.afterDestroy === false, JSON.stringify({ early, ...res }));
+    await page.close();
+}
+
+{
+    const page = await browser.newPage();
+    let release;
+    const held = new Promise((r) => { release = r; });
+    await page.route(/nds-delegated\.min\.js/, async (r) => { await held; r.continue(); });
+    await page.goto(`${BASE}/components/stepper.html`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.documentElement.hasAttribute('data-nds-loaded'));
+    const early = await page.evaluate(() => {
+        window.__stepper = document.querySelector('.nds-stepper[data-current]');
+        window.__want = window.__stepper.dataset.current === '1' ? '2' : '1';
+        window.__done = NDS.Stepper.goTo(window.__stepper, +window.__want);
+        return !!NDS.Stepper.__ndsStub;
+    });
+    release();
+    const res = await page.evaluate(async () => {
+        const done = await window.__done;
+        await NDS.init.ready;
+        const el = window.__stepper, moved = el.dataset.current === window.__want;
+        NDS.Stepper.destroy(el);
+        return { done, moved, afterDestroy: NDS.Stepper.goTo(el, 1) };
+    });
+    ok('Stepper: a goTo before its bundle lands moves it; a destroyed one stays destroyed',
+        early && res.done === true && res.moved && res.afterDestroy === false, JSON.stringify({ early, ...res }));
     await page.close();
 }
 

@@ -2948,7 +2948,9 @@
 
     // ---------- Init sweep + export ----------
 
+    let isStarted = false;
     function setupEditors() {
+        isStarted = true;
         document.querySelectorAll('.nds-editor').forEach(el => {
             if (el.closest('code')) return;
             if (el.hasAttribute('data-nds-editor-initialized')) return;
@@ -2957,7 +2959,12 @@
     }
 
     // The wired editor from the root, an element inside it or a selector.
-    const findInstance = (el) => NDS.resolveElement(el)?.closest?.('.nds-editor')?.ndsEditor;
+    // The loader replays a call made before this bundle landed ahead of init(): build the editor then.
+    // Not after init(), so a destroyed editor stays destroyed.
+    const findInstance = (el) => {
+        const root = NDS.resolveElement(el)?.closest?.('.nds-editor');
+        return root?.ndsEditor || (root && !isStarted ? NDS.Editor.create(root) : null);
+    };
 
     NDS.Editor = {
         init: setupEditors,

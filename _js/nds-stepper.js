@@ -226,8 +226,11 @@
         return NDS.resolveElement(target)?.ndsStepper || null;
     }
 
+    let isStarted = false;
     function control(target, action, value) {
-        const stepper = getInstance(target);
+        // The loader replays a call made before this bundle landed ahead of init(): build the stepper then.
+        // Not after init(), so a destroyed stepper stays destroyed.
+        const stepper = getInstance(target) || (isStarted ? null : create(target));
         if (!stepper) return false;
 
         switch (action) {
@@ -251,6 +254,7 @@
     }
 
     function init() {
+        isStarted = true;
         addGlobalListeners();
         // Every stepper, not the unstamped ones: a destroyed stepper keeps its stamp. create() skips a live one.
         document.querySelectorAll('.nds-stepper').forEach(el => {
