@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "05/11/2026 - 12:02 PM"
+updated: "2.3.x"
+last_edit: "21/12/2026 - 10:42 PM"
 ---
 
 <section id="dropmenu-overview" class="nds-content-section nds-doc-overview">
@@ -291,7 +291,7 @@ The menu centers under its trigger by default. On a wide trigger, such as a full
 
 `data-delay` gives your script time to fill a menu the first time it opens, for items that come from a server or cost time to build. On the first click, the trigger shows a spinner for the given milliseconds. Then the dropmenu fires `nds:dropmenu:prepare`, and your script adds the items in that event. Later opens are immediate.
 
-For items that come from a request, pass the request to `event.detail.waitUntil()` in that event. The spinner stays until the request ends, whether it passed or failed, and then the menu opens. Use `data-delay="0"` to wait for the request only. If the user clicks away while the request runs, the menu does not open; the next click waits for the same request.
+For items that come from a request, pass the request to `event.detail.waitUntil()` in that event. The spinner stays until the request ends, whether it passed or failed, and then the menu opens. Use `data-delay="0"` to wait for the request only. If the user clicks away or opens another menu while the request runs, or your script calls `close()`, the menu does not open; the next click waits for the same request.
 
 ### Lazy Menu
 {: .nds-block-title}

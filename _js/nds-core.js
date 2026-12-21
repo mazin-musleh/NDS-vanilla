@@ -744,7 +744,9 @@
                 const intersectionObserver = new IntersectionObserver(entries => {
                     for (let i = 0; i < entries.length; i++) {
                         const listeners = map.get(entries[i].target);
-                        if (listeners) listeners.forEach(fn => callSafely(fn, entries[i]));
+                        if (!listeners) continue;
+                        listeners.last = entries[i];
+                        listeners.forEach(fn => callSafely(fn, entries[i]));
                     }
                 }, { threshold: opts.threshold || 0, rootMargin: opts.rootMargin || '0px' });
                 group = { io: intersectionObserver, map };
@@ -754,6 +756,9 @@
             let elementListeners = group.map.get(el);
             if (!elementListeners) { elementListeners = new Set(); group.map.set(el, elementListeners); group.io.observe(el); }
             elementListeners.add(fn);
+            // The browser reports the state at observe() once: a later subscriber gets the last report. After the
+            // return, so fn may call its own off().
+            if (elementListeners.last) queueMicrotask(() => { if (elementListeners.has(fn)) callSafely(fn, elementListeners.last); });
             return () => {
                 if (!elementListeners.delete(fn) || elementListeners.size) return; // a repeat off() must not drop a newer subscriber
                 group.map.delete(el);

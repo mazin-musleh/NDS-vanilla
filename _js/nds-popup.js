@@ -15,7 +15,8 @@
  * Gotchas:
  *   - getSpace only measures: the caller picks the side and writes the position, so each keeps its own
  *     gap, arrow and clamp.
- *   - The sticky .nds-main-nav is a top edge only for a trigger below it, never for one in or above it.
+ *   - The sticky .nds-main-nav is a top edge only for a trigger below it, never for one in or above it,
+ *     nor for one in an open modal, which covers the nav.
  */
 (() => {
     'use strict';
@@ -34,9 +35,8 @@
     // Returns true when anchored; clearPosition(el, anchor) removes what an anchored setPosition wrote.
     // Usage: NDS.popup.setPosition(menu, top, leftPx[, trigger]);
     const ANCHORS = typeof CSS !== 'undefined' && CSS.supports('anchor-name: --a');
-    const anchorNames = new WeakMap();
-    // A menu and its trigger's tooltip share one anchor-name: the last popup to clear removes it.
-    const anchorUsers = new WeakMap();
+    // anchor → { name, users }. A menu and its trigger's tooltip share one anchor-name: the last popup to clear removes it.
+    const anchors = new WeakMap();
     let anchorCount = 0;
     const offset = (el, top, left) => {
         const rect = el.getBoundingClientRect();
@@ -45,10 +45,9 @@
     };
     const setPosition = (el, top, left, anchor) => {
         if (anchor && ANCHORS) {
-            if (!anchorNames.has(anchor)) anchorNames.set(anchor, '--nds-anchor-' + ++anchorCount);
-            if (!anchorUsers.has(anchor)) anchorUsers.set(anchor, new Set());
-            anchorUsers.get(anchor).add(el);
-            const name = anchorNames.get(anchor), at = anchor.getBoundingClientRect();
+            if (!anchors.has(anchor)) anchors.set(anchor, { name: '--nds-anchor-' + ++anchorCount, users: new Set() });
+            const { name, users } = anchors.get(anchor), at = anchor.getBoundingClientRect();
+            users.add(el);
             anchor.style.setProperty('anchor-name', name);
             el.style.setProperty('position-anchor', name);
             el.style.position = NDS.isPinned(anchor) ? 'fixed' : '';
@@ -68,19 +67,11 @@
         return false;
     };
     const clearPosition = (el, anchor) => {
-        const users = anchor && anchorUsers.get(anchor);
+        const users = anchor && anchors.get(anchor)?.users;
         users?.delete(el);
         if (anchor && !users?.size) anchor.style.removeProperty('anchor-name');
         ['position-anchor', 'position', 'top', 'left'].forEach((property) => el.style.removeProperty(property));
     };
-
-    // Cached lookup for `.nds-main-nav` — getSpace runs on every popup
-    // open, so avoiding the repeated qS adds up. `undefined` = never looked up,
-    // null = looked up and absent, element = cached. SPA consumers that swap
-    // the nav DOM on route changes leave a detached element in the cache;
-    // isConnected re-lookups in that case (null stays sticky to avoid
-    // re-querying on every popup when no nav is present).
-    let navEl;
 
     // ── Get Space ────────────────────────────────────────────────────
     // Measures available space around a trigger so a popup (a dropmenu, a tooltip,
@@ -93,8 +84,10 @@
     //
     // When `respectNav` is true (default), treats the sticky `.nds-main-nav`
     // bottom edge + `navGap` as the top viewport boundary so popups can't
-    // open behind it. Pass `respectNav: false` for components inside forms
-    // or other contexts where the nav overlap doesn't apply.
+    // open behind it. A modal covers the nav, so a trigger inside one skips it.
+    // Pass `respectNav: false` for other contexts where the nav overlap doesn't apply.
+    // ponytail: a Panel raised over the nav with its own --panel-z is not
+    // detected; read the trigger's layer if one ever needs it.
     //
     // Usage: const p = NDS.popup.getSpace(trigger, menu);
     //        const flipUp = p.spaceBelow < p.popupRect.height && p.spaceAbove > p.spaceBelow;
@@ -109,10 +102,9 @@
         const box = NDS.getVisibleBox();
 
         let topEdge = box.top;
-        if (respectNav) {
-            if (navEl === undefined || (navEl && !navEl.isConnected)) {
-                navEl = document.querySelector('.nds-main-nav');
-            }
+        if (respectNav && !trigger.closest('.nds-modal, dialog[data-nds-modal]')) {
+            // Looked up each time: a framework may mount the nav after the first popup.
+            const navEl = document.querySelector('.nds-main-nav');
             if (navEl) {
                 const navRect = navEl.getBoundingClientRect();
                 // The sticky nav is a top boundary only for triggers BELOW it. A

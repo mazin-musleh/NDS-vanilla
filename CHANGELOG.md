@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Core** — New rows that a script adds and sorts in one step get their components. A screen reader hears the shared messages with a modal open. A reload with a modal or a drawer open keeps the scroll position. Ctrl and the wheel, or a pinch, zoom the page over the tabs and the main navigation. An error in one of your callbacks no longer stops the others.
 - **Date** — A date that does not exist, such as 31 February, stays as written when it has a time zone too. `data-date-format="long"` on `<html>` works for every date a script writes. A Hijri Date Tile in another language than the page's shows its own month names.
 - **Date Picker** — Arrow keys past the edge of the grid go to the next day, not to another week. A script can switch `data-calendar` on a field that holds a date. An open calendar follows a new value, and Save no longer puts the old one back. The arrows and Page Up stop at `data-min-date` and `data-max-date`. A Month or Year picker keeps every cell in the Tab order after a pick, and its Today button works at a bound. A `change` listener reads the new `data-converted-date`. In a date range, one typed day counts as the start and the end. A two-digit year in a Hijri field reads as 14xx. A value your code sets before the script loads is kept.
+- **Dropmenu** — `destroy()` in an `nds:dropmenu:closed` listener no longer loops. `close()`, or another menu that opens, cancels a menu that still waits for its items. A menu nested in one with a search box leaves the search alone. In a field that is its own trigger, checkboxes in the menu tick and the arrow keys work. A menu whose items load on the first open takes keyboard focus. A menu whose trigger has a tooltip closes when the trigger scrolls away.
 - **Editor** — Text your code sets before the script loads is kept.
 - **Export** — A long `data-export-name` keeps the full date in the file name.
 - **Filter** — A date in the address, or set by a script, shows in a Month or Year picker with no error, and a Hijri picker no longer says the user's date was converted. A menu with Apply that is opened again while it closes no longer keeps unapplied ticks. An AJAX filter with a sort in the address fires one `nds:filter:change` per request, not two.
@@ -40,10 +41,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Table of Contents** — A list built from the page's headings keeps every heading. A heading that skips a level nests under the nearest heading above it, and an `h3` before the first `h2` goes at the top of the list.
 - **Tag Input** — Enter or Tab right after the suggestions close adds the typed tag. Suggestions from a script's own list work too.
 - **Time Picker** — The hour, minute and second boxes show their full words on a desktop. On a phone, AM and PM are no longer cut off. A value your code sets before the script loads is kept.
+- **Tooltip** — Escape closes the balloon only, not the modal or menu around it. A click on a menu's trigger closes it too, and `open()` called from another button's click works. It no longer covers its trigger's open menu, closes with its modal, and still shows after a pick or a script changes the trigger's text. A main navigation added after load counts when a tooltip or a menu picks its side.
 
 ### Documentation
 - **Export** — [Selection](https://ndsvanilla.dev/components/selection.html) now says that Export sends only the selected items that the filter shows.
 - **Init** — [Init](https://ndsvanilla.dev/core/init.html) names the five components that keep their init marker after `destroy()`.
+- **Tooltip** — [Tooltip](https://ndsvanilla.dev/components/tooltip.html) no longer says that the open balloon moves to `<body>`. It stays inside its `.nds-tooltip`.
 
 ## [2.3.1] - 2026-12-12
 

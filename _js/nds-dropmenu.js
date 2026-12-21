@@ -37,7 +37,7 @@
  *     Call destroy(el) first. init() covers the other side: wrappers you ADD.
  *   - nds:dropmenu:prepare is the lazy-content hook; opened fires after placement.
  *     waitUntil(promise) keeps the spinner until it settles; call it in the listener, not
- *     after an await. Cancelled meanwhile (click away, Escape), the next open waits on it again.
+ *     after an await. Cancelled meanwhile (click away, Escape, close(), another menu), the next open waits on it again.
  *   - Opt-in lazy menu: an own <template> child holding the menu is stamped +
  *     constructed on the first trigger click. Self-owned menus only — never one
  *     that filter/share read at init or multiselect builds into.
@@ -72,7 +72,17 @@
     // close peers without a DOM sweep by attribute selector. Maintained in
     // open()/close(); also cleared by destroy() via the close() it dispatches.
     const openDropmenus = new Set();
+    // Wrappers waiting on data-delay or waitUntil(): not open yet, but the next menu to open cancels them.
+    const pendingDropmenus = new Set();
 
+    // Text of a trigger or an item without its tooltip's balloon, which sits inside it.
+    const isBalloon = (node) => node.nodeType === 1 && node.classList.contains('nds-tooltip-balloon');
+    const getOwnText = (el) => [...el.childNodes].filter(node => node.nodeType !== Node.COMMENT_NODE && !isBalloon(node)).map(node => node.textContent).join('');
+    const setOwnText = (el, text) => {
+        const balloon = [...el.childNodes].find(isBalloon);
+        el.textContent = text;
+        if (balloon) el.appendChild(balloon);
+    };
 
     // ==============================================
     // DROPMENU CLASS
@@ -308,7 +318,7 @@
                 let visible = 0;
                 const items = getItems();
                 for (const item of items) {
-                    const match = !query || normalizeText(item.textContent + ' ' + (item.getAttribute('data-search-value') || '')).includes(query);
+                    const match = !query || normalizeText(getOwnText(item) + ' ' + (item.getAttribute('data-search-value') || '')).includes(query);
                     item.hidden = !match;
                     if (match) visible++;
                 }
@@ -381,9 +391,10 @@
             }, { signal });
 
             // Autofocus on open, reset on close — each open is a fresh state.
-            this.dropmenu.addEventListener('nds:dropmenu:opened', () => this._searchInput.focus(), { signal });
-            this.dropmenu.addEventListener('nds:dropmenu:closed', () => {
-                if (!this._searchInput.value) return;
+            // Both events bubble here from a menu nested in this one: only its own count.
+            this.dropmenu.addEventListener('nds:dropmenu:opened', (e) => { if (e.target === this.dropmenu) this._searchInput.focus(); }, { signal });
+            this.dropmenu.addEventListener('nds:dropmenu:closed', (e) => {
+                if (e.target !== this.dropmenu || !this._searchInput?.value) return;
                 this._searchInput.value = '';
                 filter();
             }, { signal });
@@ -436,12 +447,12 @@
                 || ownItems.find(el => NDS.state.has(el, 'selected')) || null;
             // The trigger's own text, before a pick replaces it: what a form reset with no first pick shows.
             const triggerLabel = this.trigger !== this.dropmenu && (this.trigger.querySelector('.nds-label') || this.trigger);
-            const startLabel = triggerLabel ? triggerLabel.textContent : '';
+            const startLabel = triggerLabel ? getOwnText(triggerLabel) : '';
             // A pick drops the label's data-i18n (setSelection), or a late translation writes over it; this puts it back.
             const labelMark = triggerLabel && triggerLabel.getAttribute('data-i18n');
             const showStartLabel = () => {
                 if (!triggerLabel) return;
-                triggerLabel.textContent = startLabel;
+                setOwnText(triggerLabel, startLabel);
                 if (labelMark) triggerLabel.setAttribute('data-i18n', labelMark);
             };
             // destroy(): the field this built goes and the trigger reads as written. The pick stays
@@ -486,7 +497,7 @@
             const itemLabel = item.querySelector('.nds-label');
             const labelText = triggerAttribute != null
                 ? triggerAttribute
-                : (itemLabel ? itemLabel.textContent : item.textContent.trim());
+                : (itemLabel ? itemLabel.textContent : getOwnText(item).trim());
 
             // Skip when the trigger fell back to the wrapper (no
             // .nds-dropmenu-trigger in the markup): the .nds-label lookup would
@@ -495,7 +506,7 @@
             if (this.trigger !== this.dropmenu) {
                 const triggerLabel = this.trigger.querySelector('.nds-label');
                 if (triggerLabel) { triggerLabel.textContent = labelText; triggerLabel.removeAttribute('data-i18n'); }
-                else this.trigger.textContent = labelText;
+                else setOwnText(this.trigger, labelText);
             }
 
             // Only the selected token moves: an item's own states (disabled) stay.
@@ -569,9 +580,12 @@
 
         _addEventListeners() {
             const { signal } = this.abortController;
+            // With no .nds-dropmenu-trigger the wrapper is the trigger, and the menu is inside it: its clicks and keys are not the trigger's.
+            const isInMenu = (e) => this._menu.contains(e.target);
             // Trigger click (skip if programmatic-only mode)
             if (!this.dropmenu.hasAttribute('data-dropmenu-no-click')) {
                 this.trigger.addEventListener('click', (e) => {
+                    if (isInMenu(e)) return;
                     e.preventDefault();
                     e.stopPropagation();
                     this.toggle(e);
@@ -584,7 +598,7 @@
             // Escape stays bound below in either case so close-on-escape
             // remains uniform across dropmenus.
             if (!this.dropmenu.hasAttribute('data-dropmenu-no-keys')) {
-                this.trigger.addEventListener('keydown', (e) => this._handleTriggerKeydown(e), { signal });
+                this.trigger.addEventListener('keydown', (e) => { if (!isInMenu(e)) this._handleTriggerKeydown(e); }, { signal });
 
                 this._menu.addEventListener('keydown', (e) => {
                     // A nested sub-menu's keys bubble here; that menu handles its own.
@@ -678,9 +692,6 @@
         }
 
         _handleTriggerKeydown(e) {
-            // Focusables are enumerated AFTER toggle()/open() — lazily-populated
-            // menus (pagination's ellipsis, data-delay consumers) have no items
-            // until open() has run.
             // A button inside the trigger (Autocomplete's clear) keeps its own Enter and Space.
             const control = e.target.closest('button, a[href]');
             if (control && control !== this.trigger) return;
@@ -689,25 +700,31 @@
                 case ' ': {
                     e.preventDefault();
                     this.toggle();
-                    const elements = this._getFocusableElements();
-                    if (this.isOpen && elements.length) (this._getCurrentItem() || elements[0]).focus();
+                    this._focusFromTrigger('first');
                     break;
                 }
                 case 'ArrowDown': {
                     e.preventDefault();
                     this.open();
-                    const elements = this._getFocusableElements();
-                    if (elements.length) (this._getCurrentItem() || elements[0]).focus();
+                    this._focusFromTrigger('first');
                     break;
                 }
                 case 'ArrowUp': {
                     e.preventDefault();
                     this.open();
-                    const elements = this._getFocusableElements();
-                    if (elements.length) (this._getCurrentItem() || elements[elements.length - 1]).focus();
+                    this._focusFromTrigger('last');
                     break;
                 }
             }
+        }
+
+        // After toggle()/open(): a menu filled on open (pagination's ellipsis) has no items before.
+        // A delayed open (data-delay) has none yet either: _finishDelay() comes back here.
+        _focusFromTrigger(edge) {
+            if (this._delaying) { this._focusEdge = edge; return; }
+            if (!this.isOpen) return;
+            const elements = this._getFocusableElements();
+            if (elements.length) (this._getCurrentItem() || elements[edge === 'last' ? elements.length - 1 : 0]).focus();
         }
 
         _handleMenuKeydown(e) {
@@ -798,6 +815,8 @@
             if (!this._delaying) return false;
             clearTimeout(this._delayTimer);
             this._delaying = false;
+            this._focusEdge = null;
+            pendingDropmenus.delete(this.dropmenu);
             removeState(this.trigger, 'loading');
             if (!this.isOpen) this._unlistenDocument();
             return true;
@@ -807,10 +826,24 @@
         _finishDelay() {
             if (!this._delaying) return;
             this._delaying = false;
+            pendingDropmenus.delete(this.dropmenu);
             removeState(this.trigger, 'loading');
+            // Only while focus still waits on the trigger. Read before open(): a search box takes focus there.
+            const edge = this.trigger.contains(document.activeElement) ? this._focusEdge : null;
+            this._focusEdge = null;
             this.open();
+            if (edge) this._focusFromTrigger(edge);
         }
 
+        // Date-picker has month/year sub-dropmenus inside the calendar's
+        // dropmenu; opening a sub-dropmenu must not close its parent.
+        _closeOthers(wrappers) {
+            wrappers.forEach(el => {
+                if (el === this.dropmenu) return;
+                if (el.contains(this.dropmenu)) return; // ancestor — keep open
+                el.ndsDropmenu?.close();
+            });
+        }
 
         open() {
             // Already open: a second open() would overwrite _offOpen,
@@ -826,9 +859,11 @@
             // Lets components build menu content lazily without the open animation
             // racing a fast re-click or briefly showing an empty/mis-sized menu.
             if (this._delaying) return;   // a delayed open is already in flight
+            this._closeOthers(pendingDropmenus);   // the latest press wins, even over a menu still waiting
             const delayed = this.dropmenu.hasAttribute('data-delay');
             if (delayed || this._preparing) {
                 this._delaying = true;
+                pendingDropmenus.add(this.dropmenu);
                 this._listenDocument();
                 addState(this.trigger, 'loading');
                 // A cancelled open whose waitUntil() is still running waits for it again.
@@ -849,14 +884,7 @@
             this._cancelClose?.();
             clearTimeout(this._autoCloseTimer);
 
-            // Close other open dropmenus — but skip ancestors of this one.
-            // Date-picker has month/year sub-dropmenus inside the calendar's
-            // dropmenu; opening a sub-dropmenu must not close its parent.
-            openDropmenus.forEach(el => {
-                if (el === this.dropmenu) return;
-                if (el.contains(this.dropmenu)) return; // ancestor — keep open
-                if (el.ndsDropmenu) el.ndsDropmenu.close();
-            });
+            this._closeOthers(openDropmenus);
 
             removeState(this.dropmenu, 'closing');
             removeState(this._menu,     'closing');
@@ -877,11 +905,6 @@
                     this._menu.style.setProperty(widthVars[i], (wrapperWidth * parseFloat(widthValues[i]) / 100) + 'px');
                 }
             }
-
-            // A modal covers the sticky nav; anywhere else placement keeps clear of it.
-            // ponytail: a Panel raised over the nav with its own --panel-z is not
-            // detected; read the trigger's layer if one ever needs it.
-            this._respectNav = !this.trigger.closest('.nds-modal, dialog[data-nds-modal]');
 
             this._stampItemRoles();
             if (this._searchPending) this._setupSearch();
@@ -965,6 +988,8 @@
         }
 
         close() {
+            // Still waiting to open: cancel that.
+            if (this._cancelDelayedOpen()) return;
             // Already closed (or closing): a second run would fire nds:dropmenu:closed again.
             if (!this.isOpen) return;
             this.isOpen = false;
@@ -972,7 +997,7 @@
             this._unlistenDocument();
             // A nested open menu (date-picker month/year) is its own popover: it
             // would stay in the top layer after this one leaves.
-            openDropmenus.forEach(el => {
+            [...openDropmenus, ...pendingDropmenus].forEach(el => {
                 if (this.dropmenu.contains(el)) el.ndsDropmenu?.close();
             });
             this._lastClickX = null;
@@ -1024,8 +1049,9 @@
             // Restore the intrinsic [hidden] state so the menu can't
             // flash on the next paint if it re-enters the viewport.
             this._menu.setAttribute('hidden', '');
-            this._dispatchEvent('nds:dropmenu:closed');
+            // Before the event: a listener's destroy() would find the close unfinished and run this again.
             this._cancelClose = null;
+            this._dispatchEvent('nds:dropmenu:closed');
         }
 
         // ==============================================
@@ -1064,15 +1090,7 @@
             // NDS.popup.getSpace returns raw space values + topEdge (the visible box top,
             // or the sticky mainnav below it). We clamp topEdge to box.top + pad and the
             // modal clip, and subtract our own gap/pad from the raw space values.
-            // The sticky nav is a ceiling only for a menu that paints BELOW it.
-            // In a modal the menu is over the nav, so reserving nav height there
-            // is phantom margin — and it lands on ONE side: the up side loses
-            // ~nav height while the down side only gives up `pad`, so a tall menu
-            // reads "less room above", stays down, and runs off the viewport with
-            // real space going unused above it.
-            const placement = NDS.popup.getSpace(this.trigger, this._menu, {
-                respectNav: this._respectNav
-            });
+            const placement = NDS.popup.getSpace(this.trigger, this._menu);
             // No popover (Safari 16): the part of a fixed menu outside the modal's scroll box takes
             // no clicks, so the menu flips and shrinks inside that box.
             const clip = this._menu.showPopover ? null : this._getModalClip();
@@ -1147,7 +1165,7 @@
         // with its trigger still in view. 0 when the page can't carry it: a modal or a fixed
         // panel, no popover (a fixed menu), or a screen too short for both.
         _getPageShift(shortfall, up, placement, topEdge, gap, pad) {
-            if (!this._menu.showPopover || !this._respectNav || NDS.isPinned(this.trigger)) return 0;
+            if (!this._menu.showPopover || NDS.isPinned(this.trigger)) return 0;
             const view = window.innerHeight - pad - topEdge;
             if (placement.popupRect.height + gap + placement.triggerRect.height > view) return 0;
             const room = up ? window.scrollY : document.documentElement.scrollHeight - window.innerHeight - window.scrollY;

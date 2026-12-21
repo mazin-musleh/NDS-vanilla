@@ -102,7 +102,7 @@
             this._isOpen = false;
             this._offScroll = null;
             // Two lifetimes: abortController holds the trigger listeners until destroy();
-            // openAbortController holds the document listeners of one open, aborted by close().
+            // openAbortController holds the document and window listeners of one open, aborted by close().
             this.abortController = new AbortController();
             this.openAbortController = null;
 
@@ -219,8 +219,10 @@
             balloon.setAttribute('role', 'tooltip');
             balloon.setAttribute('popover', 'manual');
             balloon.id = this._balloonId;
-            if (!this._hoverMode) return;
             const { signal } = this.abortController;
+            // Something else hid the balloon (a closing modal): close with it, so the state follows.
+            balloon.addEventListener('toggle', (e) => { if (e.newState === 'closed' && this._isOpen) this.close(); }, { signal });
+            if (!this._hoverMode) return;
             balloon.addEventListener('pointerenter', (e) => {
                 if (e.pointerType === 'mouse') clearTimeout(this._hoverTimer);
             }, { signal });
@@ -269,6 +271,12 @@
             this._root.setAttribute('data-nds-tooltip-initialized', 'true');
         }
 
+        // A trigger that also opens a menu: the balloon would cover the open menu's first item.
+        _hasOpenMenu() {
+            const menu = this._trigger.closest('.nds-dropmenu')?.ndsDropmenu;
+            return !!menu && menu.isOpen && menu.trigger === this._trigger;
+        }
+
         _addEventListeners() {
             const { signal } = this.abortController;
 
@@ -277,6 +285,7 @@
                 // travel from trigger into the adjacent balloon.
                 // One timer serves both directions — a pending delayed open and a
                 // pending grace close are mutually exclusive.
+                const openUnlessMenu = () => { if (!this._hasOpenMenu()) this.open(); };
                 const hoverOpen = (e) => {
                     if (e.pointerType !== 'mouse') return;
                     clearTimeout(this._hoverTimer);
@@ -284,8 +293,8 @@
                     // Read per hover, so a script may change the delay.
                     const delay = parseInt(this._root.dataset.tooltipHover, 10);
                     const wait = Number.isNaN(delay) ? 120 : delay;
-                    if (wait) this._hoverTimer = setTimeout(() => this.open(), wait);
-                    else this.open();
+                    if (wait) this._hoverTimer = setTimeout(openUnlessMenu, wait);
+                    else openUnlessMenu();
                 };
                 this._hoverClose = (e) => {
                     if (e.pointerType !== 'mouse') return;
@@ -317,7 +326,7 @@
 
                 // Sighted keyboard users: show on visible focus, drop on blur.
                 this._trigger.addEventListener('focus', () => {
-                    if (this._trigger.matches(':focus-visible')) this.open();
+                    if (this._trigger.matches(':focus-visible')) openUnlessMenu();
                 }, { signal });
                 this._trigger.addEventListener('blur', () => this.close(), { signal });
             } else {
@@ -329,11 +338,7 @@
             }
 
             this._trigger.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && this._isOpen) {
-                    e.stopPropagation();
-                    this.close();
-                    this._trigger.focus();
-                } else if (this._isTextTrigger && !this._hoverMode && (e.key === 'Enter' || e.key === ' ')) {
+                if (this._isTextTrigger && !this._hoverMode && (e.key === 'Enter' || e.key === ' ')) {
                     e.preventDefault();
                     this._isOpen ? this.close() : this.open();
                 }
@@ -343,6 +348,8 @@
         open() {
             if (this._isOpen) return;
             if (!this.balloon) this._adoptBalloon(this._root.appendChild(this._buildBalloon()));
+            // A script that wrote the trigger's text took the balloon out with it.
+            else if (!this._root.contains(this.balloon)) this._root.appendChild(this.balloon);
             this._isOpen = true;
 
             // Only one tooltip open at a time
@@ -355,15 +362,26 @@
             NDS.setTopLayer(this.balloon, true);
             this._syncPosition();
 
-            // The balloon is inside the root, so one containment check covers both.
+            // The balloon is inside the root, so one containment check covers both. At CAPTURE: a menu's trigger
+            // stops its click at bubble, and the click of a button whose script calls open() must not close it.
             this.openAbortController = new AbortController();
             const { signal } = this.openAbortController;
             document.addEventListener('click', (e) => {
                 if (this._root.contains(e.target)) return;
                 this.close();
-            }, { signal });
-            // A hover tooltip has no focus on its trigger; Escape still dismisses it (WCAG 1.4.13).
-            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.close(); }, { signal });
+            }, { capture: true, signal });
+            // Escape closes the balloon wherever focus is (WCAG 1.4.13), and only the balloon: on window at
+            // capture, before the menu, modal or panel around it reads the key as its own close.
+            window.addEventListener('keydown', (e) => {
+                if (e.key !== 'Escape' || NDS.isComposing(e)) return;
+                // A modal that opened over the balloon keeps the key: it is what the visitor sees.
+                const modal = NDS.dialog.getTop();
+                if (modal && !modal.contains(this._root)) return this.close();
+                e.stopPropagation();
+                e.preventDefault();
+                this.close();
+                if (this._trigger.contains(e.target)) this._trigger.focus();
+            }, { capture: true, signal });
 
             // Anchored, the balloon rides with its trigger through any scroll and closes once the trigger
             // leaves view (the first report is the state at open). Otherwise a scroll would leave it
@@ -408,11 +426,10 @@
             this.balloon.style.left = '';
 
             // NDS.popup.getSpace returns raw space values + topEdge using the
-            // sticky mainnav as the top boundary. Clamp topEdge to `pad` for
-            // pages without the nav and subtract our own gap/pad from the
-            // raw space values. Recompute spaceAbove from triggerRect rather
-            // than reusing p.spaceAbove because p.spaceAbove uses the
-            // unclamped p.topEdge (which is 0 when no nav is present).
+            // sticky mainnav as the top boundary. Clamp topEdge to the visible
+            // box's top + `pad` for pages without the nav, and subtract our own
+            // gap/pad from the raw space values. Recompute spaceAbove from
+            // triggerRect: p.spaceAbove uses the unclamped p.topEdge.
             const placement = NDS.popup.getSpace(this._trigger, this.balloon);
             const topEdge = Math.max(placement.box.top + pad, placement.topEdge);
             const bW = placement.popupRect.width, bH = placement.popupRect.height;
@@ -483,10 +500,10 @@
         }
 
         // Drain open-lifecycle subscriptions before tearing the instance
-        // down. close() aborts openAbortController (document click + keydown)
+        // down. close() aborts openAbortController (document click, window keydown)
         // and releases this._offScroll (NDS.onOutsideScroll) and takes the balloon
         // out of the top layer. Without the close() drain, destroy-while-open would
-        // strand the document listener and the pooled scroll subscriber for
+        // strand those listeners and the pooled scroll subscriber for
         // the page lifetime.
         destroy() {
             clearTimeout(this._hoverTimer);

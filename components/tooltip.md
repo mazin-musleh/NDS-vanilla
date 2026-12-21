@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.1.0"
-last_edit: "28/11/2026 - 04:03 PM"
+updated: "2.3.x"
+last_edit: "21/12/2026 - 10:16 PM"
 ---
 
 <section id="tooltip-overview" class="nds-content-section nds-doc-overview">
@@ -168,7 +168,7 @@ With no `data-tooltip-message`, the root's `title` is the message. Until the scr
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Balloon Position</span>
-              <p class="nds-card-description">While open, the balloon moves to <code class="nds-inline-code lang-html">&lt;body&gt;</code>, so no container cuts it off. It opens below the trigger, and above it when there is more room there. It never runs past the side of the screen, and the arrow points at the trigger.</p>
+              <p class="nds-card-description">While open, the balloon shows above the page, so no container cuts it off. It opens below the trigger, and above it when there is more room there. It never runs past the side of the screen, and the arrow points at the trigger.</p>
             </div>
           </div>
         </li>
@@ -285,7 +285,7 @@ With no `data-tooltip-message`, the root's `title` is the message. Until the scr
 ### CSS Custom Properties
 {: .nds-block-title}
 
-Set these on `.nds-tooltip-balloon`, or on `:root` for every tooltip. The balloon moves to `<body>` while open, so a value set on `.nds-tooltip` does not reach it.
+Set these on `.nds-tooltip` or `.nds-tooltip-balloon`, or on `:root` for every tooltip.
 
 | Property | Default | Controls |
 |---|---|---|
@@ -332,7 +332,7 @@ The instance is on the element as `el.ndsTooltip`. It is there once the componen
 | `nds:tooltip:closed` | `.nds-tooltip` (bubbles) | `{ tooltip, trigger, balloon, isOpen }` |
 {: .nds-table .nds-responsive}
 
-A balloon built from `title` is not in the page before its first open. Read it from the `nds:tooltip:opened` detail. While open, the balloon is in `<body>`, so `closest('.nds-tooltip')` from inside it finds nothing.
+A balloon built from `title` is not in the page before its first open. Read it from the `nds:tooltip:opened` detail. An open balloon stays inside its `.nds-tooltip`, so `closest('.nds-tooltip')` from inside it finds the tooltip.
 
 <script type="text/html" id="tooltip-js" data-canon data-lang="js">
 var tip = document.querySelector('.nds-tooltip');
