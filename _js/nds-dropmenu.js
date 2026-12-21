@@ -98,11 +98,7 @@
 
             if (dropmenuElement.hasAttribute('data-nds-dropmenu-initialized')) return;
 
-            // Expose the instance on the wrapper so the auto-close-others
-            // loop in open() can find every NdsDropmenu, including those
-            // built via `NDS.Dropmenu.create()` (autocomplete, date-picker
-            // month/year, multiselect). Without this, manually-created
-            // dropmenus stayed open when another one was opened.
+            // Backref: the loader's destroy, create() and open()'s close-the-others loop reach the instance here.
             dropmenuElement.ndsDropmenu = this;
             // A lazy menu's one-shot arm would toggle a second time on the first click.
             dropmenuElement.ndsDropmenuArm?.destroy();

@@ -125,9 +125,10 @@
             // highlighted suggestion owns Enter (the pick lands through
             // nds:autocomplete:select below), and the mousedown-blur that
             // precedes a suggestion click must not commit the typed fragment.
-            // The live flag: the open state stays on through the close transition.
-            const isAutocompleteMenuOpen = () => this._root.hasAttribute('data-url')
-                && !!this._formControl.ndsDropmenu?.isOpen;
+            // A script's create(root, {items}) assists without data-url. The live flag:
+            // the open state stays on through the close transition.
+            const isAssist = () => this._root.hasAttribute('data-url') || !!this._root.ndsAutocomplete;
+            const isAutocompleteMenuOpen = () => isAssist() && !!this._formControl.ndsDropmenu?.isOpen;
 
             this._input.addEventListener('keydown', (e) => {
                 if (NDS.isComposing(e)) return;
@@ -136,7 +137,7 @@
                     // Empty Enter falls through — the form's normal submit.
                     if (this._input.value.trim() === '') return;
                     e.preventDefault();
-                    if (this._strict) { this._showStrictError(); return; }
+                    if (this._strict) { this._reject(strings.text('strict')); return; }
                     this.addTag(this._input.value);
                     this._input.value = '';
                 } else if (e.key === 'Backspace' && this._input.value === '' && this._tags.length && !this._isReadonly()) {
@@ -160,10 +161,10 @@
                 // Synthetic input on an assist host is autocomplete's pick
                 // notification (committed whole via nds:autocomplete:select
                 // below) — never split a picked value on its own commas.
-                if (!e.isTrusted && this._root.hasAttribute('data-url')) return;
+                if (!e.isTrusted && isAssist()) return;
                 const value = this._input.value;
                 if (!/[,،]/.test(value)) return;
-                if (this._strict) { this._showStrictError(); return; }
+                if (this._strict) { this._reject(strings.text('strict')); return; }
                 const parts = value.split(/[,،]/);
                 const pending = parts.pop();
                 parts.forEach(part => this.addTag(part));
@@ -182,13 +183,11 @@
             }, { signal });
 
             // Picked suggestion → committed tag. Autocomplete writes the pick
-            // into the input first; committing consumes it.
-            if (this._root.hasAttribute('data-url')) {
-                this._root.addEventListener('nds:autocomplete:select', (e) => {
-                    this.addTag(e.detail.text);
-                    this._input.value = '';
-                }, { signal });
-            }
+            // into the input first; committing consumes it. Always on: autocomplete builds after this.
+            this._root.addEventListener('nds:autocomplete:select', (e) => {
+                this.addTag(e.detail.text);
+                this._input.value = '';
+            }, { signal });
 
             // Click anywhere on the field puts the caret in the input.
             this._root.addEventListener('click', (e) => {
@@ -216,10 +215,9 @@
             return NDS.state.has(this._root, 'readonly');
         }
 
-        // Strict-mode rejection of typed commits, shown like addTag's rejections: a macrotask
-        // later, or the forms layer's document 'input' listener clears the status after this.
-        _showStrictError() {
-            const message = strings.text('strict');
+        // A rejection shows a macrotask later: the forms layer's document 'input' and 'focusout'
+        // listeners clear field status after this handler, and a microtask runs between listeners.
+        _reject(message) {
             setTimeout(() => NDS.Form.setStatus(this._root, 'error', { message: message }), 0);
             NDS.announce(message);
         }
@@ -227,25 +225,9 @@
         addTag(value) {
             value = cleanTag(value);
             if (!value) return;
-            // Rejections get VISIBLE feedback in the field footer, not just
-            // the live-region announce — cleared on the next successful commit.
-            // Deferred a macrotask: when the rejection comes from a typed
-            // separator, the forms layer's document-level 'input' listener
-            // clears field status after this handler (a microtask would still
-            // run between the two listeners) — the status must land once the
-            // whole event dispatch has finished.
-            if (this._tags.length >= this._maxTags) {
-                const message = strings.text('max', { n: this._maxTags });
-                setTimeout(() => NDS.Form.setStatus(this._root, 'error', { message: message }), 0);
-                NDS.announce(message);
-                return;
-            }
-            if (this._tags.some(tag => tag.toLowerCase() === value.toLowerCase())) {
-                // Same macrotask deferral as the max rejection above.
-                setTimeout(() => NDS.Form.setStatus(this._root, 'error', { message: strings.text('duplicate') }), 0);
-                NDS.announce(strings.text('duplicate'));
-                return;
-            }
+            // Rejections show in the field footer too, cleared on the next successful commit.
+            if (this._tags.length >= this._maxTags) return this._reject(strings.text('max', { n: this._maxTags }));
+            if (this._tags.some(tag => tag.toLowerCase() === value.toLowerCase())) return this._reject(strings.text('duplicate'));
             this._tags.push(value);
             this._renderChips();
             NDS.announce(strings.text('added', { value }));

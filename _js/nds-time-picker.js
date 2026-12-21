@@ -933,15 +933,15 @@
     // Consumers hold a box, the group or a wrapper around it.
     function findGroup(el) {
         if (!el || !el.closest) return null;
-        if (el.querySelector && el.querySelector('.nds-time-input')) return null;
-        return el.closest('.nds-time-fields') || (el.querySelector ? el.querySelector('.nds-time-fields') : null);
+        if (el.querySelector('.nds-time-input')) return null;
+        return el.closest('.nds-time-fields') || el.querySelector('.nds-time-fields');
     }
 
     // Consumers hold the input, the form-control or the container.
     function findInput(el) {
         if (!el || !el.closest) return null;
         if (el.classList.contains('nds-time-input')) return el;
-        return el.querySelector ? el.querySelector('.nds-time-input') : null;
+        return el.querySelector('.nds-time-input');
     }
 
     function create(input, formControl) {

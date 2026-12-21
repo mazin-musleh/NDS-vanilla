@@ -266,11 +266,10 @@
                 this._trigger.addEventListener('mousedown', () => {
                     NDS.state.add(this._root, 'active');
                 }, { signal });
-                ['mouseup', 'mouseleave'].forEach(eventName => {
-                    this._trigger.addEventListener(eventName, () => {
-                        NDS.state.remove(this._root, 'active');
-                    }, { signal });
-                });
+                // The root's mouseup covers this one; leaving the trigger is not leaving the root.
+                this._trigger.addEventListener('mouseleave', () => {
+                    NDS.state.remove(this._root, 'active');
+                }, { signal });
                 this._trigger.addEventListener('focus', () => {
                     NDS.state.add(this._root, 'focus');
                 }, { signal });
@@ -374,6 +373,8 @@
             delete this._root.ndsMultiselect;
         }
 
+        // The open state, not ndsDropmenu.isOpen: it outlasts the outside-click capture that
+        // closes the menu, so a click on the field surface closes it without reopening.
         _isOpen() {
             return NDS.state.has(this._dropmenu, 'open');
         }
@@ -461,7 +462,7 @@
             if (!checkbox) return value;
             if (checkbox.dataset.label) return checkbox.dataset.label;
             const row = checkbox.closest('.nds-form-container') || checkbox.parentElement;
-            const label = row && row.querySelector('.nds-form-header .nds-label, .nds-label');
+            const label = row && row.querySelector('.nds-label');
             return label ? label.textContent.trim() : value;
         }
 

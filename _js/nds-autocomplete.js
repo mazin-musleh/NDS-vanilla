@@ -58,9 +58,9 @@
     // State helpers — delegated to NDS.state (nds-core.js)
     const { add: addState, remove: removeState } = NDS.state;
 
-    // English defaults; the assets/i18n/{lang}.json pack overrides them.
     const ariaAttributes = ['role', 'aria-expanded', 'aria-autocomplete', 'aria-controls', 'aria-activedescendant'];
 
+    // English defaults; the assets/i18n/{lang}.json pack overrides them.
     const strings = NDS.i18n.getStrings('autocomplete', {
         no_results: 'No results',
         load_failed: 'Could not load suggestions',
@@ -184,7 +184,6 @@
         }
 
         _setupDropmenu() {
-            // Create and append the menu
             var menu = document.createElement('div');
             menu.className = 'nds-dropmenu-menu nds-autocomplete-menu';
             menu.setAttribute('role', 'listbox');
@@ -227,7 +226,6 @@
         // ==============================================
 
         _addEventListeners() {
-            // Debounced input handler
             this._debouncedFetch = NDS.debounce((value) => {
                 this._fetchResults(value);
             }, DEBOUNCE_MS);
@@ -504,7 +502,6 @@
                 return;
             }
 
-            // Limit displayed results to 20
             var limited = data.slice(0, 20);
             // Compile the highlight regex once per render, not once per item.
             var highlightRegex = query
@@ -790,7 +787,6 @@
         }
 
         _setActiveItem(index, items) {
-            // Clear previous
             if (this._activeIndex >= 0 && items[this._activeIndex]) {
                 NDS.aria.selected(items[this._activeIndex], false);
                 removeState(items[this._activeIndex], 'active');
@@ -826,13 +822,8 @@
                 this._dropmenu.destroy();
             }
 
-            if (this._menu && this._menu.parentNode) {
-                this._menu.parentNode.removeChild(this._menu);
-            }
-
-            if (this._carrier && this._carrier.parentNode) {
-                this._carrier.parentNode.removeChild(this._carrier);
-            }
+            this._menu?.remove();
+            this._carrier?.remove();
 
             // Restore the markup the focusin builder matches, so the field can build again.
             this._input.setAttribute('autocomplete', 'on');
