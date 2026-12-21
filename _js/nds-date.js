@@ -231,7 +231,7 @@
                 const parts = { year: null, month: 1, day: 1 };
                 parser.order.forEach((token, i) => {
                     const value = +match[i + 1];
-                    if (token[0] === 'Y') parts.year = token === 'YY' ? 2000 + value : value; // ponytail: YY reads 20xx; add a year window if 19xx/21xx dates need it
+                    if (token[0] === 'Y') parts.year = token === 'YY' ? (opts.calendar === 'hijri' ? 1400 : 2000) + value : value; // ponytail: YY reads 20xx, or 14xx Hijri; add a year window if other centuries need it
                     else if (token[0] === 'M') parts.month = value;
                     else parts.day = value;
                 });

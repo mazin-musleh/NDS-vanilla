@@ -6,6 +6,7 @@ Cleaned 2026-12-12 at v2.3.1: no open item shipped in it; all carried forward. G
 
 ## Open
 
+- **At the release: `2.3.x` → the real number** in `_data/migrations.yml` and `DEPRECATIONS.md` (`generateCalendarData`). The stamp sweep covers the doc pages only.
 - **Chrome: `nds-cq` by hand on a Side Info section**, as the only section, with content that grows, keeps a stale height (the same in 1.12). `min-height: stretch` is no fix: Safari sticks tall.
 - **NDS IQ: optional S101 behavior run** (owner go).
 - **NDS IQ: next edit, waiting for more field gaps** (owner, 2026-12-15; one badly steered project is not enough to change the rules).

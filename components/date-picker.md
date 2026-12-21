@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "21/12/2026 - 09:28 PM"
+last_edit: "21/12/2026 - 09:53 PM"
 ---
 
 <section id="date-picker-overview" class="nds-content-section nds-doc-overview">
@@ -120,7 +120,7 @@ A pasted date, or a typed one when the user leaves the field, takes the field's 
 ### Date Range
 {: .nds-block-title}
 
-The class `nds-date-range` on `.nds-date-picker` makes the user pick two days. The first click picks the start, and the second picks the end. A second day before the start becomes the new start. The field holds both days, such as `01/03/2026 - 15/03/2026`. Save after one day writes it as the start and the end.
+The class `nds-date-range` on `.nds-date-picker` makes the user pick two days. The first click picks the start, and the second picks the end. A second day before the start becomes the new start. The field holds both days, such as `01/03/2026 - 15/03/2026`. Save after one day writes it as the start and the end, and so does one typed day when the user leaves the field. In a [Filter](../components/filter), one typed day filters from that day on.
 
 ### Hijri Calendar
 {: .nds-block-title}

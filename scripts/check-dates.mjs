@@ -195,6 +195,29 @@ await test('range', async () => {
     eq('range: two picks save', await value(), '10/12/2026 - 14/12/2026');
     await open(); await page.click('#cd-box .clear-btn');
     eq('range: Clear', await value(), '');
+    const type = async (text) => { await page.fill('#cd-in', text); await page.keyboard.press('Tab'); return value(); };
+    const days = () => page.evaluate(() => NDS.DatePicker.getValues(window.input));
+    await mount(range.replace('data-calendar="gregory">', 'data-calendar="gregory"><input type="hidden" class="nds-date-value" id="cd-end" data-date-format="YYYY-MM-DD">'));
+    eq('range: one typed day is both ends', [await type('10/12/2026'), await days(), await page.evaluate(() => document.getElementById('cd-end').value)], ['10/12/2026 - 10/12/2026', ['2026-12-10', '2026-12-10'], '2026-12-10']);
+    eq('range: a wrong day stays, with its error', [await type('31/02/2026'), await page.evaluate(() => window.input.validity.valid)], ['31/02/2026 - ', false]);
+    eq('range: one Hijri day is converted, both ends', await type('15/09/1447'), '04/03/2026 - 04/03/2026');
+    await page.evaluate(() => NDS.setValue(window.input, '10/12/2026'));
+    eq('range: one day set by code is both ends', await value(), '10/12/2026 - 10/12/2026');
+    eq('range: two typed days', await type('10/12/2026 - 14/12/2026'), '10/12/2026 - 14/12/2026');
+    await mount(`<fieldset data-filter="day">${range}</fieldset>`);
+    eq('range in a Filter: one typed day stays open', [await type('10/12/2026'), await page.evaluate(() => [window.out.value, window.input.validity.valid])], ['10/12/2026', ['2026-12-10', true]]);
+});
+await test('two-digit year', async () => {
+    const read = () => page.evaluate(() => [window.input.value, NDS.DatePicker.getValue(window.input), window.input.closest('.nds-date-picker').dataset.status || '']);
+    await mount(picker('', '15/09/47', 'data-format="DD/MM/YY" data-calendar="hijri"'));
+    eq('Hijri YY, shipped', await read(), ['15/09/47', '2026-03-04', '']);
+    await page.fill('#cd-in', '16-9-47'); await page.keyboard.press('Tab');
+    eq('Hijri YY, typed another way', await read(), ['16/09/47', '2026-03-05', '']);
+    await open(); await page.locator('#cd-box .nds-date-cell[aria-pressed="true"]').waitFor(); await save();
+    eq('Hijri YY, saved', await read(), ['16/09/47', '2026-03-05', '']);
+    await mount(picker('', '04/03/26', 'data-format="DD/MM/YY"'));
+    await page.evaluate(() => { window.input.closest('.nds-date-picker').dataset.calendar = 'hijri'; }); await open();
+    eq('YY, switched to Hijri', (await read()).slice(0, 2), ['15/09/47', '2026-03-04']);
 });
 await test('open and close', async () => {
     await mount(picker('', '15/12/2026'));

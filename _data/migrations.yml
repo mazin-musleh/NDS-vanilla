@@ -9,6 +9,7 @@
 #   since    the release that changed it
 #   inert    a property NDS never read: setting it never had an effect
 #   markup   checked in markup only: the site CSS check cannot judge its scope (a status tag vs a normal tag)
+- { kind: api, name: "NDS.DatePicker.CalendarConfig.*.generateCalendarData() year, month, daysInMonth, startOffset", status: deprecated, use: "firstDay, lastDay", since: "2.3.x", fix: "Read the four from the firstDay and lastDay dates it returns." }
 - { kind: class, name: nds-primary, scope: "&:is(.nds-content-section, .nds-hero-section)", status: deprecated, use: "data-theme=\"dark oncolor primary\"", since: "2.1.0", fix: "Write data-theme=\"dark oncolor primary\" on the section instead: the fill is a data-theme word now." }
 - { kind: class, name: nds-gradient-primary, scope: "&:is(.nds-content-section, .nds-hero-section)", status: deprecated, use: "data-theme=\"dark oncolor primary gradient\"", since: "2.1.0", fix: "Write data-theme=\"dark oncolor primary gradient\" on the section instead." }
 - { kind: class, name: nds-neutral, scope: "&:is(.nds-content-section, .nds-hero-section)", status: deprecated, use: "data-theme=\"dark neutral\"", since: "2.1.0", fix: "Write data-theme=\"dark neutral\" on the section instead." }

@@ -196,9 +196,10 @@
     // A date written another common way, in the field's format: "1983-05-28", "28.5.1983", "28051983",
     // Arabic digits, a time or هـ after it. A year-last date reads day first unless the field is month
     // first, and the other order only when that day does not exist. NDS.Date reads and writes it, in
-    // the calendar its year names (up to 1500: Hijri, as the picker reads a value), or converted
-    // into `into` ('hijri' | 'gregory') when the field sets one. Null otherwise.
-    function readLoose(text, format, into) {
+    // the calendar its year names (up to 1500: Hijri, as the picker reads a value; two digits name
+    // none, so `own`, the calendar the text is in), or converted into `into` ('hijri' | 'gregory')
+    // when the field sets one. Null otherwise.
+    function readLoose(text, format, own, into) {
         text = NDS.toLatinDigits(text).replace(/[\u200e\u200f\u061c]/g, '').trim()
             .replace(/\s*(هـ|ه|AH)$/i, '').replace(/[T\s]\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/, '');
         var tokens = format.split(DATE_TOKENS).filter(function (piece, index) { return index % 2; });
@@ -219,12 +220,12 @@
             var keep = function (order) { return order.filter(function (kind) { return kinds.indexOf(kind) >= 0; }); };
             orders = groups[0].length > 2 ? [keep(['Y', 'M', 'D'])] : [keep(monthFirst ? ['M', 'D', 'Y'] : ['D', 'M', 'Y']), keep(monthFirst ? ['D', 'M', 'Y'] : ['M', 'D', 'Y'])];
         }
-        // Four digits are a year; two only in a YY field, as 20xx.
+        // Four digits are a year; two only in a YY field, as 20xx, or 14xx in Hijri.
         var yearDigits = groups[orders[0].indexOf('Y')] || '';
         var year = yearDigits.length === 4 ? 'YYYY' : yearDigits.length === 2 && tokens.indexOf('YY') >= 0 ? 'YY' : null;
         // NDS.Date writes a year as a number, so 0500 would come back as 500.
         if (!year || (year === 'YYYY' && +yearDigits < 1000)) return null;
-        var calendar = year === 'YYYY' && +yearDigits <= 1500 ? 'hijri' : 'gregory';
+        var calendar = year === 'YY' ? own : +yearDigits <= 1500 ? 'hijri' : 'gregory';
         for (var orderIndex = 0; orderIndex < orders.length; orderIndex++) {
             var date = NDS.Date.parse(groups.join('/'), { format: orders[orderIndex].join('/').replace('Y', year), calendar: calendar });
             if (date) return NDS.Date.format(date, { format: format, calendar: into || calendar });
@@ -393,8 +394,10 @@
             this._elements.input.addEventListener('change', function () {
                 // A date converted from the other calendar says so: the user sees why the field changed.
                 var typed = self._elements.input.value;
-                var converted = self._adoptCalendar();
-                if (self._readTyped() || converted) {
+                var adopted = self._adoptCalendar();
+                var converted = self._readTyped() || adopted;
+                self._completeRange();
+                if (converted) {
                     var key = self._state.calendarType === 'hijri' ? 'converted_gregory' : 'converted_hijri';
                     NDS.Form.setStatus(self._elements.container, 'neutral', { message: strings.text(key, { date: typed.trim() }, self._getLanguage()) });
                 }
@@ -418,33 +421,46 @@
         // Text as the field's date (or range) in its format, through readLoose; null when it is none.
         // A date the user types or pastes in the other calendar is converted into the field's (the
         // value the page shipped, else the nearest data-calendar, else Gregorian), never switching it;
-        // with keepCalendar, it stays in its own.
-        _readDates: function (text, keepCalendar) {
+        // with keepCalendar, it stays in its own. fromType: the calendar of a two-digit year, the field's
+        // unless it just changed.
+        _readDates: function (text, keepCalendar, fromType) {
             var format = this._state.format, into = keepCalendar ? null : this._state.calendarType === 'hijri' ? 'hijri' : 'gregory';
-            var dates = this._isRangeMode() ? text.split(RANGE_SEPARATOR) : [text];
+            var own = (fromType || this._state.calendarType) === 'hijri' ? 'hijri' : 'gregory';
+            // Typing writes the separator after the first day: with no second day it says nothing.
+            var dates = this._isRangeMode() ? text.replace(/\s+[-–—]\s*$/, '').split(RANGE_SEPARATOR) : [text];
             if (!text.trim() || dates.length > 2) return null;
-            dates = dates.map(function (date) { return readLoose(date, format, into); });
+            dates = dates.map(function (date) { return readLoose(date, format, own, into); });
             return dates.indexOf(null) >= 0 ? null : dates.join(' - ');
         },
 
         // A typed date written another common way takes the field's format, as the time picker reads
         // a time. Text it cannot read stays, for the invalid message. True when a date came from the other calendar.
-        _readTyped: function () {
-            var input = this._elements.input, value = this._readDates(input.value);
+        _readTyped: function (fromType) {
+            var input = this._elements.input, value = this._readDates(input.value, false, fromType);
             if (value === null || value === input.value) return false;
-            var converted = value !== this._readDates(input.value, true);
+            var converted = value !== this._readDates(input.value, true, fromType);
             NDS.setValue(input, value, { change: false });
             return converted;
+        },
+
+        // One day written in a range field is its start and its end, as Save commits one pick. Not in a
+        // Filter group, where a start alone means "from that day on".
+        _completeRange: function () {
+            var input = this._elements.input, text = input.value.trim();
+            if (!text || !this._isRangeMode() || input.closest('[data-filter]')) return;
+            if (text.includes(' - ') || this._validationError(text)) return;
+            NDS.setValue(input, text + ' - ' + text, { change: false });
         },
 
         // A script may change data-calendar at any time. The text moves to the new calendar with the
         // state, so no reader takes one calendar's text for the other's. True when a date was converted.
         _adoptCalendar: function () {
             var type = this._detectCalendarType();
-            if (type === this._state.calendarType) return false;
+            var fromType = this._state.calendarType;
+            if (type === fromType) return false;
             this._state.calendarType = type;
             this._readBounds();
-            var converted = this._readTyped();
+            var converted = this._readTyped(fromType);
             this._validateInput(true);
             this._syncValueInputs();
             var input = this._elements.input;

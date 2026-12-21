@@ -43,6 +43,7 @@ for (const timezoneId of ['Asia/Tokyo', 'America/Los_Angeles']) {
         eq('Intl options still win over the site format', D.format(new Date(2026, 2, 4), { locale: 'en', weekday: 'long' }), 'Wednesday');
         delete document.documentElement.dataset.dateFormat;
         eq('YY', iso(D.parse('3.4.26', { format: 'D.M.YY' })), '2026-04-03');
+        eq('YY, Hijri', iso(D.parse('15/09/47', { calendar: 'hijri', format: 'DD/MM/YY' })), '2026-03-04');
         eq('month only', iso(D.parse('04/2026', { format: 'MM/YYYY' })), '2026-04-01');
         eq('31 April', D.parse('31/04/2026', { format: 'DD/MM/YYYY' }), null);
         eq('29 Feb 2027', D.parse('29/02/2027', { format: 'DD/MM/YYYY' }), null);
