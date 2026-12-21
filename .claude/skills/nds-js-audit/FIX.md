@@ -77,7 +77,7 @@ After every file's fixes land, confirm the following on that file before emittin
 After rebundle succeeds, spawn a review agent (`Agent` tool, `general-purpose` subagent) for the **static review** — it catches silent failures the rule catalog can't see (semantic drift, typos in injected setup, call-site breakage, escape-context mismatches). The static review is mandatory, cheap (read-only), and runs without asking.
 
 **The browser drive is never auto-run.** Live behavior verification is always presented as a choice for the user — the skill never decides to drive the browser on its own:
-- `verify in browser` — the skill drives the fixed component in headless Chrome per `BROWSER.md`, reproducing the per-rule scenario(s) from "Behavior regression verification (per rule)" below and asserting no console errors.
+- `verify in browser` — the skill drives the fixed component in headless Chrome AND WebKit (Safari's engine), always both, per `BROWSER.md`, reproducing the per-rule scenario(s) from "Behavior regression verification (per rule)" below and asserting no console errors.
 - **manual review (the user)** — the user exercises the change themselves; the skill hands them the exact per-rule checklist rows so they know precisely what to exercise. Some changes are quicker or more meaningful for the user to eyeball than to automate (a visual variant, a hover/focus nuance, a real-data interaction).
 
 **The skill states a recommendation; the user decides.** Use the risk signal to recommend a path — but NEVER auto-drive the browser:
@@ -93,7 +93,7 @@ The browser drive runs ONLY on an explicit `verify in browser`. Absent that, beh
 1. **What changed** — concise before/after snippets with file paths + line numbers.
 2. **Reference anchors** — cite `_js/nds-core.js:<line>` for any core helper invoked.
 3. **What to verify statically (under 200 words)** — 3–5 specific questions: semantic equivalence, call-site impact, edge cases (null/empty/missing options), escape/boundary semantics, typos / scope issues, plus a one-line catch-all.
-4. **Behavior test (browser — include this step ONLY when the user has elected `verify in browser`; omit it entirely otherwise)** — follow `BROWSER.md`: ensure the dev server is up on `http://localhost:4002`, launch the component in headless Chrome via `scripts/lib/browser.mjs`, reproduce the interaction for every rule that fired in this file, and assert the fix works with no console errors. Report each rule as `PASS` / `FAIL` / `not-headless-testable` with the exercised steps. The per-rule scenarios live in the "Behavior regression verification (per rule)" table below — automate the matching row, don't print it. **For perf findings**, also run the "after" measurement from `BROWSER.md`'s "Performance measurement (before/after)" section against the same scenario as the pre-edit baseline (the baseline numbers are supplied below in this brief), and report the before/after delta per measured rule — or the honest "structural / within-noise" result when there's no clean delta.
+4. **Behavior test (browser — include this step ONLY when the user has elected `verify in browser`; omit it entirely otherwise)** — follow `BROWSER.md`: ensure the dev server is up on `http://localhost:4002`, launch the component in headless Chrome and again in WebKit (`ENGINE=webkit`) via `scripts/lib/browser.mjs`, reproduce the interaction for every rule that fired in this file, and assert the fix works with no console errors. Report each rule as `PASS` / `FAIL` / `not-headless-testable` with the exercised steps. The per-rule scenarios live in the "Behavior regression verification (per rule)" table below — automate the matching row, don't print it. **For perf findings**, also run the "after" measurement from `BROWSER.md`'s "Performance measurement (before/after)" section against the same scenario as the pre-edit baseline (the baseline numbers are supplied below in this brief), and report the before/after delta per measured rule — or the honest "structural / within-noise" result when there's no clean delta.
 5. **Response format** — direct quoted `file:line` references for static findings; for the behavior test, the per-rule verdict block from `BROWSER.md`. Under-200-word cap on the static prose. No vague "looks fine".
 
 **On report:**
@@ -156,16 +156,16 @@ After each file's fixes are applied and the catalog is re-run, emit this and STO
 
 ## Behavior checks for this file (your choice — review manually below, or reply `verify in browser`)
 Rules fixed: {JSP-02, JSD-01}
-These are the exact scenarios for the rules that fired — walk them yourself, OR reply `verify in browser` and I'll drive them in headless Chrome:
+These are the exact scenarios for the rules that fired — walk them yourself, OR reply `verify in browser` and I'll drive them in Chrome and WebKit:
 - JSP-02: {the interaction + expected outcome, from the per-rule table / BROWSER.md}
 - JSD-01: {the interaction + expected outcome}
-{If the user already elected `verify in browser`:} I drove these in headless Chrome — per-rule verdicts above; rows kept here so you can re-confirm in your own environment.
+{If the user already elected `verify in browser`:} I drove these in Chrome and WebKit — per-rule verdicts above; rows kept here so you can re-confirm in your own environment.
 {If any rule is `not-headless-testable`, list it with the reason — it can only be reviewed manually; present its row for you to confirm, never marked passed.}
 
 Reply with a number OR the literal command:
 
 1. `next` — move on (behavior verification stays your call — use the rows above to review manually).
-2. `verify in browser` — have me drive the listed behavior check(s) in headless Chrome now, before moving on.
+2. `verify in browser` — have me drive the listed behavior check(s) in Chrome and WebKit now, before moving on.
 3. `regression in {file}` (type the literal with what broke) — pause, revert with your IDE's undo/local-history (not git), and re-examine the finding together.
 4. `stop` — end the batch here; remaining files keep their existing findings unfixed.
 ```

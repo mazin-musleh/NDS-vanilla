@@ -50,6 +50,13 @@ Never use `file://` — NDS fetches (i18n JSON, autocomplete) fail under CORS th
 
 ## Run shape
 
+**Every run covers both engines: Chrome and WebKit.** Run the same script twice at once, plain and with `ENGINE=webkit`; one engine alone is not a verification. The existing `scripts/check-*.mjs` a fix touches run the same way.
+
+- Only CDP work (performance metrics, throttling, touch) may stay Chrome-only: say so in the report.
+- A failure in one engine is a failure. Before calling it old, run the same check against `HEAD`'s bundles.
+- WebKit's `ResizeObserver loop` page error is harmless: filter it, and nothing else.
+- WebKit here is Safari's engine, not the Safari app: report it as WebKit.
+
 Write a throwaway ESM script to the repo's `tmp/nds-browser-{name}.mjs`, run it with `node` from the project root, parse its single-line JSON verdict, then delete it.
 
 Turn the HTTP cache off before `goto`: `await page.route('**/*.js*', (r) => r.continue());`. A bundle's `?ver=` is fixed at server start, so a cached copy is the pre-fix bundle and the after-fix run silently tests old code.
@@ -108,7 +115,7 @@ const dHeap   = after.JSHeapUsedSize - before.JSHeapUsedSize;
 
 ## Output contract (back to the per-file summary)
 
-Return one block per rule tested:
+Return one block per rule tested, with the verdict of each engine (`Chrome PASS · WebKit PASS`); a rule passes only when both do:
 
 - `PASS` — interaction reproduced, assertions held, `consoleErrors` empty. One line: what was driven + the asserted result.
 - `FAIL` — assertion broke or `consoleErrors` non-empty. Quote the failing assertion / error text. **This is a regression** → the agent's overall verdict is "regression found," the clean summary is withheld, the batch pauses.
