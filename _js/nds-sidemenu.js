@@ -62,6 +62,7 @@
             done = true;
             if (getBarGap() >= 1) window.scrollBy({ top: getBarGap(), behavior: 'instant' });
             NDS.scrollLock.lock();
+            menuState.isLocked = true;
         };
         if (getBarGap() < 1) return lock();
 
@@ -102,9 +103,11 @@
     // Undo everything openMenu() wrote, except the z-index.
     const reset = (menuState) => {
         const { accMenu: sidemenu, animTarget: animationTarget, toggleBtn, isTopMode, drawer } = menuState;
-        clearState(animationTarget);
-        if (isTopMode) NDS.scrollLock.unlock();
-        else sidemenu.style.removeProperty('padding-top');
+        // By name: in top bar mode this is the drawer, whose data-state holds the author's always-open too.
+        removeState(animationTarget, 'open', 'closing');
+        // Closed before the bar settled, it holds no lock: the unlock would release a modal's.
+        if (menuState.isLocked) { menuState.isLocked = false; NDS.scrollLock.unlock(); }
+        if (!isTopMode) sidemenu.style.removeProperty('padding-top');
         clearState(toggleBtn);
         NDS.aria.expanded(toggleBtn, false);
         drawer.style.removeProperty('--drawer-max-height');
@@ -118,7 +121,7 @@
 
         addState(animationTarget, 'closing');
 
-        // Kept for destroy(): a second reset() pops another owner's backdrop and scroll lock.
+        // Kept for destroy(): a late end would reset a menu that is already down.
         // No handle is pending here: the closing guard above returns while one is.
         menuState.cancelClose = NDS.onTransitionEnd(animationTarget, () => {
             menuState.cancelClose = null;
@@ -262,6 +265,7 @@
         // The group a fold closed: it reopens with the menu.
         let foldedItem = null;
 
+        const getOpenItem = () => sidemenu.querySelector('.nds-drawer-list > li:is([data-state~="open"], [data-state~="opening"])');
         const dispatchRailEvent = (name) => sidemenu.dispatchEvent(new CustomEvent(`nds:sidemenu:${name}`, { bubbles: true }));
         // The settled state with no slide: at start, and on a width change across 960px.
         // Below 960px the slide-in owns the aside's state, and starts closed.
@@ -362,7 +366,7 @@
             // clear that restores the open groups at once, not after its input debounce.
             const searchInput = drawer.querySelector('.nds-drawer-search .nds-search-input');
             if (searchInput?.value) searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-            const openItem = sidemenu.querySelector('.nds-drawer-list > li:is([data-state~="open"], [data-state~="opening"])');
+            const openItem = getOpenItem();
             const groupBtn = openItem?.querySelector(':scope > .nds-btn');
             if (!groupBtn) return slide(false);
             isBusy = true;
@@ -374,6 +378,8 @@
         }
         // After the menu opens: the pressed group, or the one the fold closed.
         const reopenGroup = (groupBtn) => {
+            // The active mark moved while folded and opened its group: reopening the old one would close it.
+            if (!hasState(drawer, 'always-open') && getOpenItem()) foldedItem = null;
             const target = groupBtn || foldedItem?.querySelector(':scope > .nds-btn');
             foldedItem = null;
             if (!target || target.getAttribute('aria-expanded') === 'true') return;

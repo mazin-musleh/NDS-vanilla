@@ -1,0 +1,348 @@
+// Main Navigation, Side Menu, Drawer and Table of Contents: quick taps, stacked layers, and the state they share.
+//   node scripts/check-nav-group.mjs [baseUrl]    ENGINE=webkit for Safari · needs bundle exec jekyll serve
+import { launch } from './lib/browser.mjs';
+
+const BASE = (process.argv[2] || 'http://localhost:4002/NDS-vanilla').replace(/\/$/, '');
+const browser = await launch();
+let fails = 0;
+const ok = (name, pass, detail = '') => { if (!pass) fails++; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  (${JSON.stringify(detail)})`}`); };
+const PHONE = { viewport: { width: 390, height: 800 } };
+const DESKTOP = { viewport: { width: 1280, height: 800 } };
+
+// Cases queue here and run a few at a time, each in its own page: more at once would stretch the timed taps.
+const AT_ONCE = 3;
+const cases = [];
+const run = (...args) => cases.push(args);
+
+// Runs FN in a fresh page with the helpers below on window, and closes it.
+async function runCase(name, device, fn, { path = '/components/accordion.html', html, test } = {}) {
+    const context = await browser.newContext(device);
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => { if (!/ResizeObserver loop/.test(e.message)) errors.push(e.message); });
+    await page.route('**/*.js*', (r) => (/nds-cookies/.test(r.request().url()) ? r.fulfill({ body: '', contentType: 'text/javascript' }) : r.continue()));
+    if (html) await page.route(`${BASE}${path}`, async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ response, body: html(await response.text()) });
+    });
+    try {
+        await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+        await page.waitForFunction(() => window.NDS?.MainNav && document.documentElement.hasAttribute('data-nds-loaded'));
+        await page.waitForTimeout(1200);
+        await page.evaluate(() => {
+            window.wait = (ms) => new Promise((r) => setTimeout(r, ms));
+            window.$ = (sel, root = document) => root.querySelector(sel);
+            window.has = (el, token) => (el.getAttribute('data-state') || '').split(' ').includes(token);
+            window.escape = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+            window.dimmed = () => !!$('.nds-backdrop[data-state~="active"]');
+            window.locked = () => document.body.hasAttribute('data-nds-scroll-lock');
+            window.nav = {
+                toggler: $('.nds-nav-toggler button'), drawer: $('#nds-nav-collapse'), search: $('.nds-has-menu.nds-search'),
+                menus: [...document.querySelectorAll('.nds-nav-primary > .nds-has-menu')],
+            };
+            window.tap = (li) => $(':scope > .nds-nav-link', li).click();
+            // A group is [label, items]; an item is a label. Every <li> gets data-id.
+            window.list = (items) => items.map((item) => {
+                const [label, sub, tag = 'button'] = Array.isArray(item) ? item : [item, null, 'a'];
+                const open = tag === 'a' ? `<a class="nds-btn nds-subtle nds-indicator" href="#${label}-page">` : '<button class="nds-btn nds-subtle nds-indicator" aria-expanded="false">';
+                return `<li data-id="${label}">${open}<span class="nds-label">${label}</span></${tag}>${sub ? `<ul>${list(sub)}</ul>` : ''}</li>`;
+            }).join('');
+            window.li = (id) => $(`[data-id="${id}"]`);
+            window.button = (id) => $(':scope > .nds-btn', li(id));
+            window.addDrawer = (items, attrs = '') => {
+                $('main').insertAdjacentHTML('afterbegin', `<nav class="nds-drawer" id="fixture" ${attrs}><ul class="nds-drawer-list">${list(items)}</ul></nav>`);
+                NDS.Drawer.create('#fixture');
+                return $('#fixture');
+            };
+            // The page's own side menu, with our list and mode.
+            window.setSidemenu = (items, { layoutClass, menuClass, drawerState } = {}) => {
+                NDS.Sidemenu.destroy();
+                const aside = $('.nds-sidemenu'), drawer = $('.nds-sidemenu .nds-drawer');
+                NDS.Drawer.destroy(drawer);
+                if (layoutClass) aside.closest('.nds-content-layout').classList.add(layoutClass);
+                if (menuClass) aside.classList.add(menuClass);
+                drawer.innerHTML = `<ul class="nds-drawer-list">${list(items)}</ul>`;
+                if (drawerState) drawer.setAttribute('data-state', drawerState);
+                NDS.Drawer.create(drawer);
+                NDS.Sidemenu.init();
+                return { aside, drawer, toggle: $('.nds-sidemenu-toggle') };
+            };
+        });
+        if (test) await test(page, errors);
+        else {
+            const result = await page.evaluate(fn);
+            ok(name, result.pass, result);
+        }
+        ok(`${name}: no page errors`, !errors.length, errors);
+    } catch (e) { ok(name, false, e.message.split('\n')[0]); }
+    await context.close();
+}
+
+// ── Main Navigation ──
+run('nav: a menu tapped while the drawer slides shut stays closed', PHONE, async () => {
+    nav.toggler.click(); await wait(700);
+    nav.toggler.click(); await wait(50);
+    tap(nav.menus[0]); await wait(1400);
+    const state = { menu: has(nav.menus[0], 'open'), drawer: has(nav.drawer, 'open'), dimmed: dimmed(), locked: locked() };
+    return { pass: !state.menu && !state.drawer && !state.dimmed && !state.locked, ...state };
+});
+run('nav: a menu tapped while another closes with the drawer stays closed', PHONE, async () => {
+    nav.toggler.click(); await wait(700);
+    tap(nav.menus[0]); await wait(700);
+    nav.toggler.click(); await wait(30);
+    tap(nav.menus[1]); await wait(1600);
+    const state = { menu: has(nav.menus[1], 'open'), drawer: has(nav.drawer, 'open'), flag: $('.nds-main-nav').hasAttribute('data-nav-open'), dimmed: dimmed() };
+    return { pass: !state.menu && !state.drawer && !state.flag && !state.dimmed, ...state };
+});
+run('nav: openMenu() on a menu in a closed drawer does not dim the page', PHONE, async () => {
+    NDS.MainNav.openMenu($('.nds-nav-link', nav.menus[0])); await wait(1000);
+    const state = { menu: has(nav.menus[0], 'open'), dimmed: dimmed(), locked: locked() };
+    return { pass: !state.menu && !state.dimmed && !state.locked, ...state };
+});
+for (const reducedMotion of ['reduce', 'no-preference']) {
+    run(`nav: open() from a page button stays open (motion: ${reducedMotion})`, { ...PHONE, reducedMotion }, null, { test: async (page) => {
+        await page.evaluate(() => {
+            $('main').insertAdjacentHTML('afterbegin', '<button id="opener" style="position:relative;z-index:5">Menu</button>');
+            $('#opener').addEventListener('click', () => NDS.MainNav.open());
+        });
+        await page.click('#opener'); await page.waitForTimeout(900);
+        const open = await page.evaluate(() => has(nav.drawer, 'open'));
+        ok(`nav: open() from a page button stays open (motion: ${reducedMotion})`, open);
+        await page.evaluate(() => { document.body.click(); }); await page.waitForTimeout(900);
+        ok(`nav: an outside click then closes it (motion: ${reducedMotion})`, await page.evaluate(() => !has(nav.drawer, 'open')));
+    } });
+    run(`nav: openMenu() from a page button stays open (motion: ${reducedMotion})`, { ...DESKTOP, reducedMotion }, null, { test: async (page) => {
+        await page.evaluate(() => {
+            $('main').insertAdjacentHTML('afterbegin', '<button id="opener" style="position:relative;z-index:5">Menu</button>');
+            $('#opener').addEventListener('click', () => NDS.MainNav.openMenu($('.nds-nav-link', nav.menus[0])));
+        });
+        await page.click('#opener'); await page.waitForTimeout(900);
+        ok(`nav: openMenu() from a page button stays open (motion: ${reducedMotion})`, await page.evaluate(() => has(nav.menus[0], 'open')));
+        await page.evaluate(() => { document.body.click(); }); await page.waitForTimeout(900);
+        ok(`nav: an outside click then closes the menu (motion: ${reducedMotion})`, await page.evaluate(() => !has(nav.menus[0], 'open')));
+    } });
+}
+run('nav: Escape calls off a drawer that waits for a menu', PHONE, async () => {
+    tap(nav.search); await wait(700);
+    nav.toggler.click(); await wait(50);
+    escape(); await wait(1400);
+    const state = { drawer: has(nav.drawer, 'open'), menu: has(nav.search, 'open'), dimmed: dimmed() };
+    return { pass: !state.drawer && !state.menu && !state.dimmed, ...state };
+});
+run('nav: Escape closes a drawer reopened mid-switch', PHONE, async () => {
+    nav.toggler.click(); await wait(700);
+    tap(nav.search); await wait(60);
+    escape(); await wait(20);
+    nav.toggler.click(); await wait(1400);
+    const reopened = has(nav.drawer, 'open');
+    escape(); await wait(1000);
+    return { pass: reopened && !has(nav.drawer, 'open') && !dimmed(), reopened, drawer: has(nav.drawer, 'open') };
+});
+run('nav: a pinned action added later moves into the bar', PHONE, async () => {
+    $('.nds-nav-actions').insertAdjacentHTML('beforeend', '<li class="nds-nav-item nds-pinned" id="late"><button class="nds-btn nds-subtle">New</button></li>');
+    await wait(700);
+    return { pass: $('#late').parentElement.classList.contains('nds-nav-minimal'), parent: $('#late').parentElement.className };
+});
+run('nav: an over-hero header stays solid while the page is locked', DESKTOP, async () => {
+    const header = $('header');
+    window.scrollTo({ top: 600, behavior: 'instant' }); await wait(400);
+    const before = header.getAttribute('data-over-hero-solid');
+    NDS.scrollLock.lock(); await wait(500);
+    const during = header.getAttribute('data-over-hero-solid');
+    NDS.scrollLock.unlock(); await wait(400);
+    const after = header.getAttribute('data-over-hero-solid');
+    window.scrollTo({ top: 0, behavior: 'instant' }); await wait(400);
+    const top = header.getAttribute('data-over-hero-solid');
+    return { pass: before === 'scroll' && during === 'scroll' && after === 'scroll' && top === null, before, during, after, top };
+}, { path: '/', html: (text) => text.replace(/<header[^>]*>/, '<header data-theme="dark over-hero">') });
+
+// ── Side Menu ──
+run('sidemenu: the top bar menu keeps always-open', PHONE, async () => {
+    const { drawer, toggle } = setSidemenu([['A', ['A1']], ['B', ['B1']]], { menuClass: 'nds-top', drawerState: 'always-open' });
+    toggle.click(); await wait(1200);
+    toggle.click(); await wait(900);
+    return { pass: drawer.getAttribute('data-state') === 'always-open', state: drawer.getAttribute('data-state') };
+});
+run('sidemenu: a menu released before its own lock leaves a modal\'s alone', PHONE, async () => {
+    const { toggle } = setSidemenu([['A', ['A1']]], { menuClass: 'nds-top' });
+    // Far from its sticky spot, the bar still scrolls up when the close ends.
+    $('.nds-content-layout').insertAdjacentHTML('beforebegin', '<div style="height:3000px"></div>');
+    toggle.click(); await wait(60);
+    const early = locked();
+    NDS.scrollLock.lock();   // as NDS.dialog does for a Modal
+    NDS.Sidemenu.destroy(); await wait(700);
+    const held = locked();
+    NDS.scrollLock.unlock();
+    return { pass: !early && held && !locked(), early, held, after: locked() };
+});
+run('sidemenu: an opened rail keeps the group the active mark opened', DESKTOP, async () => {
+    localStorage.removeItem('nds-sidemenu-collapsed');
+    const { toggle } = setSidemenu([['A', ['A1']], ['B', ['B1']]], { layoutClass: 'nds-rail' });
+    await wait(300);
+    button('A').click(); await wait(700);
+    toggle.click(); await wait(1500);
+    const folded = $('.nds-content-layout').hasAttribute('data-sidemenu-collapsed');
+    NDS.state.add(li('B1'), 'active'); await wait(700);
+    toggle.click(); await wait(1500);
+    localStorage.removeItem('nds-sidemenu-collapsed');
+    return { pass: folded && has(li('B'), 'open') && !has(li('A'), 'open'), folded, A: li('A').dataset.state, B: li('B').dataset.state };
+});
+run('sidemenu: an opened rail reopens the group its fold closed', DESKTOP, async () => {
+    localStorage.removeItem('nds-sidemenu-collapsed');
+    const { toggle } = setSidemenu([['A', ['A1']], ['B', ['B1']]], { layoutClass: 'nds-rail' });
+    await wait(300);
+    button('A').click(); await wait(700);
+    toggle.click(); await wait(1500);
+    const closed = !has(li('A'), 'open');
+    toggle.click(); await wait(1500);
+    localStorage.removeItem('nds-sidemenu-collapsed');
+    return { pass: closed && has(li('A'), 'open'), closed, A: li('A').dataset.state };
+});
+run('backdrop: a second layer that locks the page locks it', PHONE, async () => {
+    const first = NDS.Backdrop.show({ preventScroll: false }); await wait(500);
+    const second = NDS.Backdrop.show({ preventScroll: true }); await wait(500);
+    const both = locked();
+    NDS.Backdrop.hide(first); await wait(300);
+    const one = locked();
+    NDS.Backdrop.hide(second); await wait(500);
+    return { pass: both && one && !locked(), both, one, end: locked() };
+});
+run('backdrop: a second layer shown before the first has settled locks once', PHONE, async () => {
+    const first = NDS.Backdrop.show({ preventScroll: true });
+    const second = NDS.Backdrop.show({ preventScroll: true }); await wait(600);
+    const both = locked();
+    NDS.Backdrop.hide(second); NDS.Backdrop.hide(first); await wait(500);
+    return { pass: both && !locked(), both, end: locked() };
+});
+
+// ── Drawer ──
+run('drawer: an open group that was the current page loses the mark', DESKTOP, async () => {
+    addDrawer(['Home', ['G', ['G1', 'G2'], 'a']]);
+    NDS.state.add(li('G1'), 'active'); await wait(700);
+    NDS.state.remove(li('G1'), 'active'); NDS.state.add(li('G'), 'active'); await wait(700);
+    const marked = button('G').dataset.state;
+    NDS.state.remove(li('G'), 'active'); NDS.state.add(li('Home'), 'active'); await wait(700);
+    return { pass: marked === 'active current' && has(li('G'), 'open') && !has(button('G'), 'current') && has(button('Home'), 'active'), marked, G: button('G').dataset.state };
+});
+run('drawer: a closed group that becomes the current page is marked as at load', DESKTOP, async () => {
+    addDrawer(['Home', ['G', ['G1'], 'a']]);
+    NDS.state.add(li('G'), 'active'); await wait(700);
+    return { pass: button('G').dataset.state === 'active current', G: button('G').dataset.state };
+});
+run('drawer: a mark moved to an open group in a closed one opens the way to it', DESKTOP, async () => {
+    addDrawer(['Home', ['P', [['G', ['G1'], 'a']]]]);
+    NDS.state.add(li('G1'), 'active'); await wait(900);
+    NDS.state.remove(li('G1'), 'active'); NDS.state.add(li('Home'), 'active'); await wait(300);
+    NDS.Drawer.toggle(button('P')); await wait(700);
+    const closed = !has(li('P'), 'open') && has(li('G'), 'open');
+    NDS.state.remove(li('Home'), 'active'); NDS.state.add(li('G'), 'active'); await wait(900);
+    return { pass: closed && has(li('P'), 'open'), closed, P: li('P').dataset.state };
+});
+run('drawer: a moved mark slides to the height it ends at', DESKTOP, async () => {
+    addDrawer([['P', [['S', ['S1', 'S2', 'S3', 'S4']], ['G', ['G1']]]]]);
+    button('P').click(); await wait(700);
+    button('S').click(); await wait(700);
+    button('P').click(); await wait(700);
+    NDS.state.add(li('G1'), 'active'); await wait(0);
+    const sub = $(':scope > ul', li('P'));
+    const target = parseFloat(sub.style.height);
+    await wait(1000);
+    const end = sub.scrollHeight;
+    return { pass: Math.abs(target - end) <= 2, target, end };
+});
+run('drawer: a moved mark leaves out a sibling closed two levels down', DESKTOP, async () => {
+    addDrawer([['A', [['B', [['T', ['T1', 'T2', 'T3', 'T4']], ['C', ['C1']]]]]]]);
+    for (const id of ['A', 'B', 'T', 'A']) { button(id).click(); await wait(700); }
+    NDS.state.add(li('C1'), 'active'); await wait(0);
+    const sub = $(':scope > ul', li('A'));
+    const target = parseFloat(sub.style.height);
+    await wait(1000);
+    return { pass: Math.abs(target - sub.scrollHeight) <= 2, target, end: sub.scrollHeight };
+});
+run('drawer: the search leaves items the page hid alone', DESKTOP, async () => {
+    const drawer = addDrawer(['Alpha', ['Group', ['Secret', 'Shown']], 'Beta'], 'data-search');
+    li('Secret').hidden = true;
+    const input = $('.nds-search-input', drawer);
+    const type = async (value) => { input.value = value; input.dispatchEvent(new Event('input', { bubbles: true })); await wait(300); };
+    await type('secret');
+    const matched = li('Secret').hidden;
+    const emptyShown = !$('[data-nds-empty-placeholder]', drawer).hidden;
+    await type('shown');
+    const filtered = li('Alpha').hidden && !li('Shown').hidden;
+    await type('');
+    const cleared = li('Secret').hidden && !li('Alpha').hidden;
+    // Hidden by the page after a search had hidden it and shown it again.
+    li('Alpha').hidden = true;
+    await type('alpha'); await type('');
+    const late = li('Alpha').hidden;
+    NDS.Drawer.destroy(drawer); NDS.Drawer.create(drawer);
+    return { late, pass: late && matched && emptyShown && filtered && cleared && li('Secret').hidden && !li('Beta').hidden, matched, emptyShown, filtered, cleared, end: li('Secret').hidden };
+});
+
+// ── Table of Contents ──
+const toc = `<nav class="nds-toc" id="toc"><div class="nds-drawer nds-indicator"><ul class="nds-drawer-list"></ul></div></nav>`;
+run('toc: a parent link drops its mark when the reader scrolls back above it', DESKTOP, null, { test: async (page) => {
+    const result = await page.evaluate(async (toc) => {
+        const block = (tag, id) => `<${tag} id="${id}">${id}</${tag}><div style="height:700px"></div>`;
+        $('main').insertAdjacentHTML('afterbegin', `<div id="article">${block('h2', 'x')}${block('h2', 'p')}${block('h3', 'c')}${block('h2', 'z')}</div>`);
+        $('main').insertAdjacentHTML('beforebegin', toc);
+        $('#toc').dataset.tocSource = '#article';
+        NDS.Drawer.create('#toc .nds-drawer');
+        NDS.Toc.create('#toc');
+        const go = async (id) => { window.scrollTo({ top: $('#' + id).getBoundingClientRect().top + scrollY - 60, behavior: 'instant' }); await wait(300); };
+        const link = (id) => $(`#toc a[href="#${id}"]`);
+        await go('c'); const atC = [link('p').dataset.state, link('c').dataset.state];
+        await go('p'); const atP = link('p').dataset.state;
+        await go('x');
+        return { atC, atP, atX: link('p').dataset.state || null, x: link('x').dataset.state };
+    }, toc);
+    ok('toc: a parent link drops its mark when the reader scrolls back above it', result.atC[1].includes('active') && result.atP.includes('active') && !result.atX && result.x.includes('active'), result);
+} });
+run('toc: a page scroll keeps the box that holds the headings', DESKTOP, null, { test: async (page) => {
+    const result = await page.evaluate(async (toc) => {
+        const block = (id) => `<h2 id="${id}">${id}</h2><div style="height:400px"></div>`;
+        $('main').insertAdjacentHTML('afterbegin', `<div style="height:250px"></div><div id="box" style="height:300px;overflow:auto">${['s1', 's2', 's3', 's4'].map(block).join('')}</div>`);
+        $('main').insertAdjacentHTML('beforebegin', toc);
+        $('#toc').dataset.tocSource = '#box';
+        NDS.Toc.create('#toc'); await wait(2300);
+        const active = () => $('#toc li[data-state~="active"] a')?.getAttribute('href');
+        $('#box').scrollTo({ top: $('#s3').offsetTop - $('#box').offsetTop, behavior: 'instant' }); await wait(300);
+        const inBox = active();
+        window.scrollBy({ top: 20, behavior: 'instant' }); await wait(300);
+        return { inBox, afterPage: active() || null };
+    }, toc);
+    ok('toc: a page scroll keeps the box that holds the headings', result.inBox && result.inBox === result.afterPage, result);
+} });
+run('toc: the page still tracks after the first heading is removed', DESKTOP, null, { test: async (page) => {
+    const result = await page.evaluate(async (toc) => {
+        $('main').insertAdjacentHTML('afterbegin', `<div id="article">${['x', 'y', 'z'].map((id) => `<h2 id="${id}">${id}</h2><div style="height:900px"></div>`).join('')}</div>`);
+        $('main').insertAdjacentHTML('beforebegin', toc);
+        $('#toc').dataset.tocSource = '#article';
+        NDS.Toc.create('#toc'); await wait(2300);
+        $('#x').remove();
+        window.scrollTo({ top: $('#z').getBoundingClientRect().top + scrollY - 60, behavior: 'instant' }); await wait(300);
+        return { active: $('#toc li[data-state~="active"] a')?.getAttribute('href') || null };
+    }, toc);
+    ok('toc: the page still tracks after the first heading is removed', result.active === '#z', result);
+} });
+run('toc: encoded links and modified clicks', DESKTOP, null, { test: async (page) => {
+    const result = await page.evaluate(async (toc) => {
+        $('main').insertAdjacentHTML('afterbegin', '<h2 id="القسم">القسم</h2><h2 id="100%25">Percent</h2><h2 id="plain">Plain</h2><div style="height:900px"></div>');
+        $('main').insertAdjacentHTML('beforebegin', toc);
+        $('#toc .nds-drawer-list').innerHTML = `<li><a class="nds-btn" href="#${encodeURIComponent('القسم')}">1</a></li><li><a class="nds-btn" href="#100%25">2</a></li><li><a class="nds-btn" href="#%E0%A4%A">3</a></li><li><a class="nds-btn" href="#plain">4</a></li>`;
+        const instance = NDS.Toc.create('#toc');
+        const links = [...document.querySelectorAll('#toc a')];
+        const click = (init) => { let prevented; const last = (e) => { prevented = e.defaultPrevented; e.preventDefault(); };
+            document.addEventListener('click', last, { once: true });
+            links[3].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init })); return prevented; };
+        const modified = ['ctrlKey', 'metaKey', 'shiftKey', 'altKey'].map((key) => click({ [key]: true }));
+        return { created: !!instance, entries: instance?._entries.length, modified, plain: click({}) };
+    }, toc);
+    ok('toc: an encoded link finds its heading, an id with a % still works', result.created && result.entries === 3, result);
+    ok('toc: a modified click is the browser\'s, a plain one scrolls', result.modified.every((p) => p === false) && result.plain === true, result);
+} });
+
+await Promise.all(Array.from({ length: AT_ONCE }, async () => { while (cases.length) await runCase(...cases.shift()); }));
+await browser.close();
+console.log(fails ? `${fails} failed` : 'all passed');
+process.exit(fails ? 1 : 0);

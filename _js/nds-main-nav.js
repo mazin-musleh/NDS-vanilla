@@ -14,7 +14,8 @@
  *                                    markup stays, and init() wires it again.
  *                                    NDS.init.destroy(view) calls it when the nav is inside view
  *   NDS.MainNav.open() / close()     open or close the drawer (toggle() flips it)
- *   NDS.MainNav.openMenu(trigger)    open the menu of the .nds-has-menu that holds trigger
+ *   NDS.MainNav.openMenu(trigger)    open the menu of the .nds-has-menu that holds trigger; one
+ *                                    inside a closed phone drawer stays closed
  *   NDS.MainNav.closeMenus()         close every open menu
  * Events:
  *   nds:main-nav:opened   on #nds-nav-collapse or an li.nds-has-menu, as it starts to open; bubbles
@@ -205,26 +206,34 @@
     let navBackdropOwner = null;
     let navBackdropHandle = null; // our turn on the shared stack: a Side Menu may sit above it
 
-    const showNavBackdrop = (owner, onClick) => {
+    const showNavBackdrop = (owner) => {
         if (navBackdropOwner === owner) return;
         const replace = navBackdropOwner !== null && navBackdropHandle;
         navBackdropOwner = owner;
         // `replace` swaps our own turn atomically — no tear-down/re-init flicker
         // between sibling flyouts.
-        navBackdropHandle = NDS.Backdrop.show({ zIndex: 999, onClick: () => closeWithFocusBack(owner, onClick), replace });
+        navBackdropHandle = NDS.Backdrop.show({ zIndex: 999, onClick: closeWithFocusBack, replace });
     };
 
-    const showMenuBackdrop = () => showNavBackdrop('dropdown', () => dropdown.closeAll());
-    const showDrawerBackdrop = () => showNavBackdrop('navbar', () => { if (isDrawerOpen()) setDrawer(false); });
+    const showMenuBackdrop = () => showNavBackdrop('dropdown');
+    const showDrawerBackdrop = () => showNavBackdrop('navbar');
+
+    // Closes what is open and drops what waits to open. Closing the drawer closes the menus inside it.
+    const closeOpen = () => {
+        if (isDrawerOpen()) { setDrawer(false); return; }
+        state.pendingAction = null; // a queued open would land after the close
+        dropdown.closeAll();
+    };
 
     // Escape from inside a menu or the drawer hands focus back to its button, not <body>.
     // An outside click moved focus off the nav first, so it keeps where it landed.
-    const closeWithFocusBack = (owner, close) => {
+    // The owner is read here: a hand-off can rename it after the backdrop went up.
+    const closeWithFocusBack = () => {
         const from = document.activeElement;
         const btn = !dom.nav?.contains(from) ? null
-            : owner === 'navbar' ? dom.toggler?.querySelector('button[aria-controls="nds-nav-collapse"]')
+            : navBackdropOwner === 'navbar' ? dom.toggler?.querySelector('button[aria-controls="nds-nav-collapse"]')
             : from.closest('.nds-has-menu')?.querySelector('.nds-nav-link');
-        close();
+        closeOpen();
         btn?.focus({ preventScroll: true });
     };
 
@@ -427,6 +436,7 @@
     // ==============================================
     // ANIMATION SYSTEM
     // ==============================================
+    let lastOpenAt = 0; // when a menu or the drawer last started to open
     const animate = {
         _activeCount: 0,
 
@@ -435,6 +445,7 @@
             if (open && state.isAnimating) return;
 
             const duration = state.getDuration(getMenu?.() || element);
+            if (open) lastOpenAt = performance.now();
 
             this._activeCount++;
 
@@ -710,6 +721,8 @@
         const duration = state.getDuration(animationTarget);
 
         if (state.isAnimating) { animate.queue('dropdown', open, dropdownItem); return; }
+        // A menu inside a drawer that is closed, or about to be, would open unseen and dim the page.
+        if (open && state.isMinimal && dom.collapse?.contains(dropdownItem) && !isDrawerOpen()) { settle(); return; }
         cancelToggleAction();
         if (open === openDropdowns.has(dropdownItem)) { settle(); return; }
 
@@ -762,7 +775,8 @@
     // EVENT HANDLERS (open-only)
     // ==============================================
     function handleDocumentClick(event) {
-        if (state.isAnimating) return;
+        // The click whose own handler called open() or openMenu() is not an outside click.
+        if (state.isAnimating || event.timeStamp <= lastOpenAt) return;
 
         // Fast-bail: if nothing is open, the document click can't be an
         // outside-close. Saves a full dom scan + per-dropdown closest()
@@ -892,6 +906,8 @@
         // data-nav-empty stamp reads the settled dom in the same frame.
         if (modeChanged || state._navChanged) {
             state._navChanged = false;
+            // Only with one out of place: placing moves every pinned item, and a moved one loses focus.
+            if (state.isMinimal && dom.nav.querySelector('.nds-nav-item.nds-pinned:not(.nds-nav-minimal *)')) managePinnedItemPlacement();
             checkNavComposition();
         }
     });
@@ -913,6 +929,12 @@
     let isScrolled = false;
     let initDone = false;
 
+    // A locked page is pinned and reads scrollY 0: the last answer holds until it unlocks.
+    function readScrolled() {
+        if (document.body.hasAttribute('data-nds-scroll-lock')) return isScrolled;
+        return isScrolled ? window.scrollY >= 1 : window.scrollY > OVER_HERO_SOLID_AT;
+    }
+
     // Over-hero header: see-through at the page top. Solid (data-over-hero-solid) once the page scrolls or a
     // nav menu, the drawer or a top bar expander opens. A header written dark is dark only while see-through;
     // solid, it takes the page's own look. No hero: solid from the start.
@@ -922,8 +944,7 @@
         const isOpen = dom.nav.hasAttribute('data-nav-open') || !!toggleTimer
             || !!overHeroHost.querySelector('.nds-topbar-expander:not([hidden])');
         // Why it is solid: the top bar fades for a scroll, not for an opening expander.
-        const y = window.scrollY;
-        isScrolled = isScrolled ? y >= 1 : y > OVER_HERO_SOLID_AT;
+        isScrolled = readScrolled();
         const solid = isOpen ? 'open' : !hasHero || isScrolled ? 'scroll' : null;
         if (!solid) overHeroHost.removeAttribute('data-over-hero-solid');
         else if (overHeroHost.getAttribute('data-over-hero-solid') !== solid) overHeroHost.setAttribute('data-over-hero-solid', solid);
@@ -950,8 +971,7 @@
         document.addEventListener('nds:topbar:closed', syncOverHero, { signal });
         // No hero: the look never follows the scroll. With one, only crossing the line changes it; opens sync themselves.
         if (hasHero) window.addEventListener('scroll', NDS.throttleToFrame(() => {
-            const y = window.scrollY;
-            if (isScrolled !== (isScrolled ? y >= 1 : y > OVER_HERO_SOLID_AT)) syncOverHero();
+            if (isScrolled !== readScrolled()) syncOverHero();
         }), { passive: true, signal });
         // The first read waits a frame (scrollY at init would force a layout); the markup's look holds till then.
         // No fade until that first look has painted.
@@ -1000,14 +1020,8 @@
 
         // When a modal or a panel opens, dismiss any open nav drawer/dropdowns so it
         // sits on a clean overlay (a menu item that opens a panel left the menu over it).
-        // Closing the drawer cascades to close any dropdowns inside it via navbar.toggle().
-        const closeForOverlay = () => {
-            if (isDrawerOpen()) { setDrawer(false); return; }
-            state.pendingAction = null; // a queued open would land on top of the overlay
-            dropdown.closeAll();
-        };
-        document.addEventListener('nds:modal:opened', closeForOverlay, { signal });
-        document.addEventListener('nds:panel:opened', closeForOverlay, { signal });
+        document.addEventListener('nds:modal:opened', closeOpen, { signal });
+        document.addEventListener('nds:panel:opened', closeOpen, { signal });
 
         // Same-page anchor navigation — close nav and scroll to target
         dom.nav?.addEventListener('click', (e) => {
@@ -1033,7 +1047,7 @@
 
             e.preventDefault();
 
-            closeForOverlay();
+            closeOpen();
 
             const pageUrl = location.href;
             afterClose = () => {

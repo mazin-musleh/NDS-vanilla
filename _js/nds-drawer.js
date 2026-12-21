@@ -227,7 +227,8 @@
     // through toggle() later, so a moved mark animates and closes sibling branches.
     function activateItem(drawer, activeItem, animate) {
         const activeBtn = activeItem.querySelector(':scope > .nds-btn');
-        if (activeBtn) setState(activeBtn, 'active');
+        // A group that is a page itself is on the current path: marked as at load.
+        if (activeBtn) activeItem.querySelector(':scope > ul') ? markButton(activeItem, activeBtn) : setState(activeBtn, 'active');
 
         const closed = [];
         let parent = activeItem.closest('ul')?.closest('li');
@@ -245,7 +246,9 @@
         // Each level measured the ones below it still shut: grow it by them, or the inner slide is cut and pops in at the end.
         for (let i = sliding.length - 1; i > 0; i--) {
             const outer = sliding[i - 1];
-            outer.style.height = (parseFloat(outer.style.height) + parseFloat(sliding[i].style.height)) + 'px';
+            // It measured the sibling this move closes at full height too.
+            const closing = [...outer.querySelectorAll('ul[data-state~="closing"]')].filter(submenu => !sliding[i].contains(submenu)).reduce((sum, submenu) => sum + submenu.scrollHeight, 0);
+            outer.style.height = (parseFloat(outer.style.height) + parseFloat(sliding[i].style.height) - closing) + 'px';
         }
     }
 
@@ -284,8 +287,12 @@
             const btn = item.querySelector(':scope > .nds-btn');
             if (!btn) return;
             if (hasState(item, 'active')) {
-                if (!hasState(btn, 'active')) activateItem(item.closest('.nds-drawer'), item, true);
-            } else if (!isOpen(item) && hasState(btn, 'active')) {
+                // An open group's button is active before the mark comes: `current` tells. A TOC marks its own links.
+                const token = item.querySelector(':scope > ul') && !drawer.closest('.nds-toc') ? 'current' : 'active';
+                if (!hasState(btn, token)) activateItem(drawer, item, true);
+            } else if (isOpen(item)) {
+                if (hasState(btn, 'current') && !holdsCurrent(item)) markButton(item, btn);
+            } else if (hasState(btn, 'active') || hasState(btn, 'current')) {
                 clearButton(item, btn);
             }
         }));
@@ -341,8 +348,11 @@
             if (!listItem.querySelector(':scope > .nds-btn') || !listItem.querySelector(':scope > ul') || isOpen(listItem) === open) return;
             setBranch(listItem, open);
         };
+        // The items this search hid: one the page hid itself stays hidden, and out of the matches.
+        const hiddenBySearch = new WeakSet();
         // A label match shows the item and everything under it; a group stays, and opens, while anything inside matches.
         const visit = (listItem, query, shown) => {
+            if (listItem.hidden && !hiddenBySearch.has(listItem)) return 0;
             const sub = listItem.querySelector(':scope > ul');
             const own = listItem.querySelector(':scope > :is(.nds-btn, a)');
             // The label only: a group button's count tag must not match a digit.
@@ -351,6 +361,7 @@
             let found = sub ? 0 : +match;
             if (sub) for (const child of sub.children) found += visit(child, query, match);
             listItem.hidden = !match && !found;
+            listItem.hidden ? hiddenBySearch.add(listItem) : hiddenBySearch.delete(listItem);
             if (sub && query && found) setOpen(listItem, true);
             return found;
         };

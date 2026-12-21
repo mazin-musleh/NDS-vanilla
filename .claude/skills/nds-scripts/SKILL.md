@@ -52,6 +52,7 @@ node scripts/profile-load.mjs [page] [ms]       # V8 CPU profile of a page load:
 node scripts/release-template/nds-verify.mjs <config.json>  # consumer verify tool, shipped at the zip root: every page and state, both widths, light and dark, audit + console + a sheet beside the reference; to try it here, NDS_SITE=<a release zip's _site>
 node scripts/check-verify-plan.mjs              # nds-verify names a page its NDS-PLAN.md marks done that has audit errors; stub pages, no build needed
 node scripts/check-mainnav-keys.mjs             # Main Navigation by keyboard: focus, Enter, Space, Escape, and Show More; ENGINE=webkit
+node scripts/check-nav-group.mjs                # Main Navigation, Side Menu, Drawer, TOC: quick taps, stacked layers and shared data-state; ENGINE=webkit
 node scripts/check-create-destroy.mjs           # every component the loader lists: destroy then create by element, id and #id; --only=Tabs,Modal (about a minute for all)
 node scripts/check-field-values.mjs             # getValue / setValue / clear on every value field: a good value, a refused one, an empty one; --only=Otp,Slider
 node scripts/check-init-destroy.mjs             # NDS.init.destroy(container) releases every instance inside, and the markup starts again

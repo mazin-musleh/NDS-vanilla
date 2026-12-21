@@ -23,8 +23,9 @@
  *     swap your own turn when another owner may sit above it.
  *   - preventScroll, escapeClose and clickToClose all default to true.
  *   - onClick is what ESC and an outside click call: no handler means no dismiss.
- *   - onShow runs when the overlay first goes up, onHide when it is gone; preventScroll is read
- *     from that first owner. A stacked or replaced turn gets neither callback.
+ *   - onShow runs when the overlay first goes up, onHide when it is gone. A stacked or replaced
+ *     turn gets neither callback.
+ *   - The page locks when any owner sets preventScroll, and unlocks with the last owner.
  */
 (function () {
   'use strict';
@@ -41,6 +42,13 @@
   let showTimer = null; // a hide() cancels it, so a quick show → hide → show cannot lock twice
 
   const getTopConfig = () => stack[stack.length - 1];
+
+  // One lock for the whole stack, taken for any owner that asks and kept until the last one leaves.
+  function syncLock() {
+    if (locked || !stack.some((config) => config.preventScroll)) return;
+    NDS.scrollLock.lock();
+    locked = true;
+  }
 
   /**
    * Initialize backdrop element (created once)
@@ -123,7 +131,11 @@
     else stack.push(newConfig);
     syncTop();
 
-    if (wasActive) return newConfig;
+    if (wasActive) {
+      // Still fading in, the first owner's timer takes the lock.
+      if (NDS.state.has(backdropElement, 'active')) syncLock();
+      return newConfig;
+    }
 
     // First time showing - set up everything
     // Show backdrop — delay active state and scroll lock after component transition
@@ -131,10 +143,7 @@
     const speed = NDS.transitionSpeed();
     showTimer = setTimeout(() => {
       NDS.state.set(backdropElement, 'active');
-      if (newConfig.preventScroll) {
-        NDS.scrollLock.lock();
-        locked = true;
-      }
+      syncLock();
     }, speed);
 
     // Call onShow callback

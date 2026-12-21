@@ -43,7 +43,7 @@
             this._entries = this._links
                 .map(link => {
                     const id = link.getAttribute('href').slice(1);
-                    const target = id ? document.getElementById(id) : null;
+                    const target = id ? this._findTarget(id) : null;
                     const item = link.closest('li');
                     return target && item ? { link, li: item, target } : null;
                 })
@@ -60,6 +60,13 @@
             this._box = null;
             this._valid = true;
             this.init();
+        }
+
+        // As written first, so an id with a % in it works; then decoded, as a CMS writes an Arabic id.
+        _findTarget(id) {
+            const target = document.getElementById(id);
+            if (target) return target;
+            try { return document.getElementById(decodeURIComponent(id)); } catch { return null; }
         }
 
         // Auto-populate the drawer list from headings in a source container
@@ -150,11 +157,8 @@
             // Capture sees element scrolls too: the headings may scroll in a panel or a modal, not the page.
             const onScroll = NDS.throttleToFrame(this.refresh);
             document.addEventListener('scroll', (e) => {
-                const target = e.target;
-                if (target === document) this._box = null;
-                else if (target.contains(this._entries[0].target)) this._box = target;
-                else return;
-                onScroll();
+                // The page counts even with the first heading gone from it: the others still track.
+                if (e.target === document || e.target.contains(this._entries[0].target)) onScroll();
             }, { capture: true, passive: true, signal });
             // Pooled handle takes no signal — bridge it onto the same teardown.
             const offResize = NDS.onResize(this.refresh);
@@ -167,7 +171,6 @@
             // The scrollspy itself is already live via the scroll listener.
             NDS.onIdle(() => {
                 if (this.abortController.signal.aborted) return; // destroyed while waiting: no marks on a dead instance
-                this._box = this._findBox();
                 this.refresh();
             }, 2000);
             this._toc.setAttribute('data-nds-toc-initialized', 'true');
@@ -182,8 +185,8 @@
             return (nav ? nav.offsetHeight : 0) + 40;
         }
 
-        // Nearest ancestor that scrolls the headings, or null for the page. Click time and the first
-        // idle pass: before the first scroll event there is no event target to learn it from.
+        // Nearest ancestor that scrolls the headings, or null for the page. Looked up on each read, not
+        // taken from the scroll event: the page, or an outer box, can scroll around it.
         _findBox() {
             for (let el = this._entries[0].target.parentElement; el && el !== document.body; el = el.parentElement) {
                 const overflow = getComputedStyle(el).overflowY;
@@ -229,12 +232,15 @@
         }
 
         refresh() {
+            this._box = this._findBox();
             this._setActive(this._findActive());
         }
 
         // Click sets the active state immediately, then manually scrolls so
         // the target lands at _getNavOffset below the viewport top.
         _handleClick(e) {
+            // A new tab, a new window or a download: the browser's click.
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
             const link = e.currentTarget;
             const entry = this._entries.find(x => x.link === link);
             // Closed tab: the default jump opens an until-found panel (beforematch).

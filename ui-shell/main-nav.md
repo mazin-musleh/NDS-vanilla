@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "17/12/2026 - 07:54 AM"
+last_edit: "21/12/2026 - 11:16 PM"
 ---
 
 <section id="mainnav-overview" class="nds-content-section nds-doc-overview">
@@ -753,7 +753,7 @@ Below 960px, the actions move into the drawer, in one row at its bottom. An acti
 | `NDS.MainNav.open()` | Opens the drawer |
 | `NDS.MainNav.close()` | Closes the drawer |
 | `NDS.MainNav.toggle()` | Opens or closes the drawer |
-| `NDS.MainNav.openMenu(trigger)` | Opens the menu of the `li.nds-has-menu` that holds `trigger`, and closes any other open menu |
+| `NDS.MainNav.openMenu(trigger)` | Opens the menu of the `li.nds-has-menu` that holds `trigger`, and closes any other open menu. Below 960px, a menu inside the drawer opens only while the drawer is open |
 | `NDS.MainNav.closeMenus()` | Closes every open menu |
 {: .nds-table .nds-responsive}
 
