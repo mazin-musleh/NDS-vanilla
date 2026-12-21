@@ -177,6 +177,8 @@
     function start(btn, opts) {
         btn = NDS.resolveElement(btn);
         if (!btn || active.has(btn)) return;
+        // A page with no cooldown at load never ran init(): the next click needs its listener.
+        init();
 
         const buttonConfig = getConfig(btn);
         opts = opts || {};
@@ -294,17 +296,13 @@
         btn.removeAttribute(WIRED_ATTRIBUTE);
     }
 
-    const api = {
-        init() {
-            if (subscribed) return;
-            subscribed = true;
-            document.querySelectorAll(SELECTOR).forEach(setupButton);
-            NDS.onDomAdd(SELECTOR, (nodes) => nodes.forEach(setupButton));
-            NDS.onDomRemove(SELECTOR, (nodes) => nodes.forEach(cleanupButton));
-        },
-        start,
-        reset
-    };
+    function init() {
+        if (subscribed) return;
+        subscribed = true;
+        document.querySelectorAll(SELECTOR).forEach(setupButton);
+        NDS.onDomAdd(SELECTOR, (nodes) => nodes.forEach(setupButton));
+        NDS.onDomRemove(SELECTOR, (nodes) => nodes.forEach(cleanupButton));
+    }
 
-    NDS.Cooldown = api;
+    NDS.Cooldown = { init, start, reset };
 })();

@@ -230,7 +230,11 @@
         hits.forEach(container => { syncMessage(container); syncIcon(container); });
       });
     },
-    refresh: evaluate,
+    refresh(container) {
+      // A page with no .nds-empty at load never ran init(): later children need its observers.
+      api.init();
+      evaluate(container);
+    },
   };
 
   window.NDS.Empty = api;

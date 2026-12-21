@@ -351,9 +351,10 @@
 
         getValue: function (el) { var group = findGroup(el); return group ? getValue(group) : ''; },
 
-        setValue: function (el, value) { var group = findGroup(el); return group ? setGroupValue(group, value) : false; },
+        // A page with no group at load never ran init(), and typing needs its listeners. Not after it: a destroyed group stays destroyed.
+        setValue: function (el, value) { if (!subscribed) init(); var group = findGroup(el); return group ? setGroupValue(group, value) : false; },
 
-        clear: function (el) { var group = findGroup(el); return group ? clearGroup(group) : false; }
+        clear: function (el) { if (!subscribed) init(); var group = findGroup(el); return group ? clearGroup(group) : false; }
     };
 
 })();

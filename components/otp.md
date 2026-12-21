@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.0.0"
-last_edit: "05/11/2026 - 03:30 PM"
+last_edit: "22/12/2026 - 12:18 AM"
 ---
 
 <section id="otp-overview" class="nds-content-section nds-doc-overview">
@@ -316,7 +316,7 @@ Source: the `var()` reads in `_sass/components/_otp.scss`.
 | `NDS.Otp.setValue(group, value)` | Fills the boxes from the first, and removes characters that are not digits. Returns `true`, or `false` when the group is not found. It fires no `nds:otp` event. The hidden input gets one `input` and `change` when its value changes |
 | `NDS.Otp.clear(group)` | Empties the boxes, focuses the first box and fires `nds:otp:clear`. Returns `true`, or `false` when the group is not found. It does not remove an error: call `NDS.Form.clearStatus(group)` for that |
 | `group.ndsOtp.getValue()`, `.setValue(value)`, `.clear()` | The same, on a group that has started |
-| `NDS.Otp.init()` | Starts every group on the page that has not started. It runs at page load, and a group added later starts on its own. The first group on a page that had none needs `NDS.init.mount()` on the new content. `NDS.init.destroy(view)` releases a group |
+| `NDS.Otp.init()` | Starts every group on the page that has not started. It runs at page load, and a group added later starts on its own. The first group on a page that had none needs `NDS.init.mount()` on the new content, or a call to `setValue()` or `clear()`. `NDS.init.destroy(view)` releases a group |
 | `NDS.Otp.validate(group, options)` | Checks that every box holds a digit, shows the error when one is empty, and returns `{ valid, message, filled }`. Pass `{ showMessage: false }` to check without showing the error |
 {: .nds-table .nds-responsive}
 
