@@ -128,7 +128,7 @@ When a plan is required, create `NDS-PLAN.md` at the project root, starting with
 - `Awaiting Verification` means every agent-owned check passed with its evidence recorded. An unmet required check keeps the row `In Progress`, and you run it next. An open checkbox holds only what the dev must supply or decide, never a check you can run.
 - Every open question, check, fix, or deferred decision is a `- [ ]` item, resolved as `- [x]`, never deleted. Checkboxes are not status.
 - **Pacing:** `page-by-page` (default) builds one row to `Awaiting Verification`, reports it, and waits for the dev's go before the next row. Under either pacing, a row reaches `Awaiting Verification` only when every agent-owned check passed. The row, not the agent, waits there for the dev.
-- **`whole plan`** takes this file's defaults, verifies each page, and builds row after row without stopping until every row is at `Awaiting Verification` or blocked. A finished row gets no report: record its evidence under the row and start the next row in the same turn. The one report to the dev comes when every row still `Planned` or `In Progress` is blocked, or none is left; it names each block. Only a §Stop and ask state blocks: the row keeps its status, with a `- [ ] Blocked by:` item under it, and you go on to the next row the block does not hold up. A missing asset or a question with a sensible default never does: ship the placeholder or the default, record it as an open checkbox, and go on. Before you end a turn, read the Status column back from the file, never from memory: a `Planned` or `In Progress` row that is not blocked means keep building, however long the plan.
+- **`whole plan`** takes this file's defaults, verifies each page, and builds row after row without stopping until every row is at `Awaiting Verification` or blocked. A finished row gets no report: record its evidence under the row and start the next row in the same turn. The one report to the dev comes when every unfinished row is blocked, or none is left. Only a §Stop and ask state blocks: keep the row's status, add a `- [ ] Blocked by:` item under it, and go on to the next row. A missing asset or a question with a sensible default never does: ship the placeholder or the default, record it as an open checkbox, and go on. Before you end a turn, read the Status column back from the file, never from memory: a `Planned` or `In Progress` row that is not blocked means keep building, however long the plan.
 - When every row is verified, retire the plan. A new multi-page effort or a dev-requested re-audit recreates it from current state: passing pages `Awaiting Verification`, drifted pages `Planned` with their deltas named.
 - **No-plan work** covers one named page: state its source paths and open questions first; the final report carries the verification evidence and any unmet check. If the dev waived a required plan, note once that cross-session memory is lost.
 - **`NDS-REPORT.md`** holds NDS findings only: a missing API or event, a canon/rule/doc contradiction, a reproducible bug, a rule gap. Give the NDS version, instruction version, component, and a generic repro; never project markup, routes, or data.
@@ -250,12 +250,12 @@ An unmet item keeps the row `In Progress`; no-plan work reports the page unverif
 
 ## Upgrade
 
-- An explicit upgrade request is approval.
-- A request to update the rules or instructions is not an upgrade: it runs only §This file's Update.
+- **The dev names what to update:** the template → steps 1 to 3, then recommend step 4 if raw main's rules differ; the rules → step 4; both → every step. Naming it is approval.
+- **Not named, such as "update NDS"?** Run an update check, then ask: both (recommended), the template, or the rules.
 - An update check compares the runtime banner with the latest release and reports relevant changelog entries, and compares the project-root `NDS-IQ.md` with raw main as §This file's Update does. It reports both, and upgrades or installs only on dev approval.
 - Write with absolute paths, never `cd` into `NDS_ROOT` or `NDS_ASSETS`, and inspect each destination after writing.
 
-1. **Compare versions:** the runtime banners in `NDS_ROOT` and `NDS_ASSETS`.
+1. **Compare versions:** the runtime banners in `NDS_ROOT` and `NDS_ASSETS`, and the latest release. All three equal → skip steps 2 and 3.
 2. **Replace the runtime:** replace `NDS_ROOT` with the latest release as in §Setup, then refresh `NDS_ASSETS` as its index says. Keep the project's favicon and every project-added file; deletions need dev approval. Work done under earlier rules passes §Plan's conformance check first.
 3. **Sweep the pages:** follow the Upgrade section of the new `NDS-INDEX.md` on every page, not only the ones you touched. Add the affected work to `NDS-PLAN.md`, map it to pages, execute, and report. Also report useful new and changed features for the dev to choose.
 4. **Update this file** (below).
@@ -266,7 +266,7 @@ Two pieces: **`NDS-IQ.md`** at the project root, replaced whole on update, from 
 
 **Update:** compare raw main's content with the project-root copy; any difference is a newer revision, installed on dev approval (an explicit update request is approval). Download with curl or the stack's HTTP client, never a web-fetch tool. Accept it only if line 1 starts `# NDS IQ`; otherwise discard and retry once, and after a second failure report it and keep the installed copy. Replace the root copy whole (no merging, anchor untouched), then read it again before continuing.
 
-**First install:** download the raw file to the project root, add the anchor with `NDS_ROOT=.nds/` and `NDS_ASSETS` as a placeholder until the plan review confirms it, fill `NDS_ROOT` as §Setup says (the template and its sources, nothing into `NDS_ASSETS` yet) so the plan can name real NDS targets, then run the §Plan inventory, create `NDS-PLAN.md`, and ask the review. §Setup copies the runtime once the answers confirm `NDS_ASSETS`.
+**First install:** download the raw file to the project root, add the anchor with `NDS_ROOT=.nds/` and `NDS_ASSETS` as a placeholder until the plan review confirms it, fill `NDS_ROOT` as §Setup says (nothing into `NDS_ASSETS` yet), then run the §Plan inventory, create `NDS-PLAN.md`, and ask the review. §Setup copies the runtime once the answers confirm `NDS_ASSETS`.
 
 The anchor, with `NDS_ASSETS` set to the project's static folder, relative to the project root:
 
