@@ -365,7 +365,9 @@
             NDS.state.remove(this._root, 'filled');
             NDS.aria.label(this._trigger, this._triggerAriaOriginal);
             // The checkbox names stay: they carry the field's value to the form.
+            // A menu the page sweep built stays, closed: open, it holds document listeners on this field.
             if (this._ownDropmenu) NDS.Dropmenu.destroy(this._dropmenu);
+            else this._dropmenu.ndsDropmenu?.close();
             if (this._ownAnchor) this._dropmenu.removeAttribute('data-anchor');
             if (this._ownMenuClass) this._menu.classList.remove('nds-multiselect-menu');
             this._root.removeAttribute('data-nds-multiselect-initialized');

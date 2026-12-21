@@ -110,7 +110,7 @@
 
         // Menu width is set via the dropmenu's own `--dropmenu-min-width` CSS
         // custom property (see _form.scss) — not an inline style here, which
-        // the dropmenu wipes via `menu.style.cssText = ''` on close.
+        // the dropmenu removes with its own inline properties on close.
 
         // Mark the initially-selected option (restoreDisplay painted its label).
         var current = (hiddenInput ? hiddenInput.value : '') || selectInput.value;
@@ -125,7 +125,10 @@
         var controller = new AbortController(), signal = controller.signal;
         formControl.addEventListener('nds:dropmenu:opened', function () {
             NDS.state.add(formContainer, 'open');
-            (Array.prototype.find.call(options, function (option) { return NDS.state.has(option, 'selected'); }) || options[0]).focus();
+            // Live, not the build-time list: Time Picker adds options and disables them under its bounds.
+            var live = formControl.querySelectorAll('.nds-select-option:not(:disabled)');
+            var target = Array.prototype.find.call(live, function (option) { return NDS.state.has(option, 'selected'); }) || live[0];
+            if (target) target.focus();
         }, { signal: signal });
         formControl.addEventListener('nds:dropmenu:closed', function () {
             NDS.state.remove(formContainer, 'open');
@@ -308,14 +311,14 @@
             var formControl = findFormControl(el);
             if (formControl && formControl.ndsCustomSelect) formControl.ndsCustomSelect.destroy();
         },
-        // Programmatic pick: the same write sequence as a user click (display
-        // label, hidden value, selected markers, input/change events,
-        // nds:custom-select:change). Returns false when no option carries the value —
-        // display and value are never desynced. Works before the dropmenu is built.
         getValue: function (el) {
             var formControl = findFormControl(el);
             return formControl ? getFieldValue(formControl) : '';
         },
+        // Programmatic pick: the same write sequence as a user click (display
+        // label, hidden value, selected markers, input/change events,
+        // nds:custom-select:change). Returns false when no option carries the value —
+        // display and value are never desynced. Works before the dropmenu is built.
         setValue: function (el, value) {
             var formControl = findFormControl(el);
             return formControl ? setFieldValue(formControl, value) : false;

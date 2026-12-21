@@ -30,8 +30,8 @@
  */
 /**
  * NDS TagInput — free-text tags committed as removable chips while typing.
- * Enter or comma commits the typed text, Backspace on an empty input removes
- * the last tag, paste splits on commas, blur commits pending text.
+ * Enter or comma commits the typed text, Backspace on an empty input pops
+ * the last tag back into the input, paste splits on commas, blur commits pending text.
  * Duplicates (case-insensitive) are rejected and announced.
  *
  * Form carrier: one <input type="hidden" name="X[]"> per tag, kept in the
@@ -83,7 +83,7 @@
 
             // Name for the hidden carriers: attribute wins, else adopt from a
             // server-rendered hidden input ("skills[]" → "skills").
-            const seed = this._formControl.querySelector(':scope > input[type="hidden"]');
+            const seed = this._formControl.querySelector(':scope > input[type="hidden"][name]');
             this._name = root.getAttribute('data-taginput-name')
                 || (seed ? seed.name.replace(/\[\]$/, '') : '');
             this._maxTags = parseInt(root.getAttribute('data-max-tags'), 10) || Infinity;
@@ -99,7 +99,7 @@
         init() {
             // Server-rendered restore: hidden inputs seed the tag list.
             this._tags = Array.from(
-                this._formControl.querySelectorAll(':scope > input[type="hidden"]')
+                this._formControl.querySelectorAll(':scope > input[type="hidden"][name]')
             ).map(hiddenInput => hiddenInput.value).filter(Boolean);
             // The page's own tags: what a form reset goes back to.
             this._initialTags = [...this._tags];
@@ -199,7 +199,7 @@
 
         destroy() {
             this.abortController?.abort();
-            // Chips hold their own remove listeners; create() rebuilds them from the carriers, which keep the value.
+            // Chips hold their own remove listeners; create() rebuilds them from the carriers, which keep a named field's value.
             this._formControl.querySelectorAll('.nds-chip').forEach(chip => chip.remove());
             NDS.state.remove(this._root, 'filled');
             delete this._root.ndsTaginput;
@@ -304,7 +304,7 @@
         // Rebuild the hidden carriers to mirror this._tags (also consumes any
         // server-rendered seeds, so restore and runtime share one shape).
         _syncHiddenInputs() {
-            this._formControl.querySelectorAll(':scope > input[type="hidden"]').forEach(hiddenInput => hiddenInput.remove());
+            this._formControl.querySelectorAll(':scope > input[type="hidden"][name]').forEach(hiddenInput => hiddenInput.remove());
             if (!this._name) return;
             this._tags.forEach(value => {
                 const hidden = document.createElement('input');
@@ -350,7 +350,7 @@
     // The instance's tags (carriers exist only with a name); before init, the server-rendered carriers.
     // data-max-tags blocks a submit too: tags written in the markup or set by a script skip the add-time check.
     const checkField = (taginput) => {
-        const count = taginput.ndsTaginput ? taginput.ndsTaginput._tags.length : taginput.querySelectorAll('.nds-form-control > input[type="hidden"]').length;
+        const count = taginput.ndsTaginput ? taginput.ndsTaginput._tags.length : taginput.querySelectorAll('.nds-form-control > input[type="hidden"][name]').length;
         const max = parseInt(taginput.getAttribute('data-max-tags'), 10);
         const over = max > 0 && count > max;
         const valid = !over && (!NDS.validation.isRequired(taginput) || count > 0);

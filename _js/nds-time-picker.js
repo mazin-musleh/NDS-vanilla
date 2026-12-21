@@ -440,10 +440,6 @@
 
             const signal = this.panelAbortController.signal;
             this._unitElements = {};
-            // Custom-select's delegated option-click listener installs in ITS init(),
-            // which the loader skips when the page's only .nds-select-inputs are the
-            // ones we just generated (it gates on a live querySelector). Idempotent.
-            NDS.CustomSelect.init();
             this._units.forEach((unit) => {
                 const el = panel.querySelector('[data-time-picker-unit="' + unit + '"]');
                 this._unitElements[unit] = el;

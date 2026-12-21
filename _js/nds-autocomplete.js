@@ -92,9 +92,7 @@
             //                                       both fetch="once" and
             //                                       fetch="each" (after fetch).
             //   renderItem(item, query)  → string // HTML for one dropdown row's
-            //                                       label. Overrides the default
-            //                                       displayFields.join(' · ').
-            //                                       Developer owns escaping.
+            //                                       label. Developer owns escaping.
             options = options || {};
             this._customFilter = typeof options.filter === 'function' ? options.filter : null;
             this._customRender = typeof options.renderItem === 'function' ? options.renderItem : null;
@@ -623,8 +621,16 @@
             this._setPick(text);
             if (this._valueInput) this._valueInput.value = String(item[this._valueField] ?? '');
             this._writeText(text);
+            this._cancelPending();
             this._close();
             return text;
+        }
+
+        // A search still on its way would reopen the menu the user just dismissed or picked from.
+        // Once mode keeps its request: it fills the cache every later query reads.
+        _cancelPending() {
+            this._debouncedFetch.cancel();
+            if (this._fetchMode === 'each') this.fetchAbortController?.abort();
         }
 
         // Text already in the field (server-written, or a host's restored pick) counts as picked, so focusing
@@ -658,6 +664,7 @@
                 this._setPick('');
             }
             this._results = [];
+            this._cancelPending();
             this._close();
             this._writeText(text);
             return true;
@@ -684,6 +691,7 @@
             this._results = [];
             this._activeIndex = -1;
 
+            this._cancelPending();
             this._close();
             // Fired from _onInput, once Forms has emptied the field.
             this._clearPending = true;
@@ -738,6 +746,8 @@
                     break;
 
                 case 'Escape':
+                    // Before the open check: a search typed under 300 ms ago has no menu yet.
+                    this._cancelPending();
                     if (isOpen) {
                         e.preventDefault();
                         e.stopPropagation();
