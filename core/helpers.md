@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.3.x"
-last_edit: "27/11/2026 - 04:51 AM"
+last_edit: "22/12/2026 - 12:10 AM"
 ---
 
 <section id="helpers-overview" class="nds-content-section nds-doc-overview">
@@ -165,6 +165,7 @@ One observer of each kind serves the whole page. Each call returns an `off()` fu
 | `NDS.onDomAdd(selector, fn)`, `NDS.onDomRemove(selector, fn)` | Calls `fn(nodes)` when elements that match `selector` are added or removed |
 | `NDS.onChildrenChange(selector, fn)` | Calls `fn(parents)` when the direct children of a matching element change |
 | `NDS.onAttributeChange(selector, attributes, fn)` | Calls `fn(elements)` when one of the `attributes` changes on a matching element |
+| `NDS.onReducedMotion(fn)` | Calls `fn` each time reduced motion turns on, in the visitor's system or in the accessibility panel. For the state at load, read `NDS.prefersReducedMotion` |
 | `NDS.onOutsideScroll(el, fn)` | Calls `fn` when the page scrolls outside `el`. A menu uses it to close |
 {: .nds-table .nds-responsive}
 

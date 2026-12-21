@@ -513,6 +513,14 @@
             // _setupPanel() against detached nodes after a destroy/create cycle.
             var signal = this.instanceAbortController.signal;
 
+            // Once the page's new pack is in; a field with its own language waits for its pack.
+            // Wired on the first open: document would keep a never-opened picker alive.
+            document.addEventListener('nds:language:change', function () {
+                if (!self._state.isInitialized) return;
+                self._render();
+                self._renderWhenStringsLand();
+            }, { signal: signal });
+
             formControl.addEventListener('nds:dropmenu:opened', function (e) {
                 if (e.target !== formControl) return;
                 NDS.state.add(self._elements.container, 'open');
@@ -932,7 +940,6 @@
             this._parseInitialValue();
             if (!this._state.selectedDate && !this._state.rangeStart) this._skipEmptyMonths();
             this._addPanelListeners();
-            this._setupLanguageObserver();
             this._render();
             this._renderWhenStringsLand();
         },
@@ -1983,22 +1990,6 @@
             }, 10);
         },
 
-        // Runs on every open (_setupPanel): release the prior listener first, or each
-        // open adds one. destroy() releases the last.
-        _setupLanguageObserver: function () {
-            if (this._offLangChange) this._offLangChange();
-            var self = this;
-            // Once the page's new pack is in; a field with its own language waits for its pack below.
-            var handleLanguageChange = function () {
-                if (self._state.isInitialized) {
-                    self._render();
-                    self._renderWhenStringsLand();
-                }
-            };
-            document.addEventListener('nds:language:change', handleLanguageChange);
-            this._offLangChange = function () { document.removeEventListener('nds:language:change', handleLanguageChange); };
-        },
-
         // Reset state
         _resetState: function () {
             this._state.selectedDate = null;
@@ -2030,12 +2021,7 @@
                 this._dropmenuInstance = null;
             }
 
-            // Release the language listener registered in _setupLanguageObserver.
-            // Lives across open/close cycles (cleanup() doesn't drop it), so the
-            // release belongs in destroy() — instance-lifetime, not panel-lifetime.
-            if (this._offLangChange) { this._offLangChange(); this._offLangChange = null; }
-
-            // Releases the dropmenu lifecycle listeners on the consumer's
+            // Releases the language listener and the dropmenu lifecycle listeners on the consumer's
             // formControl (_setupDropmenu). That element outlives the instance, so
             // without this the handlers keep it — and the calendar — reachable.
             this.instanceAbortController.abort();

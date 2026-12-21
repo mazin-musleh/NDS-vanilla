@@ -367,10 +367,9 @@
                     if (this._searchInput.value) {
                         e.stopPropagation();
                         e.preventDefault();
-                        this._searchInput.value = '';
-                        filter();
                         // As the clear button does, so a listener (Filter) sees the query go.
-                        this._searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+                        NDS.setValue(this._searchInput, '', { change: false });
+                        filter();
                     }
                     return;
                 }

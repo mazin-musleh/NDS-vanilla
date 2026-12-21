@@ -13,6 +13,7 @@
  *              / .sort (el, value)     write an ARIA attribute (null removes it)
  *   page facts (live getters, not snapshots)
  *     NDS.lang · NDS.isArabic · NDS.isRtl · NDS.prefersReducedMotion
+ *     NDS.onReducedMotion(fn)          fn() each time reduced motion turns on; returns off()
  *     NDS.breakpoints                  the media-query strings the components share
  *     NDS.isBandHidden(el)             a data-hidden band (sm · md · lg) hides el at this width
  *   pooled observers — each returns an off() function, and you must call it
@@ -158,8 +159,7 @@
     // Reads the user's prefers-reduced-motion preference live so callers
     // react to runtime toggles (OS setting changes, DevTools Rendering
     // panel). Mirrors NDS.isRtl — a live boolean derived from a single
-    // system source. Components that need to re-render on a runtime
-    // toggle still want raw `window.matchMedia(...).addEventListener` —
+    // system source. To act when it turns on, use NDS.onReducedMotion:
     // this getter only exposes the snapshot read.
     // Usage: if (NDS.prefersReducedMotion) callback(); else animate();
     // Covers BOTH the OS preference and the a11y panel's reduce-motion mode. CSS
@@ -909,6 +909,24 @@
         }
         return subscribe(attributeSubscribers, { sel: selector, attrs: new Set(attributes), fn });
     };
+
+    // ── Reduced Motion Turned On ─────────────────────────────────────
+    // Calls fn when reduced motion turns on, from the OS or the a11y panel's mode. Only the change:
+    // read NDS.prefersReducedMotion for the start state. Returns off().
+    // Usage: const off = NDS.onReducedMotion(() => video.pause());
+    NDS.onReducedMotion = (fn) => {
+        const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let isReduced = NDS.prefersReducedMotion;
+        const handleChange = () => {
+            const wasReduced = isReduced;
+            isReduced = NDS.prefersReducedMotion;
+            if (isReduced && !wasReduced) fn();
+        };
+        query.addEventListener('change', handleChange);
+        const offAttribute = NDS.onAttributeChange('html', ['data-a11y'], handleChange);
+        return () => { query.removeEventListener('change', handleChange); offAttribute(); };
+    };
+
     // Wired at load, not in NDS.i18n.start(): a host that mounts its views by hand gets the switch too.
     NDS.onAttributeChange('html', ['lang'], () => NDS.i18n._switchLanguage());
 

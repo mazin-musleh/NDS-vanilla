@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **Core** — `NDS.onReducedMotion(fn)` calls your function each time reduced motion turns on, in the visitor's system or in the accessibility panel.
 - **Trusted Types** — Components work on a site that enforces the browser's Trusted Types rule. Allow the policy name `nds`, and approve the HTML that your own site supplies: see [Head](https://ndsvanilla.dev/ui-shell/head.html#trusted-types). The event theme packs do not support it.
 - **Verify** — When `NDS-PLAN.md` marks a page done and the run finds audit errors on it, the browser check names the page at the end.
 

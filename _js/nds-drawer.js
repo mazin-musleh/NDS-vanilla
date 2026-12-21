@@ -403,8 +403,7 @@
             // First Escape clears the query; the next one goes to the page.
             if (e.key !== 'Escape' || !input.value) return;
             e.stopPropagation();
-            input.value = '';
-            input.dispatchEvent(new Event('input', { bubbles: true }));
+            NDS.setValue(input, '', { change: false });
             filter();
             filterSoon.cancel();
         }, { signal: controller.signal });

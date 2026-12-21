@@ -716,9 +716,7 @@
         // ---- lifecycle ---------------------------------------------------
 
         _setupLanguageObserver() {
-            const handleLanguageChange = () => this._relocalize();
-            document.addEventListener('nds:language:change', handleLanguageChange);
-            this._offLangChange = () => document.removeEventListener('nds:language:change', handleLanguageChange);
+            document.addEventListener('nds:language:change', () => this._relocalize(), { signal: this.instanceAbortController.signal });
             // Built before the pack landed: its AM/PM went out in English.
             if (!strings.ready()) this._relocalize();
         }
@@ -726,10 +724,10 @@
         // Rewrites the localized text; waits for the language's strings first.
         _relocalize() {
             if (!strings.ready()) {
-                // One wait at a time; a destroy() while waiting nulls _offLangChange and ends it.
+                // One wait at a time; a destroy() while waiting ends it.
                 if (!this._langLoad) this._langLoad = strings.load().then(() => {
                     this._langLoad = null;
-                    if (this._offLangChange) this._relocalize();
+                    if (!this.instanceAbortController.signal.aborted) this._relocalize();
                 });
                 return;
             }
@@ -760,10 +758,6 @@
 
         destroy() {
             this.instanceAbortController.abort();
-            if (this._offLangChange) {
-                this._offLangChange();
-                this._offLangChange = null;
-            }
             this._cleanup();
             NDS.state.remove(this.elements.container, 'open');
             // Nothing is left to clear the picker's own error, so it would block submit for good.
