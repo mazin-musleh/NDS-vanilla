@@ -12,24 +12,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 - **Date Picker** — The calendar is at least 430px wide, up from 350px, so the Arabic weekday names no longer run together over a narrow field. It still never grows past the page gutters on a phone.
+- **Filter, Pagination and Selection** — Less repeated work on each change in long lists.
 - **Footer** — On the brand surface, the line under each column heading is stronger, as in the DGA design. The canon drops the divider line above the bottom bar; a footer that keeps it still works.
 - **Side Menu** — The peek button follows the mouse only where the peek shows: the slide-in menu below 960px. In top bar mode and on a desktop, the script no longer adds or removes `nds-peek`. A rail with no `nav.nds-drawer`, which the menu requires, now stops at setup instead of half-working on a desktop.
 - **Table of Contents** — A parent link in a written-out list shows medium weight, like a list built from the page's headings. The current section stays semibold.
 
 ### Fixed
-- **Autocomplete** — A field that the user focuses or types in before its script loads shows suggestions as they type.
-- **Core** — New rows that a script adds and sorts in one step get their components and words. A screen reader hears the shared messages, such as a copy confirmation, with a modal open. A reload with a modal or a drawer open keeps the scroll position, and a reload after a client-side route change uses the new route's. Ctrl and the wheel, or a pinch, zoom the page over the tabs and the main navigation. The count on an icon-only button keeps its name in the page language. `NDS.request` gives the abort error when the caller aborts while an error page loads. An error in one of your callbacks no longer stops the other callbacks.
+- **Autocomplete** — A field used before its script loads shows suggestions. Escape, a pick or a clear cancels a search still on its way, so the menu no longer opens again. A held arrow key keeps the highlighted suggestion.
+- **Core** — New rows that a script adds and sorts in one step get their components. A screen reader hears the shared messages with a modal open. A reload with a modal or a drawer open keeps the scroll position. Ctrl and the wheel, or a pinch, zoom the page over the tabs and the main navigation. An error in one of your callbacks no longer stops the others.
 - **Export** — A long `data-export-name` keeps the full date in the file name.
 - **Filter** — A menu with Apply that is opened again while it closes no longer keeps unapplied ticks. An AJAX filter with a sort in the address fires one `nds:filter:change` per request, not two.
-- **Form** — A screen reader no longer says "required" for a field that `NDS.Form.setState(field, 'required', false)` made optional. In a switch group with no rule, flipping a switch clears the group's message, as a click does in a checkbox group. An Arabic letter typed into a password field fires one `input` and one `nds:password:change`, not two, and its message no longer flickers.
-- **Hero** — A hero video that fails, or has no file for the screen, no longer stops an autoplay slider or the hero's other videos, and Play loads a failed file again. A hero video stops when reduced motion is turned on during the visit, and stays paused in a slider that is already paused. In a hero with no slider, a video that a framework swaps in plays after `NDS.init.mount(view)`. With autoplay, `NDS.Hero.play()` and `NDS.Hero.pause()` start and pause the slides too. With the data saver on, an autoplay slider waits, and its button offers Play.
+- **Form** — An optional field is no longer read out as required after a script changes it. Flipping a switch clears its group's message. An Arabic letter typed into a password field no longer sends its events twice.
+- **Hero** — A video that fails or is missing no longer stops the slider or the other videos, and Play loads it again. Videos stop when reduced motion is turned on. With autoplay, `NDS.Hero.play()` and `NDS.Hero.pause()` control the slides too.
 - **Loader** — A page with `data-no-init-all` shows its content. `NDS.init.ready` waits for the second try of a script file that failed to load.
-- **Main Navigation** — After quick taps, the drawer and the menus end as the last tap asked. The page no longer stays dimmed or locked when nothing is open, also when a framework replaces the header under an open drawer. A queued menu no longer opens after Escape or over a modal. A menu that waits to open no longer opens after the screen changes between the desktop and mobile layouts. A link to a section of the same page scrolls there from a drawer with an open menu too, opens a new tab on Ctrl-click, and no longer adds its hash to a new route. A same-page link written as a full address, a relative path or an encoded section name scrolls there too, and a waiting drawer no longer opens over it. On a phone with the side menu also open, the drawer still closes on Escape or a tap outside it. `NDS.init.destroy(view)` releases a main navigation inside the view.
+- **Main Navigation** — Quick taps end as the last tap asked, and the page no longer stays dimmed or locked with nothing open. A waiting menu no longer opens after Escape or over a modal. Links to a section of the same page work from an open drawer. The drawer closes on Escape or an outside tap with the side menu also open.
+- **Modal and Panel** — One Escape closes one layer. A quick close no longer leaves the page locked.
+- **Multiselect** — The search in the menu shows "No results" again after the options are rebuilt.
 - **Pagination** — `NDS.Pagination.setPage()` on a content nav shows that page's items, not only its number.
-- **Swiper** — A swiper with one slide loads its lazy image, and a spotlight with one slide shows it at full size. The arrow keys work on a row with no arrow buttons, and Alt+Left goes back a page again instead of moving the slides. Tab no longer leaves the wrong spotlight slide open. `destroy()` puts the arrow buttons back as written, and a destroyed swiper fires no late event. A swiper that your script calls while its section first draws sets up once, not twice. Autoplay pauses as soon as reduced motion is turned on.
+- **Swiper** — A row with one slide loads its image. The arrow keys work on a row with no arrow buttons, and Alt+Left goes back a page again. Tab no longer leaves the wrong spotlight slide open. Autoplay pauses as soon as reduced motion is turned on.
 - **Switch** — A disabled switch shows the disabled look again, such as the locked category in the cookie panel. A read-only or required switch marks its field too, so a required switch must be on to submit, as a checkbox must be checked.
 - **Table of Contents** — A list built from the page's headings keeps every heading. A heading that skips a level nests under the nearest heading above it, and an `h3` before the first `h2` goes at the top of the list.
+- **Tag Input** — Enter or Tab right after the suggestions close adds the typed tag. Suggestions from a script's own list work too.
 - **Time Picker** — The hour, minute and second boxes show their full words on a desktop. On a phone, AM and PM are no longer cut off.
+
+### Documentation
+- **Export** — [Selection](https://ndsvanilla.dev/components/selection.html) now says that Export sends only the selected items that the filter shows.
+- **Init** — [Init](https://ndsvanilla.dev/core/init.html) names the five components that keep their init marker after `destroy()`.
 
 ## [2.3.1] - 2026-12-12
 
