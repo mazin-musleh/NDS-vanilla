@@ -414,7 +414,8 @@
 
             // Already open (a script's open() on another image): keep the one backdrop and trap.
             if (!skipIndexUpdate && !wasOpen) {
-                NDS.Backdrop.show({ zIndex: 999, clickToClose: false, escapeClose: false });
+                // Our turn on the shared stack: a menu may open above it.
+                this._backdrop = NDS.Backdrop.show({ zIndex: 999, clickToClose: false, escapeClose: false });
 
                 // Move focus into the dialog, trap Tab, and remember where to return.
                 this._lastFocused = document.activeElement;
@@ -433,7 +434,8 @@
         close() {
             if (!this._isOpen) return;
             this._elements.overlay.classList.remove('nds-ipv-active');
-            NDS.Backdrop.hide();
+            NDS.Backdrop.hide(this._backdrop);
+            this._backdrop = null;
 
             // Release the trap and return focus to the triggering thumbnail.
             this.openAbortController?.abort();

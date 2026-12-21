@@ -58,6 +58,11 @@
 
     let globalsWired = false;
 
+    // Its own steps: a stepper nested in a step keeps its own.
+    const findSteps = (el) => NDS.findOwnParts(el, '.nds-stepper-step', '.nds-stepper');
+    // Its own progress part, never one a step's content holds.
+    const findProgressPart = (el, selector) => NDS.findOwnParts(el, selector, '.nds-stepper, .nds-stepper-step')[0] || null;
+
     // Page-wide and shared by every stepper, so create(el) wires them too.
     function addGlobalListeners() {
         if (globalsWired) return;
@@ -96,12 +101,14 @@
 
                 if (newTotal > 0 && newTotal !== stepper._totalSteps) {
                     stepper._totalSteps = newTotal;
-                    stepper._steps = el.querySelectorAll('.nds-stepper-step');
+                    stepper._steps = findSteps(el);
                     changed = true;
                 }
 
-                if (newCurrent >= 1 && newCurrent !== stepper._currentStep) {
-                    stepper._currentStep = Math.min(newCurrent, stepper._totalSteps + 1);
+                // A smaller total moves the current step too: one past the last is the furthest.
+                const current = Math.min(newCurrent >= 1 ? newCurrent : stepper._currentStep, stepper._totalSteps + 1);
+                if (current !== stepper._currentStep) {
+                    stepper._currentStep = current;
                     changed = true;
                 }
 
@@ -117,10 +124,10 @@
     class NdsStepper {
         constructor(element) {
             this._element = element;
-            this._steps = element.querySelectorAll('.nds-stepper-step');
-            this._ring = element.querySelector('.nds-progress-circle');
-            this._progressNumber = element.querySelector('.nds-progress-number');
-            this._progressText = element.querySelector('.nds-progress-steps');
+            this._steps = findSteps(element);
+            this._ring = findProgressPart(element, '.nds-progress-circle');
+            this._progressNumber = findProgressPart(element, '.nds-progress-number');
+            this._progressText = findProgressPart(element, '.nds-progress-steps');
 
             this._currentStep = this._getCurrentStep();
             this._totalSteps = this._steps.length;
@@ -215,7 +222,6 @@
             }));
         }
 
-        // Simple getters
         get current() { return this._currentStep; }
         get total() { return this._totalSteps; }
         get progress() { return Math.min(100, Math.round((this._currentStep / this._totalSteps) * 100)); }

@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "28/11/2026 - 03:15 PM"
+last_edit: "22/12/2026 - 12:28 AM"
 ---
 
 <section id="stepper-overview" class="nds-content-section nds-doc-overview">
@@ -440,7 +440,7 @@ When something can refuse the move, such as validation or a request, call `NDS.S
 | Attribute | Element | Effect |
 |---|---|---|
 | `data-current` | `.nds-stepper` | The current step, from 1. Write it at page load: without it, step 1 is current. The script watches it: write a new number and the steps change, and `nds:stepper:change` fires. Code that holds the step number, such as a framework view, can drive the stepper this way. A number one past the last step shows every step completed. A static stepper ignores it |
-| `data-total` | `.nds-stepper` | The number of steps. The script writes it when it starts. After you add or remove steps, write the new count in it, and the script reads the steps again |
+| `data-total` | `.nds-stepper` | The number of steps. The script writes it when it starts. After you add or remove steps, write the new count in it, and the script reads the steps again. If the current step is past the new end, it moves back to one past the last step, which is a completed flow |
 | `data-state` | `.nds-stepper` | The script writes `completed` when `next()` runs on the last step, or when `data-current` is past it. It removes it when the stepper moves back. Write `loading` yourself to show the skeleton: it works the same as `nds-loading` |
 | `data-state` | `.nds-stepper-step` | The script writes `completed`, `current` or `upcoming` on each step from `data-current`. It colors the circle and the border of a card on the step or its content. The script writes none on a static stepper. Do not write it yourself |
 | `aria-current="step"` | `.nds-stepper-step` | The script writes it on the current step, so screen readers hear it. No step has it when all are completed, or on a static stepper |

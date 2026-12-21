@@ -32,7 +32,7 @@
 
   // Single shared backdrop element
   let backdropElement = null;
-  // Ownership stack — nested consumers (a nav flyout → another) push their config; when
+  // Ownership stack — nested consumers (a Side Menu over the Main Nav) push their config; when
   // the top consumer hides, the prior owner's config (zIndex, onClick,
   // listeners) is restored so the backdrop returns to serving the layer
   // beneath. A counter alone would keep the backdrop up but leave it stuck on
@@ -90,7 +90,6 @@
   let topAbortController = null; // the current owner's listeners; replaced on every syncTop()
   function syncTop() {
     const topConfig = getTopConfig();
-    if (!topConfig) return;
     topAbortController?.abort();
     topAbortController = new AbortController();
     const { signal } = topAbortController;
@@ -157,7 +156,7 @@
    * Hide backdrop
    */
   function hide(handle) {
-    if (!stack.length || !backdropElement) return;
+    if (!stack.length) return;
     if (handle && handle !== getTopConfig()) {
       // An owner under the top leaves: the top keeps the overlay. A replaced turn is gone already.
       const i = stack.indexOf(handle);
@@ -193,7 +192,7 @@
     setTimeout(() => {
       if (stack.length) return;
       backdropElement.style.display = '';
-      if (popped?.onHide) popped.onHide();
+      if (popped.onHide) popped.onHide();
     }, speed);
   }
 

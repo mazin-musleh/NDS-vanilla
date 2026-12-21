@@ -40,7 +40,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Multiselect** — The search in the menu shows "No results" again after the options are rebuilt.
 - **Pagination** — `NDS.Pagination.setPage()` on a content nav shows that page's items, not only its number.
 - **Password** — The confirm field drops its mismatch error when the user corrects the first password.
-- **Stepper** — A step your code asks for before the script loads shows.
+- **Stepper** — A step your code asks for before the script loads shows. A smaller `data-total` moves the current step down with it, so `currentStep` is never more than one past the last step and Back works at once. A stepper counts and marks only its own steps, not those of a stepper inside a step, so `data-total` and the event's numbers are its own. It no longer writes its progress into a progress circle inside a step.
 - **Side Menu** — The top bar menu keeps `data-state="always-open"` on its drawer after it closes, and no longer releases the page lock of an open modal. A rail that opens again keeps the group of the current page open. The list keeps its height after a page swaps the header. A folded rail button used right after the load shows its name, and a screen reader reads it once.
 - **Swiper** — A row with one slide loads its image. The arrow keys work on a row with no arrow buttons, and Alt+Left goes back a page again. Tab no longer leaves the wrong spotlight slide open. Autoplay pauses as soon as reduced motion is turned on.
 - **Switch** — A disabled switch shows the disabled look again, such as the locked category in the cookie panel. A read-only or required switch marks its field too, so a required switch must be on to submit, as a checkbox must be checked.
