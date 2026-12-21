@@ -475,7 +475,7 @@ Direction keeps a change local: a base that knows no user changes without breaki
 
 **Audit behavior**
 
-`check-js-rules.mjs`: a guard on a main namespace → finding; a call from one injected bundle into another → verify; core or a base naming a component namespace → finding. `js_processor.rb` fails the build on a base away from a caller's bundle, or listed after a file in its bundle that names it.
+`check-js-rules.mjs`: a guard on a main namespace → finding; a call from one injected bundle into another → verify, unless its result is unread (a statement, a `forEach` callback), awaited (`await`, `.then(`) or stub-checked on its line; core or a base naming a component namespace → finding. `js_processor.rb` fails the build on a base away from a caller's bundle, or listed after a file in its bundle that names it.
 
 ---
 

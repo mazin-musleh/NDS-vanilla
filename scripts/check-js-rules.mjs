@@ -394,9 +394,26 @@ function checkFile(file, source = readFileSync(file, 'utf8')) {
     const mine = BUNDLE[name];
     if (mine && mine !== 'main') {
         const seenNs = new Set();
+        // Entry 11 passes a call whose result nothing reads (a statement, a forEach callback) or a stub-checked read.
+        const settled = (at, ns) => {
+            if (code.slice(lineStart(code, at), lineEnd(code, at)).includes(`NDS.${ns}.__ndsStub`)) return true;
+            const call = bare.slice(at).match(/^NDS\.\w+\.[\w$]+\s*\(/);
+            if (!call) return false;
+            let close = at + call[0].length - 1;
+            for (let depth = 0; close < bare.length; close++) {
+                if ('([{'.includes(bare[close])) depth++;
+                else if (')]}'.includes(bare[close]) && --depth === 0) break;
+            }
+            const next = bare.slice(close + 1).match(/^\s*(\S)/)?.[1];
+            const head = bare.slice(Math.max(0, at - 120), at);
+            if (/\bawait\s*$/.test(head) || /^\s*\.\s*then\s*\(/.test(bare.slice(close + 1))) return true; // awaited
+            const ownStatement = startsStatement(bare, at) || /\belse\s*$/.test(head) || /\bif\s*\([^;{}]*\)\s*$/.test(head);
+            if (ownStatement && (next === ';' || next === '}')) return true;
+            return bare.slice(Math.max(0, at - 80), at).match(/\.forEach\(\s*\(?[\w$]+\)?\s*=>\s*$/) !== null && next === ')';
+        };
         for (const m of bare.matchAll(/\bNDS\.([A-Z]\w*)\b/g)) { // bare: a message naming a call is no call
             const theirs = BUNDLE[HOME[m[1]]];
-            if (!theirs || theirs === 'main' || theirs === mine || seenNs.has(m[1])) continue;
+            if (!theirs || theirs === 'main' || theirs === mine || seenNs.has(m[1]) || settled(m.index, m[1])) continue;
             seenNs.add(m[1]);
             hit('JSD-15', m.index, `NDS.${m[1]} ships in ${theirs}, this file in ${mine}`, 'entry 11: its result must be unused or awaited, or carry the commented stub check');
         }
@@ -713,7 +730,16 @@ function checkFile(file, source = readFileSync(file, 'utf8')) {
     for (const m of code.matchAll(/\bfunction\s+([\w$]+)\s*\(|(?:const|let)\s+([\w$]+)\s*=\s*(?:\([^)]*\)|[\w$]+)\s*=>/g)) {
         const fname = m[1] || m[2];
         const body = code.slice(m.index, m.index + 600);
-        if (CORE_FNS.has(fname)) { hit('JSD-10', m.index, `local ${fname}() has a core name`, 'a finding when its body copies NDS.' + fname + ' (65% overlap); a different job under the same name is not'); continue; }
+        if (CORE_FNS.has(fname)) {
+            const open = code.indexOf('{', m.index + m[0].length - 1);
+            const own = open > 0 && open - m.index < 200 ? code.slice(m.index, blockEnd(bare, open)) : body;
+            // A wrapper that calls the core helper, or a component's published method, is no copy.
+            const key = new RegExp(`[{,]\\s*${esc(fname)}\\s*[,}:]`);
+            const published = [...bare.matchAll(/\bNDS\.[A-Z][\w$]*\s*=\s*\{/g)].some((p) => key.test(bare.slice(p.index + p[0].length - 1, blockEnd(bare, p.index + p[0].length - 1))));
+            if (new RegExp(`\\bNDS\\.${esc(fname)}\\s*\\(`).test(own) || published) continue;
+            hit('JSD-10', m.index, `local ${fname}() has a core name`, 'a finding when its body copies NDS.' + fname + ' (65% overlap); a different job under the same name is not');
+            continue;
+        }
         if (/\.replace\(\s*\/&\/g[\s\S]{0,200}\.replace\(\s*\/</.test(body) || /createElement\([^)]*\)[\s\S]{0,120}\.textContent\s*=[\s\S]{0,120}\.innerHTML/.test(body)) {
             hit('JSD-10', m.index, `local ${fname}() re-implements the HTML escape`, 'use NDS.escapeHtml unless the file runs before the loader');
         }
@@ -1334,6 +1360,9 @@ const CASES = [
     [`(function(){ function f() { this._onClick = h; el.removeEventListener('click', this._onClick); } })();`, []],
     [`(function(){ class A { constructor() { this.items = []; } destroy() { this.items.forEach((o) => o.stop()); } } })();`, ['JSD-09']],
     [`(function(){ function escapeHtml(s) { return s; } })();`, ['JSD-10?']],
+    [`(function(){ function setValue(el, v) { el.value = v; } })();`, ['JSD-10?']],
+    [`(function(){ function setValue(el, v) { if (el) NDS.setValue(el, v); } })();`, []], // a wrapper over core
+    [`(function(){ function setValue(el, v) { el.value = v; } NDS.Gauge = { setValue }; })();`, []], // a component's method
     [`(function(){ function wire(el) { el.classList.add('x'); } NDS.onDomAdd('.x', wire); })();`, ['JSD-17']],
     [`(function(){ function wire(nodes) { nodes.forEach(go); } NDS.onDomAdd('.x', wire); })();`, []],
     [`(function(){ function f() { if (window.innerWidth < 768) go(); } })();`, ['JSD-03a']],
@@ -1444,7 +1473,13 @@ if (args[0] === '--self-test') {
         const got = checkFile(file, src).filter((f) => f.rule === 'JSD-15').map((f) => (f.verify ? 'verify' : 'finding'));
         if (got.join() !== want) { failed++; console.log(`FAIL  entry 11 in ${file}: want [${want}] got [${got}]`); }
     };
-    layer('nds-export.js', `(function(){ function f() { NDS.Panel.open(p); } })();`, 'verify'); // extras → delegated
+    layer('nds-export.js', `(function(){ function f() { const shown = NDS.Panel.open(p); } })();`, 'verify'); // extras → delegated
+    layer('nds-export.js', `(function(){ function f() { NDS.Panel.open(p); } })();`, ''); // result unread
+    layer('nds-export.js', `(function(){ function f() { NDS.Panel.open(p); return NDS.Panel.isOpen(p); } })();`, 'verify'); // a later read still counts
+    layer('nds-export.js', `(function(){ const f = () => !NDS.Panel.__ndsStub && NDS.Panel.isOpen(p); })();`, ''); // stub-checked
+    layer('nds-editor.js', `(function(){ function f() { list.forEach(el => NDS.Tooltip.create(el)); } })();`, ''); // forEach drops it
+    layer('nds-export.js', `(function(){ function f() { if (p) NDS.Panel.close(p); } })();`, ''); // a guarded statement
+    layer('nds-export.js', `(function(){ function f() { return NDS.Panel.open(p).then(go); } })();`, ''); // awaited
     layer('nds-export.js', `(function(){ function f() { warn('call NDS.Panel.open() first'); } })();`, ''); // string text, not a call
     layer('nds-export.js', `(function(){ function f() { NDS.Form.validate(p); } })();`, ''); // extras → main
     layer('nds-dialog.js', `(function(){ function f() { NDS.Modal.close(); } })();`, 'finding'); // a base names a component
