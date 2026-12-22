@@ -34,21 +34,24 @@ for (let round = 1; round <= 8; round++) {
 }
 // 8 * 8 * 10 = 640 books
 
+// تواريخ نسبية الى اليوم، حتى تبقى فعاليات قادمة دائما
+const day = (offset) => { const d = new Date(); d.setDate(d.getDate() + offset); return d.toLocaleDateString('en-CA'); };
+
 const events = [
-    { id: 1, title: 'امسية شعرية', date: '2026-08-12', category: 'ثقافي', desc: 'امسية شعرية مفتوحة بمشاركة شعراء المنطقة.' },
-    { id: 2, title: 'ورشة كتابة القصة القصيرة', date: '2026-08-15', category: 'ورشة', desc: 'ورشة تدريبية لمدة يومين للمبتدئين.' },
-    { id: 3, title: 'نادي القراءة الشهري', date: '2026-08-20', category: 'نادي', desc: 'مناقشة رواية الشهر مع مجموعة القراءة.' },
-    { id: 4, title: 'معرض الكتاب المستعمل', date: '2026-09-01', category: 'معرض', desc: 'بيع وتبادل الكتب المستعملة في الساحة الخارجية.' },
-    { id: 5, title: 'ورشة البرمجة للناشئة', date: '2026-09-05', category: 'ورشة', desc: 'مقدمة في البرمجة للاعمار من 10 الى 15 سنة.' },
-    { id: 6, title: 'محاضرة تاريخ المنطقة', date: '2026-09-10', category: 'ثقافي', desc: 'محاضرة مصورة عن تاريخ المدينة وتحولاتها.' }
+    { id: 1, title: 'امسية شعرية', date: day(-20), category: 'ثقافي', desc: 'امسية شعرية مفتوحة بمشاركة شعراء المنطقة.' },
+    { id: 2, title: 'ورشة كتابة القصة القصيرة', date: day(-8), category: 'ورشة', desc: 'ورشة تدريبية لمدة يومين للمبتدئين.' },
+    { id: 3, title: 'نادي القراءة الشهري', date: day(3), category: 'نادي', desc: 'مناقشة رواية الشهر مع مجموعة القراءة.' },
+    { id: 4, title: 'معرض الكتاب المستعمل', date: day(9), category: 'معرض', desc: 'بيع وتبادل الكتب المستعملة في الساحة الخارجية.' },
+    { id: 5, title: 'ورشة البرمجة للناشئة', date: day(16), category: 'ورشة', desc: 'مقدمة في البرمجة للاعمار من 10 الى 15 سنة.' },
+    { id: 6, title: 'محاضرة تاريخ المنطقة', date: day(32), category: 'ثقافي', desc: 'محاضرة مصورة عن تاريخ المدينة وتحولاتها.' }
 ];
 
 const loans = [
-    { id: 101, bookId: 12, title: 'اساسيات الفلك', out: '2026-07-20', due: '2026-08-10', status: 'مستعار', renewals: 0 },
-    { id: 102, bookId: 77, title: 'تاريخ الاندلس — الجزء 1', out: '2026-07-25', due: '2026-08-15', status: 'مستعار', renewals: 1 },
-    { id: 103, bookId: 230, title: 'دليل البرمجة — الجزء 3', out: '2026-06-30', due: '2026-07-21', status: 'متأخر', renewals: 2 },
-    { id: 104, bookId: 45, title: 'قصص من الرحلات', out: '2026-06-10', due: '2026-07-01', status: 'مرجع', renewals: 0 },
-    { id: 105, bookId: 301, title: 'موسوعة العمارة — الجزء 4', out: '2026-05-02', due: '2026-05-23', status: 'مرجع', renewals: 1 }
+    { id: 101, bookId: 12, title: 'اساسيات الفلك', out: day(-12), due: day(9), status: 'مستعار', renewals: 0 },
+    { id: 102, bookId: 77, title: 'تاريخ الاندلس — الجزء 1', out: day(-7), due: day(14), status: 'مستعار', renewals: 1 },
+    { id: 103, bookId: 230, title: 'دليل البرمجة — الجزء 3', out: day(-40), due: day(-19), status: 'متأخر', renewals: 2 },
+    { id: 104, bookId: 45, title: 'قصص من الرحلات', out: day(-60), due: day(-39), status: 'مرجع', renewals: 0 },
+    { id: 105, bookId: 301, title: 'موسوعة العمارة — الجزء 4', out: day(-99), due: day(-78), status: 'مرجع', renewals: 1 }
 ];
 
 const rooms = [
