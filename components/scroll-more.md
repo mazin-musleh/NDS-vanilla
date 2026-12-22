@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.1.0"
-last_edit: "18/11/2026 - 12:35 PM"
+last_edit: "22/12/2026 - 07:58 AM"
 ---
 
 <section id="scroll-more-overview" class="nds-content-section nds-doc-overview">
@@ -267,7 +267,7 @@ Every row goes on the wrapper. The wrapper fits its content, but never grows wid
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Auto-initialization</span>
-              <p class="nds-card-description">Every <code class="nds-inline-code lang-html">.nds-scroll-more</code> on the page starts by itself. The overflow check, the scroll listener and the button need no call.</p>
+              <p class="nds-card-description">Every <code class="nds-inline-code lang-html">.nds-scroll-more</code> on the page starts by itself. It checks the overflow again when the content changes, such as data that arrives late in a panel.</p>
             </div>
           </div>
         </li>
@@ -457,13 +457,13 @@ Source: the `var()` reads in `_sass/components/_scroll-more.scss`.
 |---|---|
 | `NDS.ScrollMore.init()` | Starts every `.nds-scroll-more` on the page that has not started yet |
 | `NDS.ScrollMore.create(wrapper)` | Starts one wrapper. It does nothing on a wrapper that has started |
-| `NDS.ScrollMore.refresh(wrapper)` | Checks the overflow again. Call it after you add or remove items while the wrapper keeps its size |
+| `NDS.ScrollMore.refresh(wrapper)` | Checks the overflow again. Items you add or remove need no call. Call it after a class of yours changes the size of the content |
 | `NDS.ScrollMore.destroy(wrapper)` | Removes the listeners, the divider it built, `data-axis` and the overflow states. Call it before you remove the wrapper |
 {: .nds-table .nds-responsive}
 
 <script type="text/html" id="sm-js" data-canon data-lang="js">
 var wrapper = document.querySelector('.nds-scroll-more');
-wrapper.querySelector('.nds-scroll-more-content').insertAdjacentHTML('beforeend', '<li>Jazan</li>');
+wrapper.querySelector('.nds-scroll-more-content').classList.add('my-large-rows');
 NDS.ScrollMore.refresh(wrapper);
 </script>
 

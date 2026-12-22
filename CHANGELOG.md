@@ -47,6 +47,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Pagination** — `NDS.Pagination.setPage()` on a content nav shows that page's items, not only its number.
 - **Password** — The confirm field drops its mismatch error when the user corrects the first password.
 - **Page Layout** — With `nds-stripe`, a hidden section no longer counts, so the first section that shows stays white.
+- **Scroll More** — The Show more button appears when content arrives late, such as a panel that opens before its data loads. `refresh()` is needed only after a class changes the size of the content.
 - **Sort** — `refresh()` moves only the items out of place. The others keep their focus and an open menu when new rows arrive.
 - **Stepper** — A step your code asks for before the script loads shows. A smaller `data-total` moves the current step down with it, so `currentStep` is never more than one past the last step and Back works at once. A stepper counts and marks only its own steps, not those of a stepper inside a step, so `data-total` and the event's numbers are its own. It no longer writes its progress into a progress circle inside a step.
 - **Side Menu** — The top bar menu keeps `data-state="always-open"` on its drawer after it closes, and no longer releases the page lock of an open modal. A rail that opens again keeps the group of the current page open. The list keeps its height after a page swaps the header. A folded rail button used right after the load shows its name, and a screen reader reads it once.
@@ -56,6 +57,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Tag Input** — Enter or Tab right after the suggestions close adds the typed tag. Suggestions from a script's own list work too.
 - **Time Picker** — The hour, minute and second boxes show their full words on a desktop. On a phone, AM and PM are no longer cut off. A value your code sets before the script loads is kept.
 - **Tooltip** — Escape closes the balloon only, not the modal or menu around it. A click on a menu's trigger closes it too, and `open()` called from another button's click works. It no longer covers its trigger's open menu, closes with its modal, and still shows after a pick or a script changes the trigger's text. A main navigation added after load counts when a tooltip or a menu picks its side.
+- **Verify** — A chart under an open dialog is no longer reported as blank.
 
 ### Documentation
 - **Card** — [Card](https://ndsvanilla.dev/components/card.html) says to show statistic cards in fours, and how to set the grid for three.

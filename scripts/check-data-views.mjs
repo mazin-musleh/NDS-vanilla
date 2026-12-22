@@ -4,6 +4,7 @@
 //           open menu; the order is right for any shuffle, with elements that are no item between
 //   FILTER  the search reads an item's text, never the options of a menu inside it
 //   CHART   whole numbers get whole ticks; decimals keep theirs
+//   MORE    Scroll More shows its button when content arrives late, and drops it when the content goes
 //   AUDIT   .nds-form on a layout div is clean; a div with its own submit button is not
 //
 //   node scripts/check-data-views.mjs [baseUrl]
@@ -121,6 +122,38 @@ const chart = await page.evaluate(async () => {
 ok('CHART a low count has whole ticks', chart.low === '0 1 2' && chart.bar === '0 1' && chart.zero === '0 1', JSON.stringify(chart));
 ok('CHART decimals keep their ticks', chart.decimal === '0 0.5 1 1.5 2', chart.decimal);
 ok('CHART a high count is unchanged', chart.high === '0 20 40 60 80 100', chart.high);
+
+const more = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const host = document.createElement('div');
+    host.innerHTML = `<dialog id="dv-more" class="nds-panel" aria-label="x"><div class="nds-panel-body nds-scroll-more"><div class="nds-scroll-more-content"></div>
+      <button type="button" class="nds-btn nds-subtle nds-md nds-show-more"><span class="nds-label">Show more</span></button></div></dialog>`;
+    document.body.append(host);
+    await NDS.init.mount(host);
+    NDS.Panel.open('dv-more');
+    await wait(800);
+    const content = host.querySelector('.nds-scroll-more-content');
+    const button = host.querySelector('.nds-show-more');
+    const isShown = async () => { await wait(150); return button.getBoundingClientRect().height > 0; };
+    const seen = [await isShown()];
+    content.innerHTML = '<form class="nds-form"><div style="height: 3000px">late</div></form>';
+    seen.push(await isShown());
+    content.querySelector('form').innerHTML = '<p>short</p><div hidden style="height: 3000px">more</div>';
+    seen.push(await isShown());
+    content.querySelector('[hidden]').hidden = false;
+    seen.push(await isShown());
+    NDS.ScrollMore.destroy(host.querySelector('.nds-scroll-more'));
+    content.append('x');
+    await wait(100);
+    const left = host.querySelector('.nds-scroll-more').hasAttribute('data-axis');
+    NDS.Panel.close('dv-more');
+    await wait(500);
+    NDS.init.destroy(host);
+    host.remove();
+    return { seen, left };
+});
+ok('MORE late content, less content and a revealed part each measure again', more.seen.join() === 'false,true,false,true', more.seen.join());
+ok('MORE destroy() stops it', !more.left);
 
 const audit = async (html, text = 'to be form') => {
     warnings.length = 0;

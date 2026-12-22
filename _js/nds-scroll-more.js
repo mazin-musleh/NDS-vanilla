@@ -23,8 +23,9 @@
  *   - --mask-fade-distance on the content sets the edge fade the step allows for.
  *   - Content that scrolls with nothing focusable inside gets tabindex="0", so the keyboard
  *     can scroll it; an authored tabindex is left alone.
- *   - A size transition ending inside the content measures again; content that grows with
- *     no transition in a wrapper that keeps its size needs refresh().
+ *   - Content that changes measures again: nodes added or removed, new text, a hidden or open
+ *     that flips, an image that loads, a size transition that ends. A class that changes a size
+ *     with no transition needs refresh().
  */
 /**
  * NDS Scroll More Component
@@ -56,7 +57,7 @@
     // Transitions that resize the content.
     const sizeProps = new Set(['height', 'max-height', 'block-size', 'grid-template-rows', 'width', 'max-width', 'inline-size']);
 
-    // Per wrapper, set by setupElement and dropped by destroy: { content, builtDivider, abortController, offResize }.
+    // Per wrapper, set by setupElement and dropped by destroy: { content, builtDivider, abortController, offResize, isMeasured }.
     const wrapperSetups = new WeakMap();
 
     // Return 'vertical' | 'horizontal' | null.
@@ -210,6 +211,12 @@
         // A slide inside (a drawer group, an accordion) can grow the content after the wrapper hit its cap,
         // which the observer never sees: measure again when it ends.
         content.addEventListener('transitionend', (e) => { if (sizeProps.has(e.propertyName)) checkOverflow(wrapper); }, { signal });
+        // Nor content that arrives late, such as a panel's data. Not before the first measure: a read in a skipped section styles it.
+        const recheck = NDS.throttleToFrame(() => { if (setup.isMeasured && wrapperSetups.get(wrapper) === setup) checkOverflow(wrapper); });
+        const contentObserver = new MutationObserver(recheck);
+        signal.addEventListener('abort', () => contentObserver.disconnect(), { once: true });
+        contentObserver.observe(content, { childList: true, subtree: true, characterData: true, attributeFilter: ['hidden', 'open'] });
+        content.addEventListener('load', recheck, { capture: true, signal });
 
         if (btn) {
             btn.addEventListener('click', () => scrollStep(wrapper), { signal });
@@ -221,6 +228,7 @@
         // Watch the wrapper: the button and padding measure() stamps shrink the content, a self-resize (RO loop error).
         // Clearing them shrinks a wrapper its content sizes, so that write lands next frame, re-checked.
         setup.offResize = NDS.onElementResize(wrapper, () => {
+            setup.isMeasured = true;
             const write = measure(wrapper);
             if (!write?.clears) return write;
             requestAnimationFrame(() => { if (wrapperSetups.get(wrapper)?.offResize) checkOverflow(wrapper); });

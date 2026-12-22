@@ -25,6 +25,7 @@ const BODY = {
         <div class="nds-chart nds-ok"><svg width="90" height="20"><rect width="90" height="20" fill="#0b3a6e"/></svg></div><div class="nds-chart nds-sunk" style="background:#242a30"><svg width="90" height="20"><rect width="90" height="20" fill="#0b3a6e"/></svg></div>
         <table class="nds-bare"><thead><tr><th>Name</th></tr></thead><tbody></tbody></table><a href="#">Nowhere</a><a href="/clean">Somewhere</a><a href="">Somewhere again</a><a class="nds-digital-stamp-registration" href="#">[DGA registration number]</a>
         <script>fetch('/api/items/12'); fetch('/api/tested'); fetch('/data.js')</script>`,
+    '/clean-dialog': '<div class="nds-chart nds-under"></div><dialog open><div class="nds-card nds-inside"></div></dialog>',
 };
 // The path's last word picks the audit's answer.
 const server = createServer((req, res) => {
@@ -87,13 +88,14 @@ ok('a page\'s first state is always pictured', pictured('default') === paths.joi
 ok('a part is pictured only when project CSS moves or sizes what it opened, not for a brand', pictured('open') === '/clean-scoped /clean-bare /clean-opened', pictured('open'));
 
 writeFileSync(join(DIR, 'config.json'), JSON.stringify({ base: origin, widths: [1280], themes: ['light'],
-    pages: [{ path: '/clean-gaps', states: [{ name: 'default' }, { name: 'failed', fail: '/api/tested', part: true }] }] }));
+    pages: [{ path: '/clean-gaps', states: [{ name: 'default' }, { name: 'failed', fail: '/api/tested', part: true }] }, { path: '/clean-dialog' }] }));
 const late = spawn(process.execPath, [TOOL, 'config.json', '--out', 'gaps'], { cwd: DIR, stdio: 'ignore' });
 const lateTimer = setTimeout(() => late.kill(), 60000);
 await new Promise((r) => late.on('exit', r));
 clearTimeout(lateTimer);
 const gaps = readFileSync(join(DIR, 'gaps', 'report.txt'), 'utf8').split('Problems:')[1];
 ok('names the empty section, card, chart and table, not the full ones', /blank: 4 part\(s\) show nothing: div\.nds-card\.nds-hollow, div\.nds-chart, section#late div\.nds-section-body, table\.nds-bare \(no rows\)/.test(gaps), gaps);
+ok('names the empty card in an open dialog, not the chart under it', /nds-inside/.test(gaps) && !/nds-under/.test(gaps), gaps);
 ok('names the chart whose color sinks into its background only', /main color of 1 chart\(s\) .*nds-sunk 1\.\d:1/.test(gaps), gaps);
 ok('names the link to nowhere only', /sample: 1 .*"Nowhere"/.test(gaps) && !/Somewhere|DGA/.test(gaps), gaps);
 ok('names the request no state fails, not the tested one or a script', /when GET \/api\/items\/:id fails/.test(gaps) && !/tested fails|data\.js/.test(gaps), gaps);

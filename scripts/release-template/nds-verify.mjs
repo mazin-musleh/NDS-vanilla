@@ -451,8 +451,10 @@ async function shootOnce(url, { width, theme, cookies = [], storage = {}, fail, 
         const isShown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
         const shows = (el) => el.innerText?.trim() || getComputedStyle(el).backgroundImage !== 'none'
             || [...el.querySelectorAll('img, svg, canvas, video, iframe, input:not([type="hidden"]), select, textarea, button, [class*="nds-hgi-"], .hgi')].some(isShown);
-        const out = [];
+        const out = [], dialogs = [...document.querySelectorAll('dialog[open]')];
         for (const el of document.querySelectorAll('main .nds-section-body, .nds-card, .nds-chart, table')) {
+            // Under an open dialog the page is one screen high: a chart below it waits to be seen. A state with no dialog judges it.
+            if (dialogs.length && !dialogs.some((dialog) => dialog.contains(el))) continue;
             if (!isShown(el) || el.closest('[aria-hidden="true"], .nds-loading, [data-state~="loading"]') || el.querySelector('.nds-loading, [data-state~="loading"]')) continue;
             const isTable = el.tagName === 'TABLE';
             if (isTable ? el.tHead && ![...el.tBodies].some((body) => [...body.rows].some(isShown)) : el.matches('.nds-chart') ? !el.querySelector('svg :is(path, rect, circle)') && !el.querySelector('.nds-alert, .nds-empty-message') : !shows(el))
