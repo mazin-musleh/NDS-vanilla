@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.2.0"
-last_edit: "29/11/2026 - 12:00 PM"
+last_edit: "22/12/2026 - 07:13 AM"
 ---
 
 <section id="sort-overview" class="nds-content-section nds-doc-overview">
@@ -462,7 +462,7 @@ Markup wiring is a `create()` call on the list with the defaults below: `items` 
 | `NDS.Sort.compare(a, b, type, order, dateFormat, calendar)` | Returns a negative, zero or positive number. |
 | `sort.setSort(key, order)` | Sorts now. A `null` key restores the original order. |
 | `sort.reset()` | Restores the original order. Items added after setup follow the others. |
-| `sort.refresh()` | Sorts the items again by the active key. Does nothing when no sort is active. |
+| `sort.refresh()` | Sorts the items again by the active key. It moves only the items out of place, so the others keep their focus and an open menu. Does nothing when no sort is active. |
 | `sort.getState()` | Returns `{ key, order }`. |
 | `sort.hasMarkupTriggers` | A property. `true` when `data-sort-target` buttons drive the sort, not a Filter or a Table. |
 | `sort.destroy()` | Removes the listeners. The sort states on the triggers and the order of the items stay. |

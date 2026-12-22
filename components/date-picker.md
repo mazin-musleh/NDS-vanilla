@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "21/12/2026 - 09:53 PM"
+last_edit: "22/12/2026 - 07:13 AM"
 ---
 
 <section id="date-picker-overview" class="nds-content-section nds-doc-overview">
@@ -305,7 +305,7 @@ The picker checks the field at each `change`, typed text included. A date that d
 - Listen for `change` on the input. A pick fires nothing until the user presses Save.
 - Add a `.nds-date-value` when the server needs one format, such as a Gregorian `YYYY-MM-DD` from a Hijri field.
 - Read `data-converted-date` when the server needs the date in both calendars.
-- Do not put a date picker inside another dropmenu. The calendar is a dropmenu itself.
+- Do not put a date picker inside another dropmenu. The calendar is a dropmenu itself. The only exception is a date group in a [Filter](../components/filter) menu, which is built for it.
 - For the label, info text, feedback and the required mark, see [Forms](../components/form). They work the same on every field.
 
 </div>

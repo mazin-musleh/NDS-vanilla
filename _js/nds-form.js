@@ -6,7 +6,7 @@
  *   .nds-form-control .nds-clear sits in .nds-form-action — the clear button is never wired
  *   .nds-form-control .nds-toggle-password sits in .nds-form-action — the show-password button is never wired
  *   .nds-auto-fill needs .nds-item — nothing is wired
- *   .nds-form is form — submit validation runs only on a <form>
+ *   .nds-form:not(form *):has([type="submit"]) is form — submit validation runs only on a <form>
  * Methods:
  *   NDS.Form.init()                       scan + initialize every .nds-form-container
  *   NDS.Form.create(el)                   initialize every field and form in el (el too);

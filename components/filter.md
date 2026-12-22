@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "17/12/2026 - 09:07 AM"
+last_edit: "22/12/2026 - 07:13 AM"
 ---
 
 <section id="filter-overview" class="nds-content-section nds-doc-overview">
@@ -362,7 +362,7 @@ Every card carries three marks: `sector`, `fee` and `updated`. A group in the me
 | Menu (any) | Option search (hint: A search box above the options) | `[data-search]` | `.nds-filter` | A search box at the top of the menu narrows the options. `data-search="10"` shows it only from 10 options |
 | Menu (any) | Option search (hint: A search box above the options) | `[data-search-item]` | `.nds-checkbox` | Only on a Sector group you write yourself: the search finds options that carry it |
 | Menu (any) | No menu (hint: A search box alone is a filter) | remove | `.nds-filter` | Search only. The search box needs no `nds-filter` element |
-| Search box | Search box (default) (id: search) | canon `#filter-part-search` | `.nds-toolbar` (start) | Searches the text of each card. Enter or the Search button applies it |
+| Search box | Search box (default) (id: search) | canon `#filter-part-search` | `.nds-toolbar` (start) | Searches the text of each card, but not the options of a menu inside it. Enter or the Search button applies it |
 | Applied chips | Applied chips (default) | canon `#filter-part-applied` | `.nds-toolbar` | One removable chip per applied value and for the search term. Hidden while nothing is applied |
 | Suggestions | Suggestions (demo: + search) (hint: Chips that fill the search box) | canon `#filter-part-suggest` | `.nds-toolbar` | Chips that write a search term into the search box. Hidden once a filter is applied. Needs the Search box |
 | Result count | Result count | canon `#filter-part-count` | `.nds-toolbar` | The script writes the number of matching items into `[data-filter-count]` |

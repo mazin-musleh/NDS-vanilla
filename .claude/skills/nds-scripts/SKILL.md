@@ -30,6 +30,7 @@ node scripts/check-menus-in-modal.mjs           # six menu components in a scrol
 node scripts/check-hero-video.mjs              # hero video (play/pause, slider pause, reduced motion, phone file, failed and swapped files, audit rule), single hero, CLS; writes its pages into _site/check-hero-video/; records a test clip when there is no demo video or VIDEO=<mp4>
 node scripts/check-core.mjs                    # core helpers: the DOM bus (add, move, remove in one batch), badge names, an aborted request, the live region under a modal, Ctrl+wheel, scroll position after a reload
 node scripts/check-over-hero.mjs              # over-hero header on the built home page: see-through start, scroll, stamp panel, dark page, no hero, destroy
+node scripts/check-data-views.mjs               # data that changes on an open page: Sort moves only what is out of place, Filter search skips menus, whole chart ticks
 node scripts/check-ipv.mjs                      # Image Popup Viewer: NDS.Ipv methods, no window global, data-ipv-gallery grouping, rebuild after destroy
 node scripts/check-dialogs.mjs                  # Modal + Panel on <dialog>: plain/static/modal, stacking, Escape, outside click, lazy panels; ENGINE=webkit, NO_POPOVER=1 (Safari < 17)
 node scripts/check-bundle-once.mjs              # a bundle loaded twice runs once: no error, no extra listener, a warning; JS=<dir> for other bundles

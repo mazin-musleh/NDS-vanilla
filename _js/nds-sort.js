@@ -37,8 +37,8 @@
  *     mode ('direct' | 'cycle'), a11y ('pressed' | 'sort' | 'none'), a11yTarget, types,
  *     initialState, urlSync, onChange.
  *   - A selector string resolves INSIDE the root — pass a function for elements outside it.
- *   - Sorting re-appends the nodes, so listeners and element state survive. Items that
- *     arrive later need refresh().
+ *   - Sorting moves only the nodes out of place, so listeners and element state survive, and an
+ *     item that stays keeps its focus and its open menu. Items that arrive later need refresh().
  *   - Sorting is CLIENT-SIDE: it reorders the DOM it was handed and never re-fetches.
  *     Use it only when the page holds every matching row. If the server pages the
  *     results it must sort them too — author no triggers at all and let the consumer
@@ -56,7 +56,7 @@
  *
  * Options (passed to create):
  *   items          — selector | NodeList | Array | () => NodeList  (required)
- *   reorderIn      — Element (parent to re-append into); default: items[0].parentElement
+ *   reorderIn      — Element (parent to reorder in); default: items[0].parentElement
  *   triggers       — selector | NodeList | Array | () => NodeList  (required)
  *   accessor       — (item, key) => raw value; default: item.getAttribute('data-sort-' + key)
  *   keyFrom        — (trigger) => key; default: trigger.getAttribute('data-sort') || ''
@@ -365,8 +365,16 @@
                 ordered = [...this._originalOrder];
             }
 
-            // Preserves listeners and element state — appendChild on an attached node moves it.
-            ordered.forEach(item => container.appendChild(item));
+            // Only a row out of place moves: a move closes an open menu in it and drops its focus.
+            const sorted = new Set(ordered);
+            const nextItem = (el) => { while (el && !sorted.has(el)) el = el.nextElementSibling; return el; };
+            let cursor = nextItem(container.firstElementChild);
+            ordered.forEach(item => {
+                // One item gone down the list: step over it, its own turn moves it.
+                if (cursor && cursor !== item && nextItem(cursor.nextElementSibling) === item) cursor = item;
+                if (cursor === item) cursor = nextItem(item.nextElementSibling);
+                else container.insertBefore(item, cursor);
+            });
 
             this._render();
 

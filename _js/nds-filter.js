@@ -2878,6 +2878,17 @@
             this._cacheBuilt = true;
         }
 
+        // An item's text without its menus: a row menu's "Closed" option would match every row.
+        _getSearchText(source) {
+            if (!source.querySelector('.nds-dropmenu-menu')) return source.textContent;
+            const walker = document.createTreeWalker(source, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, node =>
+                node.nodeType === Node.TEXT_NODE ? NodeFilter.FILTER_ACCEPT
+                    : node.matches('.nds-dropmenu-menu') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP);
+            let text = '';
+            while (walker.nextNode()) text += walker.currentNode.nodeValue;
+            return text;
+        }
+
         // Walk each item once and stash its filter values + lowercased search
         // text in itemCaches. syncFilters() then matches against the
         // cache instead of re-querying every item's [data-filter] descendants
@@ -2901,7 +2912,7 @@
                 }
 
                 const textSource = item.querySelector('.nds-card-content') || item;
-                itemCaches.set(item, { values: filterValues, searchText: textSource.textContent.toLowerCase() });
+                itemCaches.set(item, { values: filterValues, searchText: this._getSearchText(textSource).toLowerCase() });
             }
         }
 

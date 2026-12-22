@@ -79,7 +79,8 @@
         return { x: cx + radius * Math.cos(radians), y: cy + radius * Math.sin(radians) };
     }
 
-    function getNiceScale(min, max, ticks) {
+    // isWhole: counts, so no tick falls between two whole numbers.
+    function getNiceScale(min, max, ticks, isWhole) {
         if (max === min) max = min + 1;
         const range = max - min;
         const roughStep = range / (ticks || 5);
@@ -90,6 +91,7 @@
         else if (normalized <= 2) step = 2 * magnitude;
         else if (normalized <= 5) step = 5 * magnitude;
         else step = 10 * magnitude;
+        if (isWhole) step = Math.max(1, step);
         const niceMin = Math.floor(min / step) * step;
         const niceMax = Math.ceil(max / step) * step;
         const steps = [];
@@ -371,12 +373,13 @@
             const xStrategy = this._getXAxisStrategy(catLabels, provisional.plotW);
             const layout = this._computeLayout(wrap, height, xStrategy.extraPad, xStrategy.startReach);
 
-            let scale = computeScale(seriesList, catCount);
+            const isWhole = seriesList.every(entry => entry.data.every(value => Number.isInteger(Number(value))));
+            let scale = computeScale(seriesList, catCount, isWhole);
             // The scale reaches the band's ends, so its edges show.
             const band = this._options.yaxis?.band;
             const bandEnds = [band?.from, band?.to].filter(Number.isFinite);
             if (bandEnds.some(value => value > scale.max || value < scale.min)) {
-                scale = getNiceScale(Math.min(scale.min, ...bandEnds), Math.max(scale.max, ...bandEnds), 5);
+                scale = getNiceScale(Math.min(scale.min, ...bandEnds), Math.max(scale.max, ...bandEnds), 5, isWhole && bandEnds.every(Number.isInteger));
             }
             const svg = this._buildSvg(layout, ariaLabel);
 
@@ -645,7 +648,7 @@
             const { bar, dataLabels } = this._options;
             const stacked = bar?.stacked || false;
 
-            const context = this._renderAxisChart(wrap, strings.text('bar'), (seriesEntries, catCount) => {
+            const context = this._renderAxisChart(wrap, strings.text('bar'), (seriesEntries, catCount, isWhole) => {
                 let maxValue = 0;
                 if (stacked) {
                     for (let category = 0; category < catCount; category++) {
@@ -656,7 +659,7 @@
                 } else {
                     seriesEntries.forEach(entry => entry.data.forEach(value => { if (value > maxValue) maxValue = value; }));
                 }
-                return getNiceScale(0, maxValue, 5);
+                return getNiceScale(0, maxValue, 5, isWhole);
             });
             if (!context) return;
 
@@ -750,13 +753,13 @@
             const lineW = line?.width || 2;
             const showArea = line?.area || false;
 
-            const context = this._renderAxisChart(wrap, strings.text('line'), (seriesEntries) => {
+            const context = this._renderAxisChart(wrap, strings.text('line'), (seriesEntries, catCount, isWhole) => {
                 let maxValue = 0, minValue = 0;
                 seriesEntries.forEach(entry => entry.data.forEach(value => {
                     if (value > maxValue) maxValue = value;
                     if (value < minValue) minValue = value;
                 }));
-                return getNiceScale(Math.min(0, minValue), maxValue, 5);
+                return getNiceScale(Math.min(0, minValue), maxValue, 5, isWhole);
             });
             if (!context) return;
 
