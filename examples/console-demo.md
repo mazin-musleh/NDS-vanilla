@@ -11,7 +11,7 @@ lang: en
 direction: ltr
 hide_share_page: true
 hideFeedback: true
-last_edit: "20/11/2026 - 12:15 AM"
+last_edit: "22/12/2026 - 03:18 AM"
 ---
 
 
@@ -362,7 +362,7 @@ last_edit: "20/11/2026 - 12:15 AM"
                                         </div>
                                     </div>
                                 </th>
-                                <th>
+                                <th data-align="center">
                                     <div class="nds-col-header">
                                         <span class="nds-label">Category</span>
                                         <div class="nds-col-actions">

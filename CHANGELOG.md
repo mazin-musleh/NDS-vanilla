@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Verify** — When `NDS-PLAN.md` marks a page done and the run finds audit errors on it, the browser check names the page at the end. A state marked `"part": true` is checked with no picture, unless your own CSS moves or sizes it. A brand made of tokens, colors, corners and typefaces takes no extra picture. The reference shows once per page and language. A finding that many states share is one line. New checks name a card, chart or table that shows nothing, a sample link or stamp number left from a canon, and a data request that no state fails.
 
 ### Changed
-- **Audit** — `modal-scroll-more` also finds extra content inside a modal's `.nds-card-text`, such as a tag after the description.
+- **Audit** — `modal-scroll-more` also finds extra content inside a modal's `.nds-card-text`, such as a tag after the description. `table-align` finds a table column of tags or short numbers with no `data-align`.
 - **Date Picker** — The calendar is at least 430px wide, up from 350px, so the Arabic weekday names no longer run together over a narrow field. It still never grows past the page gutters on a phone.
 - **Drawer** — When the current page changes during a search, the submenus above it stay open after the box is cleared, and the other matches stay open while it is not.
 - **Filter, Pagination and Selection** — Less repeated work on each change in long lists.
@@ -52,6 +52,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Tooltip** — Escape closes the balloon only, not the modal or menu around it. A click on a menu's trigger closes it too, and `open()` called from another button's click works. It no longer covers its trigger's open menu, closes with its modal, and still shows after a pick or a script changes the trigger's text. A main navigation added after load counts when a tooltip or a menu picks its side.
 
 ### Documentation
+- **Console and Manage Records examples** — The columns of tags are centered, like the status.
 - **NDS-INDEX.md** — Says that the cookie panel opens by itself, and to ask for the digital stamp's real number and link.
 - **Export** — [Selection](https://ndsvanilla.dev/components/selection.html) now says that Export sends only the selected items that the filter shows.
 - **Init** — [Init](https://ndsvanilla.dev/core/init.html) names the six components that keep their init marker after `destroy()`.
