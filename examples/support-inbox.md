@@ -10,7 +10,7 @@ breadcrumb:
 lang: en
 direction: ltr
 sidemenu_mode: false
-last_edit: "03/11/2026 - 02:41 PM"
+last_edit: "22/12/2026 - 07:23 AM"
 ---
 
 <!-- Layout rules: a signed-in user's messages, read and written like letters (not a chat).
@@ -144,8 +144,8 @@ last_edit: "03/11/2026 - 02:41 PM"
             </button>
         </div>
     </div>
-    <div class="nds-panel-body">
-        <div class="nds-flex nds-col" style="--gap: var(--spacing-xl);">
+    <div class="nds-panel-body nds-scroll-more">
+        <div class="nds-scroll-more-content nds-flex nds-col" style="--gap: var(--spacing-xl);">
             <p id="message-text"></p>
             <a href="#" id="message-attachment" class="nds-btn nds-secondary-outline" download>
                 <i class="nds-icon nds-hgi-download-04" aria-hidden="true"></i>
@@ -177,6 +177,10 @@ last_edit: "03/11/2026 - 02:41 PM"
                 </div>
             </div>
         </div>
+        <button type="button" class="nds-btn nds-subtle nds-md nds-show-more">
+            <span class="nds-label" data-i18n="scroll-more.show_more">Show more</span>
+            <i class="nds-icon nds-hgi-arrow-down-01" aria-hidden="true"></i>
+        </button>
     </div>
     <div class="nds-panel-footer">
         <button type="submit" id="reply-send" form="reply-form" class="nds-btn nds-primary nds-full">
@@ -201,91 +205,97 @@ last_edit: "03/11/2026 - 02:41 PM"
             </button>
         </div>
     </div>
-    <div class="nds-panel-body">
-        <form id="compose-form" class="nds-form" data-ajax>
-            <div class="nds-flex nds-col">
-                <div class="nds-form-container nds-select" data-required>
-                    <div class="nds-form-header">
-                        <label for="compose-topic">
-                            <span class="nds-label">Topic</span>
-                        </label>
+    <div class="nds-panel-body nds-scroll-more">
+        <div class="nds-scroll-more-content">
+            <form id="compose-form" class="nds-form" data-ajax>
+                <div class="nds-flex nds-col">
+                    <div class="nds-form-container nds-select" data-required>
+                        <div class="nds-form-header">
+                            <label for="compose-topic">
+                                <span class="nds-label">Topic</span>
+                            </label>
+                        </div>
+                        <div class="nds-form-control">
+                            <input type="text" id="compose-topic" class="nds-input nds-select-input" placeholder="Choose a topic" readonly>
+                            <input type="hidden" name="topic" class="nds-select-value">
+                            <div class="nds-select-dropdown" hidden>
+                                <div class="nds-select-options">
+                                    <button type="button" class="nds-btn nds-subtle nds-select-option" data-value="request">
+                                        <span class="nds-option-text">
+                                            <span class="nds-label">A request I sent</span>
+                                        </span>
+                                    </button>
+                                    <button type="button" class="nds-btn nds-subtle nds-select-option" data-value="appointment">
+                                        <span class="nds-option-text">
+                                            <span class="nds-label">An appointment</span>
+                                        </span>
+                                    </button>
+                                    <button type="button" class="nds-btn nds-subtle nds-select-option" data-value="payment">
+                                        <span class="nds-option-text">
+                                            <span class="nds-label">A payment</span>
+                                        </span>
+                                    </button>
+                                    <button type="button" class="nds-btn nds-subtle nds-select-option" data-value="other">
+                                        <span class="nds-option-text">
+                                            <span class="nds-label">Something else</span>
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="nds-form-control">
-                        <input type="text" id="compose-topic" class="nds-input nds-select-input" placeholder="Choose a topic" readonly>
-                        <input type="hidden" name="topic" class="nds-select-value">
-                        <div class="nds-select-dropdown" hidden>
-                            <div class="nds-select-options">
-                                <button type="button" class="nds-btn nds-subtle nds-select-option" data-value="request">
-                                    <span class="nds-option-text">
-                                        <span class="nds-label">A request I sent</span>
-                                    </span>
-                                </button>
-                                <button type="button" class="nds-btn nds-subtle nds-select-option" data-value="appointment">
-                                    <span class="nds-option-text">
-                                        <span class="nds-label">An appointment</span>
-                                    </span>
-                                </button>
-                                <button type="button" class="nds-btn nds-subtle nds-select-option" data-value="payment">
-                                    <span class="nds-option-text">
-                                        <span class="nds-label">A payment</span>
-                                    </span>
-                                </button>
-                                <button type="button" class="nds-btn nds-subtle nds-select-option" data-value="other">
-                                    <span class="nds-option-text">
-                                        <span class="nds-label">Something else</span>
-                                    </span>
+                    <div class="nds-form-container">
+                        <div class="nds-form-header">
+                            <label for="compose-reference">
+                                <span class="nds-label">Request number</span>
+                                <span class="nds-info">If the message is about a request</span>
+                            </label>
+                        </div>
+                        <div class="nds-form-control">
+                            <input type="text" id="compose-reference" name="reference" class="nds-input" placeholder="Such as 2026-118204" inputmode="numeric">
+                            <div class="nds-form-action">
+                                <button class="nds-btn nds-subtle nds-clear nds-icon-only" type="button" aria-label="Clear input" data-i18n-aria-label="form.clear_input" hidden>
+                                    <i class="nds-icon nds-hgi-cancel-01" aria-hidden="true"></i>
                                 </button>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="nds-form-container">
-                    <div class="nds-form-header">
-                        <label for="compose-reference">
-                            <span class="nds-label">Request number</span>
-                            <span class="nds-info">If the message is about a request</span>
-                        </label>
-                    </div>
-                    <div class="nds-form-control">
-                        <input type="text" id="compose-reference" name="reference" class="nds-input" placeholder="Such as 2026-118204" inputmode="numeric">
-                        <div class="nds-form-action">
-                            <button class="nds-btn nds-subtle nds-clear nds-icon-only" type="button" aria-label="Clear input" data-i18n-aria-label="form.clear_input" hidden>
-                                <i class="nds-icon nds-hgi-cancel-01" aria-hidden="true"></i>
-                            </button>
+                    <div class="nds-form-container nds-textarea" data-required>
+                        <div class="nds-form-header">
+                            <label for="compose-text">
+                                <span class="nds-label">Message</span>
+                            </label>
+                        </div>
+                        <div class="nds-form-control">
+                            <textarea id="compose-text" name="message" class="nds-textarea" placeholder="Write your message" rows="5"></textarea>
                         </div>
                     </div>
-                </div>
-                <div class="nds-form-container nds-textarea" data-required>
-                    <div class="nds-form-header">
-                        <label for="compose-text">
-                            <span class="nds-label">Message</span>
-                        </label>
-                    </div>
-                    <div class="nds-form-control">
-                        <textarea id="compose-text" name="message" class="nds-textarea" placeholder="Write your message" rows="5"></textarea>
-                    </div>
-                </div>
-                <!-- One field in a longer form: the Button mode, sent with the form (no data-upload-url) -->
-                <div class="nds-form-container nds-upload" data-max-file-size="2097152" data-allowed-types="jpg,jpeg,png,pdf">
-                    <div class="nds-form-header">
-                        <label for="compose-files">
-                            <span class="nds-label">Attachments</span>
-                            <span class="nds-info">Up to 2 MB each, in JPG, PNG or PDF</span>
-                        </label>
-                    </div>
-                    <div class="nds-form-control">
-                        <input type="file" id="compose-files" multiple class="nds-upload-input">
-                        <div class="nds-form-action">
-                            <button type="button" class="nds-btn nds-neutral nds-md nds-upload-browse">
-                                <i class="hgi hgi-stroke hgi-folder-01" aria-hidden="true"></i>
-                                <span class="nds-label" data-i18n="upload.browse_files">Browse Files</span>
-                            </button>
+                    <!-- One field in a longer form: the Button mode, sent with the form (no data-upload-url) -->
+                    <div class="nds-form-container nds-upload" data-max-file-size="2097152" data-allowed-types="jpg,jpeg,png,pdf">
+                        <div class="nds-form-header">
+                            <label for="compose-files">
+                                <span class="nds-label">Attachments</span>
+                                <span class="nds-info">Up to 2 MB each, in JPG, PNG or PDF</span>
+                            </label>
                         </div>
+                        <div class="nds-form-control">
+                            <input type="file" id="compose-files" multiple class="nds-upload-input">
+                            <div class="nds-form-action">
+                                <button type="button" class="nds-btn nds-neutral nds-md nds-upload-browse">
+                                    <i class="hgi hgi-stroke hgi-folder-01" aria-hidden="true"></i>
+                                    <span class="nds-label" data-i18n="upload.browse_files">Browse Files</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="nds-file-list" aria-live="polite"></div>
                     </div>
-                    <div class="nds-file-list" aria-live="polite"></div>
                 </div>
-            </div>
-        </form>
+            </form>
+        </div>
+        <button type="button" class="nds-btn nds-subtle nds-md nds-show-more">
+            <span class="nds-label" data-i18n="scroll-more.show_more">Show more</span>
+            <i class="nds-icon nds-hgi-arrow-down-01" aria-hidden="true"></i>
+        </button>
     </div>
     <div class="nds-panel-footer">
         <button type="submit" form="compose-form" class="nds-btn nds-primary nds-full">

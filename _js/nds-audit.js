@@ -1143,6 +1143,8 @@
     // Content of only a title and description is a message; anything more, in .nds-card-text too, can grow.
     addPractice('modal-scroll-more', 'components/modal.html', ':is(.nds-modal, .nds-modal > form) > .nds-card-content:not(.nds-scroll-more, :has(> .nds-scroll-more)):has(> :not(.nds-card-text), > .nds-card-text > :not(.nds-card-title, .nds-card-description))',
         'a modal whose content holds more than its title and description, with no Scroll More: when the content grows past the screen, nothing shows more is below', 'Use the modal\'s Header title structure: the title in the header, and .nds-card-content a .nds-scroll-more with a .nds-scroll-more-content and a Show more button.');
+    addPractice('panel-scroll-more', 'components/panel.html', '.nds-panel .nds-panel-body:not(.nds-scroll-more, :has(> .nds-scroll-more)):has(> :not(p, .nds-content-placeholder))',
+        'a panel whose content can grow, with no Scroll More: when the content grows past the panel, nothing shows more is below', 'Use the panel\'s Scroll more structure: .nds-panel-body a .nds-scroll-more with a .nds-scroll-more-content and a Show more button.');
     // Short values read as one line down the middle. The first column names the row, so it stays at the start.
     addRule({ id: 'table-align', group: 'practice', severity: 'info', docs: 'components/table.html', check(context) {
         const isShort = (cell) => {

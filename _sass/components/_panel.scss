@@ -301,10 +301,20 @@
     // With no footer below, the last content would sit on the panel's edge.
     &:last-child {
         padding-block-end: var(--spacing-4xl);
+
+        // With Scroll More, that room scrolls with the content, not under the Show more button.
+        &.nds-scroll-more {
+            padding-block-end: var(--_panel-padding);
+
+            > .nds-scroll-more-content {
+                padding-block-end: var(--spacing-xl);
+            }
+        }
     }
 
     // The body padding already spaces the top; a leading divider keeps only a small gap.
-    > .nds-divider:first-child {
+    > .nds-divider:first-child,
+    > .nds-scroll-more-content > .nds-divider:first-child {
         margin-block-start: var(--spacing-xl);
     }
 }

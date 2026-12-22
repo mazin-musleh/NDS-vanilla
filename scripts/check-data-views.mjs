@@ -137,6 +137,10 @@ const audit = async (html, text = 'to be form') => {
 };
 ok('AUDIT .nds-form on a layout div is clean', !(await audit('<div class="nds-form nds-flex nds-col"><p>fields</p></div>')));
 ok('AUDIT a div with its own submit button is reported', !!(await audit('<div class="nds-form nds-flex nds-col"><button type="submit" class="nds-btn"><span class="nds-label">Send</span></button></div>')));
+const panel = (body) => `<dialog class="nds-panel" id="dv-panel" aria-label="x">${body}</dialog>`;
+const tip = 'a panel whose content can grow';
+ok('AUDIT a panel with a list and no Scroll More gets the tip', !!(await audit(panel('<div class="nds-panel-body"><ul><li>x</li></ul></div>'), tip)));
+ok('AUDIT a panel with Scroll More, or one line of text, gets none', !(await audit(panel('<div class="nds-panel-body nds-scroll-more"><ul class="nds-scroll-more-content"><li>x</li></ul></div>'), tip)) && !(await audit(panel('<div class="nds-panel-body"><p>x</p></div>'), tip)));
 ok('no page errors', !errors.length, errors.join(' | '));
 
 await browser.close();

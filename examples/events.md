@@ -9,7 +9,7 @@ lang: en
 direction: ltr
 content_class: nds-stripe
 sidemenu_mode: false
-last_edit: "04/11/2026 - 11:30 AM"
+last_edit: "22/12/2026 - 07:23 AM"
 ---
 
 <!-- Layout rules: how an event opens depends on what the user does with it.
@@ -393,8 +393,8 @@ last_edit: "04/11/2026 - 11:30 AM"
             </button>
         </div>
     </div>
-    <div class="nds-panel-body">
-        <div class="nds-flex nds-col" style="--gap: var(--spacing-xl);">
+    <div class="nds-panel-body nds-scroll-more">
+        <div class="nds-scroll-more-content nds-flex nds-col" style="--gap: var(--spacing-xl);">
             <p id="event-summary"></p>
             <dl class="nds-definition-list nds-grid nds-highlight-value nds-sm" style="--max-col: 2;">
                 <div class="nds-definition-item">
@@ -502,6 +502,10 @@ last_edit: "04/11/2026 - 11:30 AM"
                 </div>
             </div>
         </div>
+        <button type="button" class="nds-btn nds-subtle nds-md nds-show-more">
+            <span class="nds-label" data-i18n="scroll-more.show_more">Show more</span>
+            <i class="nds-icon nds-hgi-arrow-down-01" aria-hidden="true"></i>
+        </button>
     </div>
     <div class="nds-panel-footer">
         <button type="submit" id="event-book" form="event-booking" class="nds-btn nds-primary nds-full">

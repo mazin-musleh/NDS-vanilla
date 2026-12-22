@@ -11,7 +11,7 @@ content_class: nds-stripe
 sidemenu_mode: false
 hide_share_page: true
 hideFeedback: true
-last_edit: "18/11/2026 - 10:00 AM"
+last_edit: "22/12/2026 - 07:23 AM"
 ---
 
 <!-- Layout rules:
@@ -1462,35 +1462,41 @@ last_edit: "18/11/2026 - 10:00 AM"
             </button>
         </div>
     </div>
-    <div class="nds-panel-body">
-        <nav class="nds-drawer nds-divided" aria-label="Common questions">
-            <ul class="nds-drawer-list nds-empty" data-empty-message="No questions yet">
-                <li>
-                    <a href="#" class="nds-btn nds-subtle">
-                        <span class="nds-label">How do I join an online exam?</span>
-                        <i class="nds-icon nds-hgi-arrow-next-01" aria-hidden="true"></i>
-                    </a>
-                </li>
-                <li>
-                    <a href="#" class="nds-btn nds-subtle">
-                        <span class="nds-label">Can I take an exam on a phone or tablet?</span>
-                        <i class="nds-icon nds-hgi-arrow-next-01" aria-hidden="true"></i>
-                    </a>
-                </li>
-                <li>
-                    <a href="#" class="nds-btn nds-subtle">
-                        <span class="nds-label">What if my internet drops during an exam?</span>
-                        <i class="nds-icon nds-hgi-arrow-next-01" aria-hidden="true"></i>
-                    </a>
-                </li>
-                <li>
-                    <a href="#" class="nds-btn nds-subtle">
-                        <span class="nds-label">How do I send an excuse for a missed exam?</span>
-                        <i class="nds-icon nds-hgi-arrow-next-01" aria-hidden="true"></i>
-                    </a>
-                </li>
-            </ul>
-        </nav>
+    <div class="nds-panel-body nds-scroll-more">
+        <div class="nds-scroll-more-content">
+            <nav class="nds-drawer nds-divided" aria-label="Common questions">
+                <ul class="nds-drawer-list nds-empty" data-empty-message="No questions yet">
+                    <li>
+                        <a href="#" class="nds-btn nds-subtle">
+                            <span class="nds-label">How do I join an online exam?</span>
+                            <i class="nds-icon nds-hgi-arrow-next-01" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nds-btn nds-subtle">
+                            <span class="nds-label">Can I take an exam on a phone or tablet?</span>
+                            <i class="nds-icon nds-hgi-arrow-next-01" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nds-btn nds-subtle">
+                            <span class="nds-label">What if my internet drops during an exam?</span>
+                            <i class="nds-icon nds-hgi-arrow-next-01" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nds-btn nds-subtle">
+                            <span class="nds-label">How do I send an excuse for a missed exam?</span>
+                            <i class="nds-icon nds-hgi-arrow-next-01" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <button type="button" class="nds-btn nds-subtle nds-md nds-show-more">
+            <span class="nds-label" data-i18n="scroll-more.show_more">Show more</span>
+            <i class="nds-icon nds-hgi-arrow-down-01" aria-hidden="true"></i>
+        </button>
     </div>
     <div class="nds-panel-footer">
         <a href="#" class="nds-btn nds-primary nds-full">

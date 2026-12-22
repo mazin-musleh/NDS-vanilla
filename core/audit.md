@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.3.x"
-last_edit: "22/12/2026 - 03:17 AM"
+last_edit: "22/12/2026 - 07:23 AM"
 ---
 
 <section id="audit-overview" class="nds-content-section nds-doc-overview">
@@ -314,6 +314,7 @@ The audit reads the page, not the scripts. An old method name or an event listen
 | `section-nested` | practice | info | A section inside a section. Divide a section body with `.nds-block` |
 | `card-actions-place` | practice | info | `.nds-card-actions` inside `.nds-card-content`, not after it, or a form's `.nds-form-actions` inside a modal's `.nds-card-content`, where the buttons scroll with the content |
 | `modal-scroll-more` | practice | info | A modal whose `.nds-card-content` holds more than a title and a description, in its `.nds-card-text` or beside it, with no `.nds-scroll-more` on it or as its child. It checks the markup, not the overflow, since content can grow after the run |
+| `panel-scroll-more` | practice | info | A panel whose `.nds-panel-body` holds more than plain paragraphs, with no `.nds-scroll-more` on it or as its child. It checks the markup, not the overflow, since content can grow after the run |
 | `table-align` | practice | info | A table column whose cells each hold only a tag or a number of up to four digits, with no `data-align` on its header. It skips the column that names the row (the first, after a checkbox column), a table with one row, and a table with `nds-center` |
 | `switch-reverse-end` | practice | info | A switch at the end of a line, in a section action or a toolbar end, without `nds-reverse`. It skips a stacked switch |
 | `tag-kind-mix` | practice | info | A table column whose one-tag cells mix status tags (`data-status`) and standard tags. A state takes a status tag on every row |

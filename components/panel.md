@@ -6,7 +6,7 @@ hero_description: A panel is a surface that slides in from an edge of the screen
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 since: "1.5.0"
 updated: "2.1.0"
-last_edit: "16/11/2026 - 09:13 PM"
+last_edit: "22/12/2026 - 07:23 AM"
 lang: en
 direction: ltr
 ---
@@ -61,6 +61,59 @@ Pick another component when:
       <span>Swap with content component</span>
       <span>استبدل هذا العنصر بأي عنصر آخر</span>
     </div>
+  </div>
+  <div class="nds-panel-footer">
+    <button type="button" class="nds-btn nds-primary nds-full" data-panel-close>
+      <span class="nds-label">Done</span>
+    </button>
+  </div>
+</dialog>
+</script>
+<script type="text/html" id="panel-scroll-more" data-canon>
+<button type="button" class="nds-btn nds-primary nds-lg" data-panel-toggle="guide-panel">
+  <span class="nds-label">Open Panel</span>
+</button>
+<dialog id="guide-panel" class="nds-panel" aria-label="Service guide">
+  <div class="nds-panel-header">
+    <span class="nds-featured-icon nds-circle">
+      <i class="hgi hgi-stroke hgi-file-01"></i>
+    </span>
+    <div class="nds-panel-text">
+      <span class="nds-panel-title">Service guide</span>
+      <p class="nds-panel-description">What you need before you send a request.</p>
+    </div>
+    <div class="nds-panel-action">
+      <button type="button" class="nds-btn nds-subtle nds-icon-only" data-panel-close aria-label="Close panel" data-i18n-aria-label="panel.close_panel">
+        <i class="nds-icon nds-hgi-cancel-01" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+  <div class="nds-panel-body nds-scroll-more">
+    <div class="nds-scroll-more-content nds-prose">
+      <h3>Before you start</h3>
+      <p>Have your national ID or residence permit, a mobile number in your name and the documents below.</p>
+      <ul>
+        <li>Upload documents that are clear and complete, in PDF, JPG or PNG, up to 5 MB each.</li>
+        <li>A document in a language other than Arabic or English needs a certified translation.</li>
+      </ul>
+      <h3>Send the request</h3>
+      <p>Fill in the form and check your answers on the last step. You can save a draft and return to it within 30 days.</p>
+      <h3>The review</h3>
+      <p>The service reviews a request within five working days. It may ask you for more documents during the review.</p>
+      <ul>
+        <li>You get a text message and an email at each step.</li>
+        <li>You have 10 working days to answer a request for more documents.</li>
+        <li>A request that stays incomplete for 30 days closes. You can submit it again at any time.</li>
+      </ul>
+      <h3>Fees and refunds</h3>
+      <p>The service shows the fee before you pay. A request you cancel before the review starts is refunded in full within 14 days.</p>
+      <h3>The result</h3>
+      <p>When the request is approved, download the document from your account. It carries a code that anyone can check.</p>
+    </div>
+    <button type="button" class="nds-btn nds-subtle nds-md nds-show-more">
+      <span class="nds-label" data-i18n="scroll-more.show_more">Show more</span>
+      <i class="nds-icon nds-hgi-arrow-down-01" aria-hidden="true"></i>
+    </button>
   </div>
   <div class="nds-panel-footer">
     <button type="button" class="nds-btn nds-primary nds-full" data-panel-close>
@@ -132,6 +185,7 @@ Every option goes on the `nds-panel` element, except Resizable, which has two ro
 | Group | Option | Markup | On element | Use |
 |---|---|---|---|---|
 | Structure | Panel (default) | — | — | The panel is in the page from the start |
+| Structure | Scroll more (hint: Long content that fades at its edge, with a Show more button) | canon `#panel-scroll-more` | — | A panel whose content is long or can grow, such as a guide, a form or the details of an item. The content scrolls in a [Scroll More](../components/scroll-more): its edge fades while more is below, and Show more scrolls on. The header and the footer stay in view |
 | Structure | Lazy panel | canon `#panel-lazy` | — | The panel sits in a `<template>` and joins the page on the first click. For a large panel that most users never open |
 | Resize | Resizable (hint: Buttons make the panel smaller or larger) | canon `#panel-resize` | `.nds-panel-action` | Minus, plus and close buttons in one group make the panel smaller or larger. For content the user may want to see wider |
 | Resize | Resizable (hint: Buttons make the panel smaller or larger) | remove | `.nds-panel-action > .nds-btn[data-panel-close]` | The group holds its own close button, so the lone one goes |
@@ -300,6 +354,7 @@ A lazy panel keeps its markup in a `<template class="nds-panel-template">`, so i
 - Prefer the start and end sides, so the panel follows the reading direction. Use left or right only when the panel must stay on one edge in every language.
 - Use a bottom sheet for actions on a phone, and a side panel for settings or filters on a large screen.
 - Keep the title in `nds-panel-text` in the header, with an optional `nds-panel-description` below it. A [Modal](../components/modal) with a form or a list puts its title in the header the same way.
+- Never leave content that can grow in a plain `nds-panel-body`: a form, a list or the details of an item. Put it in a [Scroll More](../components/scroll-more), as the Scroll more structure does. When the content fits, Scroll More shows nothing. Do not judge by the length you see: a phone is shorter, and content can grow after the panel opens. `NDS.init.audit()` flags a panel without it.
 - Do not look up a lazy panel when the page loads: it is not in the page yet. Listen on `document` for `nds:template:ready`, which fires on the panel after it joins the page and its components start.
 
 </div>
@@ -324,7 +379,7 @@ A lazy panel keeps its markup in a `<template class="nds-panel-template">`, so i
 | `nds-panel-title` | `span` in `.nds-panel-text` | The panel's title |
 | `nds-panel-description` | `p` in `.nds-panel-text` | A short line below the title |
 | `nds-panel-action` | `div` in `.nds-panel-header` | Holds the header buttons: the close button, and any beside it, such as a Reset button or the resize group. They sit closer together than the header items |
-| `nds-panel-body` | `div` in `.nds-panel` | The content. It scrolls when the content is taller than the panel |
+| `nds-panel-body` | `div` in `.nds-panel` | The content. It scrolls when the content is taller than the panel. Add `nds-scroll-more` to show that more is below |
 | `nds-panel-footer` | `div` in `.nds-panel` | A row of buttons at the bottom, with a divider above. A button that does not fit moves to the next line. It takes the same classes as [card actions](../components/card): `nds-end`, `nds-reverse`, `nds-col`, and `nds-col-sm` to stack the buttons below 600px |
 | `nds-scroll-more` | `div` in `.nds-panel` in place of `.nds-panel-body`, or on `.nds-panel-body` itself | A [Scroll More](../components/scroll-more) area fills the same space as the body |
 | `nds-panel-template` | `<template>` | Holds a lazy panel |
@@ -420,6 +475,7 @@ The full API is in the banner of `_js/nds-panel.js`.
     <div class="nds-section-body nds-prose" markdown="1">
 
 - [FAB](../components/fab): a floating button that opens a panel on the same edge.
+- [Scroll More](../components/scroll-more): the scrolling content of the Scroll more structure.
 - [Accessibility](../ui-shell/accessibility): the accessibility settings open in a lazy panel.
 
 </div>
