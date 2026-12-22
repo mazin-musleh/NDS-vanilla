@@ -21,7 +21,7 @@ const CSS = { '/clean-knob': '.app .nds-btn { --btn-radius: 2px } p { margin: 0 
 // What each later check must name, beside its look-alike that it must not.
 const BODY = {
     '/clean-gaps': `<div class="nds-card nds-hollow"></div><div class="nds-chart"></div><div class="nds-card">Text</div>
-        <table class="nds-bare"><thead><tr><th>Name</th></tr></thead><tbody></tbody></table><a href="#">Nowhere</a><a href="/clean">Somewhere</a><a href="">Somewhere again</a>
+        <table class="nds-bare"><thead><tr><th>Name</th></tr></thead><tbody></tbody></table><a href="#">Nowhere</a><a href="/clean">Somewhere</a><a href="">Somewhere again</a><a class="nds-digital-stamp-registration" href="#">[DGA registration number]</a>
         <script>fetch('/api/items/12'); fetch('/api/tested'); fetch('/data.js')</script>`,
 };
 // The path's last word picks the audit's answer.
@@ -92,7 +92,7 @@ await new Promise((r) => late.on('exit', r));
 clearTimeout(lateTimer);
 const gaps = readFileSync(join(DIR, 'gaps', 'report.txt'), 'utf8').split('Problems:')[1];
 ok('names the empty card, chart and table, not the full card', /blank: 3 part\(s\) show nothing: div\.nds-card\.nds-hollow, div\.nds-chart, table\.nds-bare \(no rows\)/.test(gaps), gaps);
-ok('names the link to nowhere only', /sample: 1 .*"Nowhere"/.test(gaps) && !/Somewhere/.test(gaps), gaps);
+ok('names the link to nowhere only', /sample: 1 .*"Nowhere"/.test(gaps) && !/Somewhere|DGA/.test(gaps), gaps);
 ok('names the request no state fails, not the tested one or a script', /when GET \/api\/items\/:id fails/.test(gaps) && !/tested fails|data\.js/.test(gaps), gaps);
 ok('a state that fails a request is pictured, whatever its mark', existsSync(join(DIR, 'gaps', 'clean-gaps', 'sheet-failed.png')));
 

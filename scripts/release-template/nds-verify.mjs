@@ -445,8 +445,9 @@ async function shootOnce(url, { width, theme, cookies = [], storage = {}, fail, 
         return out;
     })()`);
     // What a canon ships as a sample: a link to nowhere, the stamp's number. href="" reloads the page: a real retry link.
+    // The stamp's link is judged by its number: NDS-INDEX.md's own placeholder waits for the dev in the plan.
     const samples = await evaluate(`(() => {
-        const links = [...document.querySelectorAll('a[href="#"]')].filter((a) => !a.matches('[role="button"], [aria-controls], [data-nds-toc-link]'));
+        const links = [...document.querySelectorAll('a[href="#"]')].filter((a) => !a.matches('[role="button"], [aria-controls], [data-nds-toc-link], .nds-digital-stamp-registration'));
         const stamp = [...document.querySelectorAll('.nds-digital-stamp-registration')].filter((el) => /^0+$/.test(el.textContent.trim()));
         return [...new Set(links.map((a) => JSON.stringify((a.textContent.trim() || a.getAttribute('aria-label') || a.className).replace(/\\s+/g, ' ').slice(0, 30))))]
             .concat(stamp.length ? 'the digital stamp\\'s registration number' : []);
