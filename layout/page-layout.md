@@ -7,8 +7,8 @@ breadcrumb: [["Layout", "/components/?shelf=Layout"]]
 lang: en
 direction: ltr
 since: "1.8.0"
-updated: "2.3.0"
-last_edit: "06/12/2026 - 09:40 PM"
+updated: "2.3.x"
+last_edit: "22/12/2026 - 03:13 AM"
 ---
 
 <section id="page-layout-overview" class="nds-content-section nds-doc-overview">
@@ -524,7 +524,7 @@ An article is one side info section that holds the whole text. The `aside` holds
 
 ### Section Stripes
 
-`nds-stripe` on `nds-content` gives every second section the `--background-stripe` color, from the second section. Add `nds-odd` too, and the stripe starts on the first section instead, for a first section that must stand apart from the hero. The stripes work at every screen width, with or without a side menu. The count includes every `section` in `nds-content`, so a section that is added or removed flips the color of every section below it. On a console, the hero is the first section in the count.
+`nds-stripe` on `nds-content` gives every second section the `--background-stripe` color, from the second section. Add `nds-odd` too, and the stripe starts on the first section instead, for a first section that must stand apart from the hero. The stripes work at every screen width, with or without a side menu. The count includes every `section` in `nds-content`, so a section that is added or removed flips the color of every section below it. A hidden section (`hidden` or `nds-hidden`) does not count, so the first section that shows stays white. On a console, the hero is the first section in the count.
 
 A section that paints its own background is never striped, but it still counts: a `primary` or `neutral` word in `data-theme`, the deprecated classes `nds-primary`, `nds-gradient-primary`, `nds-neutral` and `nds-brand`, and `nds-user-feedback-section`. The last modified section always takes the color of the section above it.
 

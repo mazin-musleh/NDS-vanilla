@@ -255,12 +255,15 @@ main {
     // The slim last-edit strip reads as part of the section above it, so it
     // takes the INVERSE parity: its predecessor always has the other parity, so
     // inverse-strip + excluded-from-the-list = always matching the section above.
+    // A hidden section does not count. :where() keeps the weight nth-of-type had.
     @mixin _section-striping($sections, $last-edit) {
-        .nds-content-section:not(.nds-user-feedback-section, .nds-primary, .nds-gradient-primary, .nds-neutral, .nds-brand, #{$fill-words}, .nds-last-edit):nth-of-type(#{$sections}) {
+        $shown: ':where(section:not(.nds-hidden, [hidden], [data-filtered]))';
+
+        .nds-content-section:not(.nds-user-feedback-section, .nds-primary, .nds-gradient-primary, .nds-neutral, .nds-brand, #{$fill-words}, .nds-last-edit):nth-child(#{$sections} of #{$shown}) {
             --_section-bg-base: var(--background-stripe);
         }
 
-        .nds-last-edit:nth-of-type(#{$last-edit}) {
+        .nds-last-edit:nth-child(#{$last-edit} of #{$shown}) {
             --_section-bg-base: var(--background-stripe);
         }
     }
