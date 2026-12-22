@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "22/12/2026 - 03:25 AM"
+last_edit: "22/12/2026 - 06:44 AM"
 ---
 
 <section id="table-overview" class="nds-content-section nds-doc-overview">
@@ -814,7 +814,7 @@ Keep Selection only when the page has a bulk action that acts on the selected ro
 - Do not use a table for page layout or for a grid of cards.
 - Put the identifier in the first column, and the status and actions in the last columns.
 - Keep header labels short. A long label widens its column on every row.
-- Never leave a column of short values at the start: a tag of any kind, a year, a count. Write `data-align="center"` on its header. Write `data-align="end"` on a column of amounts. Leave names, titles and other text at the start. The actions column is centered already. The audit's `table-align` check finds a column of tags or short numbers with no `data-align`.
+- Never leave a column of short values at the start: a tag of any kind, a year, a count. Write `data-align="center"` on its header. Write `data-align="end"` only on a column of amounts in one unit, such as a fee or a file size. Center a column that mixes units, such as a target that is a count in one row and a percent in the next. Leave names, titles and other text at the start. The actions column is centered already. The audit's `table-align` check finds a column of tags or short numbers with no `data-align`.
 - On a right-to-left page, never write `dir="ltr"` or `dir="auto"` on a cell, a row or the table: the values jump to the left edge, out of line with the rest of the page. Wrap a value that reorders, such as a phone in groups or a leading `+`, in a `span dir="ltr"` inside the cell. See [Helpers](../utilities/helpers).
 - Add sort buttons only to columns that users compare, such as dates, amounts and status.
 - Set `--min-width` no wider than the room the page gives the table. Below it the box scrolls, so a larger value hides the last columns, such as the actions, on every desktop. The audit's `table-min-width` check finds one.
