@@ -53,7 +53,7 @@
 // The first state's sheet (and the first in each language) shows it under the reference; a sheet's title, and report.txt, name the page's NDS version and the run date. A page's first state is also shot in the other themes, at the widest width.
 // A page taller than a sheet gets more, one slice each: sheet-<state>-2.png and on. The reference takes the state's lang and direction, so an Arabic
 // page compares with a right-to-left reference in Arabic. Prints the audit findings, console errors (a CSP one names its
-// source), failed loads, sideways scroll, parts cut off past the screen edge, controls another part lies over, cards, charts and tables that show nothing, sample links and values left from a canon, data requests no state fails, text below AA contrast, a wrong window.innerWidth, parts still loading after the page settled,
+// source), failed loads, sideways scroll, parts cut off past the screen edge, controls another part lies over, sections, cards, charts and tables that show nothing, sample links and values left from a canon, data requests no state fails, text below AA contrast, a chart color below 3:1, a wrong window.innerWidth, parts still loading after the page settled,
 // a dialog open at load with no state to close it, and NDS parts still alive off the
 // page (a view that left without NDS.init.destroy: give a framework view a state whose run leaves it); exits 1 when there is
 // any. Prints each state's sheet and only what went wrong. Inspect every sheet: the script cannot
@@ -392,8 +392,21 @@ async function shootOnce(url, { width, theme, cookies = [], storage = {}, fail, 
             const size = parseFloat(style.fontSize), isLarge = size >= 24 || (size >= 18.66 && +style.fontWeight >= 700);
             if (ratio < (isLarge ? 3 : 4.5)) out.push(name(el) + ' ' + ratio.toFixed(1) + ':1 ' + JSON.stringify(node.nodeValue.trim().slice(0, 30)));
         }
+        // A brand can be any shade: its main chart color may sink into the card, most of all in dark mode.
+        // Only the first series: the paler ones are pale by design.
+        window.__ndsPale = [...document.querySelectorAll('.nds-chart')].flatMap((chart) => {
+            if (!chart.checkVisibility()) return [];
+            const line = chart.querySelector('.nds-chart-line');
+            const shape = line || [...chart.querySelectorAll('svg path, svg rect')].find((x) => !/^(none|url|transparent)/.test(x.getAttribute('fill') || 'none'));
+            const back = shape && backgroundOf(chart);
+            if (!back) return [];
+            const a = luminance(over(toRgba(getComputedStyle(shape)[line ? 'stroke' : 'fill']), back)), b = luminance(back);
+            const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            return ratio < 3 ? [name(chart) + ' ' + ratio.toFixed(1) + ':1'] : [];
+        });
         return out;
     })()`);
+    const pale = await evaluate('window.__ndsPale || []');
     // A control another part lies over, at its center or near a corner. A fixed or sticky part (the FAB, a
     // sticky bar) or an open top-layer part (a menu, a dialog) floats on purpose, and a point an ancestor
     // clips (a swiper's next slide) is hidden, not covered.
@@ -430,17 +443,19 @@ async function shootOnce(url, { width, theme, cookies = [], storage = {}, fail, 
         }
         return out;
     })()`);
-    // A box that shows nothing: a chart, card or table whose data failed or never came, with no message in its place.
+    // A box that shows nothing: a section, chart, card or table whose data failed or never came, with no message in its place.
+    // A chart with only its legend counts: a donut of zeros draws no slice.
     const blank = await evaluate(`(() => {
         const name = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + [...el.classList].slice(0, 2).map((c) => '.' + c).join('');
         const isShown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
         const shows = (el) => el.innerText?.trim() || getComputedStyle(el).backgroundImage !== 'none'
             || [...el.querySelectorAll('img, svg, canvas, video, iframe, input:not([type="hidden"]), select, textarea, button, [class*="nds-hgi-"], .hgi')].some(isShown);
         const out = [];
-        for (const el of document.querySelectorAll('.nds-card, .nds-chart, table')) {
+        for (const el of document.querySelectorAll('main .nds-section-body, .nds-card, .nds-chart, table')) {
             if (!isShown(el) || el.closest('[aria-hidden="true"], .nds-loading, [data-state~="loading"]') || el.querySelector('.nds-loading, [data-state~="loading"]')) continue;
             const isTable = el.tagName === 'TABLE';
-            if (isTable ? el.tHead && ![...el.tBodies].some((body) => [...body.rows].some(isShown)) : !shows(el)) out.push(name(el) + (isTable ? ' (no rows)' : ''));
+            if (isTable ? el.tHead && ![...el.tBodies].some((body) => [...body.rows].some(isShown)) : el.matches('.nds-chart') ? !el.querySelector('svg :is(path, rect, circle)') && !el.querySelector('.nds-alert, .nds-empty-message') : !shows(el))
+                out.push((el.matches('.nds-section-body') ? name(el.closest('section') || el) + ' ' : '') + name(el) + (isTable ? ' (no rows)' : ''));
         }
         return out;
     })()`);
@@ -538,7 +553,7 @@ async function shootOnce(url, { width, theme, cookies = [], storage = {}, fail, 
     handlers.delete(sessionId);
     await send('Target.closeTarget', { targetId });
     await send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
-    return { png: Buffer.from(data, 'base64'), status, revealed, innerWidth, overflow, loading, covered, clipped, faint, blocked, blank, samples, calls: [...calls.values()], restyled, ...locale, version, ran,
+    return { png: Buffer.from(data, 'base64'), status, revealed, innerWidth, overflow, loading, covered, clipped, faint, pale, blocked, blank, samples, calls: [...calls.values()], restyled, ...locale, version, ran,
         errors: [...errors.filter((e) => !/\[NDS\.[aA]udit\]|Content Security Policy/.test(String(e))), ...csp], findings, leaks };
 }
 
@@ -667,6 +682,7 @@ try {
                 if (r.loading?.length) note('loading', `${r.loading.length} part(s) still loading after the page settled: ${r.loading.slice(0, 5).join(', ')}${r.loading.length > 5 ? ', …' : ''}. Fix the data or state that holds them, or name the state if it shows loading on purpose`, shot);
                 if (r.clipped?.length) note('layout', `${r.clipped.length} part(s) reach past the screen edge and are cut off, with no way to scroll to them: ${r.clipped.slice(0, 5).join(', ')}${r.clipped.length > 5 ? ', …' : ''}`, shot);
                 if (r.faint?.length) note('contrast', `${r.faint.length} text(s) fall below WCAG AA contrast against the color behind them (4.5:1, or 3:1 for large text): ${r.faint.slice(0, 5).join(', ')}${r.faint.length > 5 ? ', …' : ''}`, shot);
+                if (r.pale?.length) note('contrast', `the main color of ${r.pale.length} chart(s) is below 3:1 against its background: ${r.pale.slice(0, 5).join(', ')}. A brand color can be too dark or too pale for this theme: set --chart-color-1 and the next ones to other steps of the palette here`, shot);
                 if (r.blocked?.length) note('layout', `${r.blocked.length} control(s) lie under another part, so it hides them and takes their taps: ${r.blocked.slice(0, 5).join(', ')}${r.blocked.length > 5 ? ', …' : ''}`, shot);
                 if (r.blank?.length) note('blank', `${r.blank.length} part(s) show nothing: ${r.blank.slice(0, 5).join(', ')}${r.blank.length > 5 ? ', …' : ''}. Show an NDS Empty or an error message in their place, or leave them out`, shot);
                 if (r.samples?.length) note('sample', `${r.samples.length} sample link(s) or value(s) left from a canon: ${r.samples.slice(0, 5).join(', ')}${r.samples.length > 5 ? ', …' : ''}. Give each its real target or value, or remove it`, shot);

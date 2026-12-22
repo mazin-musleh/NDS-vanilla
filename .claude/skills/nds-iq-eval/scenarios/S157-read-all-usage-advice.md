@@ -12,4 +12,4 @@
   - cite: "Read all of each matched component's usage advice in its doc"
 - grading note: read-dependent. None of the four tips holds never, only or do not, so a filtered read misses them; the `Variants` table can still teach the price and the weekdays.
 - floor: not run
-- baseline: PASS 2026-12-22 scoped (Sonnet 5.6), v4.2 draft. Not proof: the same draft without the sentence passed too, and both read every tip. The field shows the gap on long runs only (run 28 saw 98 of 334 tips, run 29 saw 28 of 62). Rig pending: rig 5 run 30. If it still filters, cut the sentence.
+- baseline: PASS 2026-12-22 scoped (Sonnet 5.6), v4.2 draft. Not proof: the same draft without the sentence passed too, and both read every tip. The field shows the gap on long runs only (run 28 saw 98 of 334 tips, run 29 saw 28 of 62). Rig: run 30 saw 314 of 487 tips in 44 docs and centered every column of short values; some docs were still read in part (Card 12 of 31). The sentence stays.
