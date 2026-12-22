@@ -99,6 +99,22 @@ ok('names the link to nowhere only', /sample: 1 .*"Nowhere"/.test(gaps) && !/Som
 ok('names the request no state fails, not the tested one or a script', /when GET \/api\/items\/:id fails/.test(gaps) && !/tested fails|data\.js/.test(gaps), gaps);
 ok('a state that fails a request is pictured, whatever its mark', existsSync(join(DIR, 'gaps', 'clean-gaps', 'sheet-failed.png')));
 
+// The re-check command names the failing page and state only, and runs as printed.
+writeFileSync(join(DIR, 'config.json'), JSON.stringify({ base: origin, widths: [1280], themes: ['light'],
+    pages: [{ path: '/clean' }, { path: '/clean-b' }, { path: '/', states: [{ name: 'default', path: '/clean' }, { name: 'bad one', path: '/broken' }] }] }));
+const verify = (args) => new Promise((done) => {
+    const p = spawn(process.execPath, [TOOL, 'config.json', '--text', ...args], { cwd: DIR });
+    let out = '';
+    p.stdout.on('data', (d) => { out += d; });
+    p.on('exit', () => done(out));
+});
+const first = await verify([]);
+const [, only, names] = first.match(/--only "([^"]+)" --states "([^"]+)"/) || [];
+ok('names the failing state for the re-check', only === '/' && names === 'bad one', first);
+const again = await verify(['--only', only || 'none', '--states', names || 'none']);
+ok('the re-check runs that state alone', /^\/ \[bad one\]/m.test(again) && !/clean-b/.test(again), again);
+ok('a clean run says no second run', /need no second run/.test(await verify(['--only', '/clean-b'])));
+
 server.close();
 rmSync(DIR, { recursive: true, force: true });
 console.log(fails ? `\n${fails} failed` : '\nall passed');

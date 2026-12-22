@@ -3,7 +3,7 @@
 //   node nds-verify.mjs <config.json> [--out <dir>] [--only <path>,…] [--states <name>,…] [--jobs <n>] [--text]
 //
 // --out is where the shots go: tmp/nds-verify/ in the folder you run it from by default (from inside this template folder: the folder above it), one
-// folder per page, replaced on each run. Keep tmp/ in .gitignore.
+// folder per page, replaced on each run, and .references/, the reference pictures kept for the next runs. Keep tmp/ in .gitignore.
 // --only checks just the pages whose path holds one of the texts: after a fix, re-check that
 // page alone (write `nds/cart`, not `/nds/cart`: Git Bash turns a leading slash into a Windows
 // path). A text equal to a page's whole path picks that page only, so `--only /` is the home
@@ -62,8 +62,9 @@
 // left under `whole plan` pacing, and, from the last open row on, a reminder to file NDS findings in NDS-REPORT.md.
 // It also names each page the plan marks Awaiting Verification or Built and Verified that has audit errors in this run.
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
 import { dirname, extname, isAbsolute, join, normalize, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -557,6 +558,27 @@ async function shootOnce(url, { width, theme, cookies = [], storage = {}, fail, 
         errors: [...errors.filter((e) => !/\[NDS\.[aA]udit\]|Content Security Policy/.test(String(e))), ...csp], findings, leaks };
 }
 
+// A sheet is this script's own page: no reveal to wait for and nothing to check, only its pictures.
+async function shootSheet(url, width) {
+    const { browserContextId } = await send('Target.createBrowserContext');
+    const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
+    const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+    const s = (m, p) => send(m, p, sessionId);
+    const loaded = new Promise((r) => handlers.set(sessionId, (method) => { if (method === 'Page.loadEventFired') r(); }));
+    await s('Page.enable');
+    await s('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+    await s('Page.navigate', { url });
+    await Promise.race([loaded, sleep(30000)]);
+    await s('Runtime.evaluate', { expression: 'Promise.all([...document.images].map((i) => i.decode().catch(() => {})))', awaitPromise: true });
+    const height = Math.min(Math.ceil((await s('Page.getLayoutMetrics')).cssContentSize.height), 8000);
+    await s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    const { data } = await s('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width, height, scale: 1 } });
+    handlers.delete(sessionId);
+    await send('Target.closeTarget', { targetId });
+    await send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
+    return Buffer.from(data, 'base64');
+}
+
 // --- run --------------------------------------------------------------------------------------
 const slug = (t) => t.replace(/^\/+|\/+$/g, '').replace(/[^\w.-]+/g, '-') || 'home';
 const problems = [];
@@ -582,9 +604,27 @@ const refShot = new Map();
 const reference = (ref, w, t, { lang, dir }) => {
     const key = `${ref}|${w}|${t}|${lang}|${dir}`;
     const q = new URLSearchParams({ 'nds-lang': lang, 'nds-dir': dir });
-    if (!refShot.has(key)) refShot.set(key, shoot(`${LOCAL}/${ref.replace(/^\/+/, '')}?${q}`, { width: w, theme: t }));
+    if (!refShot.has(key)) refShot.set(key, keptShot(key, ref, () => shoot(`${LOCAL}/${ref.replace(/^\/+/, '')}?${q}`, { width: w, theme: t })));
     return refShot.get(key);
 };
+// A built page changes only with the release, so its picture is kept for the next runs. The file's own time and
+// size name it, and the runtime's: a new release, or a rebuilt page, takes a new one.
+const REFS = join(OUT, '.references');
+const stampOf = (file) => { try { const { mtimeMs, size } = statSync(file); return `${mtimeMs}-${size}`; } catch { return ''; } };
+async function keptShot(key, ref, take) {
+    const id = createHash('sha1').update([SITE, key, stampOf(join(SITE, ref)), ...['js/nds-main.min.js', 'css/nds-main.min.css'].map((f) => stampOf(join(SITE, 'assets', f)))].join('|')).digest('hex');
+    const png = join(REFS, `${id}.png`), json = join(REFS, `${id}.json`);
+    try { return { ...JSON.parse(readFileSync(json, 'utf8')), png: readFileSync(png) }; } catch {}
+    const shot = await take();
+    // A reference that failed to load is a problem to name again, never a picture to keep.
+    if (shot.status === 200 && shot.revealed) {
+        const { status, revealed, lang, dir } = shot;
+        mkdirSync(REFS, { recursive: true });
+        writeFileSync(png, shot.png);
+        writeFileSync(json, JSON.stringify({ status, revealed, lang, dir }));
+    }
+    return shot;
+}
 let stopped = false;
 try {
     // The pages first: each state's reference takes the lang and direction its page showed.
@@ -724,15 +764,13 @@ try {
             for (let part = 0; part < parts; part++) {
                 const name = `sheet-${slug(r.name)}${part ? `-${part + 1}` : ''}`;
                 const title = `${pg.path}: ${r.name}${parts > 1 ? ` (part ${part + 1} of ${parts})` : ''} · NDS ${version} · ${DATE}`;
-                // data-nds-loaded up front: the shot's reveal wait would otherwise run out its 10 s.
-                writeFileSync(join(dir, `${name}.html`), `<!doctype html><html data-nds-loaded><meta charset="utf-8"><style>
+                writeFileSync(join(dir, `${name}.html`), `<!doctype html><html><meta charset="utf-8"><style>
                     body { margin: 8px; font: 13px system-ui; background: #fff } table { border-collapse: collapse }
                     th, td { border: 1px solid #ccc; padding: 4px; vertical-align: top; text-align: start }
                     td div { max-height: ${slice}px; overflow: hidden }</style>
                     <h1 style="font-size:16px">${title}</h1><table><tr><th></th>${head}</tr>${r.ref ? row(r.ref, part) : ''}${row(r, part)}</table>`);
                 sheets.push(async () => {
-                    const sheet = await shoot(`${LOCAL}/__out/${slug(pg.path)}/${name}.html`, { width: sheetWidth, theme: 'light' });
-                    writeFileSync(join(dir, `${name}.png`), sheet.png);
+                    writeFileSync(join(dir, `${name}.png`), await shootSheet(`${LOCAL}/__out/${slug(pg.path)}/${name}.html`, sheetWidth));
                 });
                 report.push(`${pg.path} [${r.name}${parts > 1 ? `, part ${part + 1} of ${parts}` : ''}] sheet: ${join(dir, `${name}.png`)}`);
             }
@@ -751,6 +789,8 @@ try {
 }
 
 for (const [key, pages] of untestedCalls) problems.push(`No state shows what happens when ${key} fails, on ${pages.slice(0, 5).join(', ')}${pages.length > 5 ? ` and ${pages.length - 5} more` : ''}: add a state with "fail", and check that the page says so`);
+// The states with a problem, for the re-check command at the end. Read before the lines below join them.
+const failing = [...problems.map((line) => line.match(/^(\S+) \[(.+?)\]/)), ...[...repeats.values()].flatMap(({ others }) => others.map((at) => at.match(/^(\S+) \[(.+)\]$/)))].filter(Boolean);
 // A site-wide finding (a brand sheet, the header) came back for every state: 209 lines that said 8 things.
 for (const { line, others } of repeats.values()) if (others.length)
     problems[line] += ` Also in ${others.length} more state(s): ${others.slice(0, 5).join(', ')}${others.length > 5 ? ', …' : ''}`;
@@ -763,6 +803,14 @@ if (stopped) console.log('\nThe run stopped before it finished: fix the "run sto
 else if (TEXT) console.log(`\nText only: no shots and no sheets. The sheets in ${OUT} are from the last full run: each title names its NDS version and date.`);
 else console.log(`\nOutput: ${OUT}\nNow open all ${sheetCount} sheet-*.png listed above. Compare a sheet that has a reference row with it, and judge the others by their component's doc.\n` +
     `A sheet shrinks each shot: for detail, open the state's own <state>-<width>-<theme>.png beside its reference-…-<width>-<theme>.png, never another browser.`);
+// Agents ran every page again after a fix to one (rig 10: 7 whole runs, a third of the work): hand them the short command.
+if (!stopped) {
+    const pages = [...new Set(failing.map((m) => m[1]))], states = [...new Set(failing.map((m) => m[2]))];
+    const total = PAGES.reduce((sum, pg) => sum + (pg.states?.length || 1), 0);
+    if (failing.length && pages.length * states.length < total) console.log(`\nAfter the fix, re-check only these states (in PowerShell, drop MSYS_NO_PATHCONV=1):\n` +
+        `MSYS_NO_PATHCONV=1 node "${relative(process.cwd(), fileURLToPath(import.meta.url)).replace(/\\/g, '/')}" "${configPath}"${flag('--out') ? ` --out "${flag('--out')}"` : ''} --only "${pages.join(',')}" --states "${states.join(',')}"`);
+    else if (!problems.length) console.log('\nThese pages need no second run until they change. After an edit, name them with --only and --states.');
+}
 // Agents stop a `whole plan` run after its first page (rigs 4 and 5), and keep NDS findings in the
 // plan instead of the report (rigs 4, 8 and 3): say both where they stop.
 const planPath = [process.cwd(), dirname(HERE)].map((d) => join(d, 'NDS-PLAN.md')).find(existsSync);
