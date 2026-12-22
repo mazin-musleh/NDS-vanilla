@@ -17,11 +17,10 @@ Cleaned 2026-12-12 at v2.3.1: no open item shipped in it; all carried forward. G
 - **From rig 10 run 5 (2026-12-22), owner calls:** a line chart cannot show its values without hover (`dataLabels` draws on bar, pie and donut only); a table has no card layout for phones; no organization chart; no option to hide the main navigation on scroll down.
 - **Chart: a donut whose values are all zero draws only its legend** (rig 5 run 30, confirmed 2026-12-22). `nds-verify` names it; what the chart shows instead, such as "No data", is the owner's call.
 - **Tables: an open sub row still moves on every sort refresh** (rig 8, 2026-12-22). `NDS.Sort.refresh()` now moves only the rows out of place, but a `.nds-sub` row counts as a sort item: it goes to the end, and `repairSubPairing` puts it back. A field or a menu in it loses its focus each time. Take the sub rows out of the items Tables gives Sort; `orderedItems` in `nds:sort:change` holds them today, so check that first.
-- **DGA icon set beside HugeIcons, waiting for DGA** (owner, 2026-12-15; asked them for an official font file). Platforms Code 4.0.0 moved to its own set, npm `@platformscode/icons` 0.0.11: SVG only, 4,378 names, outline and filled. HugeIcons stays.
-  - Before shipping any: DGA's OK to include the icons in a public repo (the package says `UNLICENSED`).
-  - Idea: own font and class for content icons (the Saudi Culture group is the gain), and one opt-in CSS file that refills the `--nds-icon-*` tokens for the chrome. No official font: build one (`evenodd` holes need `skia-pathops`).
-  - Check the set again first: 825 of the outline icons are exact copies (`home-01` = `home-02`, 26 landmarks share one drawing), and npm and Figma may differ.
-  - **Then decide on our own UI icons.** Of 103 in `_sass/_icons.scss`, 58 match the free HugeIcons set (4.5.0) exactly; 17 outlines and 28 filled shapes do not. Confirm their source against the `LICENSE` notice, or swap in the free drawing.
+- **DGA icon set, waiting for DGA** (owner, 2026-12-15). Platforms Code 4.0.0 moved to its own set, outline and filled. HugeIcons stays until DGA announces it.
+  - License: DGA shares the set on Figma Community under CC BY 4.0, so a copy must credit DGA. The npm package `@platformscode/icons` 0.0.11 still says `UNLICENSED`, and it is older than the Figma file: take names and shapes from Figma.
+  - Names: of the 447 HGI font icons NDS uses, 427 have the same name in the DGA set, 15 have another spelling (`cpp` is `c-plus-plus`), and 5 are missing: `accessibility`, `contrast`, `hashtag`, `riyal`, `time-zone`.
+  - **Our own UI icons: decide.** Of 103 in `_sass/_icons.scss`, 58 match the free HugeIcons set (4.5.0) exactly; 17 outlines and 28 filled shapes do not. Confirm their source against the `LICENSE` notice, or swap in the free drawing.
 
 ### Parked features (owner calls)
 
