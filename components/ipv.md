@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "01/11/2026 - 05:15 PM"
+updated: "2.3.x"
+last_edit: "22/12/2026 - 05:16 AM"
 ---
 
 <section id="ipv-overview" class="nds-content-section nds-doc-overview">
@@ -160,7 +160,7 @@ The zoom badge goes on every `.nds-ipv-image-card` in the markup.
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Distraction-free Mode</span>
-              <p class="nds-card-description">The eye button hides the other buttons, the arrows, the counter, the zoom label and the control list. The eye button stays, to bring them back.</p>
+              <p class="nds-card-description">The eye button hides the other buttons, the arrows, the counter, the caption, the zoom label and the control list. The eye button stays, to bring them back.</p>
             </div>
           </div>
         </li>
@@ -233,7 +233,7 @@ The zoom badge goes on every `.nds-ipv-image-card` in the markup.
 - Keep thumbnails small, about 400px wide.
 - Put `nds-image` on each `.nds-ipv-image-card`, so the tiles share one shape. Leave it off for your own look: `nds-ipv-thumbnail` adds no style.
 - Write `alt` on every thumbnail. The viewer copies it to the full image, and it names the thumbnail for screen readers.
-- In a gallery, put a `nds-ipv-image-title` under each image, so people know what it shows before they open it.
+- In a gallery, put a `nds-ipv-image-title` under each image, so people know what it shows before they open it. The viewer shows the same text over the full image. For another text there, write `data-ipv-caption` on the thumbnail.
 - For more than one gallery on a page, give each thumbnail a `data-ipv-gallery` name. The arrows page through the thumbnails with the same name, in page order. Thumbnails without a name form one gallery together.
 - Do not add your own click handler to a thumbnail. The viewer already opens on a click, Enter and Space.
 - Do not open a modal while the viewer is open. The modal opens on top of the viewer.
@@ -257,7 +257,7 @@ The zoom badge goes on every `.nds-ipv-image-card` in the markup.
 | `nds-ipv-thumbnail` | `<img>` | Opens the viewer on a click. It does not size the image: your own styles stay as written. Required |
 | `nds-ipv-image-card` | the thumbnail's parent | Holds the zoom badge. With `nds-image`, it crops the thumbnail to one shape: see [Image](../components/image). Optional: a thumbnail without it works the same |
 | `nds-zoom-badge` | `.nds-ipv-image-card` | Shows a magnifier in the bottom start corner |
-| `nds-ipv-image-title` | an element after the card | A caption under the image. Optional |
+| `nds-ipv-image-title` | an element after the card | A caption under the image. The viewer shows it too. Optional |
 {: .nds-table .nds-responsive}
 
 ### Data Attributes
@@ -267,6 +267,7 @@ The zoom badge goes on every `.nds-ipv-image-card` in the markup.
 |---|---|---|
 | `data-ipv-full` | `img.nds-ipv-thumbnail` | The URL of the image the viewer loads |
 | `data-src` | `img.nds-ipv-thumbnail` | The viewer loads this URL when the image has no `data-ipv-full`. With neither, it loads the image's `src` |
+| `data-ipv-caption` | `img.nds-ipv-thumbnail` | The caption in the viewer. Without it, the viewer shows the text of the `.nds-ipv-image-title` after the card. An empty value shows no caption |
 | `data-ipv-gallery` | `img.nds-ipv-thumbnail` | A gallery name. The arrows and the counter cover only the thumbnails with the same name |
 {: .nds-table .nds-responsive}
 

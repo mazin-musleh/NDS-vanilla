@@ -2,6 +2,7 @@
 //
 //   API       no window global and no create(); open, close, next, prev, resetZoom,
 //             toggleControls and destroy work, and open() rebuilds after destroy()
+//   CAPTION   the .nds-ipv-image-title after the card, data-ipv-caption over it, none when empty
 //   GALLERY   untagged thumbnails form one gallery; thumbnails tagged a, a, b page
 //             through their own gallery only
 //
@@ -80,6 +81,12 @@ const gone = await page.evaluate(() => !document.getElementById('nds-ipv-popup-o
 await page.evaluate(() => NDS.Ipv.open(document.querySelector('.nds-ipv-thumbnail:not(code *)')));
 await page.waitForTimeout(500);
 ok('destroy() removes the overlay; open() rebuilds it', gone && (await active()), `gone=${gone}`);
+const caption = () => page.evaluate(() => { const e = document.querySelector('.nds-ipv-caption'); return e.hidden ? null : e.textContent; });
+ok('the caption is the title under the thumbnail', (await caption()) === 'Heritage Palace', String(await caption()));
+await page.evaluate(() => { const t = [...document.querySelectorAll('.nds-ipv-thumbnail')].filter((e) => !e.closest('code')); t[0].dataset.ipvCaption = '<b>Mine</b>'; t[1].dataset.ipvCaption = ''; NDS.Ipv.open(t[0]); });
+const mine = await caption();
+await page.evaluate(() => NDS.Ipv.next());
+ok('data-ipv-caption wins, as plain text, and an empty one shows none', mine === '<b>Mine</b>' && (await caption()) === null, `${mine} / ${await caption()}`);
 ok('no page errors', errors.length === 0, errors.join(' | '));
 
 await browser.close();

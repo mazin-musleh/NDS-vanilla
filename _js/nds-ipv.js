@@ -17,6 +17,8 @@
  *                        then the img's own src)
  *   data-ipv-gallery     a gallery name: the arrows page through the thumbnails with the
  *                        same name; thumbnails without one form one gallery together
+ *   data-ipv-caption     the caption in the viewer; without it, the text of the
+ *                        .nds-ipv-image-title after the card. Empty shows none
  * Gotchas:
  *   - One viewer serves the whole page, like Backdrop: it is private, and the namespace
  *     methods drive it.
@@ -123,6 +125,7 @@
                 controls: document.querySelector('.nds-ipv-popup-controls'),
                 navControls: document.querySelector('.nds-ipv-navigation-controls'),
                 imageCounter: document.getElementById('nds-ipv-image-counter'),
+                caption: document.querySelector('.nds-ipv-caption'),
                 closeBtn: document.querySelector('.nds-ipv-close-btn'),
                 prevBtn: document.querySelector('.nds-ipv-prev-btn'),
                 nextBtn: document.querySelector('.nds-ipv-next-btn')
@@ -261,6 +264,13 @@
                 this._elements.imageCounter.textContent = `${currentIndex + 1} / ${total}`;
                 this._elements.imageCounter.hidden = total <= 1;
             }
+        }
+
+        _syncCaption(thumb) {
+            const title = (thumb.closest('.nds-ipv-image-card') || thumb).nextElementSibling;
+            const caption = thumb.dataset.ipvCaption ?? (title?.matches('.nds-ipv-image-title') ? title.textContent : '');
+            this._elements.caption.textContent = caption.trim();
+            this._elements.caption.hidden = !caption.trim();
         }
 
         // ── Image loading ────────────────────────────────────────────────
@@ -428,6 +438,7 @@
             this._setUiHidden(false);
             this._resetTransform();
             this._loadImage(src, thumb.getAttribute('alt'));
+            this._syncCaption(thumb);
             this._syncNavButtons();
         }
 
@@ -585,6 +596,7 @@
                         <span data-i18n="ipv.instructionsClose">• ESC to close</span>
                     </div>
 
+                    <p class="nds-ipv-caption" aria-live="polite" hidden></p>
                     <div class="nds-ipv-zoom-info" id="nds-ipv-zoom-info">100%</div>
                 </div>
             </div>

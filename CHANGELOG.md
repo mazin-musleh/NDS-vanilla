@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 - **Core** — `NDS.onReducedMotion(fn)` calls your function each time reduced motion turns on, in the visitor's system or in the accessibility panel.
+- **Image Popup Viewer** — The open image shows its caption: the `.nds-ipv-image-title` under the thumbnail, or `data-ipv-caption`.
 - **Trusted Types** — Components work on a site that enforces the browser's Trusted Types rule. Allow the policy name `nds`, and approve the HTML that your own site supplies: see [Head](https://ndsvanilla.dev/ui-shell/head.html#trusted-types). The event theme packs do not support it.
 - **Verify** — When `NDS-PLAN.md` marks a page done and the run finds audit errors on it, the browser check names the page at the end. A state marked `"part": true` is checked with no picture, unless your own CSS moves or sizes it. A brand made of tokens, colors, corners and typefaces takes no extra picture. The reference shows once per page and language. A finding that many states share is one line. New checks name a section, card, chart or table that shows nothing, a chart whose main color is too close to its background, such as a dark brand color in dark mode, a sample link or stamp number left from a canon, and a data request that no state fails.
 
@@ -17,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Drawer** — When the current page changes during a search, the submenus above it stay open after the box is cleared, and the other matches stay open while it is not.
 - **Filter, Pagination and Selection** — Less repeated work on each change in long lists.
 - **Footer** — On the brand surface, the line under each column heading is stronger, as in the DGA design. The canon drops the divider line above the bottom bar; a footer that keeps it still works.
+- **Image Popup Viewer** — The arrows sit at the bottom, on each side of the zoom value, away from the middle of the image. Every button has a dark background, so it shows on any image.
 - **Side Menu** — The peek button follows the mouse only where the peek shows: the slide-in menu below 960px. In top bar mode and on a desktop, the script no longer adds or removes `nds-peek`. A rail with no `nav.nds-drawer`, which the menu requires, now stops at setup instead of half-working on a desktop. Below 960px, a panel that opens, or the drawer of the main navigation, closes the open side menu.
 - **Table of Contents** — A parent link in a written-out list shows medium weight, like a list built from the page's headings. The current section stays semibold. `data-nds-toc-initialized` stays after `destroy()`, so the links no longer turn into loading bars. With `data-toc-source`, a list with no headings to show is empty: links written inside it, or left from the last article, are cleared.
 
