@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.0"
-last_edit: "07/12/2026 - 03:21 PM"
+last_edit: "22/12/2026 - 03:21 AM"
 ---
 
 <section id="card-overview" class="nds-content-section nds-doc-overview">
@@ -327,7 +327,7 @@ Pick another component when:
 | Structure | Avatar header | canon `#card-avatar` | — | A person or an account |
 | Structure | No header | canon `#card-no-header` | — | Text only |
 | Structure | Link card (hint: A navigation tile: the whole card is one link) (id: link) | canon `#card-link` | — | A navigation tile: the whole card is one `<a>` (or `<button>`) that opens one page, with an icon, a title and at most one line. A card that carries an action, a price or tags keeps action buttons instead. Hover and press feedback come from the element. Do not put links or buttons inside it |
-| Structure | Statistic (hint: One headline number) (id: statistic) | canon `#card-statistic` | — | One headline number with a label, in a centered card. The number is `.nds-card-number`, which works in any card. With `data-counter`, it counts up from 0 when it scrolls into view. See [Numbers](../utilities/numbers#counter-animation) |
+| Structure | Statistic (hint: One headline number) (id: statistic) | canon `#card-statistic` | — | One headline number with a label, in a centered card. The number is `.nds-card-number`, which works in any card. With `data-counter`, it counts up from 0 when it scrolls into view. Use four in a set, not three. See [Numbers](../utilities/numbers#counter-animation) |
 | Structure | Progress (hint: A progress ring with a short title) (id: progress) | canon `#card-progress` | — | A [progress ring](../components/progress) with a short title, as on a life journey page. Add Row, Reverse and Middle for a ring that closes the row, with the title level with its middle |
 | Structure | Status (hint: The outcome of an action, in a page with other content) (id: status) | canon `#card-status` | — | The outcome of an action, centered, with a large icon and the way forward, such as a booking that went through above its details. A page that shows only the outcome is a [Status Section](../layout/status-section). Set `data-status` on the card: the [feedback](../components/feedback) chip takes its icon and color from it, as in a status section |
 | Structure | Header title (hint: The title in the header, over a list) (id: header-title) (demo: + text-md) (demo: + breakout) | canon `#card-header-title` | — | A panel card: the title sits in the header, beside an icon when the content has none of its own, and the content holds a list, a table or a chart. Wrap the title in `.nds-card-text`, as in the content. A one-line title centers on the icon. A taller text starts level with the icon's top |
@@ -509,6 +509,7 @@ Pick another component when:
 - Use `data-status` only when the card really has that status. For a color without a status, use the color class.
 - Show an outcome inside a page with a status card. A [Status Section](../layout/status-section) is a whole page, with nothing else shown but the page hero.
 - Put a row of cards in a [grid](../layout/grid).
+- Show statistic cards in an even number, four in most cases, with `--max-col: 4; --mid-col: 2; --min-col: 2` on their grid: four in a row, then two rows of two. When the old page or the brief gives three, look for a fourth in the data you already have, such as the available items beside the total. Never invent a number. With only three, set `--max-col: 3; --min-col: 1`, so no card sits alone in a row.
 - For a set of cards, use a [List](../components/list): each card is a list item, and the list sets the look they share. A set of link cards stays a [Grid](../layout/grid).
 - To show a card's content with no box, add `nds-flush`. It drops the padding, the border, the fill and the shadow.
 - Put a card's small extras in `.nds-card-corner`, first in `.nds-card-text`: a status tag, a menu or "View all" button, or a select checkbox. A bare button in the header shrinks when the title is long, and its label spills out.

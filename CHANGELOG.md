@@ -52,6 +52,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Tooltip** — Escape closes the balloon only, not the modal or menu around it. A click on a menu's trigger closes it too, and `open()` called from another button's click works. It no longer covers its trigger's open menu, closes with its modal, and still shows after a pick or a script changes the trigger's text. A main navigation added after load counts when a tooltip or a menu picks its side.
 
 ### Documentation
+- **Card** — [Card](https://ndsvanilla.dev/components/card.html) says to show statistic cards in fours, and how to set the grid for three.
 - **Console and Manage Records examples** — The columns of tags are centered, like the status.
 - **NDS-INDEX.md** — Says that the cookie panel opens by itself, and to ask for the digital stamp's real number and link.
 - **Export** — [Selection](https://ndsvanilla.dev/components/selection.html) now says that Export sends only the selected items that the filter shows.
