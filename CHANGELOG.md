@@ -60,6 +60,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Export** — [Selection](https://ndsvanilla.dev/components/selection.html) now says that Export sends only the selected items that the filter shows.
 - **Init** — [Init](https://ndsvanilla.dev/core/init.html) names the six components that keep their init marker after `destroy()`.
 - **Tooltip** — [Tooltip](https://ndsvanilla.dev/components/tooltip.html) no longer says that the open balloon moves to `<body>`. It stays inside its `.nds-tooltip`.
+- **Swiper** — [Swiper](https://ndsvanilla.dev/components/swiper.html) says to write `--peek` in pixels, not in percent.
 
 ## [2.3.1] - 2026-12-12
 

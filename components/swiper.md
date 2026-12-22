@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "12/12/2026 - 06:18 PM"
+last_edit: "22/12/2026 - 06:38 AM"
 ---
 
 <section id="swiper-overview" class="nds-content-section nds-doc-overview">
@@ -253,7 +253,7 @@ A Per view choice has one row for each knob it changes: write them all in the sw
 | Bullets | LG (default) | — | — | 16px bullets. It needs no class |
 | Bullets | MD | `.nds-md` | `.nds-swiper-pagination` | 12px bullets |
 | Bullets | SM | `.nds-sm` | `.nds-swiper-pagination` | 8px bullets |
-| Peek | Peek (hint: Shows the edge of the next slide) | `--peek: 40px` | `.nds-swiper:not(.nds-hero):not(.nds-spotlight)` | Shows 40px of the next slide, so the user sees there is more. Any length works |
+| Peek | Peek (hint: Shows the edge of the next slide) | `--peek: 40px` | `.nds-swiper:not(.nds-hero):not(.nds-spotlight)` | Shows 40px of the next slide, so the user sees there is more. Any length in pixels works |
 | Loop | Loop | `[data-swiper-loop]` | `.nds-swiper:not(.nds-spotlight)` | An endless row: the first slide follows the last |
 | Autoplay | Autoplay | `[data-swiper-autoplay="5000"]` | `.nds-swiper:is([data-swiper-loop], .nds-spotlight)` | The row moves by itself every 5000 ms. It needs Loop, or a spotlight, which always loops |
 | Pause button | Pause button | canon #swiper-pause | `.nds-swiper:not(.nds-hero) .nds-swiper-buttons` | A secondary button that pauses and plays the row, with a ring that counts down to the next move. It needs Autoplay |
@@ -444,6 +444,7 @@ A Per view choice has one row for each knob it changes: write them all in the sw
 - Give a lazy image a width and a height, or an `aspect-ratio`. Before it loads it has no size of its own, so its skeleton does not show.
 - In a section, put the swiper in a breakout body: a section body with `nds-breakout`, after the wrapper. The row then runs to the edges of the page. See [Section](../layout/section#section-breakout-behavior).
 - Add `--peek` when the slides do not fit on one page, so the user sees there is more.
+- Write `--peek` in pixels, never in percent. A percent that suits a phone shows far too much of the next slide on a desktop.
 - Keep a hero to four slides or fewer. Few users reach the later ones.
 - Put one element in each spotlight slide, such as an image or a card. The spotlight shrinks and grows that one element.
 - With `nds-middle` on a hero, keep the slide text away from the sides, or center it. The arrows sit over the edges of the slide.
