@@ -437,7 +437,7 @@
         },
         {
             // Lazy: the FAB is on every page but most visitors never open the panel.
-            // eager() opts a returning visitor in, so their saved modes apply at load.
+            // eager() opts in a visitor with saved modes, or whose device asks for more contrast.
             name: 'Accessibility',
             selector: '[data-accessibility-toggle]',
             // Capture, so Panel (the FAB is also a [data-panel-toggle]) never acts before the bundle.
@@ -457,8 +457,15 @@
                     });
                     NDS.Accessibility.toggle(btn);
                 }, true);
+                // The setting turned on mid-visit. === true: a stub's isStarted is a truthy function.
+                matchMedia('(prefers-contrast: more)').addEventListener('change', (e) => {
+                    if (e.matches && NDS.Accessibility.isStarted !== true) NDS.Accessibility.init();
+                });
             },
-            eager: () => { try { return !!localStorage.getItem('nds-a11y'); } catch (e) { return false; } },
+            eager: () => {
+                if (matchMedia('(prefers-contrast: more)').matches) return true;
+                try { return !!localStorage.getItem('nds-a11y'); } catch (e) { return false; }
+            },
             // A press may already have started it (and opened the panel) while this group waited:
             // init() would tear that down and close the panel.
             init: () => { const api = NDS.Accessibility; if (api && !api.__ndsStub && !api.isStarted) api.init(); },

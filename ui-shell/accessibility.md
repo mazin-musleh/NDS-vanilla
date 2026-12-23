@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.5"
 updated: "2.3.x"
-last_edit: "27/11/2026 - 08:09 PM"
+last_edit: "23/12/2026 - 10:20 PM"
 ---
 
 <section id="accessibility-overview" class="nds-content-section nds-doc-overview">
@@ -94,7 +94,7 @@ The panel slides in from the end edge, and the FAB docks there too. To move both
 ### Loading
 {: .nds-block-title}
 
-The script loads at page load only for a visitor with saved settings, so their modes apply without a press. Its CSS loads with it, so the page can show without the saved modes for a moment. To stop that flash, add `<link rel="stylesheet" href="assets/css/nds-accessibility.min.css">` in `<head>`, after the main stylesheet. A preload does not stop it. The link blocks the first paint for every visitor.
+The script loads at page load only for a visitor with saved settings, or whose device asks for more contrast, so their modes apply without a press. Its CSS loads with it, so the page can show without the saved modes for a moment. To stop that flash, add `<link rel="stylesheet" href="assets/css/nds-accessibility.min.css">` in `<head>`, after the main stylesheet. A preload does not stop it. The link blocks the first paint for every visitor.
 
 ### Custom Panel
 {: .nds-block-title}
@@ -501,7 +501,7 @@ The panel reads its English from the script and its Arabic from the `accessibili
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">One Color Filter at a Time</span>
-              <p class="nds-card-description">Boost contrast, monochrome, high contrast, high saturation, low saturation and a deuteranopia simulation. Turning one on turns the others off. Except High Contrast, the filters do not apply while a Windows contrast theme is on.</p>
+              <p class="nds-card-description">Boost contrast, monochrome, high contrast, high saturation, low saturation and a deuteranopia correction. Turning one on turns the others off. A filter covers open modals and menus too. Except High Contrast, the filters do not apply while a Windows contrast theme is on.</p>
             </div>
           </div>
         </li>
@@ -589,7 +589,7 @@ The panel reads its English from the script and its Arabic from the `accessibili
 - Do not build your own switches for these modes. They would conflict with the saved settings. Link to the panel, or call `NDS.Accessibility.toggleMode()`.
 - Write your own `--typo-*` tokens as `calc(value * var(--user-font-scale, 1))`, so Font Sizing scales them too.
 - Check your own colors with High Contrast on, in light and dark mode. High Contrast swaps the semantic color tokens, so a color that does not use them stays the same.
-- Do not offer the Deuteranopia filter as an aid. It shows what a visitor with deuteranopia sees, for design checks. Visitors get real correction from their device's color filters.
+- Do not use the Deuteranopia filter to check your design. It moves red and green apart for a visitor with deuteranopia, and does not show what they see. For that, use the vision deficiency emulation in Chrome DevTools.
 
 </div>
   </div>
@@ -686,7 +686,7 @@ CSS reads these tokens with `[data-a11y~="…"]`. A mode writes the tokens of th
 | `monochrome` | Monochrome | `filter: grayscale(1)` on the page |
 | `high-saturation` | High Saturation | `filter: saturate(2)` on the page |
 | `low-saturation` | Low Saturation. The Epilepsy Safe mode | `filter: saturate(0.5)` on the page |
-| `cvd-deutan` | Deuteranopia. The Colorblind mode | Shows the page as a visitor with deuteranopia sees it. It uses the color matrix of Chrome DevTools' vision deficiency emulation |
+| `cvd-deutan` | Deuteranopia. The Colorblind mode | Moves the red and green difference into the blue and the brightness, so a visitor with deuteranopia can tell them apart. Greys stay the same |
 | `dyslexia` | Dyslexia Friendly. The Dyslexia Friendly mode | Changes the font to OpenDyslexic for Latin text and Maqroo for Arabic text, and sets body text to weight 500 |
 | `highlight-titles` | Highlight Titles. The Cognitive Disability and ADHD Friendly modes | Outlines every heading in the warning colors |
 | `highlight-links` | Highlight Links. The Dyslexia Friendly mode | Gives every link a dashed outline, and underlines text links |

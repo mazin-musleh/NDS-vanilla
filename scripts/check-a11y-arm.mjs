@@ -12,7 +12,10 @@
 //      bundle in the manifest, dragging in extras and audit (which must never be
 //      auto-injected at all), while still wiring the panel's own accordion
 //   4. a visitor WITH saved prefs must get the bundle without pressing anything,
-//      or their saved modes silently stop applying
+//      or their saved modes silently stop applying; the same for the device's more contrast setting
+//   6. the modes themselves: media pauses once, the color filters reach the top layer once,
+//      and the deuteranopia filter separates red from green instead of merging them;
+//      every readable setting changes the page, on a <body> with no class and under a framework's root <div>
 //   node scripts/check-a11y-arm.mjs [_site]
 import { launch } from './lib/browser.mjs';
 import { spawn } from 'node:child_process';
@@ -191,6 +194,128 @@ const settle = async (page) => {
 
     note(r.reachedBubble, 'warm click reaches document bubble (outside-click close still fires)');
     note(r.closed, 'warm click still toggles the panel shut');
+    await page.close();
+}
+
+// ---- the device's more contrast setting: applies with no press, at load and mid-visit ----
+{
+    const hasContrast = (page) => page.waitForFunction(() => document.documentElement.matches('[data-a11y~="high-contrast"]'), null, { timeout: 8000 }).then(() => true, () => false);
+    const ctx = await browser.newContext({ contrast: 'more' });
+    const page = await ctx.newPage();
+    await page.goto(URL, { waitUntil: 'networkidle' });
+    note(await hasContrast(page), 'more contrast on the device applies at load');
+    await ctx.close();
+
+    const live = await freshPage();
+    await live.goto(URL, { waitUntil: 'networkidle' });
+    await live.emulateMedia({ contrast: 'more' });
+    note(await hasContrast(live), 'more contrast turned on mid-visit applies');
+    await live.close();
+}
+
+// ---- modes: one pause, and filters that reach the top layer ----
+{
+    const page = await freshPage();
+    await page.goto(URL, { waitUntil: 'networkidle' });
+    await settle(page);
+    const r = await page.evaluate(async () => {
+        await window.NDS.loadBundle('accessibility');
+        window.NDS.Accessibility.init();
+        const api = window.NDS.Accessibility;
+        const video = document.createElement('video');
+        video.setAttribute('autoplay', '');
+        let pauses = 0;
+        Object.defineProperty(video, 'paused', { get: () => false });
+        video.pause = () => { pauses++; };
+        document.body.append(video);
+        api.toggleMode('reduce-motion');
+        api.cycleSetting('font-step', [0, 1, 2, 3]);
+        const once = pauses;
+        api.toggleMode('reduce-motion');
+        api.toggleMode('reduce-motion');
+        const again = pauses;
+        video.remove();
+        api.reset();
+        // A swatch in the page, in a modal, in a popover, and in a popover inside the modal.
+        document.body.insertAdjacentHTML('beforeend', `<div class="t-swatch" style="position:fixed;inset:0 auto auto 0;z-index:99999"></div>
+            <dialog class="t-swatch" id="t-modal" style="inset:0 auto auto 60px"><div class="t-swatch" popover="manual" style="inset:0 auto auto 120px"></div></dialog>
+            <div class="t-swatch" popover="manual" style="inset:0 auto auto 180px"></div>
+            <style>.t-swatch{width:50px;height:50px;margin:0;padding:0;border:0;background:rgb(200,40,40)!important;box-shadow:none}.t-swatch::backdrop{background:none}</style>`);
+        document.getElementById('t-modal').showModal();
+        document.querySelectorAll('.t-swatch[popover]').forEach((el) => el.showPopover());
+        api.setVisualFilter('cvd-deutan');
+        return { once, again, filter: getComputedStyle(document.documentElement).filter };
+    });
+    note(r.once === 1 && r.again === 2, 'media pauses once per activation', `${r.once} then ${r.again}`);
+
+    await new Promise((done) => setTimeout(done, 400));
+    const png = (await page.screenshot({ clip: { x: 0, y: 0, width: 240, height: 50 } })).toString('base64');
+    const colors = await page.evaluate(async (data) => {
+        const image = new Image();
+        image.src = 'data:image/png;base64,' + data;
+        await image.decode();
+        const context = Object.assign(document.createElement('canvas'), { width: 240, height: 50 }).getContext('2d');
+        context.drawImage(image, 0, 0);
+        return [25, 85, 145, 205].map((x) => [...context.getImageData(x, 25, 1, 1).data].slice(0, 3));
+    }, png);
+    const same = colors.every((c) => c.every((v, i) => Math.abs(v - colors[0][i]) <= 2));
+    const changed = colors[0].some((v, i) => Math.abs(v - [200, 40, 40][i]) > 10);
+    note(same && changed, 'a filter reaches the page, modals and menus, once each', JSON.stringify(colors));
+
+    // Red against green as a deuteranope sees them (Machado 2009), with and without the filter.
+    const matrix = (r.filter.match(/values='([^']+)'/)?.[1] || '').trim().split(/\s+/).map(Number);
+    const seen = [0.367, 0.861, -0.228, 0.280, 0.673, 0.047, -0.012, 0.043, 0.969];
+    const apply = (m, width, c) => [0, 1, 2].map((row) => Math.min(255, Math.max(0, c.reduce((sum, v, i) => sum + v * m[row * width + i], 0))));
+    const gap = (fix) => {
+        const [red, green] = [[217, 45, 32], [27, 131, 84]].map((c) => apply(seen, 3, fix ? apply(matrix, 5, c) : c));
+        return Math.round(Math.hypot(...red.map((v, i) => v - green[i])));
+    };
+    note(matrix.length === 20 && gap(true) > gap(false) * 1.2, 'the deuteranopia filter separates red from green', `${gap(false)} -> ${gap(true)}`);
+    await page.close();
+}
+
+// ---- readable settings: each changes the page, whatever the <body> looks like ----
+{
+    const page = await freshPage();
+    await page.goto(URL, { waitUntil: 'networkidle' });
+    await settle(page);
+    const dead = await page.evaluate(async () => {
+        await window.NDS.loadBundle('accessibility');
+        const api = window.NDS.Accessibility;
+        api.init();
+        const main = document.querySelector('main');
+        main.insertAdjacentHTML('afterbegin', '<div id="t-read"><h2>Title</h2><p>Text <a href="#">link</a></p><button type="button">x</button></div>');
+        const els = [...document.querySelectorAll('#t-read, #t-read *')];
+        const props = ['fontSize', 'fontFamily', 'lineHeight', 'letterSpacing', 'wordSpacing', 'textAlign', 'outlineStyle', 'minHeight', 'transitionDuration'];
+        const read = () => els.map((el) => { const style = getComputedStyle(el); return props.map((prop) => style[prop]).join('|'); }).join();
+        const settings = {
+            'font-step': () => api.cycleSetting('font-step', [0, 1]),
+            'text-align': () => api.cycleSetting('text-align', ['default', 'end']),
+            'line-height': () => api.cycleSetting('line-height', ['normal', '2.0']),
+            'letter-spacing': () => api.cycleSetting('letter-spacing', ['0', '0.12em']),
+            'word-spacing': () => api.cycleSetting('word-spacing', ['0', '0.48em']),
+        };
+        for (const mode of ['dyslexia', 'highlight-titles', 'highlight-links', 'reduce-motion', 'motor-impaired']) settings[mode] = () => api.toggleMode(mode);
+        const failed = [];
+        const run = (where) => {
+            for (const name in settings) {
+                api.reset();
+                const before = read();
+                settings[name]();
+                if (read() === before) failed.push(`${name} (${where})`);
+            }
+            api.reset();
+        };
+        document.body.removeAttribute('class');
+        document.documentElement.style.setProperty('--nds-transition', '0s');
+        run('no body class');
+        const app = document.createElement('div');
+        document.body.append(app);
+        app.append(main);
+        run('in a root div');
+        return failed;
+    });
+    note(dead.length === 0, 'every readable setting changes the page', dead.join(', '));
     await page.close();
 }
 

@@ -4,31 +4,24 @@
 // User-controlled modes layered on the semantic token system. Each mode
 // is a `data-a11y~="<name>"` token on <html>; modes compose. Visual
 // filters apply directly to :root. Cosmetic mods (text, highlights,
-// motor) scope through `body[class] > :is(header, main, footer)` so
-// the panel/FAB/cookie/mask stay untouched. No pre-paint guard: init()
-// applies saved modes once the bundle loads.
+// motor) scope through `$page` so the panel/FAB/cookie/mask stay
+// untouched. No pre-paint guard: init() applies saved modes once the
+// bundle loads.
 
 // ----------------------------------------------
 // Visual filters — applied directly to :root for a single document-wide
 // stacking context, no scope wrapper. Wrapped in `not (forced-colors:
 // active)` so HC users aren't double-treated.
 // ----------------------------------------------
-// `cvd-deutan` is a deuteranopia SIMULATION via Machado-Oliveira-Fernandes
-// 2009 matrix (severity 1.0). Same matrix Chrome DevTools' "Emulate vision
-// deficiencies" panel uses, so QA via DevTools matches the on-page filter
-// exactly. Inlined as a data URI (matches _icons.scss pattern) so the
-// filter ships with CSS — no inline-SVG sprite, no extra <head> include.
-//
-// Note: this transforms the page so SIGHTED viewers see what a deuteranope
-// sees (designer QA / empathy). Deuteranopes themselves should use OS-level
-// daltonization (Win11 Color Filters / macOS Display Filters).
-//
-// The `colorblind` BUNDLE in the modes accordion still exists as the
-// umbrella switch — it now activates `cvd-deutan` and will gain protan/
-// tritan primitives as more CVD types ship.
+// `cvd-deutan` corrects for deuteranopia (daltonization): what the Machado 2009
+// matrix says is lost moves into green and blue, so red and green separate. Rows
+// sum to 1, so greys stay grey. Inlined as a data URI so it ships with the CSS.
 @use 'mixins' as *;
 
-$_cvd-deutan: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='cvd-deutan' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='matrix' values='0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#cvd-deutan");
+// The page's landmarks at any depth: a framework may wrap them in its root <div>.
+$page: 'body :is(header, main, footer)';
+
+$_cvd-deutan: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='cvd-deutan' x='-.5' y='-.5' width='2' height='2' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0  0.163 0.724 0.113 0 0  0.455 -0.646 1.191 0 0  0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#cvd-deutan");
 
 $a11y-filters: (
     'monochrome':       grayscale(1),
@@ -39,7 +32,9 @@ $a11y-filters: (
 );
 @media not (forced-colors: active) {
     @each $mode, $filter in $a11y-filters {
-        :root[data-a11y~="#{$mode}"] {
+        // The root's filter misses the top layer: open modals, menus and toasts take their own.
+        :root[data-a11y~="#{$mode}"],
+        :root[data-a11y~="#{$mode}"] :is(:modal, :popover-open) {
             filter: $filter;
         }
     }
@@ -315,7 +310,7 @@ $a11y-filters: (
 // Bump body-text weight: Maqroo Regular reads thinner than IBM Plex
 // Arabic Regular at the same nominal weight. Headings already carry
 // 600-700 design weights, so scope to body-text elements only.
-:root[data-a11y~="dyslexia"] body[class] > :is(header, main, footer) :is(p, li, dt, dd, blockquote) {
+:root[data-a11y~="dyslexia"] #{$page} :is(p, li, dt, dd, blockquote) {
     font-weight: 500;
 }
 
@@ -344,7 +339,7 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50);
 }
 
 // Body font-size aligns unstyled <p>/<li>/<span> with the scaled body-md token.
-:root:is([data-a11y~="font-step-1"], [data-a11y~="font-step-2"], [data-a11y~="font-step-3"]) body[class] > :is(header, main, footer) {
+:root:is([data-a11y~="font-step-1"], [data-a11y~="font-step-2"], [data-a11y~="font-step-3"]) #{$page} {
     font-size: var(--typo-text-md-FS);
 }
 
@@ -356,8 +351,8 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50);
 // font-step already scales it via --user-font-scale.
 // ----------------------------------------------
 @each $prop in (line-height, letter-spacing, word-spacing) {
-    :root[data-a11y~="has-#{$prop}"] body[class] > :is(header, main, footer),
-    :root[data-a11y~="has-#{$prop}"] body[class] > :is(header, main, footer) :is(p, li, ul, ol, dl, dt, dd, blockquote) {
+    :root[data-a11y~="has-#{$prop}"] #{$page},
+    :root[data-a11y~="has-#{$prop}"] #{$page} :is(p, li, ul, ol, dl, dt, dd, blockquote) {
         #{$prop}: var(--user-#{$prop});
     }
 }
@@ -367,8 +362,8 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50);
 // naturally. !important wins over per-element text-align in content.
 // ----------------------------------------------
 @each $alignment in (start, end, justify) {
-    :root[data-a11y~="text-align-#{$alignment}"] body[class] > :is(header, main, footer),
-    :root[data-a11y~="text-align-#{$alignment}"] body[class] > :is(header, main, footer) :is(p, li) {
+    :root[data-a11y~="text-align-#{$alignment}"] #{$page},
+    :root[data-a11y~="text-align-#{$alignment}"] #{$page} :is(p, li) {
         text-align: #{$alignment} !important;
     }
 }
@@ -377,7 +372,7 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50);
 // Highlight titles — warning palette (bg + outline + text). `color`
 // !important beats inherited oncolor (white) hero headings.
 // ----------------------------------------------
-:root[data-a11y~="highlight-titles"] body[class] > :is(header, main, footer) :is(h1, h2, h3, h4, h5, h6) {
+:root[data-a11y~="highlight-titles"] #{$page} :is(h1, h2, h3, h4, h5, h6) {
     outline: 2px solid var(--border-warning);
     outline-offset: 2px;
     background-color: var(--background-warning-faint);
@@ -389,11 +384,11 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50);
 // Dark mode: --border-warning resolves dark on dark — swap to the
 // lighter warning border. Title bg also swaps because --background-
 // warning-25 is neutral-900 in dark, not amber.
-:root[data-a11y~="highlight-titles"][data-theme~="dark"] body[class] > :is(header, main, footer) :is(h1, h2, h3, h4, h5, h6),
-:root[data-a11y~="highlight-links"][data-theme~="dark"] body[class] > :is(header, main, footer) a {
+:root[data-a11y~="highlight-titles"][data-theme~="dark"] #{$page} :is(h1, h2, h3, h4, h5, h6),
+:root[data-a11y~="highlight-links"][data-theme~="dark"] #{$page} a {
     outline-color: var(--border-warning-light);
 }
-:root[data-a11y~="highlight-titles"][data-theme~="dark"] body[class] > :is(header, main, footer) :is(h1, h2, h3, h4, h5, h6) {
+:root[data-a11y~="highlight-titles"][data-theme~="dark"] #{$page} :is(h1, h2, h3, h4, h5, h6) {
     background-color: var(--colors-yellow-alpha-10);
 }
 
@@ -401,11 +396,11 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50);
 // Highlight links — outline on every <a>, underline only on text links
 // (button-styled anchors keep their shape signal).
 // ----------------------------------------------
-:root[data-a11y~="highlight-links"] body[class] > :is(header, main, footer) a {
+:root[data-a11y~="highlight-links"] #{$page} a {
     outline: 2px dashed var(--text-warning);
     outline-offset: 2px;
 }
-:root[data-a11y~="highlight-links"] body[class] > :is(header, main, footer) a:not(.nds-btn) {
+:root[data-a11y~="highlight-links"] #{$page} a:not(.nds-btn) {
     text-decoration: underline !important;
     text-underline-offset: 2px;
     text-decoration-thickness: 2px;
@@ -506,7 +501,7 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50);
 // name itself stamps onto data-a11y. Focus rings come from the global
 // `*:focus-visible` rule in _reset.scss — no override needed.
 // ----------------------------------------------
-:root[data-a11y~="motor-impaired"] body[class] > :is(header, main, footer)
+:root[data-a11y~="motor-impaired"] #{$page}
     :is(.nds-btn, button, [role="button"], a.nds-btn, input[type="button"], input[type="submit"]) {
     min-block-size: 48px;
     min-inline-size: 48px;

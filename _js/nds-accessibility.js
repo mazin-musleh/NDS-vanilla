@@ -31,7 +31,7 @@
  *     leaves it alone. Its modes live on <html>, outside any view.
  *   - This file is a BUNDLE, not a <script> tag: nds-loader.js registers it `lazy`, so
  *     nothing here is downloaded until the FAB is pressed — or, for a visitor whose
- *     saved prefs must apply at load, at init time via the entry's eager(). The loader
+ *     saved prefs or device contrast setting must apply at load, at init time via the entry's eager(). The loader
  *     stamps `loading` on the pressed trigger to cover that fetch and runArmed() below
  *     clears it, so the two read as one spinner. data-armed is stamped by init() itself
  *     once a panel exists, not written by anything external. A visitor who never presses
@@ -240,6 +240,7 @@
     let resetDoneTimer = null;      // post-reset visible-flash
     let resetCountdownTimer = null; // mid-arming SR announcement
     let initDone = false;
+    let motionPaused = false; // reduce-motion already paused the media once
     let arming = false;       // cold build in flight — see runArmed()
 
     function getDefaultState() {
@@ -382,6 +383,8 @@
     // WCAG 2.2.2 Pause, Stop, Hide. One-shot pause on activation; we don't
     // auto-resume on toggle-off (motion-sensitive users own resume).
     function setMotionPause(active) {
+        if (active === motionPaused) return;
+        motionPaused = active;
         if (!active) return;
         const media = document.querySelectorAll('video[autoplay], audio[autoplay]');
         for (let i = 0; i < media.length; i++) {
