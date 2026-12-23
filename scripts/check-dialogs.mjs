@@ -251,6 +251,33 @@ await key();
 s = await st('lazy-modal');
 ok('lazy: it closes and gives the scroll back', !s.open && !s.locked, JSON.stringify(s));
 
+// Scroll More in a modal and a panel: the first and last control keep room for a halo (12px at most) inside the scroller.
+for (const count of [2, 40]) for (const kind of ['modal', 'panel']) {
+  const room = await page.evaluate(async ({ count, kind }) => {
+    const box = document.createElement('div');
+    const inner = `<div class="nds-scroll-more-content">${'<div data-row style="height:24px"></div>'.repeat(count)}</div>
+      <button type="button" class="nds-btn nds-subtle nds-md nds-show-more"><span class="nds-label">More</span></button>`;
+    box.innerHTML = kind === 'modal'
+      ? `<dialog class="nds-modal nds-card"><div class="nds-card-content nds-scroll-more">${inner}</div></dialog>`
+      : `<dialog class="nds-panel" data-panel-modal><div class="nds-panel-body nds-scroll-more">${inner}</div><div class="nds-panel-footer">x</div></dialog>`;
+    document.body.append(box);
+    NDS.init.mount(box);
+    const dialog = box.firstElementChild, api = kind === 'modal' ? NDS.Modal : NDS.Panel;
+    api.open(dialog);
+    await new Promise((r) => setTimeout(r, 700));
+    const scroller = dialog.querySelector('.nds-scroll-more-content'), rows = scroller.querySelectorAll('[data-row]');
+    const edge = scroller.getBoundingClientRect();
+    const top = rows[0].getBoundingClientRect().top - edge.top;
+    scroller.scrollTop = scroller.scrollHeight;
+    const end = edge.bottom - rows[rows.length - 1].getBoundingClientRect().bottom;
+    api.close(dialog);
+    await new Promise((r) => setTimeout(r, 600));
+    box.remove();
+    return { top, end };
+  }, { count, kind });
+  ok(`${kind}: Scroll More with ${count} rows keeps halo room at both ends`, room.top >= 11.5 && room.end >= 11.5, JSON.stringify(room));
+}
+
 ok('no page errors', errors.length === 0, errors.join(' | '));
 
 // Script-built panels, on a fresh page with the cookie script running.

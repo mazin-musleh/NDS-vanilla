@@ -64,17 +64,24 @@
       // The card's width: 100% would keep the margins from widening the box, so it sat off center.
       width: auto;
 
-      // With Scroll More, its inner box is the one that scrolls: the side gutter moves there.
+      // With Scroll More, its inner box is the one that scrolls: the gutter moves there.
       &.nds-scroll-more {
         overflow: visible;
         margin-inline: 0;
-        padding-inline: 0;
+        padding: 0;
+
+        // Show more sits below the scroller: it keeps its place.
+        &[data-axis] { padding-block-end: var(--_modal-gutter-block); }
 
         > .nds-scroll-more-content {
           margin-inline: calc(-1 * var(--_modal-gutter-inline));
-          padding-inline: var(--_modal-gutter-inline);
+          padding: var(--_modal-gutter-block) var(--_modal-gutter-inline);
           // A flex column of fields keeps the content's own spacing; --gap still wins.
           &.nds-flex { gap: var(--gap, var(--_card-gap)); }
+        }
+
+        &[data-axis="vertical"] > .nds-scroll-more-content {
+          padding-block-end: var(--scroll-padding, var(--_modal-gutter-block));
         }
       }
     }

@@ -305,10 +305,6 @@
         // With Scroll More, that room scrolls with the content, not under the Show more button.
         &.nds-scroll-more {
             padding-block-end: var(--_panel-padding);
-
-            > .nds-scroll-more-content {
-                padding-block-end: var(--spacing-xl);
-            }
         }
     }
 
@@ -326,12 +322,39 @@
     @include action-row;
 }
 
-// A side gutter inside the scroll box, pulled back out by a margin so nothing moves: the box
-// clipped a control's halo and a focus ring at its edges. Sides only, as the show-more sits below.
-:is(.nds-panel-body.nds-scroll-more, .nds-panel-body > .nds-scroll-more) > .nds-scroll-more-content {
+// A gutter inside the scroll box, taken back from the room around it so nothing moves: the box
+// clipped a control's halo and a focus ring at its edges.
+:is(.nds-panel-body.nds-scroll-more, .nds-panel-body > .nds-scroll-more) {
     --_panel-gutter: min(var(--spacing-lg), var(--_panel-padding));
-    margin-inline: calc(-1 * var(--_panel-gutter));
-    padding-inline: var(--_panel-gutter);
+
+    > .nds-scroll-more-content {
+        margin-inline: calc(-1 * var(--_panel-gutter));
+        padding: var(--_panel-gutter);
+    }
+
+    &[data-axis="vertical"] > .nds-scroll-more-content {
+        padding-block-end: var(--scroll-padding, var(--_panel-gutter));
+    }
+}
+
+.nds-panel-body.nds-scroll-more {
+    padding-block-start: calc(var(--_panel-padding) - var(--_panel-gutter));
+
+    // Show more sits below the scroller: with it, the body keeps its full end padding.
+    &:not(:last-child, [data-axis]) {
+        padding-block-end: calc(var(--_panel-padding) - var(--_panel-gutter));
+    }
+
+    // No footer: the wider end room (above) stays.
+    &:last-child > .nds-scroll-more-content {
+        padding-block-end: var(--spacing-xl);
+    }
+}
+
+.nds-panel-body > .nds-scroll-more {
+    margin-block: calc(-1 * var(--_panel-gutter));
+
+    &[data-axis] { padding-block-end: var(--_panel-gutter); }
 }
 
 // A .nds-scroll-more used in place of the body claims the same remaining height.

@@ -24,7 +24,12 @@
   &-scroll {
     overflow: hidden;
     overflow-y: auto;
-    max-height: 400px;
+    // A gutter from the menu's own padding, so nothing moves: a large checkbox's halo reached
+    // past the group's 8px and was clipped.
+    --_dropmenu-gutter: min(var(--spacing-xs), var(--_menu-padding, 0px));
+    margin: calc(-1 * var(--_dropmenu-gutter));
+    padding: var(--_dropmenu-gutter);
+    max-height: calc(400px + 2 * var(--_dropmenu-gutter));
     // A classic ~15px bar is most of a compact menu (pagination's is 60px
     // wide) and `max-content` sizing ignores it, so items overflowed into
     // the hidden overflow-x and clipped. Thin shrinks it to a size where the
