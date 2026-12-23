@@ -242,7 +242,7 @@
     display: block;
 }
 
-.nds-chart-dot-hit {
+:is(.nds-chart-dot-hit, .nds-chart-bar-hit) {
     cursor: pointer;
 }
 

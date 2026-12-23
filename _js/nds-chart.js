@@ -744,10 +744,21 @@
                     rect.setAttribute('fill', this._getColor(seriesIndex));
                     rect.setAttribute('class', 'nds-chart-bar');
 
-                    this._addTipListeners(rect,
+                    svg.appendChild(rect);
+
+                    // A zero bar has nothing to hover: a clear area on the zero line answers for it.
+                    // In a stack a zero part has no place of its own.
+                    let tipTarget = rect;
+                    if (!value && !stacked) {
+                        tipTarget = buildSvgElement('rect', {
+                            x, y: zeroY - 20, width: rectWidth, height: 20,
+                            fill: 'transparent', class: 'nds-chart-bar-hit',
+                        });
+                        svg.appendChild(tipTarget);
+                    }
+                    this._addTipListeners(tipTarget,
                         `<strong>${NDS.escapeHtml(entry.name)}</strong><br>${NDS.escapeHtml(catLabels[category])}: ${NDS.escapeHtml(this._formatValue(value))}`,
                         null);
-                    svg.appendChild(rect);
 
                     if (dataLabels?.show && (!stacked || seriesIndex === totalIndex)) {
                         const labelElement = buildSvgElement('text', {

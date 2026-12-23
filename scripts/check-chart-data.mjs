@@ -167,6 +167,16 @@ const got = await page.evaluate(async () => {
   fire(barA, 'mouseover', { clientX: boxA.left + 200, clientY: boxA.top + 60 });
   out.clamped = parseFloat(tip(a).style.left) >= 4;
 
+  const flatBars = await axis('bar', one([3, 0, null]));
+  const hits = [...flatBars.querySelectorAll('.nds-chart-bar-hit')], hitBox = hits[0].getBoundingClientRect();
+  hits[0].scrollIntoView({ block: 'center' });
+  const onScreen = hits[0].getBoundingClientRect();
+  const under = document.elementFromPoint(onScreen.left + onScreen.width / 2, onScreen.top + 10);
+  fire(under, 'mouseover');
+  out.zeroTip = [hits.length, Math.round(hitBox.height), isOpen(flatBars), tip(flatBars).textContent];
+  const zeroStack = await axis('bar', [{ name: 'A', data: [1, 0] }, { name: 'B', data: [0, 2] }], { bar: { stacked: true } });
+  out.zeroStack = zeroStack.querySelectorAll('.nds-chart-bar-hit').length;
+
   const pen = await axis('line', one([1, null, 3]));
   const overlay = pen.querySelector('.nds-chart-overlay'), box = overlay.getBoundingClientRect();
   const at = (share, more = {}) => ({ pointerType: 'pen', pointerId: 7, isPrimary: true, clientX: box.left + box.width * share, clientY: box.top + 20, ...more });
@@ -230,6 +240,8 @@ is('default names', got.names, ['Item 1, Item 2', 'Series 1, B']);
 is('default names in Arabic', got.namesArabic, ['العنصر 1, العنصر 2', 'السلسلة 1, B', 'السلسلة 1']);
 is('tooltip closes when the pointer jumps to another chart', got.jump, [true, false]);
 is('tooltip stays inside the start edge', got.clamped, true);
+is('a zero bar has a tooltip', got.zeroTip, [2, 20, true, 'Ay: 0']);
+is('a zero part of a stack adds no hover area', got.zeroStack, 0);
 is('a null point reads 0 in the tooltip', got.nullTip, 'yA: 0');
 is('pen: hover leaves, tap pins, second tap clears', got.pen, [false, true, false]);
 is('pen: a hover past leaves the pin', got.penHover, 'yA: 0');
