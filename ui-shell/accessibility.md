@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.5"
 updated: "2.3.x"
-last_edit: "23/12/2026 - 11:22 PM"
+last_edit: "23/12/2026 - 11:34 PM"
 ---
 
 <section id="accessibility-overview" class="nds-content-section nds-doc-overview">
@@ -397,9 +397,25 @@ To change the panel, put your own copy in a `<template class="nds-panel-template
                     <span class="nds-label" data-i18n="accessibility.visual_low_saturation">Low Saturation</span>
                   </button>
 
-                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-deutan" aria-pressed="false">
+                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-deutan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                     <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
                     <span class="nds-label" data-i18n="accessibility.visual_cvd_deutan">Deuteranopia</span>
+                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
+                    <span class="nds-sr-only" data-a11y-value>off</span>
+                  </button>
+
+                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-protan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
+                    <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
+                    <span class="nds-label" data-i18n="accessibility.visual_cvd_protan">Protanopia</span>
+                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
+                    <span class="nds-sr-only" data-a11y-value>off</span>
+                  </button>
+
+                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-tritan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
+                    <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
+                    <span class="nds-label" data-i18n="accessibility.visual_cvd_tritan">Tritanopia</span>
+                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
+                    <span class="nds-sr-only" data-a11y-value>off</span>
                   </button>
 
                 </div>
@@ -501,7 +517,7 @@ The panel reads its English from the script and its Arabic from the `accessibili
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">One Color Filter at a Time</span>
-              <p class="nds-card-description">Boost contrast, monochrome, high contrast, high saturation, low saturation and a deuteranopia correction. Turning one on turns the others off. A filter covers open modals and menus too. Except High Contrast, the filters do not apply while a Windows contrast theme is on.</p>
+              <p class="nds-card-description">Boost contrast, monochrome, high contrast, high saturation, low saturation, and a correction for each of three types of color blindness: deuteranopia (green), protanopia (red) and tritanopia (blue). A color blindness filter has three strengths: each press steps from low to high, then off. Turning one on turns the others off. A filter covers open modals and menus too. Except High Contrast, the filters do not apply while a Windows contrast theme is on.</p>
             </div>
           </div>
         </li>
@@ -589,7 +605,7 @@ The panel reads its English from the script and its Arabic from the `accessibili
 - Do not build your own switches for these modes. They would conflict with the saved settings. Link to the panel, or call `NDS.Accessibility.toggleMode()`.
 - Write your own `--typo-*` tokens as `calc(value * var(--user-font-scale, 1))`, so Font Sizing scales them too.
 - Check your own colors with High Contrast on, in light and dark mode. High Contrast swaps the semantic color tokens, so a color that does not use them stays the same.
-- Do not use the Deuteranopia filter to check your design. It moves red and green apart for a visitor with deuteranopia, and does not show what they see. For that, use the vision deficiency emulation in Chrome DevTools.
+- Do not use the Deuteranopia, Protanopia or Tritanopia filter to check your design. Each one moves apart the colors its visitor confuses, and does not show what they see. For that, use the vision deficiency emulation in Chrome DevTools.
 
 </div>
   </div>
@@ -633,7 +649,7 @@ The panel reads its English from the script and its Arabic from the `accessibili
 | `data-a11y-count-sr` | a screen-reader span next to the tag | The same group names. The script writes the count as text for screen readers |
 | `data-a11y-mode` | a mode switch input, or a tile button | The mode or token the control turns on and off: a name from Modes or from Tokens on `<html>` |
 | `data-a11y-setting` | a tile button with levels | The setting the tile changes. The panel's values: `font-step` `0,1,2,3`, `text-align` `default,end,start,justify`, `line-height` `normal,1.6,1.8,2.0`, `letter-spacing` `0,0.04em,0.08em,0.12em`, `word-spacing` `0,0.16em,0.32em,0.48em` |
-| `data-a11y-cycle` | the same tile button | The values a press steps through, separated by commas. The first value is the default |
+| `data-a11y-cycle` | the same tile button, or a `cvd-*` filter tile | The values a press steps through, separated by commas. The first value is the default. On a filter tile it is `0,1,2,3`: off, low, medium and high. A filter tile without it only turns on and off |
 | `data-a11y-bars` | a span in that tile | The script adds one bar for each value after the first |
 | `data-a11y-value` | a screen-reader span in that tile | The script writes the current value in it |
 | `data-a11y-visual` | a filter tile button | The filter the tile turns on. Turning it on turns the other filters off |
@@ -686,7 +702,10 @@ CSS reads these tokens with `[data-a11y~="…"]`. A mode writes the tokens of th
 | `monochrome` | Monochrome | `filter: grayscale(1)` on the page |
 | `high-saturation` | High Saturation | `filter: saturate(2)` on the page |
 | `low-saturation` | Low Saturation. The Epilepsy Safe mode | `filter: saturate(0.5)` on the page |
-| `cvd-deutan` | Deuteranopia. The Colorblind mode | Moves the red and green difference into the blue and the brightness, so a visitor with deuteranopia can tell them apart. Greys stay the same |
+| `cvd-deutan` | Deuteranopia. The Colorblind mode | Moves red and green apart for a visitor with deuteranopia. Greys stay the same |
+| `cvd-protan` | Protanopia | Moves red and green apart for a visitor with protanopia. Greys stay the same |
+| `cvd-tritan` | Tritanopia | Moves blue and green, and yellow and pink, apart for a visitor with tritanopia. Greys stay the same |
+| `cvd-level-1`, `cvd-level-3` | The strength of a color blindness filter | Low or high strength. With neither, the strength is medium |
 | `dyslexia` | Dyslexia Friendly. The Dyslexia Friendly mode | Changes the font to OpenDyslexic for Latin text and Maqroo for Arabic text, and sets body text to weight 500 |
 | `highlight-titles` | Highlight Titles. The Cognitive Disability and ADHD Friendly modes | Outlines every heading in the warning colors |
 | `highlight-links` | Highlight Links. The Dyslexia Friendly mode | Gives every link a dashed outline, and underlines text links |
@@ -696,6 +715,8 @@ CSS reads these tokens with `[data-a11y~="…"]`. A mode writes the tokens of th
 | `text-align-start`, `text-align-end`, `text-align-justify` | Text Alignment | Aligns paragraphs and list items |
 | `has-line-height`, `has-letter-spacing`, `has-word-spacing` | Line Height, Letter Spacing and Word Spacing. The Dyslexia Friendly mode sets 1.6, 0.12em and 0.16em, with no letter spacing on a page whose script joins its letters, such as Arabic | Applies the matching `--user-*` value to paragraphs, lists and quotes |
 {: .nds-table .nds-responsive}
+
+While a color blindness filter is on, NDS uses a stronger shade for its links, status colors, code, and primary and danger buttons, so the filter does not make them pale. A color of your own does not change: check it with each filter on.
 
 The text and highlight rules reach the page's `header`, `main` and `footer`, and every modal and panel. The accessibility panel, the cookie panel and the FAB keep their look.
 
@@ -721,7 +742,7 @@ The toolbar's size buttons change the band's height in 40px steps, from 40px to 
 | `NDS.Accessibility.close()` | Closes the panel |
 | `NDS.Accessibility.toggle(trigger)` | Opens or closes the panel |
 | `NDS.Accessibility.toggleMode(name)` | Turns a mode or a token on or off |
-| `NDS.Accessibility.setVisualFilter(name)` | Turns on one filter and turns off the others. The same name again turns it off |
+| `NDS.Accessibility.setVisualFilter(name, level)` | Turns on one filter and turns off the others. The same name again turns it off. With a `cvd-*` filter, `level` is optional: `1`, `2` or `3` sets the strength, and `0` turns the filter off |
 | `NDS.Accessibility.cycleSetting(key, values)` | Sets `key` to the value after its current one in `values` |
 | `NDS.Accessibility.reset()` | Resets every setting at once, with no second press |
 | `NDS.Accessibility.state` | A copy of the saved settings. Changing it changes nothing |

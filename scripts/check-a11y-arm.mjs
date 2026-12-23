@@ -14,7 +14,7 @@
 //   4. a visitor WITH saved prefs must get the bundle without pressing anything,
 //      or their saved modes silently stop applying; the same for the device's more contrast setting
 //   6. the modes themselves: media pauses once, the color filters reach the top layer once,
-//      and the deuteranopia filter separates red from green instead of merging them;
+//      and each color blindness filter separates the colors it is for and keeps text readable;
 //      every readable setting changes the page, on a <body> with no class and under a framework's root <div>
 //   node scripts/check-a11y-arm.mjs [_site]
 import { launch } from './lib/browser.mjs';
@@ -261,15 +261,132 @@ const settle = async (page) => {
     const changed = colors[0].some((v, i) => Math.abs(v - [200, 40, 40][i]) > 10);
     note(same && changed, 'a filter reaches the page, modals and menus, once each', JSON.stringify(colors));
 
-    // Red against green as a deuteranope sees them (Machado 2009), with and without the filter.
-    const matrix = (r.filter.match(/values='([^']+)'/)?.[1] || '').trim().split(/\s+/).map(Number);
-    const seen = [0.367, 0.861, -0.228, 0.280, 0.673, 0.047, -0.012, 0.043, 0.969];
-    const apply = (m, width, c) => [0, 1, 2].map((row) => Math.min(255, Math.max(0, c.reduce((sum, v, i) => sum + v * m[row * width + i], 0))));
-    const gap = (fix) => {
-        const [red, green] = [[217, 45, 32], [27, 131, 84]].map((c) => apply(seen, 3, fix ? apply(matrix, 5, c) : c));
-        return Math.round(Math.hypot(...red.map((v, i) => v - green[i])));
+    // Each color blindness filter at each strength, as its visitor sees the page (Machado 2009): the
+    // colors that visitor confuses move apart, and NDS's own text stays readable, in light and dark.
+    const filters = await page.evaluate(async () => {
+        const api = window.NDS.Accessibility;
+        const root = document.documentElement;
+        const surfaces = ['--background-body', '--background-card', '--background-neutral-light'];
+        const inks = ['--text-default', '--text-primary', '--text-primary-strong', '--text-tertiary', '--text-secondary-paragraph', '--text-success', '--text-info', '--text-warning', '--text-error', '--link-primary'];
+        const pairs = surfaces.flatMap((surface) => inks.map((ink) => [ink, surface]));
+        for (const status of ['success', 'info', 'warning', 'error']) pairs.push([`--tag-text-${status}`, `--background-${status}-light`]);
+        const fills = ['success', 'info', 'warning', 'error'].flatMap((status) => [`--background-${status}`, `--tag-background-${status}`])
+            .concat(['default', 'hovered'].flatMap((step) => [`--button-background-primary-${step}`, `--button-background-danger-primary-${step}`]));
+        for (const fill of fills) pairs.push(['--text-oncolor-primary', fill]);
+        const card = document.body.appendChild(document.createElement('div'));
+        card.style.cssText = 'transition:none;background:var(--background-card)';
+        const probe = card.appendChild(document.createElement('div'));
+        probe.className = 'nds-code';
+        probe.style.transition = 'none';
+        for (const ink of ['tag', 'attr', 'string', 'property', 'keyword', 'comment']) pairs.push([`--_syntax-${ink}`, '--background-card']);
+        const rgba = (css) => { const [r, g, b, a = 1] = css.match(/[\d.]+/g).map(Number); return [r, g, b, a]; };
+        const readPairs = () => pairs.map(([ink, surface]) => {
+            probe.style.color = `var(${ink})`;
+            probe.style.backgroundColor = `var(${surface})`;
+            const under = rgba(getComputedStyle(card).backgroundColor);
+            const flat = (color, back) => [0, 1, 2].map((at) => (color[at] * color[3] + back[at] * (1 - color[3])));
+            const back = flat(rgba(getComputedStyle(probe).backgroundColor), under);
+            return { name: `${ink} on ${surface}`, colors: [flat(rgba(getComputedStyle(probe).color), back), back].map((color) => color.map((v) => v / 255)) };
+        });
+        const theme = root.dataset.theme || '';
+        const result = {};
+        api.reset();
+        for (const type of ['deutan', 'protan', 'tritan']) {
+            result[type] = [];
+            for (const level of [1, 2, 3]) {
+                const texts = [];
+                for (const mode of ['', ' dark']) {
+                    root.dataset.theme = (theme + mode).trim();
+                    api.setVisualFilter('cvd-' + type, 0);
+                    const plain = readPairs();
+                    api.setVisualFilter('cvd-' + type, level);
+                    readPairs().forEach((pair, at) => texts.push({ name: pair.name + mode, colors: pair.colors, plain: plain[at].colors }));
+                }
+                result[type].push({ filter: getComputedStyle(root).filter, texts });
+            }
+            api.reset();
+        }
+        root.dataset.theme = theme;
+        card.remove();
+        return result;
+    });
+    const seen = {
+        deutan: [0.367, 0.861, -0.228, 0.280, 0.673, 0.047, -0.012, 0.043, 0.969],
+        protan: [0.152, 1.053, -0.205, 0.115, 0.786, 0.099, -0.004, -0.048, 1.052],
+        tritan: [1.256, -0.077, -0.179, -0.078, 0.931, 0.148, 0.005, 0.691, 0.304],
     };
-    note(matrix.length === 20 && gap(true) > gap(false) * 1.2, 'the deuteranopia filter separates red from green', `${gap(false)} -> ${gap(true)}`);
+    // NDS status colors. The first pair is the one the filter is for; no strength may merge the others.
+    const confused = {
+        deutan: ['d92c20 069454', 'b42318 1b8354', '17b169 f79009', '47cd89 f97066'],
+        protan: ['d92c20 069454', 'b42318 1b8354', '17b169 f79009', '47cd89 f97066'],
+        tritan: ['156fee 069454', '53b0fd 47cd89', '17b169 f79009', 'd92c20 069454'],
+    };
+    const read = (pair) => pair.split(' ').map((hex) => [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255));
+    const clamp = (color) => color.map((v) => Math.min(1, Math.max(0, v)));
+    const toLinear = (color) => clamp(color).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    const apply = (matrix, width, color) => clamp([0, 1, 2].map((row) => color.reduce((sum, v, i) => sum + v * matrix[row * width + i], 0)));
+    // OKLab distance ×100, from linear light.
+    const toLab = ([r, g, b]) => {
+        const [l, m, s] = [0.4122 * r + 0.5363 * g + 0.0514 * b, 0.2119 * r + 0.6807 * g + 0.1074 * b, 0.0883 * r + 0.2817 * g + 0.63 * b].map(Math.cbrt);
+        return [0.2105 * l + 0.7936 * m - 0.0041 * s, 1.978 * l - 2.4286 * m + 0.4506 * s, 0.0259 * l + 0.7828 * m - 0.8087 * s];
+    };
+    const contrast = ([a, b]) => {
+        const [light, dark] = [a, b].map(([r, g, bl]) => 0.2126 * r + 0.7152 * g + 0.0722 * bl).sort((x, y) => y - x);
+        return (light + 0.05) / (dark + 0.05);
+    };
+    const mix = (matrix, share) => matrix.map((v, at) => v * share + (at % 4 ? 0 : 1 - share));
+    for (const type in filters) {
+        const matrices = filters[type].map(({ filter }) => (filter.match(/values='([^']+)'/)?.[1] || '').trim().split(/\s+/).map(Number));
+        const see = (colors, matrix, share = 1) => colors.map((color) => apply(mix(seen[type], share), 3, toLinear(matrix ? apply(matrix, 5, color) : color)));
+        const gap = (pair, matrix) => { const [a, b] = see(read(pair), matrix).map(toLab); return 100 * Math.hypot(...a.map((v, i) => v - b[i])); };
+        const steps = confused[type].map((pair) => [null, ...matrices].map((matrix) => gap(pair, matrix)));
+        const [main, ...others] = steps;
+        note(matrices.every((matrix) => matrix.length === 20) && main[3] > main[0] * 1.5 && main.every((v, at) => !at || v > main[at - 1])
+            && others.every(([plain, ...levels]) => levels.every((v) => v > plain * 0.85)),
+            `the ${type} filter separates the colors it is for, more at each strength`, steps.map((step) => step.map(Math.round).join(' -> ')).join(', '));
+        // A full and a milder case. A pair that starts under the line only has to hold its own.
+        const pale = filters[type].flatMap(({ texts }, at) => texts.flatMap(({ name, colors, plain }) => [1, 0.6].flatMap((share) => {
+            const now = contrast(see(colors, matrices[at], share));
+            return now < Math.min(4.4, contrast(see(plain, null, share)) - 0.1) ? `${name} at ${at + 1}: ${now.toFixed(1)}` : [];
+        })));
+        note(pale.length === 0, `the ${type} filter keeps NDS text readable`, [...new Set(pale)].slice(0, 12).join(', '));
+    }
+    await page.close();
+}
+
+// ---- a color blindness tile: off, low, medium, high, off, and the choice survives a reload ----
+{
+    const page = await freshPage();
+    await page.goto(URL, { waitUntil: 'networkidle' });
+    await settle(page);
+    const boot = async () => {
+        await window.NDS.loadBundle('accessibility');
+        window.NDS.Accessibility.init();
+    };
+    await page.evaluate(boot);
+    const r = await page.evaluate(() => {
+        const api = window.NDS.Accessibility;
+        const tile = document.querySelector('[data-a11y-visual="cvd-protan"]');
+        const green = document.querySelector('[data-a11y-visual="cvd-deutan"]');
+        const read = (el) => `${document.documentElement.dataset.a11y || 'none'}/${el.querySelectorAll('[data-state~="active"]').length}/${el.getAttribute('aria-pressed')}`;
+        const steps = [1, 2, 3, 4].map(() => { tile.click(); return read(tile); });
+        const cleared = localStorage.getItem('nds-a11y');
+        api.toggleMode('colorblind');
+        const mode = [read(green)];
+        green.click(); mode.push(read(green));
+        green.click(); mode.push(read(green));
+        api.reset();
+        api.setVisualFilter('cvd-tritan'); const plain = document.documentElement.dataset.a11y;
+        api.setVisualFilter('cvd-tritan'); const off = document.documentElement.dataset.a11y || 'none';
+        api.setVisualFilter('cvd-tritan', 3);
+        return { steps: steps.join(' '), cleared, mode: mode.join(' '), api: `${plain} ${off}` };
+    });
+    note(r.steps === 'cvd-protan cvd-level-1/1/true cvd-protan/2/true cvd-protan cvd-level-3/3/true none/0/false' && r.cleared === null, 'a color blindness tile steps through its strengths', r.steps);
+    note(r.mode === 'cvd-deutan/2/true cvd-deutan cvd-level-3/3/true none/0/false', 'the tile steps the filter that Colorblind mode turned on', r.mode);
+    note(r.api === 'cvd-tritan none', 'setVisualFilter() with no level turns a filter on and off', r.api);
+    await page.reload({ waitUntil: 'networkidle' });
+    const kept = await page.waitForFunction(() => document.documentElement.dataset.a11y === 'cvd-tritan cvd-level-3', null, { timeout: 8000 }).then(() => true, () => false);
+    note(kept, 'the strength survives a reload');
     await page.close();
 }
 

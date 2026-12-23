@@ -253,6 +253,18 @@
  },
  {
   "section": "accessibility",
+  "key": "visual_cvd_protan",
+  "en": "Protanopia",
+  "ar": "عمى اللون الأحمر"
+ },
+ {
+  "section": "accessibility",
+  "key": "visual_cvd_tritan",
+  "en": "Tritanopia",
+  "ar": "عمى اللون الأزرق"
+ },
+ {
+  "section": "accessibility",
   "key": "on",
   "en": "on",
   "ar": "مفعل"
@@ -328,6 +340,18 @@
   "key": "justify",
   "en": "Justify",
   "ar": "مضبوط"
+ },
+ {
+  "section": "accessibility",
+  "key": "low",
+  "en": "Low",
+  "ar": "منخفض"
+ },
+ {
+  "section": "accessibility",
+  "key": "high",
+  "en": "High",
+  "ar": "عالٍ"
  },
  {
   "section": "accessibility",

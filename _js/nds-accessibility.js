@@ -7,7 +7,8 @@
  *                                              loading target, whose data-panel-side places a new panel; omit it
  *                                              to fall back to the page's [data-accessibility-toggle]
  *   NDS.Accessibility.toggleMode(id)          turn one mode on or off
- *   NDS.Accessibility.setVisualFilter(id)     apply a colour-vision filter
+ *   NDS.Accessibility.setVisualFilter(id, level?) turn a visual filter on or off; level 1-3 sets a cvd filter's
+ *                                             strength, 0 turns it off
  *   NDS.Accessibility.cycleSetting(key, values) step a graded setting to its next value
  *   NDS.Accessibility.reset()                 back to defaults at once (only the button confirms)
  *   NDS.Accessibility.state                   a deep CLONE of the saved state — read-only
@@ -118,6 +119,8 @@
         visual_high_saturation: 'High Saturation',
         visual_low_saturation: 'Low Saturation',
         visual_cvd_deutan: 'Deuteranopia',
+        visual_cvd_protan: 'Protanopia',
+        visual_cvd_tritan: 'Tritanopia',
         on: 'on',
         off: 'off',
         set: 'set to',
@@ -131,6 +134,8 @@
         start: 'Start',
         end: 'End',
         justify: 'Justify',
+        low: 'Low',
+        high: 'High',
         small: 'Small',
         medium: 'Medium',
         large: 'Large',
@@ -206,7 +211,10 @@
 
     // Mutex group — clicking any of these mutes the others (filters compose
     // multiplicatively; users want exactly one).
-    const visualFilters = ['boost-contrast', 'monochrome', 'high-contrast', 'high-saturation', 'low-saturation', 'cvd-deutan'];
+    const visualFilters = ['boost-contrast', 'monochrome', 'high-contrast', 'high-saturation', 'low-saturation', 'cvd-deutan', 'cvd-protan', 'cvd-tritan'];
+
+    const strengthNames = { 1: 'low', 2: 'medium', 3: 'high' };
+    const isGradedFilter = name => name.startsWith('cvd-');
 
     // OS-supplied preferences auto-supply the matching primitive token
     // (same way bundles do). state.excluded still wins.
@@ -256,6 +264,7 @@
                 'line-height': 'normal',
                 'letter-spacing': '0',
                 'word-spacing': '0',
+                'cvd-level': 2,                // strength of the cvd filter: 1 low, 2 medium, 3 high
                 'mask-band': 60,               // half-height of mask clear band, px
                 'mask-y': null,                // band center Y, px; null = viewport center on first activation
             },
@@ -326,13 +335,13 @@
 
     // A state with nothing active has nothing worth keeping — drop the key so the
     // next visit boots cold and the panel stays inert in its template. Mask
-    // geometry alone doesn't count: it only matters while its mode is on.
+    // geometry and filter strength alone don't count: they only matter while their mode is on.
     // String() both sides: cycled settings come back as strings ('0' vs 0).
     function isDefaultState(candidate) {
         if (candidate.modes.length || candidate.bundles.length || candidate.excluded.length) return false;
         const defaults = getDefaultState().settings;
         for (const key in defaults) {
-            if (key === 'mask-band' || key === 'mask-y') continue;
+            if (key === 'mask-band' || key === 'mask-y' || key === 'cvd-level') continue;
             if (String(candidate.settings[key]) !== String(defaults[key])) return false;
         }
         return true;
@@ -357,6 +366,11 @@
         if (step >= 1 && step <= 3) tokens.add('font-step-' + step);
         if (settings['text-align'] && settings['text-align'] !== 'default') {
             tokens.add('text-align-' + settings['text-align']);
+        }
+
+        // Medium is what a bare cvd token means.
+        if (settings['cvd-level'] !== 2 && visualFilters.some(filter => isGradedFilter(filter) && tokens.has(filter))) {
+            tokens.add('cvd-level-' + settings['cvd-level']);
         }
 
         // Continuous scalars → inline var when non-default + presence token.
@@ -625,6 +639,14 @@
             else removeState(el, 'selected');
         };
 
+        // A stepped tile: the lit bars, and the same value as words for a screen reader.
+        const setLevel = (btn, level, text) => {
+            const valueEl = btn.querySelector('[data-a11y-value]');
+            if (valueEl) valueEl.textContent = text;
+            const bars = btn.querySelectorAll('[data-a11y-bars] .nds-accessibility-tile-bar');
+            bars.forEach((bar, i) => (i < level ? addState : removeState)(bar, 'active'));
+        };
+
         panel.querySelectorAll('[data-a11y-mode]').forEach(el => {
             const active = isModeActive(el.dataset.a11yMode, tokens);
             if (el.tagName === 'INPUT') el.checked = active;
@@ -634,7 +656,9 @@
         // (state.modes vs bundle primitives) so bundle-supplied filters
         // light up their tile too.
         panel.querySelectorAll('button[data-a11y-visual]').forEach(btn => {
-            setPressed(btn, tokens.has(btn.dataset.a11yVisual));
+            const active = tokens.has(btn.dataset.a11yVisual);
+            setPressed(btn, active);
+            if (btn.dataset.a11yCycle) setLevel(btn, active ? state.settings['cvd-level'] : 0, words.text(active ? strengthNames[state.settings['cvd-level']] : 'off'));
         });
         // Setting tile bars: cycle's first entry is "off / default" (not a
         // level), so render (cycle.length - 1) bars and light up `idx` of them.
@@ -644,10 +668,7 @@
             const current = String(state.settings[key]);
             const index = Math.max(0, cycle.indexOf(current));
             setPressed(btn, index > 0);
-            const valueEl = btn.querySelector('[data-a11y-value]');
-            if (valueEl) valueEl.textContent = formatSettingValue(key, current);
-            const bars = btn.querySelectorAll('[data-a11y-bars] .nds-accessibility-tile-bar');
-            bars.forEach((bar, i) => (i < index ? addState : removeState)(bar, 'active'));
+            setLevel(btn, index, formatSettingValue(key, current));
         });
         // Live "(n)" counter next to each accordion title. Empty when 0
         // so the title stays clean by default.
@@ -797,7 +818,7 @@
         announce(getLabel(name) + ' ' + (isOn ? words.text('on') : words.text('off')));
     }
 
-    function setVisualFilter(filter) {
+    function setVisualFilter(filter, level) {
         // Visual filters are mutex AND can be supplied via state.modes,
         // bundle primitives, or OS — toggle has to manage all three so
         // bundle-/OS-supplied filters can't stack with the user's pick.
@@ -805,7 +826,15 @@
         const wasActive = tokens.has(filter);
         const isSuppliedElsewhere = primitive => isSuppliedByBundle(primitive) || isSuppliedByOs(primitive);
 
-        if (wasActive) {
+        // A strength for the filter already on changes nothing else.
+        const isGraded = isGradedFilter(filter) && level !== undefined;
+        if (isGraded && !strengthNames[level] && !wasActive) return;
+        if (isGraded && strengthNames[level]) state.settings['cvd-level'] = Number(level);
+        const turnsOff = wasActive && !(isGraded && strengthNames[level]);
+        // Off, or on with no strength given: the next start is medium again.
+        if (!isGraded || turnsOff) state.settings['cvd-level'] = getDefaultState().settings['cvd-level'];
+
+        if (turnsOff) {
             // Turn off — strip from modes, exclude if supplied elsewhere.
             if (state.modes.includes(filter)) {
                 state.modes = state.modes.filter(mode => mode !== filter);
@@ -813,7 +842,7 @@
             if (isSuppliedElsewhere(filter) && !state.excluded.includes(filter)) {
                 state.excluded.push(filter);
             }
-        } else {
+        } else if (!wasActive) {
             // Turn on — mute every OTHER filter first, in both slots.
             visualFilters.forEach(other => {
                 if (other === filter) return;
@@ -831,7 +860,17 @@
         }
         commit();
 
-        announce(getLabel(filter) + ' ' + (wasActive ? words.text('off') : words.text('on')));
+        if (isGraded && !turnsOff) announce(getLabel(filter) + ' ' + words.text('set') + ' ' + words.text(strengthNames[level]));
+        else announce(getLabel(filter) + ' ' + (turnsOff ? words.text('off') : words.text('on')));
+    }
+
+    // A tile with data-a11y-cycle steps through off and the strengths; one without toggles.
+    function pressVisualTile(btn) {
+        const filter = btn.dataset.a11yVisual;
+        const cycle = NDS.splitList(btn.dataset.a11yCycle || '');
+        if (!cycle.length) { setVisualFilter(filter); return; }
+        const current = getEffectiveTokens().has(filter) ? String(state.settings['cvd-level']) : '0';
+        setVisualFilter(filter, Number(cycle[(cycle.indexOf(current) + 1) % cycle.length]));
     }
 
     function cycleSetting(key, cycle) {
@@ -1047,7 +1086,7 @@
     const wire = [
         { sel: 'input[data-a11y-mode]',     event: 'change', fn: el => toggleMode(el.dataset.a11yMode) },
         { sel: 'button[data-a11y-mode]',    event: 'click',  fn: el => toggleMode(el.dataset.a11yMode) },
-        { sel: 'button[data-a11y-visual]',  event: 'click',  fn: el => setVisualFilter(el.dataset.a11yVisual) },
+        { sel: 'button[data-a11y-visual]',  event: 'click',  fn: pressVisualTile, each: renderSettingBars },
         { sel: 'button[data-a11y-setting]', event: 'click',
           fn: el => {
               const cycle = (el.dataset.a11yCycle || '').split(',').map(text => text.trim());
@@ -1367,9 +1406,25 @@
                                     <span class="nds-label" data-i18n="accessibility.visual_low_saturation">Low Saturation</span>
                                 </button>
 
-                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-deutan" aria-pressed="false">
+                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-deutan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.visual_cvd_deutan">Deuteranopia</span>
+                                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
+                                    <span class="nds-sr-only" data-a11y-value>off</span>
+                                </button>
+
+                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-protan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
+                                    <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
+                                    <span class="nds-label" data-i18n="accessibility.visual_cvd_protan">Protanopia</span>
+                                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
+                                    <span class="nds-sr-only" data-a11y-value>off</span>
+                                </button>
+
+                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-tritan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
+                                    <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
+                                    <span class="nds-label" data-i18n="accessibility.visual_cvd_tritan">Tritanopia</span>
+                                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
+                                    <span class="nds-sr-only" data-a11y-value>off</span>
                                 </button>
 
                             </div>

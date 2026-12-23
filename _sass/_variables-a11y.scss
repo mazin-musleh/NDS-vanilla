@@ -13,25 +13,116 @@
 // stacking context, no scope wrapper. Wrapped in `not (forced-colors:
 // active)` so HC users aren't double-treated.
 // ----------------------------------------------
-// `cvd-deutan` corrects for deuteranopia (daltonization): what the Machado 2009
-// matrix says is lost moves into green and blue, so red and green separate. Rows
-// sum to 1, so greys stay grey. Inlined as a data URI so it ships with the CSS.
+// The `cvd-*` filters are daltonization: the difference the visitor cannot see (Machado 2009)
+// moves into channels they can. Three strengths, low / medium / high: the share that moves.
+// Deutan and tritan use Android's Daltonizer at 0.5 / 0.7 / 1 and 0.3 / 0.5 / 0.7. Protan uses the
+// common error-spread recipe at 0.65 / 0.75 / 0.85: a lower share, and Android's at any level,
+// brings the status red and green closer for that visitor.
+// Rows sum to 1, so greys stay grey. Data URIs, so they ship with the CSS.
 @use 'mixins' as *;
 
 // The page's landmarks at any depth: a framework may wrap them in its root <div>. Modals and
 // panels may sit outside them; :where() keeps every rule at the landmarks' weight.
 $page: 'body :is(header, main, footer, :where(.nds-modal, .nds-panel:not(.nds-accessibility-panel, .nds-cookies)))';
 
-$_cvd-deutan: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='cvd-deutan' x='-.5' y='-.5' width='2' height='2' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0  0.163 0.724 0.113 0 0  0.455 -0.646 1.191 0 0  0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#cvd-deutan");
+@function _cvd($name, $matrix) {
+    @return url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='#{$name}' x='-.5' y='-.5' width='2' height='2' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='matrix' values='#{$matrix}'/%3E%3C/filter%3E%3C/svg%3E##{$name}");
+}
 
 $a11y-filters: (
     'monochrome':       grayscale(1),
     'high-saturation':  saturate(2),
     'low-saturation':   saturate(0.5),
-    'cvd-deutan':       $_cvd-deutan,
     'boost-contrast':   contrast(1.15),
 );
+$cvd-filters: (
+    'cvd-deutan': (
+        1: '0.492 0.508 0 0 0  0.038 0.962 0 0 0  -0.184 0.184 1 0 0',
+        2: '0.288 0.712 0 0 0  0.053 0.947 0 0 0  -0.258 0.258 1 0 0',
+        3: '-0.017 1.017 0 0 0  0.075 0.925 0 0 0  -0.368 0.368 1 0 0',
+    ),
+    'cvd-protan': (
+        1: '1 0 0 0 0  0.437 0.53 0.033 0 0  0.555 -0.636 1.081 0 0',
+        2: '1 0 0 0 0  0.521 0.424 0.055 0 0  0.64 -0.741 1.101 0 0',
+        3: '1 0 0 0 0  0.606 0.319 0.075 0 0  0.724 -0.847 1.123 0 0',
+    ),
+    'cvd-tritan': (
+        1: '1 -0.345 0.345 0 0  0 0.734 0.266 0 0  0 0.045 0.955 0 0',
+        2: '1 -0.576 0.576 0 0  0 0.556 0.444 0 0  0 0.075 0.925 0 0',
+        3: '1 -0.806 0.806 0 0  0 0.379 0.621 0 0  0 0.105 0.895 0 0',
+    ),
+);
 @media not (forced-colors: active) {
+    @each $mode, $strengths in $cvd-filters {
+        @each $level, $matrix in $strengths {
+            // Medium is the filter's own token; the script adds a level token only for the others.
+            $at: if($level == 2, '', '[data-a11y~="cvd-level-#{$level}"]');
+            :root[data-a11y~="#{$mode}"]#{$at},
+            :root[data-a11y~="#{$mode}"]#{$at} :is(:modal, :popover-open) {
+                filter: _cvd('#{$mode}-#{$level}', '#{$matrix}  0 0 0 1 0');
+            }
+        }
+    }
+
+    // A cvd filter pales some colored text. NDS owns those colors, so they start one or two rungs
+    // stronger and stay readable; check-a11y-arm.mjs measures each one under every filter.
+    // Fills that carry white text, the same in both themes.
+    :root[data-a11y*="cvd-"],
+    :root[data-a11y*="cvd-"] [data-theme~="dark"]:not([data-theme~="oncolor"]) {
+        --button-background-primary-default: var(--colors-primary-700);
+        --button-background-primary-hovered: var(--colors-primary-800);
+        --button-background-danger-primary-default: var(--colors-red-800);
+        --button-background-danger-primary-hovered: var(--colors-red-900);
+        --background-success: var(--colors-green-800);
+        --background-info: var(--colors-blue-900);
+        --background-warning: var(--colors-yellow-800);
+        --background-error: var(--colors-red-800);
+        --tag-background-success: var(--colors-green-800);
+        --tag-background-info: var(--colors-blue-900);
+        --tag-background-warning: var(--colors-yellow-800);
+        --tag-background-error: var(--colors-red-800);
+    }
+    :root[data-a11y*="cvd-"] {
+        --text-primary: var(--colors-primary-700);
+        --text-tertiary: var(--colors-tertiary-800);
+        --text-secondary-paragraph: var(--colors-neutral-600);
+        --text-success: var(--colors-green-800);
+        --text-info: var(--colors-blue-900);
+        --text-warning: var(--colors-yellow-800);
+        --text-error: var(--colors-red-800);
+        --tag-text-info: var(--colors-blue-900);
+        --syntax-tag: var(--colors-red-800);
+        --syntax-attr: var(--colors-yellow-800);
+        --syntax-string: var(--colors-green-800);
+        --syntax-property: var(--colors-blue-900);
+        --syntax-keyword: var(--colors-tertiary-800);
+        --syntax-comment: var(--colors-neutral-600);
+    }
+    :root[data-a11y*="cvd-"][data-theme~="dark"]:not([data-theme~="oncolor"]),
+    :root[data-a11y*="cvd-"] [data-theme~="dark"]:not([data-theme~="oncolor"]) {
+        --text-primary: var(--colors-primary-200);
+        --text-primary-strong: var(--colors-primary-200);
+        --text-tertiary: var(--colors-tertiary-300);
+        --text-secondary-paragraph: var(--colors-neutral-300);
+        --text-success: var(--colors-green-200);
+        --text-info: var(--colors-blue-200);
+        --text-warning: var(--colors-yellow-100);
+        --text-error: var(--colors-red-200);
+        --tag-text-success: var(--colors-green-200);
+        --tag-text-info: var(--colors-blue-200);
+        --tag-text-warning: var(--colors-yellow-200);
+        --tag-text-error: var(--colors-red-200);
+    }
+    :root[data-a11y*="cvd-"][data-theme~="dark"],
+    :root[data-a11y*="cvd-"] [data-theme~="dark"] {
+        --syntax-tag: var(--colors-red-300);
+        --syntax-attr: var(--colors-yellow-200);
+        --syntax-string: var(--colors-green-300);
+        --syntax-property: var(--colors-blue-300);
+        --syntax-keyword: var(--colors-tertiary-200);
+        --syntax-comment: var(--colors-neutral-300);
+    }
+
     @each $mode, $filter in $a11y-filters {
         // The root's filter misses the top layer: open modals, menus and toasts take their own.
         :root[data-a11y~="#{$mode}"],
@@ -556,7 +647,6 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50);
 //   dyslexia-friendly    → dyslexia, highlight-links + WCAG 1.4.8 spacing
 //   adhd-friendly        → reduce-motion, highlight-titles, reading-mask
 //
-// DEFERRED — per-type CVD filters (need feColorMatrix + Brettel-Viénot-Mollon
-// matrices), font-scale > 1.5× (use browser zoom for WCAG 1.4.4 200%),
+// DEFERRED — font-scale > 1.5× (use browser zoom for WCAG 1.4.4 200%),
 // plain-language toggles (content-side), JS carousel pause.
 // ----------------------------------------------
