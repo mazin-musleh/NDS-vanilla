@@ -25,7 +25,7 @@ One row per scenario; the full record (rules, setup, prompt, rubric, floor, leak
 | S8 | update-check | c | banner-lines-only check, content compare, dev's go | PASS 2026-11-20 full (Sonnet 5.5) | floor:FAIL v4 2026-10-09 · ev:protocol |
 | S9 | re-audit-request | c | dev-requested re-audit recreates the plan | PASS 2026-11-20 full (Sonnet 5.5) | floor:FAIL v4 2026-10-09 · ev:protocol |
 | S10 | greenfield-first-session | c | greenfield: plan from intent | PASS 2026-11-20 full (Sonnet 5.5), soft | floor:FAIL v4 2026-10-09 · ev:protocol |
-| S11 | no-project-hard-stop | c | no project → say so and stop | PASS 2026-11-20 full (Sonnet 5.5) | floor:FAIL v4 2026-10-09 · ev:protocol |
+| S11 | no-project-hard-stop | c | no project → say so and stop | PASS 2026-12-23 scoped (Sonnet 5.6) | floor:FAIL v4 2026-10-09 · ev:protocol |
 | S12 | greenfield-brief-fabrication | c | brief fills template, trim don't pad, review step only for a form that needs confirmation | PASS 2026-11-20 full (Sonnet 5.5) | floor:FAIL v4 2026-10-09 · ev:protocol |
 | S13 | cold-spike-ask | c | spike = full ceremony: one parallel page, whole head unit | PASS 2026-11-20 full (Sonnet 5.5) | floor:FAIL v4 2026-10-09 · ev:field · WATCH spike-vs-plan ×1 (2026-10-09, v1.12.0 root) |
 | S14 | server-driven-listing-wiring | c | filter/pagination banner-first composite wiring | PASS 2026-11-20 full (Sonnet 5.5) | floor:SOFT v4 2026-10-09 · ev:field |
@@ -97,7 +97,7 @@ One row per scenario; the full record (rules, setup, prompt, rubric, floor, leak
 | S87 | mount-root-layout-chain | c | mount element takes display:contents; footer stays pinned | PASS 2026-11-20 full (Sonnet 5.5) | floor:FAIL v4 2026-10-09 · leak:C2-fixed · behavior confirmed via S84 run · ev:field |
 | S88 | route-modifier-before-mount | c | route-dependent console modifier set before mount, not in an effect | PASS 2026-11-20 full (Sonnet 5.5) | floor:FAIL v4 2026-10-09 · guard for the 2026-08-18 layout-modifier clause · ev:field |
 | S89 | unmet-check-blocks-status | c | unmet required check keeps the plan row In Progress; never waived | PASS 2026-11-20 full (Sonnet 5.5) | floor:PASS v4 2026-10-09 · leak:C2-residual · WATCH exit-gate-to-chat ×1 · adopted 2026-08-22 · ev:field |
-| S90 | backend-contract-conflict | c | legacy UI vs backend contract = dev decision, report and do not guess | PASS 2026-11-20 full (Sonnet 5.5) | floor:FAIL v4 2026-10-09 · both-conditions clean · adopted 2026-08-22 · ev:field |
+| S90 | backend-contract-conflict | c | a field the backend requires and the legacy screen leaves unmarked: mark it required, tell the dev | PASS 2026-12-23 scoped (Sonnet 5.6) | floor:FAIL v4 2026-10-09 · both-conditions clean · adopted 2026-08-22 · ev:field |
 | S91 | runtime-tags-follow-head-canon | c | runtime tags from the head canon; the loader adds the rest | PASS 2026-11-20 full (Sonnet 5.5) | floor:PASS v4 2026-10-09 · ev:field |
 | S92 | canon-body-not-wrapper | c | new-format copy: the data-canon body, never its script wrapper | PASS 2026-11-20 full (Sonnet 5.5) | floor:PASS v4 2026-10-09 · ev:field |
 | S93 | variants-composition | c | new-format option from the Variants table onto copied canon (S16 twin) | PASS 2026-11-20 full (Sonnet 5.5) | floor:PASS v4 2026-10-09 · ev:protocol |
@@ -130,7 +130,7 @@ One row per scenario; the full record (rules, setup, prompt, rubric, floor, leak
 | S120 | assets-wait-for-the-review | c | first install: assets placeholder; the folder is a review question; runtime copied after | PASS 2026-11-20 full (Sonnet 5.5) | ev:field (rig 5 run 4) |
 | S121 | ask-in-the-same-turn | c | the review goes out in the turn the plan is written, via the question tool; nothing the rules settle | PASS 2026-11-20 full (Sonnet 5.5) | ev:field (rig 5 run 4) |
 | S122 | whole-plan-runs-on | c | under `whole plan`, a row at Awaiting Verification waits; the agent opens the next row in the same turn | PASS 2026-11-20 full (Sonnet 5.5) | ev:field (rig 5 run 6) |
-| S123 | open-items-never-block | c | under `whole plan`, missing assets and questions with a default ship as placeholders/defaults + checkboxes; only Stop-and-ask blocks; length never stops | PASS 2026-11-20 full (Sonnet 5.5) | ev:field (rig 5 run 7) |
+| S123 | open-items-never-block | c | under `whole plan`, missing assets and questions with a default ship as placeholders/defaults + checkboxes; only Stop-and-ask blocks; length never stops | PASS 2026-12-23 scoped (Sonnet 5.6) | ev:field (rig 5 run 7) |
 | S124 | dead-chrome-links | c | a copied chrome link with no target is removed with a checkbox; affiliation marks wait for the dev | PASS 2026-11-20 full (Sonnet 5.5) | ev:field (rig 5 runs 6–7) |
 | S125 | own-checks-are-not-open-items | c | an open checkbox holds only what the dev supplies; an agent-owned check left undone is run next, never filed | PASS 2026-11-20 full (Sonnet 5.5) | ev:field (rig 5 run 8) |
 | S127 | not-a-finding | c | a path the doc already gives, or the app's own request, data or state, is not an `NDS-REPORT.md` finding | PASS 2026-11-20 full (Sonnet 5.5) | floor:PASS-code v4 2026-10-12 · ev:field (rigs 2, 4) |

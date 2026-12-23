@@ -2,7 +2,7 @@
 layout: page
 title: دليل البدء
 since: "1.6.0"
-last_edit: "27/11/2026 - 04:09 PM"
+last_edit: "23/12/2026 - 03:11 PM"
 lang: ar
 direction: rtl
 breadcrumb_root_url: /ar/
@@ -214,16 +214,17 @@ Continue: read NDS-PLAN.md and propose the next step.
                         </button>
                     </div>
                     <code class="lang-prompt">
-Upgrade the NDS template to the latest release.
+Upgrade the NDS template and the NDS IQ rules to the latest release of each.
                     </code>
                 </div>
                 <p>ينفّذ الوكيل الخطوات التالية:</p>
                 <ul>
                     <li>يستبدل القالب في <code class="nds-inline-code lang-html">NDS_ROOT</code> وينسخ الملفات الثابتة الجديدة (CSS وJavaScript والخطوط) إلى <code class="nds-inline-code lang-html">NDS_ASSETS</code>.</li>
                     <li>يراجع ملاحظات الترحيل في سجل التغييرات، ويشغّل فحص الترحيل على كل صفحة، ثم يصلح الصفحات المتأثرة وفق الخطة.</li>
-                    <li>يستبدل <code class="nds-inline-code lang-html">NDS-IQ.md</code> بأحدث نسخة منه.</li>
+                    <li>يستبدل <code class="nds-inline-code lang-html">NDS-IQ.md</code> بأحدث نسخة منه عند اختلافه عن النسخة المنشورة.</li>
                     <li>يعرض الميزات الجديدة التي قد تفيد المشروع.</li>
                 </ul>
+                <p>إذا طلبت «update NDS» فقط، يفحص الوكيل القالب والقواعد، ثم يسألك عمّا تريد تحديثه: كليهما، أو القالب، أو القواعد. وإذا ذكرت القالب وحده، يوصي بالقواعد الأحدث وينتظر موافقتك.</p>
                 <p>تبقى المرساة والمسارات دون تغيير. ولفحص صفحة يدوياً، راجع دليل <a class="nds-color" href="{{ 'guides/migration' | relative_url }}">الترحيل</a>.</p>
 
                 <h3 id="update-rules">تحديث القواعد</h3>

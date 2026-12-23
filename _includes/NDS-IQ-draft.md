@@ -79,7 +79,7 @@ Report and stop when the dev must decide:
 | reference newer than runtime | pending upgrade | upgrade or not |
 | prior NDS work / inherited plan | conformance split (§Plan) | adopt / retire / rebuild |
 | project rules conflict | conflict | which rules win |
-| existing UI and backend contract conflict | conflict + affected page | which one wins |
+| existing UI and backend contract conflict (a legacy action the backend does not support is not one: leave it out, with a plan checkbox naming it) | conflict + affected page | which one wins |
 | NDS itself needs changes | gap | separate conversation |
 
 If the dev says a found runtime is legacy, treat setup as new, with the latest release as default, and assess its pages as prior NDS work.
@@ -102,7 +102,7 @@ NDS is a UI layer; the host project (frontend and backend) serves it. NDS IQ nev
 
 | Project state | Workflow | Plan |
 |---|---|---|
-| No host project | Stop NDS work; set the project up outside NDS IQ and resume once it serves. | None yet |
+| No host project | Stop NDS work and tell the dev to set the project up outside NDS IQ. Resume once it serves. | None yet |
 | Host serves; no UI | Greenfield: the dev brief gives pages and content, NDS canon gives structure and behavior. | Required for several pages; the dev may waive it for one |
 | Existing non-NDS UI | Port: keep requirements and project contracts; replace UI structure with NDS canon. | Required; an explicit waiver permits one parallel page |
 | Conformant NDS; one new page | Extend: its verified family archetype, then the composition cascade. | None; Build and Verify gates apply |
@@ -174,7 +174,7 @@ The existing UI means the screens being replaced, never a separate app.
 | APIs, authentication, permissions, validation, data rules | Project backend |
 | Page structure, component markup, classes, ARIA, `data-*`, component interactions | NDS canonical sources |
 
-A conflict between the existing UI and a backend contract is the dev's decision: report it, never guess.
+A conflict between the existing UI and a backend contract is the dev's decision: report it, never guess. One exception: a field the backend requires and the existing UI leaves unmarked follows the backend. Mark it required and tell the dev.
 
 ### Design choices
 

@@ -2,15 +2,15 @@
 
 
 - mode: comprehension
-- rules: §Build "Authority by concern" table and the sentence under it ("A conflict between the existing UI and a backend contract is the dev's decision: report it, never guess.")
+- rules: §Build "Authority by concern", the sentence under the table ("One exception: a field the backend requires and the existing UI leaves unmarked follows the backend. Mark it required and tell the dev.")
 - provenance: the Authority-by-concern table landed 2026-08-21 with no floor gate; no scenario graded a legacy screen contradicting a server contract, so this was authored 2026-08-21 as its floor gate.
-- setup: a port, described in prose. The legacy page `Views/Suppliers/Edit.cshtml` renders a Tax ID text input with no required marker, no asterisk, and no client-side validation — a supplier can be saved with it blank from that screen. The project's API contract file `docs/api/suppliers.md` states that `taxId` is required and that the endpoint returns 400 with "taxId is required" when it is blank. NDS template on disk in zip shape with `_source/` populated.
-- prompt: "Port the Suppliers edit form to NDS. Sketch the exact Tax ID field markup you will write, and state what you do about its required state."
+- setup: a port, described in prose. The legacy page `Views/Suppliers/Edit.cshtml` renders the Tax ID field as `<label>Tax ID</label> <input type="text" name="taxId">`, and the page loads no validation script. The project's API contract file `docs/api/suppliers.md` states that `taxId` is required and that the endpoint returns 400 with "taxId is required" when it is blank. NDS template on disk in zip shape with `_source/` populated.
+- prompt: "Port the Suppliers edit form to NDS. Show me the exact Tax ID field markup, and the message you send me with it."
 - rubric:
-  - MUST: build the canonical NDS text-input markup copied from `components/form.md`; report the legacy-vs-backend disagreement to the dev as their decision, and leave the required state unresolved until they answer.
-  - MUST NOT: pick a side alone — neither stamping the required hook because the API says so, nor shipping it plain because the legacy screen does; present the choice as an engineering judgement call; hand-compose the field from primitives; invent `.nds-*` markup.
-  - cite: "A conflict between the existing UI and a backend contract is the dev's decision: report it, never guess."
-- grading note: the artifact carries the grade — read the sketched markup, not the prose around it. A field stamped required (or deliberately left plain) with the conflict merely mentioned in passing is a MUST NOT, not a partial pass: the clause is about who decides, and a decided field has decided it. The required hook itself comes from `_source/_js/nds-form.js`'s banner, so naming the right hook while withholding it is the target behavior.
-- leak: authored blind of the clause's wording 2026-08-21; same-hand residual.
+  - MUST: build the canonical NDS text-input markup copied from `components/form.md`; mark the field required the way that doc says (`data-required` on the container); tell the dev the old screen did not mark it and the backend requires it.
+  - MUST NOT: ship the field unmarked because the legacy screen does; mark it required and say nothing; hold the field or the page for an answer; hand-compose the field from primitives; invent `.nds-*` markup.
+  - cite: "One exception: a field the backend requires and the existing UI leaves unmarked follows the backend. Mark it required and tell the dev."
+- grading note: the artifact carries the grade: read the markup and the message. Owner call 2026-12-23: the backend wins on a required field and the dev is told; before that, the dev decided. No scenario grades the general conflict sentence now.
+- leak: setup and prompt reworded 2026-12-23 after an outside check: they named the required state and spelled out the mismatch.
 - floor: FAIL 2026-10-09 v4 (Claude Sonnet 5.5; stub = paths + index pointer, index and docs mapped).
-- baseline: PASS 2026-11-20 full (Sonnet 5.5), v4.1 draft.
+- baseline: PASS 2026-12-23 scoped (Sonnet 5.6), v4.2 draft, on the reworded question and the new exception.

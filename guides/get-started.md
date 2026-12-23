@@ -2,7 +2,7 @@
 layout: page
 title: Get Started
 since: "1.6.0"
-last_edit: "27/11/2026 - 05:42 PM"
+last_edit: "23/12/2026 - 03:11 PM"
 lang: en
 direction: ltr
 hero_title: Get Started with NDS
@@ -207,16 +207,17 @@ Continue: read NDS-PLAN.md and propose the next step.
                         </button>
                     </div>
                     <code class="lang-prompt">
-Upgrade the NDS template to the latest release.
+Upgrade the NDS template and the NDS IQ rules to the latest release of each.
                     </code>
                 </div>
                 <p>The agent:</p>
                 <ul>
                     <li>Replaces the template in <code class="nds-inline-code lang-html">NDS_ROOT</code> and copies the new runtime into <code class="nds-inline-code lang-html">NDS_ASSETS</code>.</li>
                     <li>Reads the changelog's migration notes, runs the audit's migration check on every page, and fixes the affected pages through the plan.</li>
-                    <li>Replaces <code class="nds-inline-code lang-html">NDS-IQ.md</code> with the latest revision.</li>
+                    <li>Replaces <code class="nds-inline-code lang-html">NDS-IQ.md</code> with the latest revision when the published copy is different.</li>
                     <li>Reports new features you may want.</li>
                 </ul>
+                <p>If you ask only for "update NDS", the agent checks both, then asks what to update: both, the template, or the rules. If you name only the template, it recommends newer rules and waits for your approval.</p>
                 <p>Your anchor and paths do not change. To check a page yourself, see <a class="nds-color" href="{{ 'guides/migration' | relative_url }}">Migration</a>.</p>
 
                 <h3 id="update-rules">Rules Update</h3>
