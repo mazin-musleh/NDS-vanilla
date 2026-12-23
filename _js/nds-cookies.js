@@ -159,6 +159,7 @@
     }
 
     let wired = false;
+    let initDone = false;
     let chose = false;
     let opener = null;
     let autoTimer = null;
@@ -216,7 +217,8 @@
     }
 
     async function open(view = 'notice', from = null, { focus = true } = {}) {
-        // An open before the delay: the auto-open would flip its view back to the notice.
+        // An open before the delay, or before init(): the auto-open would flip its view back to the notice.
+        initDone = true;
         clearTimeout(autoTimer);
         addDocumentListeners();
         const panel = await resolvePanel();
@@ -276,7 +278,6 @@
         open('notice', null, { focus: false });
     }
 
-    let initDone = false;
     function init() {
         if (initDone) return;
         initDone = true;

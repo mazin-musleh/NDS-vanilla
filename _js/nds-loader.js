@@ -449,11 +449,11 @@
                     const api = NDS.Accessibility;
                     if (api && !api.__ndsStub && api.isReady) return;
                     e.stopPropagation();
-                    NDS.state?.add?.(btn, 'loading');
+                    NDS.state.add(btn, 'loading');
                     // Explicit so the paired stylesheet starts with the script, not after it. A failed
                     // bundle leaves the stub: drop the button's loading state, or its clicks stay dead.
                     Promise.resolve(NDS.loadBundle(bundle)).catch(() => {}).then(() => {
-                        if (NDS.Accessibility?.__ndsStub) NDS.state?.remove?.(btn, 'loading');
+                        if (NDS.Accessibility?.__ndsStub) NDS.state.remove(btn, 'loading');
                     });
                     NDS.Accessibility.toggle(btn);
                 }, true);
@@ -516,6 +516,8 @@
     for (const bundle in bundleMap) for (const namespace of (bundleMap[bundle].ns || [])) bundleByNamespace[namespace] = bundle;
     // A bundle that failed stops counting as pending, until a new request for it starts.
     const failedBundles = new Set();
+    // Bundle → starts the components initialize() dropped when it failed, once it does arrive.
+    const lateStarts = {};
 
     // The CSS folder, not the JS one, which a consumer's bundler may move. Marker first
     // (the preload never gets a `.sheet`); two queries, because a comma list resolves by
@@ -583,7 +585,13 @@
             }
             script.fetchPriority = 'low';
             if (mainScript && mainScript.nonce) script.nonce = mainScript.nonce;
-            script.onload = () => resolve();
+            script.onload = () => {
+                // A 200 that is not the script (a server's HTML fallback page) defines nothing: a failed load.
+                if (namespaces.length && namespaces.every((namespace) => NDS[namespace].__ndsStub)) { script.onerror(); return; }
+                lateStarts[name]?.();
+                delete lateStarts[name];
+                resolve();
+            };
             script.onerror = () => {
                 console.warn(`[NDS] bundle '${name}' failed to load (${url})`);
                 failedBundles.add(name);
@@ -818,9 +826,10 @@
                 for (const name in injectedGroups) {
                     const group = injectedGroups[name];
                     Promise.all([groupLoads[name], NDS.i18n.settled]).then(() => {
+                        if (!failedBundles.has(name)) return drainList(group, finishList);
                         // Failed or refused: an init() here would only meet the stub.
-                        if (failedBundles.has(name)) finishList();
-                        else drainList(group, finishList);
+                        lateStarts[name] = () => drainList(group);
+                        finishList();
                     });
                 }
 
@@ -912,7 +921,8 @@
 
     const config = {
         // Below ~40 keeps clear of TBT's 50ms long-task threshold on throttled CPUs.
-        initBudgetMs: initConfig.initBudgetMs ?? 5,
+        // At least 1: with 0 no slice would ever run a component.
+        initBudgetMs: Math.max(1, initConfig.initBudgetMs ?? 5),
         enableLogging: initConfig.enableLogging ?? false,
         enableTiming: initConfig.enableTiming ?? false,
         autoInitialize: initConfig.autoInitialize ?? !NDS.readFlag(rootEl, 'data-no-auto-init'),

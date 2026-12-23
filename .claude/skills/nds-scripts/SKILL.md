@@ -34,6 +34,7 @@ node scripts/check-data-views.mjs               # data that changes on an open p
 node scripts/check-ipv.mjs                      # Image Popup Viewer: NDS.Ipv methods, no window global, data-ipv-gallery grouping, rebuild after destroy
 node scripts/check-dialogs.mjs                  # Modal + Panel on <dialog>: plain/static/modal, stacking, Escape, outside click, lazy panels; ENGINE=webkit, NO_POPOVER=1 (Safari < 17)
 node scripts/check-bundle-once.mjs              # a bundle loaded twice runs once: no error, no extra listener, a warning; JS=<dir> for other bundles
+node scripts/check-loader-failures.mjs          # a bundle that fails, arrives late or answers with an HTML page, and initBudgetMs 0; ENGINE=webkit; JS=<dir> for other bundles
 node scripts/check-a11y.mjs [page.html …]       # axe (WCAG A/AA) + a Tab walk (visible stop, focus ring, no trap) on every built page, LTR and RTL; --dir, --no-keys, --width 360 (phone), --rules target-size, ENGINE=webkit
 node scripts/check-form-reset.mjs               # every form field's doc canon: a reset puts it back (value, message, chips, status), a cancelled one keeps the change; ENGINE=webkit, OLD_JS=<dir of old bundles> for an A/B
 node scripts/check-alert.mjs                    # Alert: buttons in a form, focus after a close, a restored view, toast stacking and offset, a missing target; ENGINE=webkit, OLD_JS=<dir of old bundles> for an A/B

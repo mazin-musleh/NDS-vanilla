@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.7.0"
 updated: "2.3.x"
-last_edit: "23/12/2026 - 10:35 PM"
+last_edit: "24/12/2026 - 12:54 AM"
 ---
 
 <section id="init-overview" class="nds-content-section nds-doc-overview">
@@ -474,7 +474,7 @@ Set these on `window` before the main bundle loads. A `window.NDS_INIT_CONFIG` k
 | `NDS_INIT_CONFIG.disableAll` | `false` | `true` is the same as `data-no-init-all` |
 | `NDS_INIT_CONFIG.enableLogging` | `false` | Logs each component as it starts, and runs `NDS.init.audit()` after load |
 | `NDS_INIT_CONFIG.enableTiming` | `false` | Logs the total init time. With `enableLogging`, it also logs the time of each component |
-| `NDS_INIT_CONFIG.initBudgetMs` | `5` | Milliseconds of init work before the loader yields to the browser |
+| `NDS_INIT_CONFIG.initBudgetMs` | `5` | Milliseconds of init work before the loader yields to the browser. The minimum is `1` |
 | `NDS_ASSETS_PATH` | the folder above the one that holds `nds-main.min.js` | The `assets/` folder. The other bundles load from its `js/` folder, and the language files from its `i18n/` folder |
 {: .nds-table .nds-responsive}
 
