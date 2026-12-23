@@ -25,7 +25,8 @@
  *   - Colours come from --chart-color-1…6 on the element and repeat past six. Pass
  *     opts.colors to override.
  *   - The instance lives on the element as el.ndsChart.
- *   - A point is a number: null or a missing one draws as 0, with no gap in the line.
+ *   - A point is a number: null draws as 0, with no gap in the line. A line with fewer points
+ *     than the others ends early; its bar would be 0.
  *   - A chart with no values draws its frame and "No data"; a pie or donut of zeros, a grey ring and 0.
  */
 /**
@@ -53,9 +54,10 @@
     function mergeDeep(target, source) {
         const out = Object.assign({}, target);
         for (const key in source) {
-            if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])
-                && target[key] && typeof target[key] === 'object' && !Array.isArray(target[key])) {
-                out[key] = mergeDeep(target[key], source[key]);
+            if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+                // A copy even when the target has none, so a later edit to the caller's object stays out.
+                const own = target[key] && typeof target[key] === 'object' && !Array.isArray(target[key]) ? target[key] : {};
+                out[key] = mergeDeep(own, source[key]);
             } else {
                 out[key] = source[key];
             }
@@ -106,6 +108,7 @@
     // Compact notation for the K/M tiers in the page's language (e.g. "1.2K", Arabic "1.2 ألف");
     // values below 1000 keep the old full-precision String(n) path.
     function formatNumber(value) {
+        value ??= 0;   // a null point is drawn at 0
         return Math.abs(value) >= 1e3 ? NDS.formatNumber(value, { notation: 'compact', maximumFractionDigits: 1 }) : String(value);
     }
 
@@ -154,7 +157,9 @@
     class NdsChart {
         constructor(el, opts) {
             this._element = el;
-            this._options = this._resolveOptions(opts);
+            // The caller's options, without the defaults: a new type then brings its own.
+            this._callerOptions = mergeDeep({}, opts);
+            this._options = this._resolveOptions(this._callerOptions);
             this._tooltip = null;
             this._lastW = 0;
             this._activeHover = null;
@@ -192,7 +197,8 @@
         // ── Public API ─────────────────────────────────────────────
 
         setOptions(newOpts) {
-            this._options = this._resolveOptions(mergeDeep(this._options, newOpts));
+            this._callerOptions = mergeDeep(this._callerOptions, newOpts);
+            this._options = this._resolveOptions(this._callerOptions);
             this.render();
         }
 
@@ -231,7 +237,7 @@
 
             this._element.addEventListener('mouseout', (e) => {
                 if (!this._activeHover) return;
-                if (e.relatedTarget && tipData.has(e.relatedTarget)) return;
+                if (tipData.has(e.relatedTarget) && this._element.contains(e.relatedTarget)) return;
                 this._clearHover();
             }, { signal });
         }
@@ -353,13 +359,16 @@
         }
 
         _buildSvg(layout, ariaLabel) {
-            return buildSvgElement('svg', {
+            const svg = buildSvgElement('svg', {
                 width: layout.w, height: layout.h,
                 class: 'nds-chart-svg',
                 role: 'img',
                 // The chart element's own aria-label names what it shows; the type is the fallback.
                 'aria-label': this._element.getAttribute('aria-label') || ariaLabel,
             });
+            // text-anchor follows the CSS direction, so a forced one has to reach the labels too.
+            if (this._options.direction) svg.style.direction = layout.isRTL ? 'rtl' : 'ltr';
+            return svg;
         }
 
         // The word a chart shows in place of its values, said in its name too.
@@ -375,11 +384,10 @@
         _renderAxisChart(wrap, ariaLabel, computeScale) {
             const { series, labels, height } = this._options;
             const seriesList = this._normalizeSeries(series || []);
-            const catCount = Math.max(0, ...seriesList.map(entry => entry.data.length));
-            const catLabels = labels || Array.from({ length: catCount }, (_, i) => `${i + 1}`);
+            const pointCount = Math.max(0, ...seriesList.map(entry => entry.data.length));
 
             // No point in any series: an empty plot, with no axis values to misread.
-            if (!catCount) {
+            if (!pointCount) {
                 const layout = this._computeLayout(wrap, height);
                 const svg = this._buildSvg(layout, ariaLabel);
                 if (this._options.grid?.show) this._renderGrid(svg, getNiceScale(0, 1), layout);
@@ -387,6 +395,10 @@
                 wrap.appendChild(svg);
                 return null;
             }
+
+            // Extra labels keep an empty slot (the months to come); a point past them is named by its number.
+            const catCount = Math.max(pointCount, labels?.length || 0);
+            const catLabels = Array.from({ length: catCount }, (_, i) => i < (labels?.length || 0) ? labels[i] : `${i + 1}`);
 
             // Two-step layout: provisional plotW → x-axis strategy → final layout with extraPad
             const provisional = this._computeLayout(wrap, height);
@@ -407,7 +419,7 @@
             const bandEdges = bandEnds.length ? this._renderBand(svg, band, scale, layout) : null;
             if (this._options.yaxis?.show) this._renderYAxis(svg, scale, layout);
 
-            return { seriesArr: seriesList, catCount, catLabels, L: layout, scale, svg, xStrategy, bandEdges };
+            return { seriesArr: seriesList, pointCount, catCount, catLabels, L: layout, scale, svg, xStrategy, bandEdges };
         }
 
         _renderGrid(svg, scale, layout) {
@@ -460,7 +472,7 @@
         // edges: the first and last points sit on the plot's edges (a line chart), so their flat labels
         // run inward from the point instead of centring over it and spilling past the SVG.
         _renderXLabels(svg, catLabels, xPositions, layout, xStrategy, edges = false) {
-            const { step = 1, rotate = 0, charW = 0 } = xStrategy || {};
+            const { step, rotate, charW } = xStrategy;
             const baseY = layout.padTop + layout.plotH;
             const y = rotate ? baseY + 14 : baseY + 30;
             const last = catLabels.length - 1;
@@ -581,7 +593,7 @@
             const cx = size / 2, cy = size / 2;
             const outerR = size / 2 - 10;
             const isDonut = this._options.type === 'donut';
-            const innerR = isDonut ? outerR * (this._options.donut?.size || 0.5) : 0;
+            const innerR = isDonut ? outerR * (this._options.donut?.size ?? 0.5) : 0;
 
             const svg = buildSvgElement('svg', {
                 viewBox: `0 0 ${size} ${size}`,
@@ -692,16 +704,16 @@
             });
             if (!context) return;
 
-            const { seriesArr: seriesList, catCount, catLabels, L: layout, scale, svg, xStrategy, bandEdges } = context;
+            const { seriesArr: seriesList, pointCount, catCount, catLabels, L: layout, scale, svg, xStrategy, bandEdges } = context;
             const groupW = layout.plotW / catCount;
             const gapOffset = (groupW * (bar?.gap ?? 0.3)) / 2;
             const usableW = groupW - gapOffset * 2;
             const barCount = stacked ? 1 : seriesList.length;
             const barW = usableW / barCount;
-            const radius = Math.min(bar?.borderRadius || 6, barW / 2);
+            const radius = Math.min(bar?.borderRadius ?? 6, barW / 2);
             const zeroY = this._getValueY(0, scale, layout);
 
-            for (let category = 0; category < catCount; category++) {
+            for (let category = 0; category < pointCount; category++) {
                 const categoryIndex = layout.isRTL ? catCount - 1 - category : category;
                 const groupX = layout.padLeft + categoryIndex * groupW + gapOffset;
                 // Positives stack up from zero, negatives down. The last of each has the round end;
@@ -714,6 +726,7 @@
                     if (value < 0) bottomIndex = seriesIndex;
                     stackTotal += value;
                 });
+                stackTotal = Number(stackTotal.toPrecision(15));   // 0.1 + 0.2 reads 0.3
                 const totalIndex = topIndex >= 0 ? topIndex : bottomIndex;
 
                 seriesList.forEach((entry, seriesIndex) => {
@@ -783,8 +796,8 @@
             const { line } = this._options;
             const smooth = line?.smooth !== false;
             const showDots = line?.dots !== false;
-            const dotR = line?.dotRadius || 4;
-            const lineW = line?.width || 2;
+            const dotR = line?.dotRadius ?? 4;
+            const lineW = line?.width ?? 3;
             const showArea = line?.area || false;
 
             const context = this._renderAxisChart(wrap, strings.text('line'), (seriesEntries, catCount, isWhole) => {
@@ -797,7 +810,7 @@
             });
             if (!context) return;
 
-            const { seriesArr: seriesList, catCount, catLabels, L: layout, scale, svg, xStrategy, bandEdges } = context;
+            const { seriesArr: seriesList, pointCount, catCount, catLabels, L: layout, scale, svg, xStrategy, bandEdges } = context;
 
             // Pre-compute x-positions (shared by points and x-labels)
             const xPositions = catLabels.map((_, category) => {
@@ -814,25 +827,34 @@
                 return { s: entry, pts: points, pathD: this._buildPath(points, smooth), color: this._getColor(seriesIndex) };
             });
 
-            // Layer 1: Areas (gradient mask fades from peaks to baseline)
+            // Layer 1: Areas (gradient mask fades from the peaks to zero, and from the lows up to it)
             if (showArea) {
                 const id = 'nds-af-' + uid++;
-                const baseline = layout.padTop + layout.plotH;
-                const topY = Math.min(...computed.flatMap(computedSeries => computedSeries.pts.map(point => point.y))) - layout.plotH * 0.05;
+                const zeroY = this._getValueY(0, scale, layout);
+                const pointYs = computed.flatMap(computedSeries => computedSeries.pts.map(point => point.y));
+                const lowestY = Math.max(zeroY, ...pointYs);
+                const margin = layout.plotH * 0.05;
+                const topY = Math.min(zeroY, ...pointYs) - margin;
+                const bottomY = lowestY > zeroY ? lowestY + margin : zeroY;
+                const zeroAt = (zeroY - topY) / (bottomY - topY) || 1;   // a plot with no height divides 0 by 0
 
                 const defs = buildSvgElement('defs');
                 const gradient = buildSvgElement('linearGradient', {
                     id, gradientUnits: 'userSpaceOnUse',
-                    x1: 0, y1: topY, x2: 0, y2: baseline,
+                    x1: 0, y1: topY, x2: 0, y2: bottomY,
                 });
                 gradient.appendChild(buildSvgElement('stop', { offset: '0%', class: 'nds-chart-area-top' }));
-                gradient.appendChild(buildSvgElement('stop', { offset: '50%', class: 'nds-chart-area-top' }));
-                gradient.appendChild(buildSvgElement('stop', { offset: '100%', class: 'nds-chart-area-bottom' }));
+                gradient.appendChild(buildSvgElement('stop', { offset: `${zeroAt * 50}%`, class: 'nds-chart-area-top' }));
+                gradient.appendChild(buildSvgElement('stop', { offset: `${zeroAt * 100}%`, class: 'nds-chart-area-bottom' }));
+                if (zeroAt < 1) {
+                    gradient.appendChild(buildSvgElement('stop', { offset: `${50 + zeroAt * 50}%`, class: 'nds-chart-area-top' }));
+                    gradient.appendChild(buildSvgElement('stop', { offset: '100%', class: 'nds-chart-area-top' }));
+                }
                 defs.appendChild(gradient);
 
                 const mask = buildSvgElement('mask', { id: id + '-m' });
                 mask.appendChild(buildSvgElement('rect', {
-                    x: 0, y: topY, width: layout.w, height: baseline - topY, fill: `url(#${id})`,
+                    x: 0, y: topY, width: layout.w, height: bottomY - topY, fill: `url(#${id})`,
                 }));
                 defs.appendChild(mask);
                 svg.insertBefore(defs, svg.firstChild);
@@ -841,8 +863,8 @@
                 computed.forEach(({ pts: points, pathD, color }) => {
                     if (points.length > 1) {
                         const areaD = pathD
-                            + ` L ${points[points.length - 1].x} ${baseline}`
-                            + ` L ${points[0].x} ${baseline} Z`;
+                            + ` L ${points[points.length - 1].x} ${zeroY}`
+                            + ` L ${points[0].x} ${zeroY} Z`;
                         group.appendChild(buildSvgElement('path', { d: areaD, fill: color }));
                     }
                 });
@@ -864,7 +886,7 @@
             const spotlightOption = line?.spotlight;
             let spotlightHomeIndex = -1;
             if (spotlightOption !== undefined && spotlightOption !== false && spotlightOption !== null) {
-                const index = spotlightOption === 'last' ? catLabels.length - 1
+                const index = spotlightOption === 'last' ? pointCount - 1
                     : spotlightOption === 'first' ? 0
                     : Number(spotlightOption);
                 if (Number.isFinite(index) && index >= 0 && index < catLabels.length) {
@@ -902,7 +924,7 @@
                     // hidden dots have no surface to hover, so the hit area would be misleading).
                     if (!enableCrosshair && showDots) {
                         const hitArea = buildSvgElement('circle', {
-                            cx: point.x, cy: point.y, r: dotR * 3,
+                            cx: point.x, cy: point.y, r: (dotR || 4) * 3,
                             fill: 'transparent', class: 'nds-chart-dot-hit',
                         });
                         this._addTipListeners(hitArea,
@@ -921,7 +943,7 @@
             }
 
             // Layer 4: Crosshair line + plot-area overlay (snaps to nearest x-index on hover)
-            if (enableCrosshair && catCount > 0) {
+            if (enableCrosshair) {
                 // touch-action on SVG <rect> is unreliable in mobile browsers — they walk
                 // up to the SVG element to decide gesture ownership, so set it here too.
                 // pan-y reserves only horizontal drags for the crosshair and lets vertical
@@ -945,7 +967,7 @@
                 });
                 svg.appendChild(overlay);
 
-                let lastIndex = -1, tapStartIndex = -1;
+                let lastIndex = -1, pinnedIndex = -1;
                 const signal = this.renderAbortController.signal;
 
                 // Touch tooltips pin to the top of the chart and follow the crosshair X
@@ -972,7 +994,7 @@
                 };
 
                 const dismiss = () => {
-                    lastIndex = -1;
+                    lastIndex = pinnedIndex = -1;
                     crosshair.style.display = 'none';
                     dotsByIndex.forEach(dots => dots.forEach(dot => NDS.state.remove(dot, 'active')));
                     this._hideTooltip();
@@ -1007,7 +1029,7 @@
                     const mouseSvgX = ((e.clientX - rect.left) / rect.width) * layout.w;
 
                     let nearest = 0, minDistance = Infinity;
-                    for (let i = 0; i < xPositions.length; i++) {
+                    for (let i = 0; i < pointCount; i++) {
                         const distance = Math.abs(xPositions[i] - mouseSvgX);
                         if (distance < minDistance) { minDistance = distance; nearest = i; }
                     }
@@ -1036,28 +1058,34 @@
                 overlay.addEventListener('pointerdown', (e) => {
                     if (e.pointerType !== 'mouse') {
                         e.preventDefault();
-                        tapStartIndex = lastIndex; // remember the pin (if any) before this touch, for toggle-on-tap
                         try { overlay.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
                     }
                     setCrosshair(e); // show on a press/click even without an x move
                 }, { signal });
 
-                overlay.addEventListener('pointermove', setCrosshair, { signal });
-
-                // pointerleave fires on actual boundary crossing even when captured,
-                // so dismiss it only for mouse — touch is tap-to-pin (below).
-                overlay.addEventListener('pointerleave', (e) => {
-                    if (e.pointerType === 'mouse') dismiss();
+                overlay.addEventListener('pointermove', (e) => {
+                    // A pen hovering past does not move its own pin.
+                    if (e.pointerType === 'pen' && !e.buttons && pinnedIndex >= 0) return;
+                    setCrosshair(e);
                 }, { signal });
 
-                // Tap-to-pin (touch): a tap pins the crosshair and it persists — including
+                // pointerleave fires on actual boundary crossing even when captured,
+                // so dismiss it only for mouse, and for a pen that hovered and pinned nothing —
+                // touch is tap-to-pin (below).
+                overlay.addEventListener('pointerleave', (e) => {
+                    if (e.pointerType === 'mouse' || (e.pointerType === 'pen' && !e.buttons && pinnedIndex < 0)) dismiss();
+                }, { signal });
+
+                // Tap-to-pin (touch, pen): a tap pins the crosshair and it persists — including
                 // through taps outside the chart. Tapping the already-pinned point clears it
-                // (lastIdx unchanged from the pre-touch pin); tapping/scrubbing to a different
+                // (lastIndex is still pinnedIndex); tapping/scrubbing to a different
                 // point moves the pin. pointercancel clears it when a vertical scroll claims
                 // the gesture. Mouse is unaffected (hover-to-show / leave-to-hide).
                 overlay.addEventListener('pointercancel', dismiss, { signal });
                 overlay.addEventListener('pointerup', (e) => {
-                    if (e.pointerType !== 'mouse' && lastIndex === tapStartIndex) dismiss();
+                    if (e.pointerType === 'mouse' || !e.isPrimary) return;   // a second finger pins nothing
+                    if (lastIndex === pinnedIndex) dismiss();
+                    else pinnedIndex = lastIndex;
                 }, { signal });
             }
 
@@ -1095,11 +1123,12 @@
         // ── Legend ────────────────────────────────────────────────
 
         _buildLegend() {
-            const { series, labels, type } = this._options;
+            const { labels, type } = this._options;
+            const series = this._options.series || [];
             const legend = buildHtmlElement('div', 'nds-chart-legend');
             const isPie = type === 'pie' || type === 'donut';
             const items = isPie
-                ? (labels || series.map((_, i) => `Item ${i + 1}`))
+                ? Array.from({ length: Math.max(series.length, labels?.length || 0) }, (_, i) => labels?.[i] || `Item ${i + 1}`)
                 : series.map((entry, i) => entry.name || `Series ${i + 1}`);
 
             items.forEach((name, i) => {
@@ -1137,7 +1166,7 @@
             let y = e.clientY - rect.top - 10;
             const tooltipWidth = this._tooltip.offsetWidth;
             const th = this._tooltip.offsetHeight;
-            if (x + tooltipWidth > rect.width) x = x - tooltipWidth - 24;
+            if (x + tooltipWidth > rect.width) x = Math.max(4, x - tooltipWidth - 24);
             if (y + th > rect.height) y = y - th;
             if (y < 0) y = 4;
             this._tooltip.style.left = x + 'px';
@@ -1180,10 +1209,9 @@
             }
             const config = readChartConfig(el);
 
-            // Series, not type: every render path reads series (the legend maps it even
-            // for pie), so claiming an element on data-chart-type alone builds an instance
-            // that throws. The markup for a JS-created chart carries the type as a hint
-            // and gets its data from NDS.Chart.create — this sweep must leave those alone.
+            // Series, not type: the markup for a JS-created chart carries the type as a hint
+            // and gets its data from NDS.Chart.create. Claimed here, it would show "No data"
+            // and that create() would return this instance, its options ignored.
             if (config.series) {
                 el.ndsChart = new NdsChart(el, config);
                 el.setAttribute('data-nds-chart-initialized', '');

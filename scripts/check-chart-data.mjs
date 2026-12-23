@@ -1,5 +1,5 @@
 // Chart data edge cases, in every type: zeros, no values ("No data", said in the chart's name too),
-// numbers sent as text, and negatives.
+// numbers sent as text, negatives, labels that do not match the points, options set to 0, tooltips.
 //   node scripts/check-chart-data.mjs [baseUrl]
 // Needs a built site served. Exit 1 on a failed check, 2 when the server is unreachable.
 import { launch } from './lib/browser.mjs';
@@ -15,6 +15,8 @@ await page.goto(`${BASE}/components/chart.html`, { waitUntil: 'domcontentloaded'
 await page.waitForFunction(() => document.querySelector('.nds-chart')?.ndsChart, null, { timeout: 20000 });
 const got = await page.evaluate(async () => {
   const frames = () => new Promise(r => setTimeout(r, 300));
+  // The tooltip is the last part a render adds.
+  const drawn = async (el) => { for (let i = 0; i < 100 && !el.querySelector('.nds-chart-tooltip'); i++) await new Promise(r => setTimeout(r, 20)); };
   const host = document.createElement('div');
   host.style.cssText = 'width:400px';
   document.querySelector('main').prepend(host);
@@ -52,7 +54,7 @@ const got = await page.evaluate(async () => {
     el.setAttribute('aria-label', 'Requests');
     host.append(el);
     NDS.Chart.create(el, { type, series, labels: ['x', 'y', 'z'], height: 240, ...options });
-    await frames();
+    await drawn(el);
     return el;
   };
   const svgOf = (el) => el.querySelector('svg')?.outerHTML;
@@ -90,6 +92,91 @@ const got = await page.evaluate(async () => {
   out.down = bars(await axis('bar', one([5, -2, 3]), values));
   out.allDown = bars(await axis('bar', one([-5, -2, -3]), values));
   out.stackDown = bars(await axis('bar', [{ name: 'A', data: [5, -2, 4] }, { name: 'B', data: [-3, -1, 2] }], { ...values, bar: { stacked: true } }));
+
+  // Labels and points of different lengths: every label inside the SVG, bars only for real points.
+  const six = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+  out.labels = {};
+  for (const type of ['bar', 'line']) for (const direction of ['ltr', 'rtl']) {
+    const el = await axis(type, one([3, 1, 2]), { ...values, labels: six, direction, line: { spotlight: 'last' } });
+    const box = el.querySelector('svg').getBoundingClientRect();
+    const texts = [...el.querySelectorAll('svg text')].map(t => t.getBoundingClientRect());
+    out.labels[`${type} ${direction}`] = [
+      texts.every(r => r.left >= box.left - 1 && r.right <= box.right + 1),
+      type === 'bar' ? el.querySelectorAll('.nds-chart-bar').length : el.querySelectorAll('.nds-chart-spotlight-halo').length,
+    ];
+  }
+  const fewer = await axis('line', one([1, 2, 3]), { labels: ['a', 'b'] });
+  out.fewer = [...fewer.querySelectorAll('.nds-chart-axis-label')].slice(-3).map(t => t.textContent).join(' ');
+  const bare = document.createElement('div'); bare.className = 'nds-chart'; host.append(bare);
+  NDS.Chart.create(bare, { type: 'bar' }); await drawn(bare);
+  out.bare = read(bare).text;
+
+  // A forced direction: the y labels stay beside the plot, whatever the page's direction is.
+  out.forced = {};
+  for (const direction of ['ltr', 'rtl']) {
+    const el = await axis('bar', one([3, 1, 2]), { direction });
+    const line = el.querySelector('.nds-chart-gridline').getBoundingClientRect();
+    out.forced[direction] = [...el.querySelectorAll('.nds-chart-axis-label')].filter(t => /^\d$/.test(t.textContent)).map(t => t.getBoundingClientRect())
+      .every(r => direction === 'ltr' ? r.right <= line.left + 1 : r.left >= line.right - 1);
+  }
+
+  const turned = await axis('bar', one([3, 2, 1]));
+  turned.ndsChart.setOptions({ type: 'pie', series: [3, 2, 1] });
+  out.turned = [read(turned).percents, turned.querySelector('.nds-chart-canvas + .nds-chart-legend') !== null];
+
+  const sum = await axis('bar', [{ name: 'A', data: [0.1] }, { name: 'B', data: [0.2] }], { ...values, labels: ['x'], bar: { stacked: true } });
+  out.sum = sum.querySelector('.nds-chart-data-label').textContent;
+
+  // Area: closes at zero, not at the plot's floor.
+  const area = await axis('line', one([-5, 5, -2]), { line: { area: true } });
+  const zero = [...area.querySelectorAll('.nds-chart-axis-label')].find(t => t.textContent === '0').getAttribute('y') - 4;
+  const areaEnd = +area.querySelector('g[mask] path').getAttribute('d').match(/([\d.]+) Z$/)[1];
+  out.area = [Math.abs(areaEnd - zero) < 0.01, area.querySelectorAll('stop').length];
+  out.areaUp = (await axis('line', one([1, 5, 2]), { line: { area: true } })).querySelectorAll('stop').length;
+
+  const zeros = await axis('bar', one([3]), { labels: ['x'], bar: { borderRadius: 0 } });
+  const thin = await axis('line', one([3, 1]), { line: { dotRadius: 0, width: 0 } });
+  const solid = make('donut', [1, 1]); solid.ndsChart.setOptions({ donut: { size: 0 } });
+  out.zeroOptions = [zeros.querySelector('.nds-chart-bar').getAttribute('d').match(/^M ([\d.]+)/)[1] === zeros.querySelector('.nds-chart-bar').getAttribute('d').match(/([\d.]+) [\d.]+ Z$/)[1],
+    thin.querySelector('.nds-chart-dot').getAttribute('r'), thin.querySelector('.nds-chart-line').getAttribute('stroke-width'),
+    solid.querySelector('.nds-chart-slice').getAttribute('d').startsWith('M 150 150')];
+
+  const names = document.createElement('div'); names.className = 'nds-chart'; host.append(names);
+  NDS.Chart.create(names, { type: 'pie', series: [1, 2, 3], labels: ['Open'] }); await drawn(names);
+  out.legend = [...names.querySelectorAll('.nds-chart-legend-label')].map(t => t.textContent).join(', ');
+
+  // Tooltips
+  const tip = (el) => el.querySelector('.nds-chart-tooltip');
+  const isOpen = (el) => (tip(el).getAttribute('data-state') || '').includes('visible');
+  const a = await axis('bar', one([3, 2, 1])), b = await axis('bar', one([3, 2, 1]));
+  const barA = a.querySelector('.nds-chart-bar'), barB = b.querySelector('.nds-chart-bar');
+  const fire = (el, type, init = {}) => el.dispatchEvent(new (type.startsWith('pointer') ? PointerEvent : MouseEvent)(type, { bubbles: true, ...init }));
+  fire(barA, 'mouseover'); const opened = isOpen(a);
+  fire(barA, 'mouseout', { relatedTarget: barB });
+  out.jump = [opened, isOpen(a)];
+  const boxA = a.getBoundingClientRect();
+  tip(a).style.width = '250px';
+  fire(barA, 'mouseover', { clientX: boxA.left + 200, clientY: boxA.top + 60 });
+  out.clamped = parseFloat(tip(a).style.left) >= 4;
+
+  const pen = await axis('line', one([1, null, 3]));
+  const overlay = pen.querySelector('.nds-chart-overlay'), box = overlay.getBoundingClientRect();
+  const at = (share, more = {}) => ({ pointerType: 'pen', pointerId: 7, isPrimary: true, clientX: box.left + box.width * share, clientY: box.top + 20, ...more });
+  const tap = (share) => { fire(overlay, 'pointerdown', at(share, { buttons: 1 })); fire(overlay, 'pointerup', at(share)); };
+  fire(overlay, 'pointermove', at(0.5)); out.nullTip = tip(pen).textContent;
+  fire(overlay, 'pointerleave', at(1.2)); out.pen = [isOpen(pen)];
+  fire(overlay, 'pointermove', at(0.5)); tap(0.5); fire(overlay, 'pointerleave', at(1.2)); out.pen.push(isOpen(pen));
+  fire(overlay, 'pointermove', at(1)); out.penHover = tip(pen).textContent;
+  tap(0.5); out.pen.push(isOpen(pen));
+
+  const blank = await axis('bar', one([1, 2, 3]), { labels: ['a', null, 'c'] });
+  out.blank = [...blank.querySelectorAll('.nds-chart-axis-label')].slice(-3).map(t => t.textContent);
+  const caller = { line: { area: false } };
+  const live = await axis('line', one([1, 2, 3]), caller);
+  caller.line.area = true; live.ndsChart.setOptions({ height: 200 });
+  out.leak = live.querySelectorAll('stop').length;
+  const flat = await axis('line', one([1, 2, 3]), { height: 60, line: { area: true } });
+  out.flat = /NaN/.test(flat.innerHTML);
   host.remove();
   return out;
 });
@@ -121,5 +208,23 @@ is('a null still reaches the format function', got.nullFormat, true);
 is('a negative bar goes down, its value under it', got.down, { sides: 'up down up', labels: '5 -2 3', clear: true });
 is('all negative', got.allDown, { sides: 'down down down', labels: '-5 -2 -3', clear: true });
 is('stacked: up and down from zero, one total', got.stackDown, { sides: 'up down down off up off', labels: '2 -3 6', clear: true });
+for (const [name, value] of Object.entries(got.labels)) is(`${name}: 6 labels, 3 points`, value, [true, name.startsWith('bar') ? 3 : 1]);
+is('fewer labels than points', got.fewer, 'a b 3');
+is('no series option', got.bare, 'لا توجد بيانات');
+is('forced direction: y labels beside the plot', got.forced, { ltr: true, rtl: true });
+is('bar to pie takes the pie defaults', got.turned, ['50.0% 33.3% 16.7%', true]);
+is('stacked decimals', got.sum, '0.3');
+is('area with negatives closes at zero and fades both ways', got.area, [true, 5]);
+is('area with none keeps one fade', got.areaUp, 3);
+is('0 counts: corners, dots, line, donut hole', got.zeroOptions, [true, '0', '0', true]);
+is('pie legend names every slice', got.legend, 'Open, Item 2, Item 3');
+is('tooltip closes when the pointer jumps to another chart', got.jump, [true, false]);
+is('tooltip stays inside the start edge', got.clamped, true);
+is('a null point reads 0 in the tooltip', got.nullTip, 'yA: 0');
+is('pen: hover leaves, tap pins, second tap clears', got.pen, [false, true, false]);
+is('pen: a hover past leaves the pin', got.penHover, 'yA: 0');
+is('a null label stays blank', got.blank, ['a', '', 'c']);
+is('an edit to the caller\'s object stays out', got.leak, 0);
+is('a plot with no height has no NaN', got.flat, false);
 is('no page errors', errors, []);
 process.exit(failed ? 1 : 0);
