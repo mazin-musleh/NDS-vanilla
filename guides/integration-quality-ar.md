@@ -10,7 +10,6 @@ siteTitle: "NDS-vanilla - قالب كود المنصات"
 brandSlogan: قالب كود المنصات
 mainnav: mainnav-ar
 footer: docs-ar
-og_image: docs-assets/img/nds-cover-ar.webp
 permalink: /ar/guides/integration-quality/
 hero_title: NDS IQ
 hero_style: nds-flat

@@ -4,7 +4,8 @@
 {%- comment -%} Per-page description from the curated catalog (matched by url in _data/catalog.yml) so doc pages get unique copy without per-file front matter. {%- endcomment -%}
 {%- assign _entry = site.data.catalog | where: 'url', page.url | first %}
 {%- assign seo_desc = page.description | default: _entry.description | default: page.hero_description | default: page.excerpt | default: site.description | strip_html | normalize_whitespace | truncate: 200 %}
-{%- assign seo_image = page.og_image | default: site.og_image | default: site.hero_image | absolute_url %}
+{%- if page.lang == 'ar' %}{%- assign _cover = site.og_image_ar %}{%- endif %}
+{%- assign seo_image = page.og_image | default: _cover | default: site.og_image | default: site.hero_image | absolute_url %}
 <meta name="description" content="{{ seo_desc | escape }}">
 {%- comment -%} Extensionless, like the doc links: Pages serves both forms and a split signal leaves .html pages unindexed. {%- endcomment -%}
 {%- assign seo_url = page.url | remove: '.html' | absolute_url %}
