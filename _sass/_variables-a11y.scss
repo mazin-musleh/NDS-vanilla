@@ -18,8 +18,9 @@
 // sum to 1, so greys stay grey. Inlined as a data URI so it ships with the CSS.
 @use 'mixins' as *;
 
-// The page's landmarks at any depth: a framework may wrap them in its root <div>.
-$page: 'body :is(header, main, footer)';
+// The page's landmarks at any depth: a framework may wrap them in its root <div>. Modals and
+// panels may sit outside them; :where() keeps every rule at the landmarks' weight.
+$page: 'body :is(header, main, footer, :where(.nds-modal, .nds-panel:not(.nds-accessibility-panel, .nds-cookies)))';
 
 $_cvd-deutan: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='cvd-deutan' x='-.5' y='-.5' width='2' height='2' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0  0.163 0.724 0.113 0 0  0.455 -0.646 1.191 0 0  0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#cvd-deutan");
 
@@ -225,6 +226,11 @@ $a11y-filters: (
 // --text-oncolor-primary (white), so dark HC needs the label on --_hc-bg.
 :root[data-a11y~="high-contrast"][data-theme~="dark"] .nds-date-cell:is([data-state~="selected"], [data-state~="range-start"], [data-state~="range-end"]) {
     --text-oncolor-primary: var(--_hc-bg);
+}
+
+// Content switcher: the same re-pair for its current segment, in dark HC and dark areas.
+:root[data-a11y~="high-contrast"] .nds-content-switcher .nds-tab[aria-selected="true"]:is([data-theme~="dark"], [data-theme~="dark"] *) {
+    --btn-color: var(--_hc-bg);
 }
 
 // Content sections — the coloured variants (.nds-primary /

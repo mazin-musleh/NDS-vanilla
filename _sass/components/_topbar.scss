@@ -29,6 +29,7 @@
         gap: var(--spacing-xl);
         margin-inline-start: auto;
         align-items: center;
+        flex-shrink: 0; // the stamp text truncates instead
         // Today, the clock and the weather are Meta lines: the body text color, on one line.
         --meta-color: var(--text-default);
 

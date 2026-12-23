@@ -152,6 +152,7 @@
 
     const RESET_CONFIRM_MS = 5000;  // arming window
     const RESET_DONE_MS = 2000;     // post-reset success flash
+    const READY_MAX_MS = 3000;      // longest wait for the panel's CSS and bundles
 
     // Bundles map an accordion-section toggle to a recipe of
     // { primitives: [...], settings: { ... } }. `[...]` is sugar for
@@ -241,6 +242,7 @@
     let resetCountdownTimer = null; // mid-arming SR announcement
     let initDone = false;
     let motionPaused = false; // reduce-motion already paused the media once
+    let mounted = null;       // resolves once the bundles the built panel needs are in
     let arming = false;       // cold build in flight — see runArmed()
 
     function getDefaultState() {
@@ -966,9 +968,8 @@
     // Cold-start gate — shared by EVERY trigger (the FAB, a demo button, a
     // consumer's own NDS.Accessibility.open() call), not just the FAB's own
     // click path. First call: spinner on the trigger (or a plain query when
-    // there isn't one) while the panel builds and its CSS requests, THEN
-    // proceed. Already armed: proceed immediately, same tick. ponytail: a
-    // flat 1000ms, not an actual "CSS has loaded" wait.
+    // there isn't one) while the panel builds and its CSS and bundles land,
+    // THEN proceed. Already armed: proceed immediately, same tick.
     //
     // The arming check comes FIRST and swallows the call: init() sets
     // initDone synchronously, so a second activation inside the build window
@@ -984,11 +985,25 @@
         const fab = triggerEl || document.querySelector('[data-accessibility-toggle]');
         if (fab) NDS.state.add(fab, 'loading');
         init(triggerEl);
-        setTimeout(() => {
+        whenDressed().then(() => {
             arming = false;
             if (fab) NDS.state.remove(fab, 'loading');
             if (panel) proceed();
-        }, 1000);
+        });
+    }
+
+    // The panel's sheet and bundles, or READY_MAX_MS: a request that hangs must not keep the panel shut.
+    // No link means the consumer's own build carries the CSS.
+    function whenDressed() {
+        const link = document.querySelector('link[rel="stylesheet"][href*="nds-accessibility"]');
+        const styled = !link || link.sheet ? null : new Promise((resolve) => {
+            link.addEventListener('load', resolve, { once: true });
+            link.addEventListener('error', resolve, { once: true });
+        });
+        return Promise.race([
+            Promise.all([styled, mounted]).catch(() => {}),
+            new Promise((resolve) => setTimeout(resolve, READY_MAX_MS)),
+        ]);
     }
 
     function open(triggerEl) {
@@ -1411,7 +1426,7 @@
         // and nothing revisits content built AFTER the page's own one-time
         // detection pass, since that accordion didn't exist yet to be detected.
         // mount() loads the bundles this panel's own markup needs and nothing else.
-        if (injected) NDS.init.mount(injected);
+        if (injected) mounted = NDS.init.mount(injected);
         return injected;
     }
 

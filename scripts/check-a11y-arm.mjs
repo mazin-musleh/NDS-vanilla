@@ -152,8 +152,7 @@ const settle = async (page) => {
         // .click(), not a real pointer press: this is the keyboard/programmatic
         // path, which .nds-loading's pointer-events:none does not cover.
         fab.click();
-        // Inside the cold gate's 1000ms window — that is where the race lives.
-        await new Promise((r) => setTimeout(r, 200));
+        // While the cold build is still in flight — that is where the race lives.
         fab.click();
         await new Promise((r) => setTimeout(r, 1600));
         const panel = document.querySelector('[data-accessibility-panel]');
@@ -274,6 +273,24 @@ const settle = async (page) => {
     await page.close();
 }
 
+// ---- High Contrast in dark mode: a filled selected tab keeps a readable label ----
+{
+    const page = await freshPage();
+    await page.goto(URL.replace('foundations/tokens', 'components/content-switcher'), { waitUntil: 'networkidle' });
+    await settle(page);
+    const same = await page.evaluate(async () => {
+        await window.NDS.loadBundle('accessibility');
+        window.NDS.Accessibility.init();
+        document.documentElement.dataset.theme = 'dark';
+        window.NDS.Accessibility.setVisualFilter('high-contrast');
+        await new Promise((done) => setTimeout(done, 600));
+        return [...document.querySelectorAll('.nds-content-switcher .nds-tab[aria-selected="true"]')]
+            .filter((tab) => getComputedStyle(tab).backgroundColor === getComputedStyle(tab.querySelector('.nds-label, i')).color).length;
+    });
+    note(same === 0, 'High Contrast, dark: the current segment is readable', `${same} unreadable`);
+    await page.close();
+}
+
 // ---- readable settings: each changes the page, whatever the <body> looks like ----
 {
     const page = await freshPage();
@@ -313,6 +330,12 @@ const settle = async (page) => {
         document.body.append(app);
         app.append(main);
         run('in a root div');
+        const modal = document.createElement('dialog');
+        modal.className = 'nds-modal';
+        modal.append(document.getElementById('t-read'));
+        document.body.append(modal);
+        modal.showModal();
+        run('in a modal outside main');
         return failed;
     });
     note(dead.length === 0, 'every readable setting changes the page', dead.join(', '));

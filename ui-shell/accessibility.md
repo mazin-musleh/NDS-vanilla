@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.5"
 updated: "2.3.x"
-last_edit: "23/12/2026 - 10:20 PM"
+last_edit: "23/12/2026 - 11:22 PM"
 ---
 
 <section id="accessibility-overview" class="nds-content-section nds-doc-overview">
@@ -625,7 +625,7 @@ The panel reads its English from the script and its Arabic from the `accessibili
 | `data-panel-toggle` | the same button | `="nds-accessibility-panel"`. Opens and closes the built panel and sets `aria-expanded`. The script adds `aria-controls` once it builds the panel, so the markup leaves it out. See [Panels](../components/panel) |
 | `data-panel-side` | every `data-accessibility-toggle` button | The edge the panel slides from: `end` (default), `start`, `left` or `right`. `start` and `end` flip with the text direction. The script copies it from the first button pressed onto the panel it builds |
 | `data-fab-side` | the FAB | The FAB's edge: `start`, `end`, `left`, `right` or `bottom`. `auto` docks on the FAB's `data-panel-side`. See [FAB](../components/fab) |
-| `data-state~="loading"` | the pressed button | The script sets it while the panel loads, and removes it about one second later |
+| `data-state~="loading"` | the pressed button | The script sets it while the panel loads, and removes it when the panel opens |
 | `data-accessibility-panel` | the panel `<dialog>` | Marks the panel. A panel already in the page is used instead of a template |
 | `data-armed` | the panel `<dialog>` | The script sets it when it builds the panel |
 | `data-a11y-status` | a screen-reader `role="status"` element in the panel | The script writes each announcement in it |
@@ -697,7 +697,7 @@ CSS reads these tokens with `[data-a11y~="…"]`. A mode writes the tokens of th
 | `has-line-height`, `has-letter-spacing`, `has-word-spacing` | Line Height, Letter Spacing and Word Spacing. The Dyslexia Friendly mode sets 1.6, 0.12em and 0.16em, with no letter spacing on a page whose script joins its letters, such as Arabic | Applies the matching `--user-*` value to paragraphs, lists and quotes |
 {: .nds-table .nds-responsive}
 
-The text and highlight rules reach only the page's `header`, `main` and `footer`, so the panel and the FAB keep their look.
+The text and highlight rules reach the page's `header`, `main` and `footer`, and every modal and panel. The accessibility panel, the cookie panel and the FAB keep their look.
 
 ### Reading Mask Keyboard
 {: .nds-block-title}
