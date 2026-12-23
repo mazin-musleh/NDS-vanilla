@@ -22,7 +22,7 @@
  *   (none)
  * Hooks:
  *   data-state~="disabled|readonly" on a .nds-form-container or .nds-form-group: disabled reaches every
- *   input, action button and chip in it; readonly every input
+ *   input, action button, file remove button and chip in it; readonly every input
  * Gotchas:
  *   - A base: it writes states and attributes and shows no message; Form shows the messages.
  *   - One document listener per event name, whatever the page holds. The base runs its own sync first,
@@ -43,7 +43,7 @@
     // Leaving disabled keeps what a scope around still holds: a group enabled again keeps a field disabled on its own.
     NDS.state.onToggle('disabled', SCOPE, (el, on) => {
         el.querySelectorAll('input, textarea, select').forEach((input) => { input.disabled = on || !!input.closest(DISABLED); });
-        el.querySelectorAll('.nds-form-action .nds-btn, button.nds-chip').forEach((btn) => {
+        el.querySelectorAll('.nds-form-action .nds-btn, .nds-upload-remove, button.nds-chip').forEach((btn) => {
             const held = on || !!btn.closest(btn.matches(PICKER) ? `${DISABLED}, ${READONLY}` : DISABLED);
             NDS.aria.disabled(btn, held);
             if (btn.tagName === 'BUTTON') btn.disabled = held;

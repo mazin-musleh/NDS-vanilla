@@ -34,7 +34,7 @@
  *   nds:upload:ready             detail {instance}
  *   nds:upload:select            detail {files, allFiles, fileData} — files that passed checks
  *   nds:upload:invalid           detail {errors:[{file, errors, fileData}]}
- *   nds:upload:max-files         detail {maxFiles, currentCount}
+ *   nds:upload:max-files         detail {maxFiles, currentCount} — files the checks rejected not counted
  *   nds:upload:start             detail {fileData, formData, xhr} — CANCELABLE. Set headers on
  *                                detail.xhr, or preventDefault() to send it yourself
  *   nds:upload:progress          detail {fileData, progress}
@@ -175,8 +175,8 @@
 
             this._fileInput.addEventListener('change', this._handleFileInput.bind(this), { signal });
             this._fileList.addEventListener('click', this._handleFileListClick.bind(this), { signal });
-            // A native reset never touches the list: clear it with the form.
-            NDS.field.onReset(container.closest('form'), () => this.clearAllFiles(), { signal });
+            // A native reset never touches the list: clear it with the form it is in now, not the one at create().
+            NDS.field.onReset(document, (form) => { if (this._fileInput.form === form) this.clearAllFiles(); }, { signal });
             const openPicker = this._openPicker.bind(this);
             if (this._browseButton) this._browseButton.addEventListener('click', openPicker, { signal });
 
@@ -269,10 +269,11 @@
         addFile(file, options = {}) {
             const config = this._readConfig();
             const isSingle = NDS.state.has(this.container, 'single');
-            if (!isSingle && this._files.length >= config.maxFiles) {
+            const count = this._countAccepted();
+            if (!isSingle && count >= config.maxFiles) {
                 this._dispatchEvent('nds:upload:max-files', {
                     maxFiles: config.maxFiles,
-                    currentCount: this._files.length
+                    currentCount: count
                 });
                 return null;
             }
@@ -304,6 +305,11 @@
 
         getFilesByStatus(status) {
             return this._files.filter(entry => entry.status === status).map(entry => this._toPublic(entry));
+        }
+
+        // A file the checks rejected takes no place in data-max-files.
+        _countAccepted() {
+            return this._files.filter(entry => !entry._rejected).length;
         }
 
         // One shape for every staged file. A file the checks failed is _rejected and never uploads.
@@ -349,9 +355,9 @@
         startUpload(fileId) {
             if (fileId) {
                 const fileData = this._files.find(entry => entry.id === fileId);
-                if (fileData && fileData.status === 'ready') this._uploadFile(fileData);
+                if (fileData) this._uploadFile(fileData);
             } else {
-                this._files.filter(entry => entry.status === 'ready').forEach(entry => this._uploadFile(entry));
+                this._files.slice().forEach(entry => this._uploadFile(entry));
             }
         }
 
@@ -359,11 +365,11 @@
             const fileData = this._files.find(entry => entry.id === fileId);
             // A file the checks rejected stays rejected: re-sending it would skip them.
             if (!fileData || fileData.status !== 'error' || fileData._rejected) return false;
-            fileData.status = 'ready';
-            fileData.progress = 0;
-            fileData.error = null;
-            fileData.response = null;
+            // setFileStatus(id, 'error') leaves a live request running: stop it, or two would.
+            fileData._xhr?.abort();
             fileData._xhr = null;
+            this._setStatus(fileData, 'ready');
+            fileData.progress = 0;
             this._syncFileItem(fileId);
             this._uploadFile(fileData);
             return true;
@@ -386,11 +392,20 @@
         // STATUS / PROGRESS
         // ==============================================
 
+        // A file that leaves 'error' drops the reason and the reply of the failed try.
+        _setStatus(entry, status) {
+            if (entry.status === 'error' && status !== 'error') {
+                entry.error = null;
+                entry.response = null;
+            }
+            entry.status = status;
+        }
+
         setFileStatus(fileId, status, options = {}) {
             const file = this._files.find(entry => entry.id === fileId);
             if (!file) return false;
             const changed = file.status !== status;
-            file.status = status;
+            this._setStatus(file, status);
             if (options.progress !== undefined) file.progress = options.progress;
             if (options.error) file.error = options.error;
             this._syncFileItem(fileId);
@@ -413,7 +428,7 @@
             if (progress >= 100 && file.status === 'uploading') {
                 file.status = 'processing';
             } else if (file.status !== 'uploading' && file.status !== 'processing') {
-                file.status = 'uploading';
+                this._setStatus(file, 'uploading');
             }
 
             // Efficient: update progress in-place without full rebuild
@@ -457,6 +472,8 @@
 
             // Abort in-progress uploads
             this._files.forEach(entry => { if (entry._xhr) entry._xhr.abort(); });
+            // A late call on this instance must not draw its files over a new one's.
+            this._files = [];
 
             // Clean DOM
             this._clearList();
@@ -508,20 +525,20 @@
             const fileArray = Array.from(files);
             const validFiles = [];
             const validationErrors = [];
+            const excessFiles = [];
             const isSingle = NDS.state.has(this.container, 'single');
+            const count = this._countAccepted();
+            const remaining = isSingle ? 1 : config.maxFiles - count;
 
-            // Max files check
-            const remaining = isSingle ? 1 : config.maxFiles - this._files.length;
-            const filesToProcess = isSingle ? fileArray.slice(0, 1) : fileArray.slice(0, Math.max(0, remaining));
-            const excessFiles = isSingle ? [] : fileArray.slice(Math.max(0, remaining));
-
-            filesToProcess.forEach(file => {
+            // Only a file that passes the checks takes a place.
+            (isSingle ? fileArray.slice(0, 1) : fileArray).forEach(file => {
                 const errors = this._validateFile(file, config);
-                const fileData = this._buildEntry(file, errors);
-                if (errors.length === 0) {
-                    validFiles.push(fileData);
+                if (errors.length > 0) {
+                    validationErrors.push({ file: file, errors: errors, fileData: this._buildEntry(file, errors) });
+                } else if (validFiles.length < remaining) {
+                    validFiles.push(this._buildEntry(file, errors));
                 } else {
-                    validationErrors.push({ file: file, errors: errors, fileData: fileData });
+                    excessFiles.push(file);
                 }
             });
 
@@ -532,7 +549,7 @@
             if (excessFiles.length > 0) {
                 this._dispatchEvent('nds:upload:max-files', {
                     maxFiles: config.maxFiles,
-                    currentCount: this._files.length + validFiles.length
+                    currentCount: count + validFiles.length
                 });
             }
 
@@ -563,9 +580,9 @@
         }
 
         _uploadFile(fileData, config) {
+            // A select or start listener may have removed it or started it: never send it twice.
+            if (fileData.status !== 'ready' || !this._files.includes(fileData)) return;
             if (!config) config = this._readConfig();
-            const index = this._files.findIndex(entry => entry.id === fileData.id);
-            if (index === -1) return;
 
             if (!config.uploadUrl) {
                 // Warn once per instance so a startUpload() over many files doesn't spam.
@@ -582,6 +599,8 @@
             const xhr = new XMLHttpRequest();
             // Open first: setRequestHeader() throws on an unopened request.
             xhr.open('POST', config.uploadUrl);
+            // Before the event, so a start listener's own timeout wins.
+            xhr.timeout = config.uploadTimeout;
 
             // Dispatch nds:upload:start (cancelable, exposes xhr for custom headers)
             const allowed = this._dispatchEvent('nds:upload:start', {
@@ -590,8 +609,8 @@
                 xhr: xhr
             }, true);
 
-            // A start listener may have removed it: sending it would report a file the list dropped.
-            if (!allowed || !this._files.includes(fileData)) return;
+            // A start listener may have removed it, or sent it with its own startUpload().
+            if (!allowed || fileData._xhr || !this._files.includes(fileData)) return;
 
             // Update status
             fileData.status = 'uploading';
@@ -621,21 +640,21 @@
             // The row before the event, as setFileStatus does: the field's check reruns on it and reads the row.
             xhr.addEventListener('load', () => {
                 fileData._xhr = null;
+                const succeeded = xhr.status >= 200 && xhr.status < 300;
+                this._setStatus(fileData, succeeded ? 'complete' : 'error');
                 fileData.response = xhr.response;
-                if (xhr.status >= 200 && xhr.status < 300) {
-                    fileData.status = 'complete';
+                if (succeeded) {
                     this._syncFileItem(fileData.id);
                     this._dispatchEvent('nds:upload:success', {
                         fileData: this._toPublic(fileData),
                         response: xhr.response
                     });
                 } else {
-                    fileData.status = 'error';
                     // Chip message: server's JSON {error} convention, else
                     // statusText (empty over HTTP/2), else localized generic.
                     let serverMessage = '';
-                    try { serverMessage = JSON.parse(xhr.response)?.error || ''; } catch { /* non-JSON body */ }
-                    fileData.error = serverMessage || xhr.statusText || strings.text('failed');
+                    try { serverMessage = JSON.parse(xhr.response)?.error; } catch { /* non-JSON body */ }
+                    fileData.error = (typeof serverMessage === 'string' && serverMessage) || xhr.statusText || strings.text('failed');
                     this._syncFileItem(fileData.id);
                     this._dispatchEvent('nds:upload:error', {
                         fileData: this._toPublic(fileData),
@@ -660,7 +679,6 @@
             xhr.addEventListener('error', () => fail('network_error'));
             xhr.addEventListener('timeout', () => fail('timed_out'));
 
-            xhr.timeout = config.uploadTimeout;
             xhr.send(formData);
         }
 
@@ -726,7 +744,12 @@
             // A saved file added as new File([], name) has no size to show.
             const fileSize = fileItem.querySelector('.nds-file-size');
             if (fileSize && fileData.file.size) { fileSize.textContent = formatFileSize(fileData.file.size); fileSizes.set(fileSize, fileData.file.size); }
-            if (removeBtn) removeBtn.setAttribute('data-file-id', fileData.id);
+            if (removeBtn) {
+                removeBtn.setAttribute('data-file-id', fileData.id);
+                // Field disables the buttons when the token changes: a row drawn later takes it here. Read the
+                // token, not the input: only a token that leaves enables the button again.
+                if (this.container.closest(':is(.nds-form-container, .nds-form-group)[data-state~="disabled"]')) { removeBtn.disabled = true; NDS.aria.disabled(removeBtn, true); }
+            }
             if (errorMessage && fileData.error) errorMessage.textContent = fileData.error;
 
             // Apply state and status via data attributes (CSS handles visibility)
@@ -818,7 +841,7 @@
 
         _handleFileListClick(e) {
             const removeBtn = e.target.closest('.nds-upload-remove');
-            if (!removeBtn) return;
+            if (!removeBtn || this._isDisabled()) return;
 
             e.preventDefault();
             e.stopPropagation();
@@ -831,9 +854,14 @@
             this._fileInput.click();
         }
 
+        // On its own token, or by a form group or a fieldset around it: both disable the input.
+        _isDisabled() {
+            return NDS.state.has(this.container, 'disabled') || this._fileInput.matches(':disabled');
+        }
+
         // The drop zone works only with the dropbox token, its zone markup, and not disabled.
         _dropActive() {
-            return !!this._uploadZone && NDS.state.has(this.container, 'dropbox') && !NDS.state.has(this.container, 'disabled');
+            return !!this._uploadZone && NDS.state.has(this.container, 'dropbox') && !this._isDisabled();
         }
 
         _handleDragOver(e) {

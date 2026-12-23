@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "18/11/2026 - 01:16 PM"
+last_edit: "23/12/2026 - 09:52 PM"
 ---
 
 <section id="upload-overview" class="nds-content-section nds-doc-overview">
@@ -112,7 +112,7 @@ The token `single` in `data-state` on `.nds-upload` keeps one file in the list. 
 
 The script checks each file when the user adds it. `data-max-file-size` sets the largest size in bytes, and the default is 10 MB. `data-allowed-types` lists the file extensions, and `data-allowed-mime-types` lists the MIME types, such as `image/png`. A file that fails shows in the list with the reason, in Arabic or English. It is never uploaded, and `retry()` refuses it.
 
-`data-max-files` sets how many files the list holds. The files past the limit show in the list with an error too. `data-required` on `.nds-upload` makes the form need at least one file that passed the checks. The error clears when the user adds a file. A form reset empties the list.
+`data-max-files` sets how many files the list takes. A file that fails a check does not count. The files past the limit show in the list with an error too. `data-required` on `.nds-upload` makes the form need at least one file that passed the checks. The error clears when the user adds a file. A form reset empties the list.
 
 ### Send with the Form
 {: .nds-block-title}
@@ -217,7 +217,7 @@ To show the files the server already holds, such as in an edit form, add each on
 ### Disabled
 {: .nds-block-title}
 
-The token `disabled` in `data-state` on `.nds-upload` stops the user from adding or removing files. Forms disables the file input and the buttons, and the drop zone ignores clicks and dropped files. `setDisabled(true)` and `setDisabled(false)` add and remove the token.
+The token `disabled` in `data-state` on `.nds-upload` stops the user from adding or removing files. Forms disables the file input and the buttons, the remove button of each row included, and the drop zone ignores clicks and dropped files. A disabled form group or `<fieldset>` around the field does the same. `disable()` and `enable()` add and remove the token.
 
 </div>
   </div>
@@ -334,12 +334,12 @@ The token `disabled` in `data-state` on `.nds-upload` stops the user from adding
 |---|---|---|
 | `data-state~="dropbox"` | `.nds-upload` | Set it yourself. Turns on the drop zone. See Drop Zone |
 | `data-state~="single"` | `.nds-upload` | Set it yourself. The list holds one file. See Single File |
-| `data-state~="disabled"` | `.nds-upload` | Set it yourself, or call `setDisabled()`. See Disabled |
+| `data-state~="disabled"` | `.nds-upload` | Set it yourself, or call `disable()`. See Disabled |
 | `data-required` | `.nds-upload` | The form needs at least one file that passed the checks |
 | `data-max-file-size` | `.nds-upload` | The largest file, in bytes. The default is `10485760` (10 MB) |
 | `data-allowed-types` | `.nds-upload` | The allowed extensions, with no dots, separated by spaces or commas: `jpg png pdf`. The script writes the matching `accept` on the file input when it starts |
 | `data-allowed-mime-types` | `.nds-upload` | The allowed file types, separated by spaces or commas: `image/* application/pdf`. `image/*` takes every image type. A file whose type the browser does not report passes this check |
-| `data-max-files` | `.nds-upload` | How many files the list holds. The default is no limit. Ignored with `single` |
+| `data-max-files` | `.nds-upload` | How many files the list takes. A file that fails a check does not count. The default is no limit. Ignored with `single` |
 | `data-upload-url` | `.nds-upload` | The address each file is sent to, one POST request per file. See Upload as You Go |
 | `data-field-name` | `.nds-upload` | The name of the form field that holds the file in each upload request. The default is `file` |
 | `data-upload-timeout` | `.nds-upload` | The time limit for each upload, in milliseconds (`30000` is 30 seconds). The default is `0`, no limit. See Upload as You Go |
@@ -397,7 +397,7 @@ A file is an object `{ file, id, status, progress, error, response }`. `file` is
 | `instance.startUpload(id)` | Uploads one `ready` file. With no id, it uploads every `ready` file |
 | `instance.retry(id)` | Sends a file again after its upload failed. It returns `false` for a file the checks rejected |
 | `instance.abort(id)` | Stops an upload. The file goes to `error`, with the message "Upload cancelled", and `nds:upload:error` fires |
-| `instance.setFileStatus(id, status, options)` | Sets the status of a file. Options: `progress` and `error`. A move to `complete` fires `nds:upload:success`, and a move to `error` fires `nds:upload:error`, as an upload the script sends does. The field's check runs again, so a "wait for the upload" message clears |
+| `instance.setFileStatus(id, status, options)` | Sets the status of a file. Options: `progress` and `error`. A move to `complete` fires `nds:upload:success`, and a move to `error` fires `nds:upload:error`, as an upload the script sends does. The field's check runs again, so a "wait for the upload" message clears. A file that leaves `error` drops its `error` and its `response` |
 | `instance.setFileProgress(id, percent)` | Sets the progress ring. At `100`, an uploading file goes to `processing` |
 | `instance.validateFile(file)` | Runs the checks on a `File` without adding it. Returns `[]` when it passes, or an array of messages |
 | `instance.setOptions(options)` | Adds the options to a field that has started. They override the attributes, as the `create()` options do |
@@ -415,7 +415,7 @@ The `create()` options override the attributes of the same name.
 | `uploadUrl` | `data-upload-url` | The address each file is sent to |
 | `autoUpload` | `data-auto-upload` | `true` sends each file as soon as it passes the checks. The attribute alone turns it on |
 | `maxFileSize` | `data-max-file-size` | The largest file, in bytes |
-| `maxFiles` | `data-max-files` | How many files the list holds |
+| `maxFiles` | `data-max-files` | How many files the list takes |
 | `allowedTypes` | `data-allowed-types` | An array of extensions, or a string separated by spaces or commas |
 | `allowedMimeTypes` | `data-allowed-mime-types` | An array of file types, or a string separated by spaces or commas |
 | `fieldName` | `data-field-name` | The name of the form field that holds the file |
@@ -429,7 +429,7 @@ Every event fires on `.nds-upload` and bubbles.
 | `nds:upload:ready` | the field starts | `{ instance }` |
 | `nds:upload:select` | the user adds files that pass the checks | `{ files, allFiles, fileData }`: the new `File`s, every `File` in the list, and the new files |
 | `nds:upload:invalid` | the user adds files that fail the checks | `{ errors }`: an array of `{ file, errors, fileData }` |
-| `nds:upload:max-files` | a file does not fit in the list | `{ maxFiles, currentCount }` |
+| `nds:upload:max-files` | a file does not fit in the list | `{ maxFiles, currentCount }`. `currentCount` leaves out the files that failed a check |
 | `nds:upload:start` | before each upload. Cancelable | `{ fileData, formData, xhr }`. Set headers on `xhr`, add fields to `formData`, or call `preventDefault()` and send the file yourself |
 | `nds:upload:progress` | during an upload | `{ fileData, progress }` |
 | `nds:upload:success` | the server answers with a 2xx status | `{ fileData, response }` |

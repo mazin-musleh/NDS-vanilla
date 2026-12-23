@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.0.0"
-last_edit: "01/11/2026 - 05:15 PM"
+last_edit: "23/12/2026 - 09:52 PM"
 ---
 
 <section id="rating-overview" class="nds-content-section nds-doc-overview">
@@ -329,7 +329,7 @@ The Menu structure puts a display rating and a vote count in a [Dropmenu](../com
 |---|---|---|
 | `data-rating` | `.nds-rating` | The score, from 0 to the number of stars. The script writes the new score here on every pick |
 | `data-state~="interactive"` | `.nds-rating` | The script sets it at load when the first star is a `<button>` and the rating is not disabled. It turns on hover, press and pointer styles |
-| `data-state~="disabled"` | `.nds-rating` | Write it, with `disabled` on each star, for a rating that starts disabled. The script also sets it in `setDisabled(true)` and removes it in `setDisabled(false)` |
+| `data-state~="disabled"` | `.nds-rating` | Write it, with `disabled` on each star, for a rating that starts disabled. The script also sets it in `disable()` and removes it in `enable()` |
 | `data-state~="selected"` | `.nds-rating-star` | The script sets it on the first N stars, where N is the whole part of the score, and removes it when the score drops |
 | `data-state~="half"` | `.nds-rating-star` | The script sets it on the star after the whole stars when the score rounds to a half |
 | `data-state~="preview"` | `.nds-rating-star` | The script sets it on the stars up to the hovered star, and removes it when the pointer leaves |
