@@ -1131,7 +1131,8 @@
     }
 
     // Re-window from scrollTop. Uniform pitch → index math is exact; SLACK keeps
-    // row-by-row keyboard scrolling from re-rendering on every step.
+    // row-by-row keyboard scrolling from re-rendering on every step. No slack at the
+    // range's ends: no further scroll comes to draw the last rows.
     function shiftWindow(scroll) {
         const lazyWindow = lazyWindows.get(scroll), range = lazyRanges.get(scroll);
         if (!lazyWindow || !range || !scroll.isConnected) return;
@@ -1139,7 +1140,8 @@
         const viewportRows = Math.ceil(scroll.clientHeight / lazyWindow.pitch) || 1;
         const start = Math.max(range.from, first - LAZY_OVERSCAN);
         const end = Math.min(range.to, first + viewportRows + LAZY_OVERSCAN);
-        if (Math.abs(start - lazyWindow.start) < LAZY_SLACK && Math.abs(end - lazyWindow.end) < LAZY_SLACK) return;
+        const reachesEnd = (start === range.from && start !== lazyWindow.start) || (end === range.to && end !== lazyWindow.end);
+        if (!reachesEnd && Math.abs(start - lazyWindow.start) < LAZY_SLACK && Math.abs(end - lazyWindow.end) < LAZY_SLACK) return;
         renderLazyRows(scroll, start, end);
         lazyWindow.start = start;
         lazyWindow.end = end;

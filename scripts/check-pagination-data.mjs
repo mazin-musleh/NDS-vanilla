@@ -98,6 +98,34 @@ const reset = await page.evaluate(() => {
 });
 check('setTotalPages(nav, 5, 3) writes data-active-page and ?page=', reset === '3 3', reset);
 
+// The ellipsis menu lists every page: scrolled to each end, for page counts around the drawn window.
+const gaps = await page.evaluate(async () => {
+  const bad = [];
+  const frames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const nav = document.getElementById('t-focus').cloneNode(false);
+  nav.id = 't-menu';
+  document.querySelector('main').append(nav);
+  for (const total of [6, 29, 30, 31, 34, 39, 40, 45, 60, 100]) {
+    for (const active of new Set([1, total >> 1, total - 5, total])) {
+      NDS.Pagination.setTotalPages(nav, total, active);
+      const menu = nav.querySelector('.nds-pagination-ellipsis .nds-dropmenu').ndsDropmenu;
+      menu.open();
+      const scroll = nav.querySelector('.nds-dropmenu-scroll');
+      for (const [top, want] of [[1e6, total - 1], [0, 4]]) {
+        scroll.scrollTop = top;
+        await frames();
+        const rows = [...scroll.querySelectorAll('.nds-dropmenu-item')];
+        const got = rows.at(top ? -1 : 0)?.textContent.trim();
+        if (got !== String(want)) bad.push(`${total} pages, on ${active}: ends at ${got}, not ${want}`);
+      }
+      menu.close();
+    }
+  }
+  nav.remove();
+  return bad;
+});
+check('ellipsis menu: the first and last pages are drawn at each end', !gaps.length, gaps.join('; '));
+
 // 5. ?per-page= on a per-page picker (data-per-page-param): read before the split, so nothing jumps.
 const fixture = (p) => `<div id="${p}-wrap">
   <div class="nds-dropmenu" data-select-name="perPage" data-select-value="3" data-per-page-target="${p}-grid" data-per-page-param>

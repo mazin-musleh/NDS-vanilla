@@ -47,7 +47,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Main Navigation** — Quick taps end as the last tap asked, and the page no longer stays dimmed or locked with nothing open. A waiting menu no longer opens after Escape or over a modal. Links to a section of the same page work from an open drawer. The drawer closes on Escape or an outside tap with the side menu also open. `open()` and `openMenu()` called from a page button work with reduced motion. A menu no longer opens inside a closed drawer. A pinned action added after load moves into the bar. `data-nav-empty` goes when a phone with an open drawer turns to a wide screen.
 - **Modal and Panel** — One Escape closes one layer. A quick close no longer leaves the page locked.
 - **Multiselect** — The search in the menu shows "No results" again after the options are rebuilt.
-- **Pagination** — `NDS.Pagination.setPage()` on a content nav shows that page's items, not only its number.
+- **Pagination** — `NDS.Pagination.setPage()` on a content nav shows that page's items, not only its number. The menu behind the three dots lists every page: from 31 pages up, a few at its start or end could be missing.
 - **Password** — The confirm field drops its mismatch error when the user corrects the first password.
 - **Page Layout** — With `nds-stripe`, a hidden section no longer counts, so the first section that shows stays white.
 - **Scroll More** — The Show more button appears when content arrives late, such as a panel that opens before its data loads. `refresh()` is needed only after a class changes the size of the content.
