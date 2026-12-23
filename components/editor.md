@@ -11,7 +11,7 @@ lang: en
 direction: ltr
 since: "1.4.0"
 updated: "2.3.x"
-last_edit: "27/11/2026 - 04:13 AM"
+last_edit: "23/12/2026 - 10:35 PM"
 ---
 
 <section id="editor-overview" class="nds-content-section nds-doc-overview">
@@ -94,7 +94,7 @@ Every state row goes on the field's `<textarea>`. The editor reads it from there
 | Toolbar | None (not: upload, embed) | `[data-editor-toolbar="none"]` | `.nds-editor` | No toolbar. The keyboard shortcuts and paste still work |
 | State (any) | Read-only | `[readonly]` | `textarea:not([disabled])` | The user can read and copy the text, and open the source view if the toolbar has it, but cannot change it. The value submits. Not with Disabled |
 | State (any) | Disabled | `[disabled]` | `textarea:not([readonly])` | The field is off and its value does not submit. Not with Read-only |
-| State (any) | Required (hint: Press Validate with the field empty) | `[required]` | `textarea` | The form needs text in the field. The forms script adds the required mark |
+| State (any) | Required (hint: Press Validate with the field empty) | `[required]` | `textarea` | The form needs text, an image, a table or a component in the field. An empty heading or list does not count. The forms script adds the required mark |
 | Field states | Label, info, feedback, required | — | — | Shared by every form field. See [Forms](../components/form) |
 {: #editor-variants-table .nds-table .nds-responsive}
 
@@ -153,7 +153,7 @@ The image button inserts an image from a URL, with alt text, a width and a heigh
 ### Read-only and Disabled
 {: .nds-block-title}
 
-`readonly` on the textarea keeps the text selectable, and the source view still opens. The commands are off, and the value submits. `disabled` turns the whole field off, and its value does not submit. To change the state after load, call `NDS.state.add(el, 'disabled')` or `NDS.state.remove(el, 'disabled')`, where `el` is `.nds-editor`. The same goes for `'readonly'`. The editor updates the textarea to match.
+`readonly` on the textarea keeps the text selectable, and the source view still opens. The commands are off, and the value submits. `disabled` turns the whole field off, and its value does not submit. To change the state after load, call `NDS.state.add(el, 'disabled')` or `NDS.state.remove(el, 'disabled')`, where `el` is `.nds-editor`. The same goes for `'readonly'`. The editor updates the textarea to match. A disabled form group or `<fieldset>` around the field turns it off too.
 
 </div>
   </div>
@@ -253,7 +253,7 @@ The image button inserts an image from a URL, with alt text, a width and a heigh
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Undo History</span>
-              <p class="nds-card-description">The editor keeps its own undo history, so undo also reverses a removed component and a popover edit.</p>
+              <p class="nds-card-description">The editor keeps its own undo history, so undo also reverses a removed component, a popover edit and a source edit.</p>
             </div>
           </div>
         </li>
@@ -396,8 +396,8 @@ The `NDS.Editor` script loads after the page shows. Until it loads, each call lo
 |---|---|
 | `NDS.Editor.init()` | Starts every `.nds-editor` on the page that has not started |
 | `NDS.Editor.create(el)` | Starts one editor and returns it. Returns the running editor when `el` already has one, and `null` when the field has no textarea |
-| `NDS.Editor.destroy(el)` | Removes the toolbar and the editing surface. The plain textarea field stays, with its value |
-| `NDS.Editor.getValue(el)` | Returns the sanitized HTML, or `''` when the editor is not found. `el` is the `.nds-editor`, its textarea, its `id` or a selector |
+| `NDS.Editor.destroy(el)` | Removes the toolbar and the editing surface. The plain textarea field stays, with its value. `data-nds-editor-initialized` stays too, so the loading skeleton does not come back |
+| `NDS.Editor.getValue(el)` | Returns the sanitized HTML, in the source view too, or `''` when the editor is not found. `el` is the `.nds-editor`, its textarea, its `id` or a selector |
 | `NDS.Editor.setValue(el, html)` | Fills the editing surface and the textarea with `html`. Returns `true`, or `false` when the editor is not found |
 | `NDS.Editor.clear(el)` | Empties the editor. Returns `true`, or `false` when the editor is not found |
 | `el.ndsEditor.getValue()`, `.setValue(html)`, `.clear()` | The same, on an editor that has started |

@@ -209,7 +209,7 @@ report.push(...await records.evaluate(async () => {
     // Every stamp the page carries, not a hand-picked few: a destroy() that releases its
     // listeners but keeps its stamp is one-way, and the view can never mount again.
     // These keep theirs on purpose: the stamp is the skeleton gate, and the backref says what is live.
-    const gates = ['accordion', 'breadcrumb', 'filter', 'pagination', 'stepper'].map((name) => `data-nds-${name}-initialized`);
+    const gates = ['accordion', 'breadcrumb', 'editor', 'filter', 'pagination', 'stepper'].map((name) => `data-nds-${name}-initialized`);
     const stamps = () => [...document.querySelectorAll('*')]
         .flatMap(el => [...el.attributes].map(a => a.name).filter(n => /^data-nds-.*-initialized$/.test(n) && !gates.includes(n)));
     ok('no init stamp survives but the skeleton gates', stamps().length === 0, [...new Set(stamps())].join(', ') || 'clean');

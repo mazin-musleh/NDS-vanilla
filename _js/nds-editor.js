@@ -23,8 +23,6 @@
  *   data-editor-upload-*  the image popover's file picker, read at init: url (a server
  *                         endpoint, or "embed" for data: URLs), auto-upload, max-file-size,
  *                         allowed-types, allowed-mime-types — setImageUpload() in markup
- * Instance:
- *   setImageUpload(config)   File Upload options for the image popover; chainable
  * Gotchas:
  *   - BETA: the API and the markup contract may still change.
  *   - Author a STANDARD NDS textarea field and put .nds-editor on its container. Nothing
@@ -32,7 +30,9 @@
  *   - The adopted textarea is still the form carrier and holds the sanitized HTML. Read
  *     and write THAT, not the contenteditable, with NDS.setValue(textarea, html)
  *     refills the surface. A form reset refills it too.
- *   - readonly and disabled are derived from the textarea's native attributes.
+ *   - readonly and disabled are derived from the textarea's native attributes. A disabled form
+ *     group or fieldset around the field disables it too.
+ *   - destroy() keeps the init stamp: it gates the loading skeleton, and el.ndsEditor says what is live.
  *   - Pasted markup is reduced to the formatting vocabulary, but NDS component markup
  *     (nds-* regions) survives with a filtered class and attribute set.
  */
@@ -100,6 +100,8 @@
     const columnAlign = new Set(['center', 'start', 'end']);
     const commandBlocks = { h1: 'H1', h2: 'H2', h3: 'H3', h4: 'H4' };
     const DRAG_TYPE = 'application/x-nds-editor';
+    // The type alone proves nothing, any page can set it: only this page knows the value.
+    const DRAG_TOKEN = String(Math.random());
     // Structural/formatting commands never touch an atom's content — it's a
     // label (+ icon), never a heading, a list, or formatted text. Native
     // execCommand doesn't understand the atom boundary any better here than
@@ -144,8 +146,9 @@
     const inlineRegionTags = new Set(['SPAN', 'BUTTON', 'A', 'I']);
     // Content that flows inline at the caret. Everything else is a block: it
     // needs its own line and cannot nest inside a <p>.
-    const isInlineNode = (el) =>
-        inlineTags.has(el.tagName) || el.tagName === 'IMG' || inlineRegionTags.has(el.tagName);
+    // A link around blocks is one too.
+    const isInlineNode = (el) => (inlineTags.has(el.tagName) || el.tagName === 'IMG' || inlineRegionTags.has(el.tagName))
+        && !(el.tagName === 'A' && el.querySelector('p, h1, h2, h3, h4, ul, ol'));
     // A table interpretMarkup stamped nds-table on is foreign content wearing an
     // NDS class, not markup an author claimed as NDS — so it gets table structure
     // plus the plain vocabulary, never ndsTags' IMG/BUTTON/DIV (which the generic
@@ -163,15 +166,21 @@
     // sanitizer (atoms may carry only their label/icon, never block
     // structure) and the editor's _findLinkableAtom (Enter/Link key on the same
     // boundary) — one definition, not two that can drift apart.
-    const isAtomTag = (el) => el.tagName === 'BUTTON' || (inlineRegionTags.has(el.tagName) && hasNdsClass(el));
+    const isAtomTag = (el) => el.tagName === 'BUTTON' || (inlineRegionTags.has(el.tagName) && isComponent(el));
+    // A text link wears the stamps NDS.Link and the link popover give it, and is still text:
+    // the guards leave it alone and its formatting stays.
+    const isComponent = (el) => el.tagName === 'A' ? isComponentAnchor(el)
+        : [...el.classList].some(className => NDS_CLASS.test(className) && className !== 'nds-external-badge');
     // No BR either — atoms never take a line break (see _guardRegionEnter);
     // a stray one smuggled in via paste/source unwraps like anything else.
     const atomTags = new Set(['SPAN', 'I', 'IMG']);
+    // A link may wrap blocks, such as a heading and its text.
+    const linkTags = new Set([...atomTags, ...blockTags, 'UL', 'OL', 'BR', 'STRONG', 'EM', 'B', 'U', 'S', 'STRIKE']);
 
     // The editor's own link stamps aren't component identity — an anchor
     // carrying any OTHER nds class is a component wearing link duty (a
     // converted button/tag/chip/avatar…), which canon styling must not touch.
-    const linkStampClasses = new Set(['nds-link', 'nds-primary', 'nds-external']);
+    const linkStampClasses = new Set(['nds-link', 'nds-primary', 'nds-external', 'nds-external-block']);
     function isComponentAnchor(anchor) {
         for (const className of anchor.classList) if (!linkStampClasses.has(className) && NDS_CLASS.test(className)) return true;
         return false;
@@ -460,7 +469,7 @@
             const attributeName = attribute.name;
             // data-no-external rides with any region element — NDS.Link's
             // closest() honors it on containers, not just anchors.
-            if (/^aria-/i.test(attributeName) || attributeName === 'role' || attributeName === 'data-status' || attributeName === 'data-state' || attributeName === 'data-no-external'
+            if (/^aria-[a-z]+$/i.test(attributeName) || attributeName === 'role' || attributeName === 'data-status' || attributeName === 'data-state' || attributeName === 'data-no-external'
                 || (tag === 'IMG' && (attributeName === 'alt' || ((attributeName === 'width' || attributeName === 'height') && /^\d+$/.test(attribute.value))))
                 || ((tag === 'TD' || tag === 'TH') && (attributeName === 'colspan' || attributeName === 'rowspan' || attributeName === 'scope'))
                 || (tag === 'TH' && attributeName === 'data-align' && columnAlign.has(attribute.value))) {
@@ -497,11 +506,29 @@
         return true;
     }
 
+    function getRegionTags(el) {
+        if (isAtomTag(el)) return atomTags;
+        return el.tagName === 'A' ? linkTags : ndsTags;
+    }
+
+    // <form> answers for its own properties with a control of that name (<input name="childNodes">),
+    // and a document does with a form or an image: the walk below would skip what it hides.
+    // Called off the prototypes, which no name in the markup can replace.
+    function stripClobberingNames(parsedDocument) {
+        const named = Document.prototype.querySelectorAll.call(parsedDocument,
+            '[name], :is(form, button, fieldset, input, object, output, select, textarea, img, embed, iframe)[id]');
+        for (const el of named) {
+            Element.prototype.removeAttribute.call(el, 'name');
+            Element.prototype.removeAttribute.call(el, 'id');
+        }
+    }
+
     function sanitizeHtml(dirty) {
         // Unclean HTML may take the policy here only: a DOMParser document is inert, and what leaves is sanitized.
         // Parse bare into <body>: wrapping in a root element lets a stray </div>
         // close it early and strand the tail outside what we serialize back.
         const parsedDocument = new DOMParser().parseFromString(NDS.toTrustedHtml(dirty), 'text/html');
+        stripClobberingNames(parsedDocument);
         const root = parsedDocument.body;
 
         const converted = interpretMarkup(root);
@@ -515,7 +542,7 @@
             if (!el.isConnected) continue; // removed inside an earlier region
             if (lastRegion && lastRegion.contains(el)) continue; // top-most roots only
             if (!ndsTags.has(el.tagName) || !hasNdsClass(el)) continue;
-            const allowed = converted.has(el) ? convertedTags : isAtomTag(el) ? atomTags : ndsTags;
+            const allowed = converted.has(el) ? convertedTags : getRegionTags(el);
             if (sanitizeRegion(el, allowed)) { trusted.add(el); lastRegion = el; }
         }
 
@@ -571,6 +598,10 @@
         const parsedDocument = new DOMParser().parseFromString(NDS.toTrustedHtml(`<div id="r">${html}</div>`), 'text/html');
         return formatNode(parsedDocument.getElementById('r'), 0).replace(/\n+$/, '');
     }
+
+    // The form value: clean, printed, without the trailing caret-escape paragraph, which is an
+    // editing affordance and not content.
+    const toValue = (html) => formatHtml(sanitizeHtml(html)).replace(/\n?<p><br><\/p>$/, '');
 
     function openTag(el) {
         let text = el.tagName.toLowerCase();
@@ -661,11 +692,18 @@
         return editable.textContent.trim() === ''
             && !editable.querySelector('ul, ol, h1, h2, h3, h4, table, img, [class*="nds-"]');
     }
+    // An empty heading or list hides the placeholder, but it is no answer to a required field.
+    function hasValue(editable) {
+        return editable.textContent.trim() !== '' || !!editable.querySelector('table, img, [class*="nds-"]');
+    }
 
     // The editable and toolbar aren't native form controls, so the field's
     // disabled/readonly effects don't reach them.
     ['disabled', 'readonly'].forEach(token =>
         NDS.state.onToggle(token, '.nds-editor', el => el.ndsEditor?._syncAccessState()));
+    const DISABLED_GROUP = '.nds-form-group[data-state~="disabled"]';
+    NDS.state.onToggle('disabled', '.nds-form-group', group =>
+        group.querySelectorAll('.nds-editor').forEach(el => el.ndsEditor?._syncAccessState()));
 
     // ---------- Toolbar generation ----------
 
@@ -781,9 +819,11 @@
         return `<button type="button" class="nds-btn nds-secondary-outline nds-md nds-icon-only nds-tooltip${extraClass}" data-cmd="${command}"${definition.toggle ? ' aria-pressed="false"' : ''} ${getCommandName(command)} data-tooltip-hover="500">${iconHtml}</button>`;
     }
 
+    // form="": the popover fields belong to no form. A URL field left at "https://" would fail the
+    // browser's own check, and a hidden invalid field blocks the submit with no message.
     function buildTextField(id, labelKey, type, dataAttribute, placeholder, extraClass = '') {
         return `<div class="nds-form-container nds-input${extraClass}"><div class="nds-form-header"><label for="${id}">${getLabelSpan(labelKey)}</label></div>`
-            + `<div class="nds-form-control"><input type="${type}" id="${id}" class="nds-input"${placeholder ? ` placeholder="${placeholder}"` : ''} autocomplete="off" ${dataAttribute} /></div>`
+            + `<div class="nds-form-control"><input type="${type}" id="${id}" class="nds-input"${placeholder ? ` placeholder="${placeholder}"` : ''} autocomplete="off" form="" ${dataAttribute} /></div>`
             + '<div class="nds-form-footer" data-feedback-target hidden></div></div>';
     }
 
@@ -816,8 +856,7 @@
             + buildTextField(`${idBase}-image-url`, 'from_link', 'url', 'data-editor-image-url', 'https://')
             + `<div class="nds-divider" data-editor-image-or data-i18n="editor.or">${getLabelHtml('or')}</div>`
             // Canonical single-file nds-upload (no dropzone) — NDS.Upload owns
-            // picking, extension enforcement, and the file chip; the editor
-            // only listens for nds:upload:select.
+            // picking, extension enforcement, and the file chip.
             + '<div class="nds-form-container nds-upload" data-state="single" data-allowed-types="jpg,jpeg,png,gif,webp,svg" data-max-file-size="2097152" data-editor-image-upload>'
             + '<div class="nds-form-control nds-center">'
             + `<input type="file" id="${idBase}-image-file" class="nds-upload-input" data-editor-image-file />`
@@ -898,7 +937,7 @@
             this._root = root;
             // Success signal — init() only runs (and registers root.ndsEditor) when construction succeeds.
             this._valid = false;
-            if (root.hasAttribute('data-nds-editor-initialized')) return;
+            if (root.ndsEditor) return;
 
             this.source = root.querySelector('.nds-form-control textarea');
             if (!this.source) {
@@ -938,11 +977,17 @@
             // The editor's own leave-change carries the value it wrote, so it skips the refill (and keeps undo).
             const reload = () => {
                 if (this.source.value === this._synced) return;
-                this._hydrate(); this._syncToolbarState();
+                if (NDS.state.has(this._root, 'source')) {
+                    // Leaving the source view: the edit is one undo step, not a new document.
+                    this._fillSurface(sanitizeHtml(this.source.value));
+                    this._syncSource();
+                    this._pushHistory(false);
+                } else this._hydrate();
+                this._syncToolbarState();
             };
             this.source.addEventListener('change', reload, { signal });
             // The browser restores the textarea's default value only after the reset event.
-            NDS.field.onReset(this.source.form, reload, { signal });
+            NDS.field.onReset(document, (form) => { if (this.source.form === form) reload(); }, { signal });
 
             this._addToolbarListeners(signal);
             this._addEditableListeners(signal);
@@ -958,6 +1003,11 @@
             // Server-shipped data-state="disabled|readonly" applies at init;
             // later toggles arrive through the NDS.state hooks above.
             this._syncAccessState();
+            // Subscribed only inside a fieldset: the pool would otherwise see every button's disabled write.
+            if (this._root.closest('fieldset')) {
+                const off = NDS.onAttributeChange('fieldset', ['disabled'], () => this._syncAccessState());
+                signal.addEventListener('abort', off, { once: true });
+            }
             // Settle caret-gated button states (remove starts disabled) and
             // the image upload affordance (URL-only unless embed/endpoint).
             this._syncToolbarState();
@@ -966,15 +1016,20 @@
             this._root.dispatchEvent(new CustomEvent('nds:editor:ready', { detail: { instance: this }, bubbles: true }));
         }
 
+        // Every write of whole content goes through here. `html` is already sanitized.
+        _fillSurface(html) {
+            this._editable.innerHTML = NDS.toTrustedHtml(html || '<p><br></p>');
+            this._normalizeLooseBlocks();
+            this._syncLinks();
+            this._syncColumnAlign();
+        }
+
         // Fill the surface from the adopted textarea (server-filled or empty) and
         // start the history there.
         _hydrate() {
             this._history = [];
             this._historyIndex = -1;
-            this._editable.innerHTML = NDS.toTrustedHtml(sanitizeHtml(this.source.value) || '<p><br></p>');
-            this._normalizeLooseBlocks();
-            this._syncLinks();
-            this._syncColumnAlign();
+            this._fillSurface(sanitizeHtml(this.source.value));
             this._syncSource();
             // Seed the history base — the value stays reachable even when
             // hydration didn't change it (sync early-returned).
@@ -1021,13 +1076,19 @@
             // editor history; where the event isn't cancelable the mutation
             // lands and the following input syncs it as a fresh entry.
             this._editable.addEventListener('beforeinput', (e) => {
-                if (e.inputType !== 'historyUndo' && e.inputType !== 'historyRedo') return;
-                e.preventDefault();
-                this._stepHistory(e.inputType === 'historyUndo' ? -1 : 1);
+                if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') {
+                    e.preventDefault();
+                    this._stepHistory(e.inputType === 'historyUndo' ? -1 : 1);
+                    return;
+                }
+                // Typing over a selection, or the context menu's Delete, cuts a shell as Backspace would.
+                const selection = window.getSelection();
+                if (/^(?:insert|delete)/.test(e.inputType) && !selection.isCollapsed
+                    && this._isSelectionClippingShell(selection.getRangeAt(0))) e.preventDefault();
             }, { signal });
             this._editable.addEventListener('paste', this._handlePaste.bind(this), { signal });
-            // A drag from an NDS editor carries markup an editor already cleaned: it moves natively.
-            this._editable.addEventListener('dragstart', (e) => e.dataTransfer?.setData(DRAG_TYPE, '1'), { signal });
+            // A drag from an NDS editor on this page carries markup an editor already cleaned: it moves natively.
+            this._editable.addEventListener('dragstart', (e) => e.dataTransfer?.setData(DRAG_TYPE, DRAG_TOKEN), { signal });
             this._editable.addEventListener('drop', this._handleDrop.bind(this), { signal });
             this._editable.addEventListener('cut', this._handleCut.bind(this), { signal });
             this._editable.addEventListener('keydown', this._handleKeyDown.bind(this), { signal });
@@ -1061,7 +1122,7 @@
             // content yield a fresh line at the end (reusing a trailing empty
             // paragraph — clicks don't stack them).
             this._editable.addEventListener('click', (e) => {
-                if (e.target !== this._editable) return;
+                if (e.target !== this._editable || !this._isEditable()) return;
                 const last = this._editable.lastElementChild;
                 if (!last || e.clientY > last.getBoundingClientRect().bottom) this._placeCaretAtEnd();
             }, { signal });
@@ -1092,7 +1153,7 @@
                 }
             }, { signal });
             this._editable.addEventListener('keydown',    () => NDS.state.add(this._root, 'typing'), { signal });
-            this._editable.addEventListener('paste',      () => NDS.state.add(this._root, 'typing'), { signal });
+            this._editable.addEventListener('paste',      () => { if (this._isEditable()) NDS.state.add(this._root, 'typing'); }, { signal });
             this._editable.addEventListener('mousedown',  () => NDS.state.add(this._root, 'active'), { signal });
             this._editable.addEventListener('mouseup',    () => NDS.state.remove(this._root, 'active'), { signal });
             this._editable.addEventListener('mouseleave', () => NDS.state.remove(this._root, 'active'), { signal });
@@ -1151,6 +1212,16 @@
                 // 'embed' is a reserved sentinel — files embed as
                 // data:image URLs; any other URL POSTs and the URL arrives
                 // via nds:upload:success.
+                const urlInput = imageMenu.querySelector('[data-editor-image-url]');
+                let stagedUrl = ''; // the URL the chip put in the field
+                const setStagedUrl = (url) => {
+                    urlInput.value = stagedUrl = url;
+                    this._clearFieldError(urlInput); // "wait for the upload" is over
+                };
+                // No URL came: a "wait for the upload" on show turns into the reason.
+                const endWait = () => {
+                    if (NDS.status.get(urlInput.closest('.nds-form-container')) === 'error') this._showFieldError(urlInput, strings.text('upload_failed'));
+                };
                 uploadHost.addEventListener('nds:upload:select', (e) => {
                     const file = e.detail.files[0];
                     if (!file) return;
@@ -1160,13 +1231,14 @@
                     // the URL); embed mode falls through to the FileReader.
                     const url = uploadHost.ndsUpload?.getConfig?.().uploadUrl;
                     if (url && url !== 'embed') return;
+                    const id = e.detail.fileData[0].id;
                     const fr = new FileReader();
                     fr.onload = () => {
-                        const urlInput = imageMenu.querySelector('[data-editor-image-url]');
-                        if (urlInput) urlInput.value = fr.result;
+                        if (!uploadHost.ndsUpload?.getFile(id)) return; // removed or replaced during the read
+                        setStagedUrl(fr.result);
                         // Staged locally IS this flow's success ('complete'
                         // is the status the chip renders the check for).
-                        uploadHost.ndsUpload?.setFileStatus?.(e.detail.fileData?.[0]?.id, 'complete');
+                        uploadHost.ndsUpload.setFileStatus(id, 'complete');
                     };
                     fr.readAsDataURL(file);
                 }, { signal });
@@ -1175,14 +1247,16 @@
                     let url = '';
                     try { url = JSON.parse(e.detail.response)?.url || ''; }
                     catch { url = String(e.detail.response || '').trim(); }
-                    const urlInput = imageMenu.querySelector('[data-editor-image-url]');
                     url = cleanUrl(url);
-                    if (urlInput && url && isSafeSrc(url)) urlInput.value = url;
+                    if (url && isSafeSrc(url)) setStagedUrl(url);
+                    else endWait();
                 }, { signal });
-                // Removing the chip invalidates an embedded data: URL.
+                uploadHost.addEventListener('nds:upload:error', endWait, { signal });
+                // A chip that leaves takes its URL and its error along; a URL the user typed stays.
                 uploadHost.addEventListener('nds:upload:removed', () => {
-                    const urlInput = imageMenu.querySelector('[data-editor-image-url]');
-                    if (urlInput && urlInput.value.startsWith('data:')) urlInput.value = 'https://';
+                    if (stagedUrl && urlInput.value === stagedUrl) urlInput.value = 'https://';
+                    stagedUrl = '';
+                    this._clearFieldError(urlInput);
                 }, { signal });
             }
             imageMenu.querySelectorAll('[data-editor-image-url], [data-editor-image-alt], [data-editor-image-width], [data-editor-image-height]').forEach(input => {
@@ -1202,16 +1276,18 @@
             }, { signal });
         }
 
+        _isEditable() { return this._editable.getAttribute('contenteditable') === 'true'; }
+
         // Disabled: inert surface, nothing submits (native disabled-field
         // semantics via the carrier textarea). Readonly: content selectable,
         // source viewable, nothing editable, value still submits.
         _syncAccessState() {
-            const disabled = NDS.state.has(this._root, 'disabled');
+            this.source.disabled = NDS.state.has(this._root, 'disabled') || !!this._root.closest(DISABLED_GROUP);
+            const disabled = this.source.matches(':disabled'); // a fieldset around it counts
             const readonly = NDS.state.has(this._root, 'readonly');
             const editable = !disabled && !readonly;
             this._editable.setAttribute('contenteditable', editable ? 'true' : 'false');
             this._editable.setAttribute('aria-readonly', readonly ? 'true' : 'false');
-            this.source.disabled = disabled;
             this.source.readOnly = readonly;
             if (this._toolbar) {
                 // Commands act on the visual view: off in source view too, as real disabled buttons.
@@ -1226,7 +1302,7 @@
 
         destroy() {
             if (this._rafId) cancelAnimationFrame(this._rafId);
-            this._clearNotice?.cancel();
+            if (this._clearNotice) { this._clearNotice.cancel(); this._hideNotice(); }
             this._selectedMark?.removeAttribute('data-editor-selected');
             this._selectedMark = null;
             this.abortController.abort();
@@ -1241,10 +1317,11 @@
             this._editable.remove();
             this.source.classList.remove('nds-editor-source');
             this.source.removeAttribute('tabindex');
-            NDS.state.remove(this._root, 'source');
+            this.source.style.removeProperty('block-size');
+            NDS.state.remove(this._root, 'source', 'focus', 'typing', 'active');
             this._history = [];
             this._historyIndex = -1;
-            this._root.removeAttribute('data-nds-editor-initialized');
+            // data-nds-editor-initialized stays: without it the loading skeleton covers the textarea.
             delete this._root.ndsEditor;
         }
 
@@ -1261,7 +1338,8 @@
             this._idBase = this.source.id || `nds-editor-${++uid}`;
             // Native field attrs are the single source of truth for initial state.
             if (this.source.readOnly) NDS.state.add(this._root, 'readonly');
-            if (this.source.disabled) NDS.state.add(this._root, 'disabled');
+            // Not one a group gave it: the group takes that back itself.
+            if (this.source.disabled && !this._root.closest(DISABLED_GROUP)) NDS.state.add(this._root, 'disabled');
             const editable = document.createElement('div');
             editable.className = 'nds-editor-editable';
             editable.setAttribute('contenteditable', 'true');
@@ -1407,15 +1485,13 @@
                 }
             } else {
                 // Sanitize whatever was typed in source view before it becomes visual DOM.
-                this._editable.innerHTML = NDS.toTrustedHtml(sanitizeHtml(this.source.value) || '<p><br></p>');
-                this._normalizeLooseBlocks();
-                this._syncLinks();
-                this._syncColumnAlign();
+                this._fillSurface(sanitizeHtml(this.source.value));
                 NDS.state.remove(this._root, 'source');
                 this._syncAccessState();
                 this.source.setAttribute('tabindex', '-1');
                 btn?.setAttribute('aria-pressed', 'false');
                 this._commit();
+                this._pushHistory(false); // the value may be in place already: the edit still gets its undo step
                 this._editable.focus();
             }
         }
@@ -1507,6 +1583,7 @@
         }
 
         _handleKeyDown(e) {
+            if (!this._isEditable()) return; // a button in the content still takes focus and keys
             if (NDS.isComposing(e)) return; // the IME owns Enter and Backspace until it commits
             // NDS component shells are atomic to boundary deletes — a
             // Backspace/Delete that would cross a shell edge must not merge
@@ -1547,6 +1624,7 @@
         // Clipboard first: a removal with no clipboard write is data loss, so
         // bail to native if the write surface is missing.
         _handleCut(e) {
+            if (!this._isEditable()) return;
             const selection = window.getSelection();
             if (!selection.rangeCount) return;
             const range = selection.getRangeAt(0);
@@ -1563,6 +1641,8 @@
         }
 
         _handlePaste(e) {
+            // The browser fires paste and cut at a selection it cannot edit, too.
+            if (!this._isEditable()) return;
             e.preventDefault();
             // Replacing a shell-clipping selection cuts through the very
             // component boundary the delete and cut guards stop at. Unlike a
@@ -1618,7 +1698,11 @@
                 const embedNext = (i) => {
                     if (i >= valid.length) return;
                     const fr = new FileReader();
-                    fr.onload = () => { this._insertImage(fr.result, ''); embedNext(i + 1); };
+                    fr.onload = () => {
+                        if (this.abortController.signal.aborted) return; // destroyed during the read
+                        this._insertImage(fr.result, '');
+                        embedNext(i + 1);
+                    };
                     fr.onerror = () => embedNext(i + 1);
                     fr.readAsDataURL(valid[i]);
                 };
@@ -1641,17 +1725,14 @@
                 // ponytail: bypasses execCommand, so this paste makes no native
                 // undo entry — the editor history covers it (_syncSource snapshots).
                 const probe = new DOMParser().parseFromString(NDS.toTrustedHtml(insert), 'text/html').body;
-                const inlineOnly = [...probe.children].every(child => inlineTags.has(child.tagName));
-                this._editable.innerHTML = NDS.toTrustedHtml(inlineOnly ? `<p>${insert}</p>` : insert);
-                this._normalizeLooseBlocks();
+                const inlineOnly = [...probe.children].every(isInlineNode);
+                this._fillSurface(inlineOnly ? `<p>${insert}</p>` : insert);
                 const range = document.createRange();
                 range.selectNodeContents(this._editable);
                 range.collapse(false);
                 const selection = window.getSelection();
                 selection.removeAllRanges();
                 selection.addRange(range);
-                this._syncLinks();
-                this._syncColumnAlign();
                 this._commit();
                 return;
             }
@@ -1663,7 +1744,7 @@
 
         // Anything else dropped goes in like a paste, sanitized, at the drop point.
         _handleDrop(e) {
-            if (!e.dataTransfer || e.dataTransfer.types.includes(DRAG_TYPE)) return;
+            if (!e.dataTransfer || !this._isEditable() || e.dataTransfer.getData(DRAG_TYPE) === DRAG_TOKEN) return;
             e.preventDefault();
             const position = document.caretPositionFromPoint?.(e.clientX, e.clientY);
             const range = position ? document.createRange() : document.caretRangeFromPoint?.(e.clientX, e.clientY);
@@ -1783,7 +1864,7 @@
         // editable — closest() would escape it.
         _findSelectionAncestor(match) {
             const selection = window.getSelection();
-            if (!selection.rangeCount) return null;
+            if (!selection.rangeCount || !this._editable.contains(selection.anchorNode)) return null;
             let node = selection.anchorNode;
             if (node && node.nodeType === Node.TEXT_NODE) node = node.parentElement;
             while (node && node !== this._editable) {
@@ -1830,7 +1911,7 @@
             if (!el || !this._editable.contains(el)) return null;
             let region = null;
             for (; el && el !== this._editable; el = el.parentElement) {
-                if (hasNdsClass(el)) region = el;
+                if (isComponent(el)) region = el;
             }
             return region;
         }
@@ -1907,7 +1988,7 @@
         _findPart(node, region) {
             let el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
             for (; el && el !== region; el = el.parentElement) {
-                if (hasNdsClass(el) || /^(?:P|LI|TD|TH|CAPTION|FIGCAPTION|DT|DD|H[1-6])$/.test(el.tagName)) return el;
+                if (isComponent(el) || /^(?:P|LI|TD|TH|CAPTION|FIGCAPTION|DT|DD|H[1-6])$/.test(el.tagName)) return el;
             }
             return region;
         }
@@ -1930,7 +2011,7 @@
             while (true) {
                 while (sibling) {
                     if (sibling.nodeType === Node.ELEMENT_NODE) {
-                        if (hasNdsClass(sibling)) return sibling;
+                        if (isComponent(sibling)) return sibling;
                         if (sibling.tagName !== 'BR') return null;
                     } else if (sibling.nodeType === Node.TEXT_NODE && sibling.textContent.trim()) {
                         return null;
@@ -2016,10 +2097,7 @@
             this._historyIndex = index;
             const snap = this._history[index];
             this._histSuspend = true;
-            this._editable.innerHTML = NDS.toTrustedHtml(snap.v ? sanitizeHtml(snap.v) : '<p><br></p>');
-            this._normalizeLooseBlocks();
-            this._syncLinks();
-            this._syncColumnAlign();
+            this._fillSurface(sanitizeHtml(snap.v));
             this._syncSource();
             this._histSuspend = false;
             const selection = window.getSelection();
@@ -2053,7 +2131,7 @@
             let el = node && (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement);
             if (!el || !this._editable.contains(el)) return [];
             for (; el && el !== this._editable; el = el.parentElement) {
-                if (hasNdsClass(el)) elements.push(el);
+                if (isComponent(el)) elements.push(el);
             }
             const levels = [];
             elements.forEach((e, i) => {
@@ -2108,7 +2186,7 @@
         // PARENT, which would miss it).
         _getComponentCaretNode() {
             const picked = this._getSelectedNode();
-            if (picked && hasNdsClass(picked)) return picked;
+            if (picked && isComponent(picked)) return picked;
             const selection = window.getSelection();
             return (selection.rangeCount && this._editable.contains(selection.anchorNode)) ? selection.anchorNode : null;
         }
@@ -2118,7 +2196,7 @@
         _syncRemoveState() {
             const removeButton = this._toolbar?.querySelector('[data-cmd="remove"]');
             if (!removeButton) return;
-            const node = this._editable.getAttribute('contenteditable') === 'true' && !NDS.state.has(this._root, 'source')
+            const node = this._isEditable() && !NDS.state.has(this._root, 'source')
                 ? this._getComponentCaretNode() : null;
             removeButton.disabled = !(node && this._findRegionRoot(node));
         }
@@ -2412,8 +2490,7 @@
                 coloredInput.closest('.nds-form-container').hidden = asComponent || asOpaque;
             }
             if (unlinkBtn) unlinkBtn.hidden = !existing;
-            if (urlInput) NDS.Form.clearStatus(urlInput.closest('.nds-form-container'));
-            menu.querySelector('[data-dropmenu-primary]')?.removeAttribute('disabled');
+            this._clearFieldError(urlInput);
             // After the dropmenu opens (next frame), select the URL for quick
             // overwrite — only if it's STILL open: a stale timer after a fast
             // unlink/cancel/confirm would steal focus AND the document
@@ -2638,8 +2715,13 @@
         // feedback (the editor root IS a form container).
         _showNotice(message) {
             NDS.Form.setStatus(this._root, 'neutral', { message });
-            this._clearNotice ||= NDS.debounce(() => NDS.Form.clearStatus(this._root), 5000);
+            this._clearNotice ||= NDS.debounce(() => this._hideNotice(), 5000);
             this._clearNotice();
+        }
+
+        // Only the notice: the field's own error may have taken its place since.
+        _hideNotice() {
+            if (NDS.status.get(this._root) === 'neutral') NDS.Form.clearStatus(this._root);
         }
 
         // Inline error on a popover field via the same forms mechanism; the
@@ -2650,6 +2732,14 @@
             NDS.Form.setStatus(field, 'error', { message });
             const primary = input.closest('.nds-dropmenu-menu')?.querySelector('[data-dropmenu-primary]');
             if (primary) primary.disabled = true;
+        }
+
+        _clearFieldError(input) {
+            const field = input?.closest('.nds-form-container');
+            if (!field) return;
+            NDS.Form.clearStatus(field);
+            const primary = input.closest('.nds-dropmenu-menu')?.querySelector('[data-dropmenu-primary]');
+            if (primary) primary.disabled = false;
         }
 
         // The "element is selected" shape the click-select handler (and
@@ -2683,13 +2773,13 @@
             // A clicked (selected) image edits in place — url/alt prefill.
             const existing = this._getSelectedImage();
             if (urlInput) urlInput.value = existing?.getAttribute('src') || 'https://';
+            this._editedSrc = existing?.getAttribute('src') || '';
             if (altInput) altInput.value = existing?.getAttribute('alt') || '';
             const wInput = menu.querySelector('[data-editor-image-width]');
             const hInput = menu.querySelector('[data-editor-image-height]');
             if (wInput) wInput.value = existing?.getAttribute('width') || '';
             if (hInput) hInput.value = existing?.getAttribute('height') || '';
-            if (urlInput) NDS.Form.clearStatus(urlInput.closest('.nds-form-container'));
-            menu.querySelector('[data-dropmenu-primary]')?.removeAttribute('disabled');
+            this._clearFieldError(urlInput);
             this._syncImageUploadVisibility();
             // Open-guarded like the link popover's — a stale timer would
             // steal focus and the document selection.
@@ -2705,10 +2795,10 @@
             // empty/invalid = natural size.
             const width = parseInt(menu?.querySelector('[data-editor-image-width]')?.value, 10) || 0;
             const height = parseInt(menu?.querySelector('[data-editor-image-height]')?.value, 10) || 0;
-            // 'https://' alone is the untouched placeholder, not a URL; data:
-            // srcs are embed-mode only.
+            // 'https://' alone is the untouched placeholder, not a URL; a new data:
+            // src is embed-mode only, the one a pasted image already has stays.
             if (!url || url === 'https://' || !isSafeSrc(url)
-                || (url.startsWith('data:') && !this._isImageEmbedAllowed())) {
+                || (url.startsWith('data:') && url !== this._editedSrc && !this._isImageEmbedAllowed())) {
                 // A picked file that gave no URL is the problem, not the link field.
                 const file = this._getImageUploadHost()?.ndsUpload?.getAllFiles?.()[0];
                 const message = !file || file.status === 'complete' ? 'invalid_image_url'
@@ -2812,7 +2902,7 @@
         _syncSelectedMark() {
             const picked = this._getSelectedNode();
             let next = null;
-            if (picked && (picked.tagName === 'BUTTON' || hasNdsClass(picked))) next = picked;
+            if (picked && (picked.tagName === 'BUTTON' || isComponent(picked))) next = picked;
             else {
                 const node = this._getComponentCaretNode();
                 next = node ? (this._removeLevels(node)[0] || null) : null;
@@ -2837,8 +2927,8 @@
             // reason _runCommand refuses them there. A separate pass since
             // it covers 'clear' too, which (like undo/redo) carries no
             // aria-pressed and skips the loop below.
-            // Must not re-enable a disabled/readonly surface's buttons.
-            const locked = !!this._findLinkableAtom() || this._editable.getAttribute('contenteditable') !== 'true';
+            // Must not re-enable the buttons of a disabled or readonly surface, or of the source view.
+            const locked = !this._isEditable() || NDS.state.has(this._root, 'source') || !!this._findLinkableAtom();
             for (const btn of this._buttons) {
                 if (atomLockedCommands.has(btn.dataset.cmd)) btn.disabled = locked;
             }
@@ -2897,8 +2987,11 @@
             flush();
         }
 
+        // The source view holds what is typed until the field loses focus.
         getValue() {
-            return this.source.value;
+            if (!NDS.state.has(this._root, 'source')) return this.source.value;
+            const value = toValue(this.source.value);
+            return hasValue(new DOMParser().parseFromString(NDS.toTrustedHtml(value), 'text/html').body) ? value : '';
         }
 
         // Through NDS.setValue: the textarea's change event refills the surface.
@@ -2932,13 +3025,8 @@
             this._ensureTrailingParagraph();
             const empty = isEffectivelyEmpty(this._editable);
             if (empty) NDS.state.add(this._editable, 'empty'); else NDS.state.remove(this._editable, 'empty');
-            const next = empty
-                ? ''
-                // ponytail: full sanitize+rebuild per input keeps the value canonical; debounce if profiling ever flags it.
-                : formatHtml(sanitizeHtml(this._editable.innerHTML))
-                    // The trailing caret-escape paragraph is an editing
-                    // affordance, not content — it stays out of the value.
-                    .replace(/\n?<p><br><\/p>$/, '');
+            // ponytail: full sanitize+rebuild per input keeps the value canonical; debounce if profiling ever flags it.
+            const next = hasValue(this._editable) ? toValue(this._editable.innerHTML) : '';
             this._synced = next;
             if (this.source.value === next) return;
             NDS.setValue(this.source, next, { change: false });
@@ -2953,7 +3041,7 @@
         isStarted = true;
         document.querySelectorAll('.nds-editor').forEach(el => {
             if (el.closest('code')) return;
-            if (el.hasAttribute('data-nds-editor-initialized')) return;
+            if (el.ndsEditor) return;
             new NdsEditor(el);
         });
     }

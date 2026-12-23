@@ -2,8 +2,10 @@
 // through the real browser. Runs against components/editor.html (its live
 // demos pull the extras bundle) and injects its own two harness fields
 // (#story, #report) — the playground stays a clean scratch page.
-// Run: node scripts/editor-fixtures.mjs  (dev server must be up on :4002)
+// Run: node scripts/editor-fixtures.mjs  (dev server must be up on :4002) · ENGINE=webkit
+// Serves the bundles in assets/js; OLD_JS=<dir> serves those in <dir>, to prove a case fails on an older build.
 import { launch } from './lib/browser.mjs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const FIXTURES = [
     {
@@ -603,6 +605,10 @@ p.MsoListParagraph {margin-left:36.0pt; mso-add-space:auto;}
 const browser = await launch();
 try {
     const page = await browser.newPage();
+    await page.route('**/assets/js/*.min.js*', (route) => {
+        const file = `${process.env.OLD_JS || 'assets/js'}/${new URL(route.request().url()).pathname.split('/').pop()}`;
+        return existsSync(file) ? route.fulfill({ body: readFileSync(file), contentType: 'text/javascript' }) : route.continue();
+    });
     await page.goto('http://localhost:4002/NDS-vanilla/components/editor.html', { waitUntil: 'networkidle', timeout: 60000 });
     await page.waitForSelector('.nds-editor[data-nds-editor-initialized]', { state: 'attached', timeout: 20000 });
 
@@ -2505,6 +2511,256 @@ try {
         keyboardProblems.forEach(pr => console.log(`  ${pr}`));
     } else {
         console.log('PASS toolbar-keyboard+ime-e2e');
+    }
+
+    // E2E: the 2026-12 audit. Each case builds its own field; a throw fails that case only.
+    const auditOut = await page.evaluate(async () => {
+        const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+        const host = document.createElement('div');
+        document.body.appendChild(host);
+        // wrap: the markup around the field, with FIELD where it goes.
+        const make = async (value = '', { attributes = '', wrap = 'FIELD', field = '' } = {}) => {
+            host.querySelectorAll('.nds-editor').forEach(el => NDS.Editor.destroy(el));
+            host.innerHTML = wrap.replace('FIELD', `<div class="nds-form-container nds-textarea nds-editor" ${attributes}><div class="nds-form-header"><label><span class="nds-label">x</span></label></div><div class="nds-form-control"><textarea class="nds-textarea" ${field}></textarea></div><div class="nds-form-footer" data-feedback-target hidden></div></div>`);
+            const root = host.querySelector('.nds-editor');
+            const source = root.querySelector('textarea');
+            source.defaultValue = value;
+            const editor = NDS.Editor.create(root);
+            await wait(30);
+            return { root, source, editor, editable: root.querySelector('.nds-editor-editable') };
+        };
+        const select = (from, start, to = from, end = start) => {
+            const range = document.createRange();
+            range.setStart(from, start); range.setEnd(to, end);
+            getSelection().removeAllRanges(); getSelection().addRange(range);
+        };
+        const clipboard = (type, target, html, text = '') => {
+            const data = new DataTransfer();
+            data.setData('text/html', html); data.setData('text/plain', text);
+            target.dispatchEvent(new ClipboardEvent(type, { clipboardData: data, bubbles: true, cancelable: true }));
+        };
+        const openMenu = (root, command) => root.querySelector(`[data-cmd="${command}"]`).dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        const pick = (root, name) => {
+            const data = new DataTransfer();
+            data.items.add(new File(['x'], name, { type: 'image/png' }));
+            const input = root.querySelector('[data-editor-image-file]');
+            input.files = data.files;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        const cases = {
+            // A form control named like a DOM property hid its siblings from the sanitizer.
+            clobberedFormIsCleaned: async () => {
+                window.__clobbered = 0;
+                const names = ['childNodes', 'attributes', 'firstChild', 'parentNode', 'tagName', 'nodeType', 'removeAttribute', 'body', 'querySelectorAll'];
+                let clean = true;
+                for (const name of names) for (const by of ['name', 'id']) {
+                    const bad = `<form ${by}="${name}"><input ${by}="${name}"><noscript><!--</noscript><img src=x onerror="window.__clobbered++">--></noscript><img src="y" onerror="window.__clobbered++"></form><img ${by}="${name}" src="z" onerror="window.__clobbered++">`;
+                    const out = NDS.Editor._sanitize(bad);
+                    if (/onerror|noscript|<form|<input/i.test(out)) clean = false;
+                    const { editor } = await make(bad);
+                    editor.setValue('<p>a</p>'); editor.setValue(bad);
+                }
+                await wait(150);
+                return clean && window.__clobbered === 0;
+            },
+            ariaNameWithQuote: async () => NDS.Editor._sanitize('<div class="nds-card" aria-x"y="1">a</div>').includes('nds-card'),
+            readonlyRefusesPasteAndCut: async () => {
+                const { source, editable } = await make('<p>one <span class="nds-tag"><span class="nds-label">t</span></span></p>', { field: 'readonly' });
+                const before = source.value;
+                select(editable.querySelector('p').firstChild, 0, editable.querySelector('p').firstChild, 3);
+                clipboard('paste', editable, '<div class="nds-card">new</div>');
+                const pasted = source.value === before;
+                const p = editable.querySelector('p');
+                select(p, 1, p, 2);
+                clipboard('cut', editable, '');
+                const cut = source.value === before;
+                const empty = await make('', { field: 'readonly' });
+                clipboard('paste', empty.editable, '<p>new</p>');
+                return pasted && cut && empty.source.value === '';
+            },
+            boldInLinkSurvives: async () => {
+                const { source, editable } = await make('<p><a href="https://example.org/"><strong>Guide</strong></a></p>');
+                return !!editable.querySelector('a strong') && source.value.includes('<strong>Guide</strong>');
+            },
+            textLinkIsNotAComponent: async () => {
+                const { root, editable } = await make('<p>see <a href="https://example.org/">Guide here</a> now</p>');
+                const text = editable.querySelector('a').firstChild;
+                select(text, 0, text, 5);
+                const deleteLeft = editable.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true, cancelable: true }));
+                await wait(60);
+                return deleteLeft && !root.querySelector('[data-cmd="bold"]').disabled && root.querySelector('[data-cmd="remove"]').disabled;
+            },
+            typingOverAShellCutIsBlocked: async () => {
+                const { editable } = await make('<div class="nds-alert"><span class="nds-alert-title">Title</span><p class="nds-alert-description">Text</p></div>');
+                select(editable.querySelector('.nds-alert-title').firstChild, 2, editable.querySelector('.nds-alert-description').firstChild, 2);
+                return !editable.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertText', data: 'a', bubbles: true, cancelable: true }));
+            },
+            sourceEditIsOneUndoStep: async () => {
+                const { root, source, editor, editable } = await make('<p>first</p>');
+                root.querySelector('[data-source-toggle]').click();
+                source.value = '<p>second</p><script>1</scr' + 'ipt>';
+                const read = editor.getValue() === '<p>second</p>';
+                const typed = source.value;
+                source.value = '<h2><br></h2>';
+                if (editor.getValue() !== '') return false;
+                source.value = typed;
+                source.dispatchEvent(new Event('change', { bubbles: true })); // the browser's own, on blur
+                const locked = root.querySelector('[data-cmd="bold"]').disabled;
+                root.querySelector('[data-source-toggle]').click();
+                editor._runCommand('undo');
+                const back = editable.textContent.trim() === 'first';
+                editor._runCommand('redo');
+                return read && locked && back && editable.textContent.trim() === 'second';
+            },
+            disabledGroupAndFieldset: async () => {
+                const isOn = (e) => e.editable.getAttribute('contenteditable') === 'true';
+                const group = await make('', { wrap: '<div class="nds-form-group" data-state="disabled">FIELD</div>' });
+                const offAtInit = !isOn(group);
+                NDS.state.remove(host.firstElementChild, 'disabled'); await wait(30);
+                const onAgain = isOn(group) && !group.source.disabled;
+                NDS.state.add(host.firstElementChild, 'disabled'); await wait(30);
+                const offLater = !isOn(group);
+                const fieldset = await make('', { wrap: '<fieldset>FIELD</fieldset>' });
+                host.firstElementChild.disabled = true; await wait(30);
+                const fieldsetOff = !isOn(fieldset);
+                host.firstElementChild.disabled = false; await wait(30);
+                return offAtInit && onAgain && offLater && fieldsetOff && isOn(fieldset);
+            },
+            selectionElsewhereIsNotRead: async () => {
+                const { root } = await make('<p>a</p>');
+                const link = document.createElement('p');
+                link.innerHTML = '<a href="https://example.org/other">other</a>';
+                host.prepend(link);
+                select(link.querySelector('a').firstChild, 1);
+                openMenu(root, 'link');
+                return root.querySelector('[data-editor-link-url]').value === 'https://' && root.querySelector('[data-editor-link-unlink]').hidden;
+            },
+            popoverNeverBlocksTheForm: async () => {
+                const { root } = await make('<p>a</p>', { wrap: '<form>FIELD</form>' });
+                openMenu(root, 'link'); openMenu(root, 'image');
+                return host.querySelector('form').checkValidity();
+            },
+            insertWorksOnceTheUploadEnds: async () => {
+                const { root } = await make('<p>a</p>', { attributes: 'data-editor-upload-url="/none"' });
+                const up = root.querySelector('[data-editor-image-upload]').ndsUpload;
+                const url = root.querySelector('[data-editor-image-url]'), insert = root.querySelector('[data-editor-image-confirm]');
+                openMenu(root, 'image');
+                pick(root, 'a.png');
+                const id = up.getAllFiles()[0].id;
+                up.setFileStatus(id, 'uploading');
+                insert.click();
+                const waits = insert.disabled;
+                root.querySelector('[data-editor-image-upload]').dispatchEvent(new CustomEvent('nds:upload:success', { bubbles: true, detail: { response: '{"url":"/a.png"}' } }));
+                const ready = !insert.disabled && url.value === '/a.png' && NDS.status.get(url.closest('.nds-form-container')) === '';
+                pick(root, 'b.png'); // replaces a.png, whose URL must go with it
+                return waits && ready && url.value === 'https://';
+            },
+            failedUploadSaysSo: async () => {
+                const { root } = await make('<p>a</p>', { attributes: 'data-editor-upload-url="/none"' });
+                const host = root.querySelector('[data-editor-image-upload]'), insert = root.querySelector('[data-editor-image-confirm]');
+                const field = root.querySelector('[data-editor-image-url]').closest('.nds-form-container');
+                openMenu(root, 'image');
+                pick(root, 'a.png');
+                const id = host.ndsUpload.getAllFiles()[0].id;
+                host.ndsUpload.setFileStatus(id, 'uploading');
+                insert.click();
+                const wait = field.textContent;
+                host.ndsUpload.setFileStatus(id, 'error', { error: 'x' });
+                const failed = field.textContent !== wait && insert.disabled;
+                pick(root, 'b.png');
+                return failed && !insert.disabled && NDS.status.get(field) === '';
+            },
+            blockLinkKeepsItsBlocks: async () => {
+                const { root, source, editable } = await make('<a href="https://example.org/"><h2>Title</h2><p>Text</p></a>');
+                select(editable.querySelector('a p').firstChild, 1); await wait(60);
+                return /<h2>Title<\/h2>/.test(source.value) && /<p[^>]*>Text<\/p>/.test(source.value) && root.querySelector('[data-cmd="remove"]').disabled;
+            },
+            readonlyRefusesKeys: async () => {
+                const { source, editable } = await make('<p>a <button class="nds-btn nds-icon-only"><i class="hgi hgi-stars"></i></button></p>', { field: 'readonly' });
+                const before = source.value, p = editable.querySelector('p');
+                select(p, 1, p, 2);
+                editable.querySelector('button').dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true, cancelable: true }));
+                return source.value === before && !!editable.querySelector('button');
+            },
+            removedFileDoesNotComeBack: async () => {
+                const { root } = await make('<p>a</p>', { attributes: 'data-editor-upload-url="embed"' });
+                const url = root.querySelector('[data-editor-image-url]');
+                openMenu(root, 'image');
+                pick(root, 'a.png');
+                root.querySelector('[data-editor-image-upload]').ndsUpload.clearAllFiles();
+                await wait(150);
+                const gone = url.value === 'https://';
+                pick(root, 'b.png'); await wait(150);
+                return gone && url.value.startsWith('data:image/png');
+            },
+            embeddedImageEditsInPlace: async () => {
+                const { root, source, editable } = await make('<p><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="old"></p>');
+                const p = editable.querySelector('p');
+                select(p, 0, p, 1);
+                openMenu(root, 'image');
+                root.querySelector('[data-editor-image-alt]').value = 'new';
+                root.querySelector('[data-editor-image-confirm]').click();
+                return source.value.includes('alt="new"');
+            },
+            noticeLeavesTheErrorAlone: async () => {
+                const { root, editor } = await make('');
+                editor._showNotice('note');
+                const shown = NDS.status.get(root) === 'neutral';
+                NDS.Form.setStatus(root, 'error', { message: 'required' });
+                editor._hideNotice();
+                const kept = NDS.status.get(root) === 'error';
+                editor._showNotice('note');
+                editor.destroy();
+                return shown && kept && NDS.status.get(root) === '';
+            },
+            destroyLeavesAPlainField: async () => {
+                const { root, source, editor } = await make('<p>a</p>');
+                root.querySelector('[data-source-toggle]').click();
+                editor.destroy();
+                const style = getComputedStyle(source);
+                const plain = style.pointerEvents !== 'none' && !source.style.blockSize && !NDS.state.get(root) && root.querySelectorAll('.nds-toolbar').length === 0;
+                NDS.Editor.init();
+                return plain && !!root.ndsEditor && root.querySelectorAll('.nds-toolbar').length === 1;
+            },
+            emptyHeadingHasNoValue: async () => {
+                const { source, editable, editor } = await make('');
+                editable.innerHTML = '<h2><br></h2>';
+                editor._commit();
+                const heading = source.value === '';
+                editable.innerHTML = '<ul><li><br></li></ul>';
+                editor._commit();
+                return heading && source.value === '' && !NDS.state.has(editable, 'empty');
+            },
+            resetFollowsTheForm: async () => {
+                const { root, source, editable } = await make('<p>start</p>', { wrap: '<form></form><form></form>FIELD' });
+                const [first, second] = host.querySelectorAll('form');
+                second.append(root); await wait(30);
+                NDS.setValue(source, '<p>changed</p>');
+                first.reset(); await wait(30);
+                const kept = editable.textContent.trim() === 'changed';
+                second.reset(); await wait(30);
+                return kept && editable.textContent.trim() === 'start';
+            },
+            forgedDragIsCleaned: async () => {
+                const { editable } = await make('');
+                const data = new DataTransfer();
+                data.setData('application/x-nds-editor', '1');
+                data.setData('text/html', '<p>dropped</p>');
+                return !editable.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true })) && editable.textContent.includes('dropped');
+            },
+        };
+        const out = {};
+        for (const [name, run] of Object.entries(cases)) {
+            try { out[name] = await run(); } catch (e) { out[name] = e.message; }
+        }
+        host.querySelectorAll('.nds-editor').forEach(el => NDS.Editor.destroy(el));
+        host.remove();
+        return out;
+    });
+    for (const [name, result] of Object.entries(auditOut)) {
+        if (result === true) { console.log(`PASS ${name}`); continue; }
+        failures++;
+        console.log(`FAIL ${name}${result ? `\n  threw: ${result}` : ''}`);
     }
 
     console.log(failures ? `\n${failures} fixture(s) failed` : '\nAll fixtures passed');
