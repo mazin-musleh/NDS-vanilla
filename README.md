@@ -14,8 +14,6 @@ The Saudi [Digital Government Authority (DGA)](https://dga.gov.sa/) publishes Pl
 
 NDS-vanilla is an independent, open-source implementation of Platforms Code in plain HTML, CSS, and JavaScript. Plain web code works in any stack: static sites, server-rendered pages, or apps built with React or another framework. It brings no framework or dependencies of its own.
 
-[![NDS-vanilla: 110+ ready components for any stack, beside a wall of NDS components](docs-assets/img/nds-cover.webp)](https://ndsvanilla.dev/)
-
 ### → [**Live demo & full documentation**](https://ndsvanilla.dev/)
 
 Quick links:
