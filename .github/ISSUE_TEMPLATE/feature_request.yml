@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for suggesting an improvement. If you're proposing a new component, please include a link to the DGA Figma specification so we can match the implementation exactly.
+        Thanks for suggesting an improvement. If you're proposing a new component, please include a link to the DGA Figma specification so the implementation can match it exactly.
 
   - type: dropdown
     id: type

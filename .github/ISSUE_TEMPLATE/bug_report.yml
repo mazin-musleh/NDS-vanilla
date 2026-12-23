@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to file a bug report. Please fill in every field — most bugs are direction- or browser-specific, and these details let us reproduce faster.
+        Thanks for taking the time to file a bug report. Please fill in every field — most bugs are direction- or browser-specific, and these details make the bug faster to reproduce.
 
   - type: input
     id: component
@@ -52,7 +52,7 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: Exact steps a maintainer can follow to see the bug.
+      description: Exact steps the maintainer can follow to see the bug.
       placeholder: |
         1. Open the reproduction URL
         2. Click the filter dropdown

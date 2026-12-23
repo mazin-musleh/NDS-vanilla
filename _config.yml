@@ -15,7 +15,7 @@
 # to your fork so every teammate and CI job inherits it. Because upstream
 # doesn't ship that file, `git pull upstream main` never touches it.
 #
-# Full docs: README.md → "Customizing _config.yml without merge conflicts"
+# Full docs: FORKING.md → "Re-brand a fork without merge conflicts"
 # ============================================================================
 
 title: "NDS-vanilla - Platforms Code Template"
@@ -175,6 +175,7 @@ exclude:
   - subsite.md
   - README.md
   - CONTRIBUTING.md
+  - FORKING.md
   - CODE_OF_CONDUCT.md
   - SECURITY.md
   - CHANGELOG.md

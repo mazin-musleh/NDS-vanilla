@@ -18,6 +18,7 @@ on:
       - 'CHANGELOG-v1.md'
       - 'README.md'
       - 'CONTRIBUTING.md'
+      - 'FORKING.md'
       - 'CODE_OF_CONDUCT.md'
       - 'SECURITY.md'
       - 'LICENSE'

@@ -1,4 +1,4 @@
-# Contributing to NDS
+# Issues and feedback
 
 Thanks for your interest. Issues are welcome. Pull requests are not accepted.
 
@@ -13,7 +13,7 @@ NDS takes no pull requests. A PR is closed without review. To suggest a change, 
 
 ## Filing a useful issue
 
-The faster a maintainer can reproduce the problem, the faster it gets fixed. Every bug report should include:
+The faster the maintainer can reproduce the problem, the faster it gets fixed. Every bug report should include:
 
 - **Component**: the affected component name (e.g. `Dropmenu`, `Date Picker`, `Main Navigation`).
 - **Direction**: RTL / LTR / Both. This is critical; many bugs are direction-specific.
@@ -24,18 +24,7 @@ The faster a maintainer can reproduce the problem, the faster it gets fixed. Eve
 
 The issue form enforces most of these. Fill it in.
 
-## Running the project locally
-
-**Requirements:** Ruby 3.x, Bundler, Jekyll. Node.js 18+ is required if you edit any file under `_js/` — Terser is invoked by `_plugins/js_processor.rb` to bundle the JS.
-
-```bash
-git clone https://github.com/mazin-musleh/NDS-vanilla.git
-cd NDS-vanilla
-bundle install
-npm install                        # installs Terser — only needed if editing _js/
-bundle exec jekyll serve           # http://localhost:4002/NDS-vanilla/
-ruby _plugins/js_processor.rb      # rebuild assets/js/*.min.js after any _js/ change
-```
+To run the project or keep your own fork, see [FORKING.md](FORKING.md).
 
 ## Code of Conduct
 

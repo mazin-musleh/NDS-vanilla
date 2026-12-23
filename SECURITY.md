@@ -24,7 +24,7 @@ Please include:
 
 - **Acknowledgment within 7 days.** The maintainer will confirm receipt and begin triage.
 - **No fixed SLA for remediation.** This is a static-site template maintained part-time. Fix timelines depend on severity, complexity, and available time. Critical issues are prioritized.
-- **Coordinated disclosure.** We'll work with you to agree on a disclosure timeline before any public discussion.
+- **Coordinated disclosure.** The maintainer agrees on a disclosure timeline with you before any public discussion.
 
 ## Scope
 

@@ -1,4 +1,4 @@
-# NDS-vanilla: Platformscode Template
+# NDS-vanilla: Platforms Code Template
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Pages](https://img.shields.io/github/deployments/mazin-musleh/NDS-vanilla/github-pages?label=pages)](https://ndsvanilla.dev/)
@@ -8,18 +8,11 @@
 
 <p dir="rtl"><strong>قالب كود المنصات</strong>: مشروع مفتوح المصدر لتطبيق نظام التصميم الموحد (كود المنصات) في المملكة العربية السعودية، بلغة HTML وCSS وJavaScript فقط، دون إطار عمل أو مكتبات إضافية. <a href="https://ndsvanilla.dev/ar/">الموقع بالعربية</a></p>
 
-The Saudi [Digital Government Authority (DGA)](https://dga.gov.sa/) publishes Platformscode (كود المنصات), the National Design System, as [Figma files](https://www.figma.com/@sdga). Its own code is a React and Storybook component library.
+[![NDS-vanilla: 110+ ready components for any stack, beside a wall of NDS components](docs-assets/img/nds-cover.webp)](https://ndsvanilla.dev/)
 
-NDS-vanilla is an independent, open-source implementation of Platformscode in plain HTML, CSS, and JavaScript. Plain web code works in any stack: static sites, server-rendered pages, or apps built with React or another framework. It brings no framework or dependencies of its own.
+The Saudi [Digital Government Authority (DGA)](https://dga.gov.sa/) publishes Platforms Code (كود المنصات), the National Design System, as [Figma files](https://www.figma.com/@sdga). Its own code is a React and Storybook component library.
 
-**Highlights:**
-- **Framework-free.** Plain HTML, CSS, and JavaScript, with zero runtime dependencies.
-- **More than components.** A layout system, page templates, live documentation, and a 4-tier design-token system (palette, primitives, semantic, component).
-- **DGA page templates.** Common government service pages as working code, built on the DGA tokens, typography, spacing, and interaction patterns.
-- **Fast.** A PageSpeed score of 100, with LCP, CLS, and INP passing. A ~64 KB gzipped core loads on every page; the rest of the ~190 KB library loads only where a page needs it. Critical CSS is ~10 KB.
-- **Bilingual and themeable.** Arabic (RTL) first, with full English (LTR) support. Light and dark mode, and re-branding from one OKLCH seed color, a predefined theme, or a stylesheet theme. One HTML attribute switches the theme, with no rebuild.
-
-> **Accessibility:** Components are tested by hand against WCAG 2.1 AA. An automated audit with axe-core and screen readers is planned. Known gaps are tracked in issues labeled `accessibility`.
+NDS-vanilla is an independent, open-source implementation of Platforms Code in plain HTML, CSS, and JavaScript. Plain web code works in any stack: static sites, server-rendered pages, or apps built with React or another framework. It brings no framework or dependencies of its own.
 
 ### → [**Live demo & full documentation**](https://ndsvanilla.dev/)
 
@@ -34,7 +27,24 @@ Quick links:
 [Download](https://github.com/mazin-musleh/NDS-vanilla/releases/latest) ·
 [Report issue](https://github.com/mazin-musleh/NDS-vanilla/issues/new/choose)
 
----
+> **Important:** The default visual identity (brand colors, look, logos, and the digital-stamp component) is **for Saudi Arabia government entities only**. Any other project must replace it with its own identity before it goes live. See the [Disclaimer](#disclaimer).
+
+## How should I use this?
+
+| Your goal | What to do |
+|---|---|
+| **Try the demo** | Open the [live site](https://ndsvanilla.dev/). No setup needed. |
+| **Build a site with NDS** | Follow the [Get Started guide](https://ndsvanilla.dev/guides/get-started.html). |
+| **Change or extend NDS itself** | Fork the repository, clone your fork, and follow [Local setup](#local-setup). Pull upstream changes with `git pull upstream main`. |
+| **Report a bug or ask for a feature** | [Open an issue](https://github.com/mazin-musleh/NDS-vanilla/issues/new/choose). |
+
+## Highlights
+
+- **Framework-free.** Plain HTML, CSS, and JavaScript, with zero runtime dependencies.
+- **Fast.** A PageSpeed score of 100, with LCP, CLS, and INP passing. A ~64 KB gzipped core loads on every page; the rest of the ~190 KB library loads only where a page needs it. Critical CSS is ~10 KB.
+- **Bilingual.** Arabic (RTL) first, with full English (LTR) support.
+- **Themeable.** A 4-tier design-token system (palette, primitives, semantic, component). Re-brand from one OKLCH seed color, a predefined theme, or a stylesheet theme. One HTML attribute switches the theme, with no rebuild.
+- **Accessible.** Components are tested by hand against WCAG 2.1 AA, and `scripts/check-a11y.mjs` runs axe-core and a keyboard check on every built page. A screen reader audit is planned. Visitors also get an [accessibility panel](https://ndsvanilla.dev/ui-shell/accessibility.html) for text size, spacing, contrast and motion, with modes for dyslexia, color blindness and more.
 
 ## What's included
 
@@ -45,11 +55,11 @@ Quick links:
 | **UI shell** | The page chrome: top bar, header, main navigation, hero, side menu, side info, and footer. |
 | **Utilities** | Small helpers: copy, share, number formats, text truncation, dividers, and more. |
 | **Page templates** | 16 DGA page templates, such as Life Journeys, service, FAQ, contact, search, and KPIs. |
-| **Examples** | 15 full pages, such as a student portal, an admin console, and appointment booking. |
+| **Examples** | 16 full pages, such as a student portal, an admin console, and appointment booking. |
 | **Theming** | Light and dark mode, OKLCH-seed palettes, and predefined or stylesheet themes. |
 | **Event themes** | Seasonal skins for Foundation Day, Hajj, and National Day. One script tag applies each one. |
 
-Every page is Arabic (RTL) first, with English (LTR) support. The docs show a live demo and copy-ready markup for each part. The docs site is in English, and its home page and guides are also in Arabic.
+The docs show a live demo and copy-ready markup for each part. The docs site is in English, and its home page and guides are also in Arabic.
 
 ## Who is this for?
 
@@ -58,61 +68,15 @@ Every page is Arabic (RTL) first, with English (LTR) support. The docs show a li
 - **Students and fresh graduates** who learn HTML, CSS, and plain JavaScript from a readable, production-grade codebase.
 - **Teachers and trainers** who use real components, templates, and patterns in courses and workshops.
 
-> **Important:** The default visual identity (brand colors, look, logos, and the digital-stamp component) is **for Saudi Arabia government entities only**. Any other project must replace it with its own identity before it goes live. See the [Disclaimer](#disclaimer).
-
-## How should I use this?
-
-| Your goal | What to do |
-|---|---|
-| **Try the demo** | Open the [live site](https://ndsvanilla.dev/). No setup needed. |
-| **Build a site with NDS** | Follow the [Get Started guide](https://ndsvanilla.dev/guides/get-started.html). |
-| **Change or extend NDS itself** | Fork the repository, clone your fork, and follow the Quick start below. Pull upstream changes with `git pull upstream main`. |
-| **Report a bug or ask for a feature** | [Open an issue](https://github.com/mazin-musleh/NDS-vanilla/issues/new/choose). |
-
 ## Using with AI agents
 
 [NDS IQ](https://ndsvanilla.dev/guides/integration-quality.html) is a versioned instruction system that gives AI coding agents a consistent way to build with NDS. It lives in this repository, not in the release zip. The Get Started setup prompt downloads it to your project root and points your `AGENTS.md` or `CLAUDE.md` at it. Claude Code, Cursor, Codex, and other agents then read the same file. The [Get Started guide](https://ndsvanilla.dev/guides/get-started.html) covers setup, the workflow, and upgrades.
 
-**Working on NDS itself?** The project rules live in [AGENTS.md](AGENTS.md), which Cursor, Codex, Aider, and other agents read. [CLAUDE.md](CLAUDE.md) imports it for Claude Code. Claude Code also gets project skills in [.claude/skills/](.claude/skills/): docs, JS and CSS audits, performance measurement, icons, font updates, event packs, releases, and NDS IQ evaluation. No setup is needed.
+## Local setup
 
-## Quick start (local development)
-
-> **For contributors only.** To use NDS in your own project, see *Build a site with NDS* above. You need no build tools for that.
+To use NDS in your own project, follow the [Get Started guide](https://ndsvanilla.dev/guides/get-started.html): you need no build tools. This setup is for a fork, or to run the docs site.
 
 **Requirements:** Ruby 3.x and Bundler to run Jekyll. Node.js 18+ only if you edit `_js/` source (Terser bundles and minifies it).
-
-### 1. Install Ruby and Bundler
-
-**Windows:** install [RubyInstaller with Devkit](https://rubyinstaller.org/downloads/) (3.x + Devkit), then run:
-
-```powershell
-gem install bundler
-```
-
-**macOS:**
-
-```bash
-brew install ruby
-echo 'export PATH="/opt/homebrew/opt/ruby/bin:$PATH"' >> ~/.zshrc
-source ~/.zshrc
-gem install bundler
-```
-
-**Linux (Debian/Ubuntu):**
-
-```bash
-sudo apt install -y ruby-full build-essential zlib1g-dev
-gem install bundler
-```
-
-**Linux (Fedora/RHEL):**
-
-```bash
-sudo dnf install -y ruby ruby-devel @development-tools
-gem install bundler
-```
-
-### 2. Clone and run
 
 ```bash
 git clone https://github.com/mazin-musleh/NDS-vanilla.git
@@ -122,47 +86,11 @@ npm install                       # installs Terser, only needed if you edit _js
 bundle exec jekyll serve          # http://localhost:4002/NDS-vanilla/
 ```
 
-The server also prints a LAN URL. Open it on a phone on the same network to check RTL layouts and touch targets on real hardware.
+[FORKING.md](FORKING.md) has the Ruby install steps, the other commands, troubleshooting, and how to re-brand a fork without merge conflicts.
 
-### Other commands
+**Working on NDS itself?** The project rules live in [AGENTS.md](AGENTS.md), which Cursor, Codex, Aider, and other agents read. [CLAUDE.md](CLAUDE.md) imports it for Claude Code. Claude Code also gets project skills in [.claude/skills/](.claude/skills/): docs, JS and CSS audits, performance measurement, icons, font updates, event packs, releases, and NDS IQ evaluation. No setup is needed.
 
-```bash
-bundle exec jekyll build          # production build to _site/
-ruby _plugins/js_processor.rb     # rebuild assets/js/*.min.js after any _js/ change
-```
-
-### Troubleshooting
-
-- **`cannot load such file -- webrick`**: Ruby 3.x removed it from the standard library. Run `bundle install`, then use `bundle exec jekyll serve`, not plain `jekyll serve`.
-- **Port 4002 in use**: run `bundle exec jekyll serve --port 4050`.
-- **Terser errors**: run `npm install` first, so `node_modules/terser` exists.
-
-### Re-brand a fork without merge conflicts
-
-Keep `_config.yml` unchanged. Put your overrides in a second file. Jekyll merges config files from left to right, so the later file wins:
-
-```yaml
-# _config.local.yml: your fork's brand overrides
-title: "Ministry of X Portal"
-brandName: "MOX"
-brandLogo: assets/img/mox-logo.svg
-brandNameColor: "#0a3d62"
-brandSlogan: "Digital Services"
-hero_image: assets/img/mox-hero.webp
-brand: mox
-og_image: assets/img/mox-cover.webp
-```
-
-Build with both files:
-
-```bash
-bundle exec jekyll serve --config _config.yml,_config.local.yml
-bundle exec jekyll build --config _config.yml,_config.local.yml
-```
-
-**Commit `_config.local.yml` to your fork.** Despite its name, it holds shared brand settings, so every clone and CI job must use it. Upstream NDS does not ship this file, so `git pull upstream main` never conflicts with it. Upstream changes to `_config.yml` (version, toggles, defaults) also merge cleanly.
-
-## Contributing
+## Issues and feedback
 
 Issues are welcome for bugs, feature requests, and feedback: [open an issue](https://github.com/mazin-musleh/NDS-vanilla/issues/new/choose). Pull requests are not accepted. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
