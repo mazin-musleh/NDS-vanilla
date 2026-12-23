@@ -67,6 +67,7 @@ node scripts/check-filter-form-assoc.mjs        # Filter's controls outside the 
 node scripts/check-filter-server-mode.mjs       # Filter in server mode: the request matches the URL, and which calls fetch again
 node scripts/check-filter-sort-ownership.mjs    # Filter + Sort in server mode: who orders the rows
 node scripts/check-sort-api.mjs                 # every documented NDS.Sort item
+node scripts/check-chart-data.mjs               # chart data edge cases: zeros, no values, text numbers, negatives, in every type
 node scripts/check-swiper-autoplay.mjs          # autoplay moves, waits and stops when it should
 node scripts/check-swiper-loop.mjs              # [/page.html] real touch flicks: a looping row never hits a hard edge; NO_SCROLLEND=1 (Safari)
 node scripts/check-topbar.mjs                   # top bar: the expander, Today, Clock and Weather; ENGINE=webkit

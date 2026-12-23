@@ -522,6 +522,12 @@
   "ar": "رسم بياني خطي"
  },
  {
+  "section": "chart",
+  "key": "no_data",
+  "en": "No data",
+  "ar": "لا توجد بيانات"
+ },
+ {
   "section": "code",
   "key": "code_language",
   "en": "Code language",

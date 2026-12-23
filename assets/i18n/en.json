@@ -103,7 +103,8 @@
  "chart": {
   "chart": "Chart",
   "bar": "Bar chart",
-  "line": "Line chart"
+  "line": "Line chart",
+  "no_data": "No data"
  },
  "code": {
   "code_language": "Code language"

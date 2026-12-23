@@ -195,6 +195,18 @@
     pointer-events: none;
 }
 
+// Nothing to draw: a neutral ring, or an empty plot, with "No data" or 0 in the middle.
+.nds-chart-empty {
+    fill: var(--background-neutral-light);
+}
+
+.nds-chart-empty-label {
+    fill: var(--_chart-text);
+    font-size: var(--typo-text-md-FS);
+    font-weight: var(--font-weight-semibold);
+    font-family: inherit;
+}
+
 // ── Line / Area ───────────────────────────────────────────────
 
 .nds-chart-line {

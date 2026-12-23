@@ -26,6 +26,7 @@
  *     opts.colors to override.
  *   - The instance lives on the element as el.ndsChart.
  *   - A point is a number: null or a missing one draws as 0, with no gap in the line.
+ *   - A chart with no values draws its frame and "No data"; a pie or donut of zeros, a grey ring and 0.
  */
 /**
  * NDS Chart Component — Vanilla SVG Charts
@@ -41,6 +42,7 @@
         chart: 'Chart',
         bar: 'Bar chart',
         line: 'Line chart',
+        no_data: 'No data',
     });
 
     const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
@@ -268,7 +270,9 @@
         _normalizeSeries(series) {
             return series.map((entry, i) => ({
                 name: entry.name || `Series ${i + 1}`,
-                data: Array.isArray(entry.data) ? entry.data : [entry],
+                // Number(): JSON from a server often holds "3", and text compares and adds as text. A null stays,
+                // drawn as 0, so a format function can still name it.
+                data: (Array.isArray(entry.data) ? entry.data : [entry]).map(value => value == null ? null : Number(value) || 0),
             }));
         }
 
@@ -358,15 +362,31 @@
             });
         }
 
+        // The word a chart shows in place of its values, said in its name too.
+        _addEmptyLabel(svg, x, y, text) {
+            svg.setAttribute('aria-label', `${svg.getAttribute('aria-label')}: ${text}`);
+            const label = buildSvgElement('text', { x, y, class: 'nds-chart-empty-label', 'text-anchor': 'middle', 'dominant-baseline': 'central' });
+            label.textContent = text;
+            svg.appendChild(label);
+        }
+
         // ── Shared axis chart setup (bar + line) ──────────────────
 
         _renderAxisChart(wrap, ariaLabel, computeScale) {
             const { series, labels, height } = this._options;
-            if (!series?.length) return null;
-
-            const seriesList = this._normalizeSeries(series);
-            const catCount = Math.max(...seriesList.map(entry => entry.data.length));
+            const seriesList = this._normalizeSeries(series || []);
+            const catCount = Math.max(0, ...seriesList.map(entry => entry.data.length));
             const catLabels = labels || Array.from({ length: catCount }, (_, i) => `${i + 1}`);
+
+            // No point in any series: an empty plot, with no axis values to misread.
+            if (!catCount) {
+                const layout = this._computeLayout(wrap, height);
+                const svg = this._buildSvg(layout, ariaLabel);
+                if (this._options.grid?.show) this._renderGrid(svg, getNiceScale(0, 1), layout);
+                this._addEmptyLabel(svg, layout.w / 2, layout.padTop + layout.plotH / 2, strings.text('no_data'));
+                wrap.appendChild(svg);
+                return null;
+            }
 
             // Two-step layout: provisional plotW → x-axis strategy → final layout with extraPad
             const provisional = this._computeLayout(wrap, height);
@@ -552,9 +572,10 @@
 
         _renderPie(wrap) {
             const { series, labels, height, stroke, startAngle } = this._options;
-            const data = Array.isArray(series) ? series : [];
-            const total = data.reduce((sum, value) => sum + (typeof value === 'number' ? value : 0), 0);
-            if (!total) return;
+            const values = Array.isArray(series) ? series : [];
+            // Number() as in _normalizeSeries. A negative has no slice, so it takes nothing from the total.
+            const data = values.map(value => Math.max(0, Number(value) || 0));
+            const total = data.reduce((sum, value) => sum + value, 0);
 
             const size = height || 300;
             const cx = size / 2, cy = size / 2;
@@ -569,6 +590,15 @@
                 'aria-label': this._element.getAttribute('aria-label') || strings.text('chart'),
                 style: `max-height:${size}px`,
             });
+
+            // Zero is a result, so it shows as 0; no value at all is "No data".
+            if (!total) {
+                const text = values.some(value => value != null && value !== '') ? formatNumber(0) : strings.text('no_data');
+                svg.appendChild(buildSvgElement('path', { d: this._buildArcPath(cx, cy, outerR, innerR, 0, 360), class: 'nds-chart-empty' }));
+                this._addEmptyLabel(svg, cx, cy, text);
+                wrap.appendChild(svg);
+                return;
+            }
 
             let current = startAngle || 0;
 
