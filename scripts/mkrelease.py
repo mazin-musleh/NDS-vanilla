@@ -420,7 +420,7 @@ def main():
         print(f'  Preview: {out}\n')
         return
     verify(out, version)
-    print('  Upload:  gh release upload v%s "%s" --clobber\n' % (version, out))
+    print('  Publish:  gh release create v%s "%s" --verify-tag --title "<title>" --notes-file <notes.md>\n' % (version, out))
 
 
 if __name__ == '__main__':
