@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Audit** — `modal-scroll-more` also finds extra content inside a modal's `.nds-card-text`, such as a tag after the description. `table-align` finds a table column of tags or short numbers with no `data-align`.
 - **Chart** — An option set to 0 now counts: square bar corners, no dots, no line, or a donut with no hole. Before, the default took its place.
 - **Date Picker** — The calendar is at least 430px wide, up from 350px, so the Arabic weekday names no longer run together over a narrow field. It still never grows past the page gutters on a phone.
+- **Date Picker** — `year`, `month`, `daysInMonth` and `startOffset` in what `CalendarConfig.*.generateCalendarData()` returns are deprecated and go in v3. Use `firstDay` and `lastDay`.
 - **Drawer** — When the current page changes during a search, the submenus above it stay open after the box is cleared, and the other matches stay open while it is not.
 - **Filter, Pagination and Selection** — Less repeated work on each change in long lists.
 - **Footer** — On the brand surface, the line under each column heading is stronger, as in the DGA design. The canon drops the divider line above the bottom bar; a footer that keeps it still works.
@@ -72,6 +73,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Tooltip** — [Tooltip](https://ndsvanilla.dev/components/tooltip.html) no longer says that the open balloon moves to `<body>`. It stays inside its `.nds-tooltip`.
 - **Swiper** — [Swiper](https://ndsvanilla.dev/components/swiper.html) says to write `--peek` in pixels, not in percent.
 - **Tables** — [Tables](https://ndsvanilla.dev/components/table.html) says to align a column to the end only when its amounts share one unit, and to center a column that mixes units.
+
+### Migrating from v2.3.1
+- Replace the runtime: copy `_site/assets/` over your assets folder.
+- **Sort** — If your code reads `orderedItems` on a table with sub-rows, it now gets the main rows only. A sub-row is the `tr.nds-sub` right after its row.
 
 ## [2.3.1] - 2026-12-12
 

@@ -7,7 +7,7 @@ breadcrumb: [["Utilities", "/components/?shelf=Utilities"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
+updated: "2.3.x"
 last_edit: "01/11/2026 - 05:15 PM"
 ---
 

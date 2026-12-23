@@ -5,7 +5,7 @@ hero_title: Panels - Platformscode Template
 hero_description: A panel is a surface that slides in from an edge of the screen, for settings, filters or details the user opens on demand.
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 since: "1.5.0"
-updated: "2.1.0"
+updated: "2.3.x"
 last_edit: "22/12/2026 - 07:23 AM"
 lang: en
 direction: ltr
