@@ -528,6 +528,18 @@
   "ar": "لا توجد بيانات"
  },
  {
+  "section": "chart",
+  "key": "series_name",
+  "en": "Series {n}",
+  "ar": "السلسلة {n}"
+ },
+ {
+  "section": "chart",
+  "key": "item_name",
+  "en": "Item {n}",
+  "ar": "العنصر {n}"
+ },
+ {
   "section": "code",
   "key": "code_language",
   "en": "Code language",

@@ -44,6 +44,8 @@
         bar: 'Bar chart',
         line: 'Line chart',
         no_data: 'No data',
+        series_name: 'Series {n}',
+        item_name: 'Item {n}',
     });
 
     const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
@@ -275,7 +277,7 @@
 
         _normalizeSeries(series) {
             return series.map((entry, i) => ({
-                name: entry.name || `Series ${i + 1}`,
+                name: entry.name || strings.text('series_name', { n: i + 1 }),
                 // Number(): JSON from a server often holds "3", and text compares and adds as text. A null stays,
                 // drawn as 0, so a format function can still name it.
                 data: (Array.isArray(entry.data) ? entry.data : [entry]).map(value => value == null ? null : Number(value) || 0),
@@ -630,7 +632,7 @@
                     slice.setAttribute('stroke-width', stroke.width || 2);
                 }
 
-                const label = labels?.[i] || `Item ${i + 1}`;
+                const label = labels?.[i] || strings.text('item_name', { n: i + 1 });
                 const percent = ((value / total) * 100).toFixed(1) + '%';
                 this._addTipListeners(slice,
                     `<strong>${NDS.escapeHtml(label)}</strong><br>${NDS.escapeHtml(formatNumber(value))} (${NDS.escapeHtml(percent)})`,
@@ -1128,8 +1130,8 @@
             const legend = buildHtmlElement('div', 'nds-chart-legend');
             const isPie = type === 'pie' || type === 'donut';
             const items = isPie
-                ? Array.from({ length: Math.max(series.length, labels?.length || 0) }, (_, i) => labels?.[i] || `Item ${i + 1}`)
-                : series.map((entry, i) => entry.name || `Series ${i + 1}`);
+                ? Array.from({ length: Math.max(series.length, labels?.length || 0) }, (_, i) => labels?.[i] || strings.text('item_name', { n: i + 1 }))
+                : series.map((entry, i) => entry.name || strings.text('series_name', { n: i + 1 }));
 
             items.forEach((name, i) => {
                 const item = buildHtmlElement('div', 'nds-chart-legend-item');

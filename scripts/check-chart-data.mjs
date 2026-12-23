@@ -42,10 +42,18 @@ const got = await page.evaluate(async () => {
   out.fill = getComputedStyle(els.zeros.querySelector('.nds-chart-empty')).fill;
   els.normal.ndsChart.setOptions({ series: [0, 0, 0] }); out.toZeros = read(els.normal);
   els.normal.ndsChart.setOptions({ series: [3, 2, 1] }); out.back = read(els.normal);
+  const unnamed = make('pie', [1, 2]);
+  unnamed.ndsChart.setOptions({ labels: [] });
+  const legendOf = (el) => [...el.querySelectorAll('.nds-chart-legend-label')].map(t => t.textContent).join(', ');
+  const plain = make('bar', [{ data: [1] }, { name: 'B', data: [2] }]);
+  await drawn(plain);
+  out.names = [legendOf(unnamed), legendOf(plain)];
   document.documentElement.lang = 'ar';
   await new Promise(r => { document.addEventListener('nds:language:change', r, { once: true }); setTimeout(r, 3000); });
   await frames();
   out.arabic = read(els.nulls).text;
+  plain.querySelector('.nds-chart-bar').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+  out.namesArabic = [legendOf(unnamed), legendOf(plain), plain.querySelector('.nds-chart-tooltip strong').textContent];
 
   // Bar and line. A text number draws exactly as the number does.
   const axis = async (type, series, options = {}) => {
@@ -217,7 +225,9 @@ is('stacked decimals', got.sum, '0.3');
 is('area with negatives closes at zero and fades both ways', got.area, [true, 5]);
 is('area with none keeps one fade', got.areaUp, 3);
 is('0 counts: corners, dots, line, donut hole', got.zeroOptions, [true, '0', '0', true]);
-is('pie legend names every slice', got.legend, 'Open, Item 2, Item 3');
+is('pie legend names every slice', got.legend, 'Open, العنصر 2, العنصر 3');
+is('default names', got.names, ['Item 1, Item 2', 'Series 1, B']);
+is('default names in Arabic', got.namesArabic, ['العنصر 1, العنصر 2', 'السلسلة 1, B', 'السلسلة 1']);
 is('tooltip closes when the pointer jumps to another chart', got.jump, [true, false]);
 is('tooltip stays inside the start edge', got.clamped, true);
 is('a null point reads 0 in the tooltip', got.nullTip, 'yA: 0');
