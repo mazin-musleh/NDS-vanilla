@@ -719,7 +719,7 @@ bundle_sizes:
     <div class="nds-section-wrapper">
         <div class="nds-section-head">
             <h2 class="nds-section-title">Consulting &amp; Development</h2>
-            <p class="nds-section-description">Consulting and development services for applying Platformscode to government websites and services: reviewing existing interfaces against DGA standards, building custom components, or delivering a complete website or portal.</p>
+            <p class="nds-section-description">Consulting and development services for applying Platforms Code to government websites and services: reviewing existing interfaces against DGA standards, building custom components, or delivering a complete website or portal.</p>
         </div>
         <div class="nds-section-body">
             <div class="nds-persona">

@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Progress
-hero_title: Progress - Platformscode Template
+hero_title: Progress - Platforms Code Template
 hero_description: A progress indicator shows how much of a task is done, as a circle or a bar
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en

@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Time Picker
-hero_title: Time Picker - Platformscode Template
+hero_title: Time Picker - Platforms Code Template
 hero_description: A time field with lists of hours, minutes and seconds in a panel under it
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en

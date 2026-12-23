@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Hidden
-hero_title: Hidden - Platformscode Template
+hero_title: Hidden - Platforms Code Template
 hero_description: CSS utilities that hide an element always, at chosen screen widths, or on screen only while screen readers still read it
 breadcrumb: [["Utilities", "/components/?shelf=Utilities"]]
 lang: en

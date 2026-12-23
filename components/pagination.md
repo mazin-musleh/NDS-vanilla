@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Pagination
-hero_title: Pagination - Platformscode Template
+hero_title: Pagination - Platforms Code Template
 hero_description: Pagination splits a long list into pages, with numbered buttons to move between them.
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en

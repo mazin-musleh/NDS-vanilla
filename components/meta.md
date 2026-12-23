@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Meta
-hero_title: Meta - Platformscode Template
+hero_title: Meta - Platforms Code Template
 hero_description: Meta is a line of short facts, each with an icon, such as a time, a place and a person
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en

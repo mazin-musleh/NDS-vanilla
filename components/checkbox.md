@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Checkbox
-hero_title: Checkbox - Platformscode Template
+hero_title: Checkbox - Platforms Code Template
 hero_description: A checkbox turns one option on or off, alone or as one of several choices
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
