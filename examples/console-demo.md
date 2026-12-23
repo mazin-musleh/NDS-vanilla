@@ -11,7 +11,7 @@ lang: en
 direction: ltr
 hide_share_page: true
 hideFeedback: true
-last_edit: "22/12/2026 - 03:18 AM"
+last_edit: "23/12/2026 - 11:09 PM"
 ---
 
 
@@ -32,7 +32,7 @@ last_edit: "22/12/2026 - 03:18 AM"
                     <p class="nds-alert-description">System maintenance window from 2:00 AM to 4:00 AM on Friday. Some services may be temporarily unavailable.</p>
                 </div>
             </div>
-            <button class="nds-btn nds-subtle nds-icon-only nds-alert-close" aria-label="Close alert" data-i18n-aria-label="alert.close_alert">
+            <button type="button" class="nds-btn nds-subtle nds-icon-only nds-alert-close" aria-label="Close alert" data-i18n-aria-label="alert.close_alert">
                 <i class="nds-icon nds-hgi-cancel-01" aria-hidden="true"></i>
             </button>
         </div>

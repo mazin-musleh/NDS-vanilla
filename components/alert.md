@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "05/11/2026 - 03:30 PM"
+last_edit: "23/12/2026 - 11:09 PM"
 ---
 
 <section id="alert-overview" class="nds-content-section nds-doc-overview">
@@ -54,7 +54,7 @@ Pick another component when:
       <p class="nds-alert-description">A new version is ready. Update now to get the latest fixes.</p>
     </div>
   </div>
-  <button class="nds-btn nds-subtle nds-icon-only nds-alert-close" aria-label="Close alert" data-i18n-aria-label="alert.close_alert">
+  <button type="button" class="nds-btn nds-subtle nds-icon-only nds-alert-close" aria-label="Close alert" data-i18n-aria-label="alert.close_alert">
     <i class="nds-icon nds-hgi-cancel-01" aria-hidden="true"></i>
   </button>
 </div>
@@ -72,17 +72,17 @@ Pick another component when:
       <p class="nds-alert-description">A new version is ready.</p>
     </div>
   </div>
-  <button class="nds-btn nds-subtle nds-icon-only nds-alert-close" aria-label="Close alert" data-i18n-aria-label="alert.close_alert">
+  <button type="button" class="nds-btn nds-subtle nds-icon-only nds-alert-close" aria-label="Close alert" data-i18n-aria-label="alert.close_alert">
     <i class="nds-icon nds-hgi-cancel-01" aria-hidden="true"></i>
   </button>
 </div>
 </script>
 <script type="text/html" id="alert-actions" data-canon>
 <div class="nds-alert-actions">
-  <button class="nds-btn nds-primary nds-sm">
+  <button type="button" class="nds-btn nds-primary nds-sm">
     <span class="nds-label">Update now</span>
   </button>
-  <button class="nds-btn nds-subtle nds-sm">
+  <button type="button" class="nds-btn nds-subtle nds-sm">
     <span class="nds-label">Later</span>
   </button>
 </div>
@@ -94,7 +94,7 @@ Pick another component when:
 </script>
 <script type="text/html" id="alert-copy" data-canon>
 <div class="nds-alert-actions">
-  <button class="nds-btn nds-subtle nds-sm nds-copy" data-copy="843291">
+  <button type="button" class="nds-btn nds-subtle nds-sm nds-copy" data-copy="843291">
     <i class="nds-icon nds-hgi-copy-01" aria-hidden="true"></i>
     <span class="nds-label">Copy code</span>
   </button>
@@ -243,7 +243,7 @@ A toast with a `duration` closes itself after that many milliseconds, and a ring
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Close Button</span>
-              <p class="nds-card-description">The close button removes the alert. It works on alerts in the page at load. For alerts you add later, call <code class="nds-inline-code lang-js">NDS.Alert.init()</code>, or create them with <code class="nds-inline-code lang-js">NDS.Alert.create()</code>.</p>
+              <p class="nds-card-description">The close button removes the alert. Closed from the keyboard, the alert gives focus back to where it was before. It works on alerts in the page at load. For alerts you add later, call <code class="nds-inline-code lang-js">NDS.Alert.init()</code>, or create them with <code class="nds-inline-code lang-js">NDS.Alert.create()</code>.</p>
             </div>
           </div>
         </li>
@@ -342,7 +342,7 @@ Source: the `var()` reads in `_sass/components/_alert.scss`.
 | `title` | `''` | Title text. Leave it empty for no title |
 | `description` | `''` | Description text |
 | `display` | `'default'` | `'default'`, `'inline'` or `'toast'` |
-| `target` | `null` | Element or selector to insert into. A toast needs none. The alert has no outer margin: in a container with no gap, add `nds-block` to the element `create()` returns |
+| `target` | `null` | Element or selector to insert into. When nothing matches, the console warns and the alert is not shown. A toast needs none. The alert has no outer margin: in a container with no gap, add `nds-block` to the element `create()` returns |
 | `prepend` | `false` | Insert at the start of `target`, not at the end |
 | `closable` | `true` | Show the close button. A toast with a `duration` always has one |
 | `shadow` | `true` for a toast, else `false` | Add `.nds-shadow` |
@@ -361,7 +361,7 @@ Source: the `var()` reads in `_sass/components/_alert.scss`.
 | `href`, `target` | Makes the action a link. `target` adds `rel="noopener noreferrer"` |
 | `onClick(alertEl)` | Runs on click |
 | `dismiss` | `true` closes the alert after the click |
-| `copy`, `copyTarget` | Copies this text, or the text of the element this selector finds. Adds the copy icon, a checkmark flash and a screen-reader announcement |
+| `copy`, `copyTarget` | Copies this text, or the text of the element this selector finds. `copy` wins when both are set. Adds the copy icon, a checkmark flash and a screen-reader announcement |
 {: .nds-table .nds-responsive}
 
 Alerts fire no events. Use `onClick` on an action. The full API is in the banner of `_js/nds-alert.js`.

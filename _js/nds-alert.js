@@ -6,6 +6,10 @@
  *                                  options {status, title, description, target, closable,
  *                                  shadow, color, id, prepend, actions[], display, position,
  *                                  duration}
+ *                                  status: info (default), success, warning, error, critical, neutral
+ *                                  display: default, inline, toast
+ *                                  position (toast): top (default) or bottom, plus -start, -end, -left, -right
+ *                                  closable is true, shadow is true for a toast, prepend and color are false
  *   NDS.Alert.dismiss(elOrSel)     remove one alert (toasts animate out first)
  *   NDS.Alert.dismissAll(container) dismiss every alert inside a container
  * Events:
@@ -22,31 +26,13 @@
  *   - An id that an alert already has replaces that alert, so a repeated toast never stacks.
  *   - A toast shows above an open Modal or Panel: its placeholder is a top-layer popover. A placeholder
  *     you place inside other markup goes inert with that markup while a Modal is open.
+ *   - Closed from the keyboard, an alert gives focus back to where it came from.
  *   - title and description are escaped. An action's href is scheme-checked, and an
  *     unsafe one downgrades the action to a plain button.
  *   - An action is {label, variant, size, class, onClick, dismiss, href, target, copy, copyTarget};
- *     class replaces the variant/size classes.
+ *     class replaces the variant/size classes; copy wins over copyTarget.
  *     Set dismiss:true to close the alert after onClick.
  */
-/**
- * NDS Alert Component
- * Programmatic alert creation API
- *
- * Statuses: success, warning, error, info, neutral
- *
- * Usage:
- * NDS.Alert.create({
- *     status: 'info',
- *     title: 'Update Available',
- *     description: 'A new version is available.',
- *     target: '#container',
- *     actions: [
- *         { label: 'Update Now', variant: 'primary', onClick: () => {} },
- *         { label: 'Later', variant: 'subtle', onClick: () => {} }
- *     ]
- * });
- */
-
 (function() {
     'use strict';
 
@@ -58,31 +44,33 @@
     const abortControllers = new WeakMap();   // placeholder → its scroll-sync AbortController
     const autoPlaceholders = new WeakSet();   // placeholders this script made; a page's own stays when empty
 
+    const wired = new WeakSet();   // alerts and close buttons; not the attribute: a view restored from a copy has it and no listener
+    const focusOrigins = new WeakMap();  // alert → the element outside every alert that focus came from
+
+    function addFocusListener(alert) {
+        if (wired.has(alert)) return;
+        wired.add(alert);
+        alert.addEventListener('focusin', (e) => {
+            if (!e.relatedTarget || alert.contains(e.relatedTarget)) return;
+            // From another alert: that one may close too, so take its origin.
+            const from = e.relatedTarget.closest('.nds-alert');
+            focusOrigins.set(alert, from ? focusOrigins.get(from) : e.relatedTarget);
+        });
+    }
+
+    function addCloseListener(btn, alert) {
+        if (wired.has(btn)) return;
+        wired.add(btn);
+        btn.addEventListener('click', () => api.dismiss(alert));
+    }
+
+    // Keyboard only: a pointer user did not lose a place, and focus on a field would open its keyboard.
+    function restoreFocus(alert) {
+        const origin = focusOrigins.get(alert);
+        if (origin?.isConnected && alert.querySelector(':focus-visible')) origin.focus({ preventScroll: true });
+    }
+
     const api = {
-        /**
-         * Create and insert an alert
-         * @param {Object} options
-         * @param {string} options.status - 'success', 'warning', 'error', 'info', 'neutral'
-         * @param {string} options.title - Alert title (optional)
-         * @param {string} options.description - Alert description
-         * @param {string|Element} options.target - Target selector or element
-         * @param {boolean} options.closable - Show close button (default: true)
-         * @param {boolean} options.shadow - Add shadow effect (default: true for toasts, false otherwise)
-         * @param {boolean} options.color - Add color variant (default: false)
-         * @param {string} options.id - Custom ID (optional)
-         * @param {boolean} options.prepend - Prepend instead of append (default: false)
-         * @param {Array} options.actions - Action buttons array (optional)
-         *        Each action: { label, variant, size, onClick, dismiss, href, target, copy, copyTarget }
-         *        copy: text to copy to the clipboard on click (uses NDS.Copy: checkmark
-         *        flash + aria-live announce come free)
-         *        copyTarget: CSS selector; copies that element's textContent instead
-         *        (ignored when copy is also set)
-         * @param {string} options.display - 'default', 'inline', or 'toast' (default: 'default')
-         * @param {string} options.position - Toast position: '{top|bottom}' plus optional inline side
-         *        '-start'/'-end'/'-left'/'-right', e.g. 'top-start', 'bottom-left' (default: 'top' = inline-end)
-         * @param {number} options.duration - Auto-dismiss duration in ms, 0 for no auto-dismiss (default: 0)
-         * @returns {HTMLElement}
-         */
         create(options = {}) {
             const {
                 status = 'info',
@@ -99,6 +87,10 @@
                 position = 'top',
                 duration = 0
             } = options;
+
+            const targetEl = display !== 'toast' && target ? NDS.resolveElement(target) : null;
+            const isLost = display !== 'toast' && target && !targetEl;
+            if (isLost) console.warn('NDS Alert: target not found, the alert is not shown', target);
 
             const alert = document.createElement('div');
             alert.className = 'nds-alert nds-card';
@@ -139,7 +131,7 @@
                 ` : '';
 
                 html += `
-                    <button class="nds-btn nds-subtle nds-icon-only nds-md nds-alert-close${progressClass}" data-alert-close>
+                    <button type="button" class="nds-btn nds-subtle nds-icon-only nds-md nds-alert-close${progressClass}" data-alert-close>
                         <i class="nds-icon nds-hgi-cancel-01" aria-hidden="true"></i>
                         ${progressSvg}
                     </button>
@@ -160,7 +152,7 @@
             if (actions && actions.length > 0) {
                 const actionsWrap = document.createElement('div');
                 actionsWrap.className = 'nds-alert-actions';
-                actions.forEach((action, index) => {
+                actions.forEach((action) => {
                     const classes = action.class || `nds-btn nds-${action.variant || 'subtle'} nds-${action.size || 'sm'}`;
                     let el;
                     // NDS.toSafeUrl rejects javascript:/data: payloads → null downgrades the action to a plain button.
@@ -175,6 +167,7 @@
                         el.textContent = action.label || '';
                     } else {
                         el = document.createElement('button');
+                        el.type = 'button';
                         const label = document.createElement('span');
                         label.className = 'nds-label';
                         label.textContent = action.label || '';
@@ -190,7 +183,6 @@
                         icon.setAttribute('aria-hidden', 'true');
                         el.prepend(icon);
                     }
-                    el.setAttribute('data-action-index', index);
                     if (action.onClick || action.dismiss) {
                         el.addEventListener('click', () => {
                             if (action.onClick) action.onClick(alert);
@@ -205,12 +197,13 @@
                 if (actions.some(actionItem => actionItem.copy || actionItem.copyTarget)) NDS.Copy.init();
             }
 
-            if (closeBtn) closeBtn.addEventListener('click', () => this.dismiss(alert));
+            if (closeBtn) addCloseListener(closeBtn, alert);
+            addFocusListener(alert);
 
             // One alert per id: a repeat (Saved, Saved…) replaces the last one.
             // ponytail: a toast moved to another position leaves its old placeholder empty until the next dismiss there.
-            const old = id && document.getElementById(id);
-            if (old && old !== alert && old.classList.contains('nds-alert')) old.remove();
+            const old = id && !isLost && document.getElementById(id);
+            if (old && old.classList.contains('nds-alert')) old.remove();
 
             // Insert into target or as toast
             if (display === 'toast') {
@@ -259,15 +252,9 @@
                     alert.addEventListener('focusout', (e) => { if (!alert.contains(e.relatedTarget) && !alert.matches(':hover')) resume(); });
                     run();
                 }
-            } else if (target) {
-                const targetEl = NDS.resolveElement(target);
-                if (targetEl) {
-                    if (prepend) {
-                        targetEl.prepend(alert);
-                    } else {
-                        targetEl.appendChild(alert);
-                    }
-                }
+            } else if (targetEl) {
+                if (prepend) targetEl.prepend(alert);
+                else targetEl.appendChild(alert);
             }
 
             return alert;
@@ -278,7 +265,11 @@
          */
         _getPlaceholder(position) {
             // Check for an existing placeholder (user-placed or auto-created)
-            let placeholder = document.querySelector(`.nds-alert-placeholder[data-position="${position}"]`);
+            const find = (name) => document.querySelector(`.nds-alert-placeholder[data-position="${name}"]`);
+            let placeholder = find(position);
+            // 'top' and 'top-end' are one place: two containers there would cover each other.
+            const [, edge, end] = /^(top|bottom)(-end)?$/.exec(position) || [];
+            if (!placeholder && edge) placeholder = find(end ? edge : edge + '-end');
             if (placeholder) {
                 placeholder.removeAttribute('hidden');
             } else {
@@ -310,7 +301,7 @@
                         abortControllers.delete(placeholder);
                         return;
                     }
-                    if (window.scrollY < 200) syncTop();
+                    syncTop();
                 }), { passive: true, signal: controller.signal });
             }
 
@@ -323,6 +314,7 @@
         dismiss(alert) {
             const el = NDS.resolveElement(alert);
             if (el) {
+                restoreFocus(el);
                 const placeholder = el.closest('.nds-alert-placeholder');
 
                 if (el.classList.contains('nds-toast')) {
@@ -356,11 +348,15 @@
 
         init() {
             document.querySelectorAll('.nds-alert').forEach(alert => {
-                if (alert.hasAttribute('data-nds-alert-initialized') || alert.closest('code')) return;
+                if (alert.closest('code')) return;
+                addFocusListener(alert);
 
                 // The close button, and any other button that closes it (data-alert-close, as Modal's and Panel's).
                 alert.querySelectorAll('.nds-alert-close, [data-alert-close]').forEach(btn => {
-                    if (btn.closest('.nds-alert') === alert) btn.addEventListener('click', () => this.dismiss(alert));
+                    if (btn.closest('.nds-alert') !== alert) return;
+                    // A button with no type submits the form around it.
+                    if (btn.matches('button.nds-alert-close:not([type])')) btn.type = 'button';
+                    addCloseListener(btn, alert);
                 });
                 alert.setAttribute('data-nds-alert-initialized', 'true');
             });
