@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.3.x"
-last_edit: "31/10/2026 - 08:31 PM"
+last_edit: "23/12/2026 - 11:39 PM"
 ---
 
 <section id="session-timeout-overview" class="nds-content-section nds-doc-overview">
@@ -112,12 +112,14 @@ Each extension must renew the session on the server. Use one of these two ways:
 
 The session ends `timeout` seconds after its last renewal, the way the server counts it. The warning opens `warn` seconds before the end, and its countdown starts at the time left. A user who closes the warning in any way extends the session.
 
+Only one modal shows at a time. When a modal of yours is open, the warning closes it, so its `nds:modal:closed` event fires, and opens it again once the user stays. Do not clear a form on that event. When your code opens a modal over the warning, the session is not extended, and the warning comes back after that modal closes.
+
 The clock starts when `init()` runs, because the request that served the page renewed the session. If your server renews it only on some requests, pass the seconds left as `left`.
 
 ### Session End
 {: .nds-block-title}
 
-At the end, the script fires `nds:session:end`. With `logout`, the page then goes to that URL. Without it, the ended modal opens. Call `preventDefault()` on the event to do neither. The warning then closes, and the next step is yours. If the user goes back to the page after the redirect, the script goes to the logout URL again.
+At the end, the script fires `nds:session:end`. With `logout`, the page then goes to that URL. Without it, the ended modal opens. Call `preventDefault()` on the event to do neither. The warning then closes, and the next step is yours. If the user goes back to the page after the redirect, the script goes to the logout URL again. When the user has signed in again since, the page reloads instead.
 
 A server that signs out only on a POST, such as one that needs a CSRF token, gets no `logout`. Call `preventDefault()` on `nds:session:end` and send the POST there. Without `logout`, the warning shows no Sign out link.
 
@@ -193,7 +195,7 @@ A server that signs out only on a POST, such as one that needs a CSRF token, get
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Sleep and Return</span>
-              <p class="nds-card-description">The script checks the deadline again when a hidden tab shows, when the computer wakes, and when the browser restores the page from its history. A session that ended meanwhile ends at once.</p>
+              <p class="nds-card-description">The script checks the deadline again when a hidden tab shows, on the first click or key after the computer wakes and within a minute without one, and when the browser restores the page from its history. A session that ended meanwhile ends at once.</p>
             </div>
           </div>
         </li>
