@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.2.0"
-last_edit: "22/12/2026 - 07:13 AM"
+updated: "2.3.x"
+last_edit: "23/12/2026 - 08:13 AM"
 ---
 
 <section id="sort-overview" class="nds-content-section nds-doc-overview">
@@ -472,7 +472,7 @@ The `create()` options:
 
 | Option | Default | Effect |
 |---|---|---|
-| `items` | required | The elements to move. A selector, a NodeList, an array or a function that returns them. A function is called on every sort. |
+| `items` | required | The elements to move. A selector, a NodeList, an array or a function that returns them. A function is called on every sort. A table's sub-row (`tr.nds-sub`) is never an item: it moves with the row before it. |
 | `triggers` | required | The elements that start a sort. Same forms as `items`. Triggers inside a dropmenu menu are found. |
 | `reorderIn` | the parent of the first item | The element the items are appended into. |
 | `mode` | `'direct'` | `'direct'` or `'cycle'`. |

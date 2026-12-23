@@ -39,6 +39,7 @@
  *   - A selector string resolves INSIDE the root — pass a function for elements outside it.
  *   - Sorting moves only the nodes out of place, so listeners and element state survive, and an
  *     item that stays keeps its focus and its open menu. Items that arrive later need refresh().
+ *   - A sub row (tr.nds-sub) is never an item: it moves with the row before it, only when that row moves.
  *   - Sorting is CLIENT-SIDE: it reorders the DOM it was handed and never re-fetches.
  *     Use it only when the page holds every matching row. If the server pages the
  *     results it must sort them too — author no triggers at all and let the consumer
@@ -250,8 +251,9 @@
                 + 'a selector string resolves inside the root. Pass a function for elements outside it.', this.root);
         }
 
+        // A sub row is never an item: it moves with the row before it.
         _resolveItems() {
-            return this._resolveLike(this.options.items);
+            return this._resolveLike(this.options.items).filter(item => !item.classList.contains('nds-sub'));
         }
 
         _resolveContainer(items) {
@@ -372,8 +374,10 @@
             ordered.forEach(item => {
                 // One item gone down the list: step over it, its own turn moves it.
                 if (cursor && cursor !== item && nextItem(cursor.nextElementSibling) === item) cursor = item;
-                if (cursor === item) cursor = nextItem(item.nextElementSibling);
-                else container.insertBefore(item, cursor);
+                if (cursor === item) { cursor = nextItem(item.nextElementSibling); return; }
+                const next = item.nextElementSibling;
+                container.insertBefore(item, cursor);
+                if (next?.matches('tr.nds-sub')) item.after(next);
             });
 
             this._render();

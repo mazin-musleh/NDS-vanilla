@@ -306,6 +306,60 @@ const ok = (name, pass, got) => results.push({ name, pass, got });
   await page.close();
 }
 
+// ── Sub rows: a pair stays together on every route, and a refresh that changes nothing moves nothing ──
+{
+  const page = await browser.newPage();
+  const body = (p) => [2, 1, 3].map(n => `<tr class="it" id="${p}${n}" data-sort-n="${n}"><td>${n}</td><td><button type="button" data-sub-toggle aria-controls="${p}${n}s">t</button></td></tr>`
+    + (n === 3 ? '' : `<tr class="nds-sub" id="${p}${n}s"${n === 1 ? '' : ' hidden'}><td colspan="2"><input id="${p}${n}in"></td></tr>`)).join('');
+  const head = (cell) => `<thead><tr><th>${cell}</th><th>x</th></tr></thead>`;
+  const main = `<main>
+    <table class="nds-table" id="T">${head('<button type="button" class="nds-sort-btn">N</button>')}<tbody id="tb">${body('t')}</tbody></table>
+    <div class="nds-filter" data-filter-target="fb"><button type="button" id="f-asc" data-filter-target="fb" data-sort="n" data-sort-order="asc">a</button><button type="button" id="f-desc" data-filter-target="fb" data-sort="n" data-sort-order="desc">d</button></div>
+    <table class="nds-table">${head('N')}<tbody id="fb" data-filter-items=".it">${body('f')}</tbody></table>
+    <button type="button" id="k-asc" data-sort-target="kb" data-sort="n" data-sort-order="asc">a</button><button type="button" id="k-desc" data-sort-target="kb" data-sort="n" data-sort-order="desc">d</button>
+    <table>${head('N')}<tbody id="kb">${body('k')}</tbody></table></main>`;
+  await page.route('**/components/table.html*', async r => {
+    const res = await r.fetch();
+    await r.fulfill({ response: res, body: (await res.text()).replace(/<main[\s\S]*<\/main>/, () => main) });
+  });
+  await page.goto(`${BASE}/components/table.html`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => ['T', 'fb', 'kb'].every(id => document.getElementById(id)?.ndsSort), null, { timeout: 20000 });
+  const r = await page.evaluate(() => {
+    const $ = (id) => document.getElementById(id);
+    const order = (id) => [...$(id).children].map(e => e.id.slice(1)).join(' ');
+    const sort = $('T').ndsSort, out = {};
+    let detail; $('T').addEventListener('nds:sort:change', e => { detail = e.detail; });
+    sort.setSort(0, 'desc'); out.desc = order('tb');
+    sort.setSort(0, 'asc'); out.asc = order('tb');
+    out.items = detail.orderedItems.map(e => e.id).join(' ');
+    $('t1in').focus();
+    const watch = new MutationObserver(() => {}); watch.observe($('tb'), { childList: true });
+    sort.refresh();
+    out.still = [watch.takeRecords().length, document.activeElement.id];
+    // Another row goes past: the open sub row and its focus stay.
+    $('t2').cells[0].textContent = '9'; sort.refresh();
+    out.other = [order('tb'), document.activeElement.id];
+    sort.reset(); out.reset = order('tb');
+    $('f-desc').click(); out.fDesc = order('fb'); $('f-asc').click(); out.fAsc = order('fb');
+    $('k-desc').click(); out.kDesc = order('kb'); $('k-asc').click(); out.kAsc = order('kb');
+    // Single-open still finds the right parent after the sorts.
+    document.querySelector('#t2 [data-sub-toggle]').click();
+    out.single = [$('t2s').hidden, $('t1s').hidden, document.querySelector('#t1 [data-sub-toggle]').getAttribute('aria-expanded')];
+    return out;
+  });
+  const is = (name, got, want) => ok(`sub rows: ${name}`, JSON.stringify(got) === JSON.stringify(want), got);
+  const ASC = '1 1s 2 2s 3', DESC = '3 2 2s 1 1s';
+  is('table desc', r.desc, DESC); is('table asc', r.asc, ASC);
+  is('not in orderedItems', r.items, 't1 t2 t3');
+  is('refresh moves nothing, focus stays', r.still, [0, 't1in']);
+  is('another row moves, focus stays', r.other, ['1 1s 3 2 2s', 't1in']);
+  is('reset to the authored order', r.reset, '2 2s 1 1s 3');
+  is('Filter desc', r.fDesc, DESC); is('Filter asc', r.fAsc, ASC);
+  is('data-sort-target desc', r.kDesc, DESC); is('data-sort-target asc', r.kAsc, ASC);
+  is('opening one closes the other', r.single, [false, true, 'false']);
+  await page.close();
+}
+
 // ── Lazy stub: create() before the bundle returns a Promise ──────────────
 {
   const page = await browser.newPage();

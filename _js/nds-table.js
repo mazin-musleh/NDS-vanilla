@@ -79,7 +79,6 @@
     const revealTimers = new WeakMap();           // row → pending sub reveal timeout
     const loadStarts = new WeakMap();             // row → performance.now() when its sub-request began
     const subAbortControllers = new WeakMap();    // row → AbortController of its outstanding sub-request
-    const subRows = new WeakMap();                // sub row → its parent row
     const builtWrappers = new WeakSet();          // .nds-table-wrapper the script built (an authored one stays)
 
     class NdsTable {
@@ -348,8 +347,6 @@
                     // Escape hatch for display/sort-value divergence: authors set
                     // data-sort-value on the <td> when the rendered text would mis-type
                     // (e.g. "Free" in a numeric column, localized dates, etc.)
-                    // A sub row's one colspan cell is no column: on column 0 its text would type the sort as string.
-                    if (row.classList.contains('nds-sub')) return '';
                     const cell = row.cells[columnIndex];
                     if (!cell) return '';
                     const override = cell.getAttribute('data-sort-value');
@@ -358,9 +355,6 @@
                 // cellIndex, not the sort-button position: a checkbox or actions column has no button.
                 keyFrom: (btn) => btn.closest('th').cellIndex,
                 onChange: () => {
-                    // Runs after NDS.Sort has already re-appended the parent rows.
-                    repairSubPairing(this._tbody);
-
                     // A nested table's closest() climbs into the outer table's pager.
                     const pagedContent = this._tbody.closest('.nds-paged-content');
                     if (pagedContent && this._table.contains(pagedContent)) NDS.Pagination.refresh(pagedContent);
@@ -900,8 +894,8 @@
 
     // ── Sub-rows (master-detail expansion) ───────────────────────────
     // A parent row pairs with at most one <tr class="nds-sub"> placed directly
-    // after it — adjacency IS the pairing; subRows only lets a sort put a
-    // detached sub back. Visibility is the `hidden` attribute: rows can't animate, and CSS
+    // after it — adjacency IS the pairing, and a sort or a reorder moves the two
+    // together. Visibility is the `hidden` attribute: rows can't animate, and CSS
     // paints a pre-rendered open sub before this bundle lands. Content and
     // visibility are decoupled, and the sub's DOM is never torn down, so form
     // state inside it survives a collapse.
@@ -951,13 +945,10 @@
     }
 
     // A sub has to be addressable by id — it's how the toggles driving it are
-    // found and how sort re-pairing relinks it. Authored subs usually carry one;
+    // found. Authored subs usually carry one;
     // this covers a generated sub and an authored one that left it off.
     function linkSub(tr, sub) {
         if (!sub.id) sub.id = NDS.getUniqueId('nds-sub-');
-        // Direct backref so re-pairing after a sort holds; repairSubPairing's
-        // aria-controls walk covers a backref that went stale.
-        subRows.set(sub, tr);
 
         // Re-derive colspan on every touch rather than trusting the markup: an
         // authored value goes stale the moment a column is added or dropped, and
@@ -979,7 +970,7 @@
 
         sub.appendChild(document.createElement('td'));
         tr.after(sub);
-        return linkSub(tr, sub);   // sets colSpan, id and the subRows backref
+        return linkSub(tr, sub);   // sets colSpan and id
     }
 
     function setSubOpen(tr, sub, open) {
@@ -1002,29 +993,8 @@
     function closeOtherSubs(table, keep) {
         if (NDS.state.has(table, 'always-open')) return;
         table.querySelectorAll(':scope > tbody > tr.nds-sub:not([hidden])').forEach(other => {
-            // Backref first: setSubOpen re-runs linkSub, so handing it a wrong row
-            // wouldn't just mis-report the event — it would rewrite subRows and
-            // corrupt the pairing for good.
-            const parent = subRows.get(other) || other.previousElementSibling;
-            if (other !== keep && parent && parent !== other) setSubOpen(parent, other, false);
-        });
-    }
-
-    // Sort's item set is ':scope > tr', so subs are re-appended by their own (empty)
-    // sort value and end up detached from their parent. Re-pair through the subRows
-    // backref, falling back to each sub's id → the toggle controlling it → that
-    // toggle's row, so a sub whose backref went stale travels with its parent too.
-    // Skips a toggle that sits inside the sub.
-    function repairSubPairing(tbody) {
-        const isInBody = (row) => !!row && row.parentElement === tbody;
-        tbody.querySelectorAll(':scope > tr.nds-sub').forEach(sub => {
-            let parent = subRows.get(sub);
-            if (!isInBody(parent) && sub.id) {
-                parent = Array.from(tbody.querySelectorAll(`${SUB_TOGGLE}[aria-controls="${CSS.escape(sub.id)}"]`))
-                    .map(btn => btn.closest('tr'))
-                    .find(row => row !== sub && isInBody(row));
-            }
-            if (isInBody(parent) && parent !== sub) parent.after(sub);
+            const parent = other.previousElementSibling;
+            if (other !== keep && parent) setSubOpen(parent, other, false);
         });
     }
 
@@ -1120,14 +1090,9 @@
     // Init pass over authored subs. linkSub normalizes colspan — derived, not
     // authored intent, so unlike open/closed state it IS safe to rewrite here, and
     // without it a sub that ships open keeps a stale span until its first toggle.
-    // It also stamps the id and the subRows backref, so repairSubPairing resolves
-    // an authored sub off the backref instead of a per-sub tbody-wide query.
     function linkAuthoredSubs(table) {
         table.querySelectorAll(':scope > tbody > tr.nds-sub').forEach(sub => {
-            // Backref first, same as closeOtherSubs: re-deriving from adjacency
-            // would rewrite subRows with the wrong row whenever an init lands
-            // while a sort has the sub detached from its parent.
-            const parent = subRows.get(sub) || sub.previousElementSibling;
+            const parent = sub.previousElementSibling;
             if (parent && !parent.classList.contains('nds-sub')) linkSub(parent, sub);
         });
     }
