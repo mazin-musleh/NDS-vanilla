@@ -22,7 +22,8 @@
  *   NDS.init.mount(el)         el's markup is NEW to the page: load the bundles its content
  *                              needs, then init them against it → Promise
  *   NDS.init.destroy(el)       tear down every instance inside el before it leaves the page.
- *                              Returns how many instances it destroyed
+ *                              Returns how many instances it destroyed. Omit el for the
+ *                              whole document; null (an emptied framework ref) destroys nothing
  *   NDS.init.isOwned(el)       el is a field whose value an owns entry keeps (see the registry)
  *   NDS.init.isPending(el)     true while el holds a field whose rule has not started: its
  *                              bundle on the way, or its instance not built yet. A bundle that
@@ -984,8 +985,9 @@
     // Only what is INSIDE root is reached: pass the view's root, not the list.
     // ponytail: walks every element in the subtree (stamps have no prefix selector);
     // index instances only if a very large container measures slow.
-    function destroyContainer(container) {
-        const root = container || document;
+    function destroyContainer(root = document) {
+        // An emptied framework ref is null: it must not take the whole page down.
+        if (!root) return 0;
         let destroyed = 0;
         for (const el of [root, ...root.querySelectorAll('*')]) {
             if (el.nodeType !== 1) continue;

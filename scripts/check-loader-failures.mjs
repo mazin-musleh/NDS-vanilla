@@ -4,6 +4,7 @@
 //   LATE    a bundle fails twice, then loads on a call -> the components already on the page start
 //   BUDGET  initBudgetMs: 0 -> the page still starts and shows
 //   COOKIE  the cookies bundle fails twice, a "manage" press loads it -> no flip to the notice after 6 s
+//   NULL    destroy(null), an emptied framework ref -> nothing is released; destroy() still releases the page
 //
 //   node scripts/check-loader-failures.mjs      ENGINE=webkit as Safari; JS=<dir> tests other bundles
 import { readFileSync } from 'node:fs';
@@ -81,6 +82,17 @@ attempt('COOKIE', async () => {
     await page.waitForTimeout(8000);
     const later = await view();
     ok('COOKIE: the manage view stays', first === 'manage' && later === 'manage', `${first} -> ${later}`);
+    await page.context().close();
+}),
+
+attempt('NULL', async () => {
+    const page = await open(TABS);
+    await ready(page);
+    const got = await page.evaluate(() => {
+        const isLive = () => !!document.querySelector('.nds-tabs').ndsTabs;
+        return { before: isLive(), count: NDS.init.destroy(null), kept: isLive(), all: NDS.init.destroy(), left: isLive() };
+    });
+    ok('NULL: destroy(null) releases nothing, destroy() the page', got.before && got.count === 0 && got.kept && got.all > 0 && !got.left, JSON.stringify(got));
     await page.context().close();
 }),
 ]);

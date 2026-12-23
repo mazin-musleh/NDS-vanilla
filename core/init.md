@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.7.0"
 updated: "2.3.x"
-last_edit: "24/12/2026 - 12:54 AM"
+last_edit: "24/12/2026 - 01:17 AM"
 ---
 
 <section id="init-overview" class="nds-content-section nds-doc-overview">
@@ -487,7 +487,7 @@ Set these on `window` before the main bundle loads. A `window.NDS_INIT_CONFIG` k
 | `NDS.init.ready` | A promise. It resolves once every component that was on the page at load has started, including the ones from bundles that load later |
 | `NDS.init.refresh(el)` | Tells every started component that the contents of `el` changed. Without `el`, it covers the whole page |
 | `NDS.init.mount(el)` | Loads the bundles the markup in `el` needs, then calls `refresh(el)`. Returns a promise |
-| `NDS.init.destroy(el)` | Releases every component instance inside `el`. Returns the number released. Without `el`, it covers the whole page |
+| `NDS.init.destroy(el)` | Releases every component instance inside `el`. Returns the number released. Without `el`, it covers the whole page. With `null`, it does nothing and returns `0` |
 | `NDS.init.isPending(el)` | `true` while `el` holds a field whose rule has not started: its bundle is still loading, or its component has not built it yet. See [Fields Still Loading](#fields-still-loading) |
 | `NDS.init.isOwned(el)` | `true` when `el` is a field whose value its component keeps, not its input (Upload). Such a field gets no `required` on its input and no browser check |
 | `NDS.init.audit()` | Runs the [Audit](../core/audit) and returns its findings: page problems that fail with no error, and names an NDS release changed. The first call loads the audit bundle and returns a promise of them |
