@@ -2,12 +2,16 @@
 
 /* ── Side info ── */
 
-// The section is the ruler: beside a side menu it stacks before the text gets narrow.
+// Beside a side menu the section is the ruler: it stacks before the text gets narrow.
 // One width point, 900px; the screen's 960px still stacks it too.
 $_stack: '(width < 900px)';
 
 .nds-sideinfo-section {
-    container: nds-sideinfo / inline-size;
+    // Only there: Chrome keeps a stale page height when content grows in a lone size container (check-footer-overrun.mjs).
+    .nds-has-sidemenu & {
+        container: nds-sideinfo / inline-size;
+    }
+
     // A size container takes no width from its content: card view centres the section on auto margins.
     width: 100%;
 
@@ -169,13 +173,21 @@ $_stack: '(width < 900px)';
 // adjacent sibling of the content layout in the page template, so we
 // chain off that — no `:has()`. `--nds-sideinfo-top` is computed by
 // nds-sideinfo.js from the hero section-head position.
-.nds-hero-section.nds-aside + .nds-content-layout .nds-sideinfo-section .nds-sideinfo {
-    @include desktop(min) {
-        // Only while it sits beside the text: a stacked column has no title to rise to.
+@mixin _sideinfo-in-hero {
+    top: calc(var(--_sideinfo-sticky-top) + var(--nds-sideinfo-top) * -1);
+    transform: translateY(calc(var(--nds-sideinfo-top, -180px) + var(--spacing-3xl) + var(--_sideinfo-top-offset)));
+    margin-bottom: calc(var(--nds-sideinfo-top, -180px) + var(--spacing-3xl) + var(--_sideinfo-top-offset));
+}
+
+@include desktop(min) {
+    .nds-hero-section.nds-aside + .nds-content-layout:not(.nds-has-sidemenu) .nds-sideinfo-section .nds-sideinfo {
+        @include _sideinfo-in-hero;
+    }
+
+    // Only while it sits beside the text: a stacked column has no title to rise to.
+    .nds-hero-section.nds-aside + .nds-content-layout.nds-has-sidemenu .nds-sideinfo-section .nds-sideinfo {
         @container nds-sideinfo not #{$_stack} {
-            top: calc(var(--_sideinfo-sticky-top) + var(--nds-sideinfo-top) * -1);
-            transform: translateY(calc(var(--nds-sideinfo-top, -180px) + var(--spacing-3xl) + var(--_sideinfo-top-offset)));
-            margin-bottom: calc(var(--nds-sideinfo-top, -180px) + var(--spacing-3xl) + var(--_sideinfo-top-offset));
+            @include _sideinfo-in-hero;
         }
     }
 }
