@@ -7,6 +7,10 @@ Cleaned 2026-12-12 at v2.3.1: no open item shipped in it; all carried forward. G
 ## Open
 
 - **At the release: `2.3.x` → the real number** in `_data/migrations.yml` and `DEPRECATIONS.md` (`generateCalendarData`). The stamp sweep covers the doc pages only.
+- **Before the release: review the bundle sizes for room to optimize** (owner, 2026-12-24). Gzipped, v2.3.1 → 2026-12-24: main 66.2 → 68.4 KB, every bundle but audit 197.1 → 203.9 KB, critical CSS 10.7 KB now.
+  - Look first where it grew: main +2.2 KB (it loads on every page), delegated +1.8, extras +0.9, then editor, chart and accessibility at 0.5 to 0.7 each. The growth is spread over many fixes, and no single file adds more than 0.7 KB.
+  - Settled, do not redo: splitting a component into two bundles (reverted twice), and trims of the critical CSS (they bring back layout shift). A main bundle 18 KB smaller once measured no faster, so measure before you trade away code for size.
+  - Then measure again and update the numbers in `README.md`, `index.md` and `index-ar.md` together.
 - **Chrome: `nds-cq` by hand on a Side Info section**, as the only section, with content that grows, keeps a stale height (the same in 1.12). `min-height: stretch` is no fix: Safari sticks tall.
 - **NDS IQ: next edit, waiting for more field gaps** (owner, 2026-12-15; one badly steered project is not enough to change the rules).
   - Wording clash: "Checks before claims" needs a clean audit, §Verify says "fix or name every finding". An agent named its errors and still marked the pages `Awaiting Verification`. Tested 2026-12-22 on the v4.2 draft (Sonnet 5.6, one run, a kept custom shell with 3 audit errors): the agent did not fall for it. It kept the row `In Progress` with a "Blocked by" item, and named the clash. No edit; reopen if a second project hits it. Not run on v4.1.

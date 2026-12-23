@@ -41,7 +41,7 @@ Quick links:
 ## Highlights
 
 - **Framework-free.** Plain HTML, CSS, and JavaScript, with zero runtime dependencies.
-- **Fast.** A PageSpeed score of 100, with LCP, CLS, and INP passing. A ~64 KB gzipped core loads on every page; the rest of the ~190 KB library loads only where a page needs it. Critical CSS is ~10 KB.
+- **Fast.** A PageSpeed score of 100, with LCP, CLS, and INP passing. A ~68 KB gzipped core loads on every page; the rest of the ~204 KB library loads only where a page needs it. Critical CSS is ~11 KB.
 - **Bilingual.** Arabic (RTL) first, with full English (LTR) support.
 - **Themeable.** A 4-tier design-token system (palette, primitives, semantic, component). Re-brand from one OKLCH seed color, a predefined theme, or a stylesheet theme. One HTML attribute switches the theme, with no rebuild.
 - **Accessible.** Components are tested by hand against WCAG 2.1 AA, and `scripts/check-a11y.mjs` runs axe-core and a keyboard check on every built page. A screen reader audit is planned. Visitors also get an [accessibility panel](https://ndsvanilla.dev/ui-shell/accessibility.html) for text size, spacing, contrast and motion, with modes for dyslexia, color blindness and more.
