@@ -7,10 +7,7 @@ Cleaned 2026-12-12 at v2.3.1: no open item shipped in it; all carried forward. G
 ## Open
 
 - **At the release: `2.3.x` → the real number** in `_data/migrations.yml` and `DEPRECATIONS.md` (`generateCalendarData`). The stamp sweep covers the doc pages only.
-- **Before the release: review the bundle sizes for room to optimize** (owner, 2026-12-24). Gzipped, v2.3.1 → 2026-12-24: main 66.2 → 68.4 KB, every bundle but audit 197.1 → 203.9 KB, critical CSS 10.7 KB now.
-  - Look first where it grew: main +2.2 KB (it loads on every page), delegated +1.8, extras +0.9, then editor, chart and accessibility at 0.5 to 0.7 each. The growth is spread over many fixes, and no single file adds more than 0.7 KB.
-  - Settled, do not redo: splitting a component into two bundles (reverted twice), and trims of the critical CSS (they bring back layout shift). A main bundle 18 KB smaller once measured no faster, so measure before you trade away code for size.
-  - Then measure again and update the numbers in `README.md`, `index.md` and `index-ar.md` together.
+- **At the release: measure the bundle sizes again** and update the numbers in `README.md`, `index.md` and `index-ar.md` together. Reviewed 2026-12-24: the JS has no cheap trim left (better Terser settings save 0.1%, no dead code); the icon sheet did, 31.1 → 17.3 KB gzipped.
 - **Chrome: `nds-cq` by hand on a Side Info section**, as the only section, with content that grows, keeps a stale height (the same in 1.12). `min-height: stretch` is no fix: Safari sticks tall.
 - **NDS IQ: next edit, waiting for more field gaps** (owner, 2026-12-15; one badly steered project is not enough to change the rules).
   - Wording clash: "Checks before claims" needs a clean audit, §Verify says "fix or name every finding". An agent named its errors and still marked the pages `Awaiting Verification`. Tested 2026-12-22 on the v4.2 draft (Sonnet 5.6, one run, a kept custom shell with 3 audit errors): the agent did not fall for it. It kept the row `In Progress` with a "Blocked by" item, and named the clash. No edit; reopen if a second project hits it. Not run on v4.1.
@@ -20,7 +17,7 @@ Cleaned 2026-12-12 at v2.3.1: no open item shipped in it; all carried forward. G
 - **DGA icon set, waiting for DGA** (owner, 2026-12-15). Platforms Code 4.0.0 moved to its own set, outline and filled. HugeIcons stays until DGA announces it.
   - License: DGA shares the set on Figma Community under CC BY 4.0, so a copy must credit DGA. The npm package `@platformscode/icons` 0.0.11 still says `UNLICENSED`, and it is older than the Figma file: take names and shapes from Figma.
   - Names: of the 447 HGI font icons NDS uses, 427 have the same name in the DGA set, 15 have another spelling (`cpp` is `c-plus-plus`), and 5 are missing: `accessibility`, `contrast`, `hashtag`, `riyal`, `time-zone`.
-  - **Our own UI icons: decide.** Of 103 in `_sass/_icons.scss`, 58 match the free HugeIcons set (4.5.0) exactly; 17 outlines and 28 filled shapes do not. Confirm their source against the `LICENSE` notice, or swap in the free drawing.
+  - **Our own UI icons: decide.** Of 103 in `_sass/_icons.scss`, 58 match the free HugeIcons set (4.5.0) exactly (before the drawings were rounded to 2 decimals on 2026-12-24); 17 outlines and 28 filled shapes do not. Confirm their source against the `LICENSE` notice, or swap in the free drawing.
 
 ### Parked features (owner calls)
 

@@ -12,6 +12,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -143,6 +144,7 @@ if (aliasInsertAt === -1) {
 lines.splice(aliasInsertAt, 0, aliasLine);
 
 fs.writeFileSync(OUT, lines.join('\n'));
+execFileSync(process.execPath, [path.join(__dirname, 'optimize-icons.mjs')], { stdio: 'inherit' });
 
 // --- Mirror the alias into the catalog data file (foundations/icons.md) ---
 // Plain YAML, no Jekyll plugin: the doc page reads the list as shipped. The list
