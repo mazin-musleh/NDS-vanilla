@@ -77,6 +77,19 @@ const got = await page.evaluate(async () => {
   let seen = [];
   await axis('line', one([1, null, 3]), { line: { crosshair: false }, dataLabels: { format: v => { seen.push(v); return String(v); } } });
   out.nullFormat = seen.includes(null);
+  // Negative bars: [value label, going down from zero, label clear of the category labels].
+  const bars = (el) => {
+    const zeroY = +[...el.querySelectorAll('.nds-chart-axis-label')].find(t => t.textContent === '0').getAttribute('y') - 4;
+    const names = [...el.querySelectorAll('.nds-chart-axis-label')].filter(t => /^[xyz]$/.test(t.textContent)).map(t => t.getBBox().y);
+    return {
+      sides: [...el.querySelectorAll('.nds-chart-bar')].map(b => { const r = b.getBBox(); return r.height < 1 ? '-' : Math.abs(r.y - zeroY) < 1 ? 'down' : Math.abs(r.y + r.height - zeroY) < 1 ? 'up' : 'off'; }).join(' '),
+      labels: [...el.querySelectorAll('.nds-chart-data-label')].map(t => t.textContent).join(' '),
+      clear: [...el.querySelectorAll('.nds-chart-data-label')].every(t => { const r = t.getBBox(); return r.y + r.height <= Math.min(...names) + 2; }),
+    };
+  };
+  out.down = bars(await axis('bar', one([5, -2, 3]), values));
+  out.allDown = bars(await axis('bar', one([-5, -2, -3]), values));
+  out.stackDown = bars(await axis('bar', [{ name: 'A', data: [5, -2, 4] }, { name: 'B', data: [-3, -1, 2] }], { ...values, bar: { stacked: true } }));
   host.remove();
   return out;
 });
@@ -105,5 +118,8 @@ for (const [name, value] of Object.entries(got.empty)) is(`${name}: No data, no 
 is('bar zeros keep the axes and 0', got.zeroBars, [null, '0 0 0']);
 is('an empty bar chart draws when data arrives', got.later, [null, 3]);
 is('a null still reaches the format function', got.nullFormat, true);
+is('a negative bar goes down, its value under it', got.down, { sides: 'up down up', labels: '5 -2 3', clear: true });
+is('all negative', got.allDown, { sides: 'down down down', labels: '-5 -2 -3', clear: true });
+is('stacked: up and down from zero, one total', got.stackDown, { sides: 'up down down off up off', labels: '2 -3 6', clear: true });
 is('no page errors', errors, []);
 process.exit(failed ? 1 : 0);

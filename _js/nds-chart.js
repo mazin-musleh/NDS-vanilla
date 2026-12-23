@@ -679,17 +679,16 @@
             const stacked = bar?.stacked || false;
 
             const context = this._renderAxisChart(wrap, strings.text('bar'), (seriesEntries, catCount, isWhole) => {
-                let maxValue = 0;
-                if (stacked) {
-                    for (let category = 0; category < catCount; category++) {
-                        let sum = 0;
-                        seriesEntries.forEach(entry => { sum += (entry.data[category] || 0); });
-                        if (sum > maxValue) maxValue = sum;
-                    }
-                } else {
-                    seriesEntries.forEach(entry => entry.data.forEach(value => { if (value > maxValue) maxValue = value; }));
+                let maxValue = 0, minValue = 0;
+                for (let category = 0; category < catCount; category++) {
+                    const values = seriesEntries.map(entry => entry.data[category] || 0);
+                    const sum = sign => values.reduce((total, value) => total + (value * sign > 0 ? value : 0), 0);
+                    maxValue = Math.max(maxValue, stacked ? sum(1) : Math.max(...values));
+                    minValue = Math.min(minValue, stacked ? sum(-1) : Math.min(...values));
                 }
-                return getNiceScale(0, maxValue, 5, isWhole);
+                // Room for a value under the lowest bar, off the category labels.
+                if (minValue < 0 && dataLabels?.show) minValue -= (maxValue - minValue) * 0.12;
+                return getNiceScale(minValue, maxValue, 5, isWhole);
             });
             if (!context) return;
 
@@ -700,30 +699,33 @@
             const barCount = stacked ? 1 : seriesList.length;
             const barW = usableW / barCount;
             const radius = Math.min(bar?.borderRadius || 6, barW / 2);
+            const zeroY = this._getValueY(0, scale, layout);
 
             for (let category = 0; category < catCount; category++) {
                 const categoryIndex = layout.isRTL ? catCount - 1 - category : category;
                 const groupX = layout.padLeft + categoryIndex * groupW + gapOffset;
-                let stackY = 0, stackTotal = 0, topIndex = -1;
+                // Positives stack up from zero, negatives down. The last of each has the round end;
+                // the total goes on the upper one, or under the lower when there is none.
+                let upY = 0, downY = 0, stackTotal = 0, topIndex = -1, bottomIndex = -1;
 
-                if (stacked) {
-                    for (let seriesIndex = seriesList.length - 1; seriesIndex >= 0; seriesIndex--) {
-                        if ((seriesList[seriesIndex].data[category] || 0) > 0) { topIndex = seriesIndex; break; }
-                    }
-                    seriesList.forEach(entry => { stackTotal += (entry.data[category] || 0); });
-                }
+                if (stacked) seriesList.forEach((entry, seriesIndex) => {
+                    const value = entry.data[category] || 0;
+                    if (value > 0) topIndex = seriesIndex;
+                    if (value < 0) bottomIndex = seriesIndex;
+                    stackTotal += value;
+                });
+                const totalIndex = topIndex >= 0 ? topIndex : bottomIndex;
 
                 seriesList.forEach((entry, seriesIndex) => {
                     const value = entry.data[category] || 0;
-                    const barH = (value / scale.max) * layout.plotH;
+                    const isDown = value < 0;
+                    const barH = (Math.abs(value) / (scale.max - scale.min)) * layout.plotH;
                     const x = groupX + (stacked ? 0 : seriesIndex * barW);
-                    const y = stacked
-                        ? layout.padTop + layout.plotH - stackY - barH
-                        : layout.padTop + layout.plotH - barH;
+                    const y = isDown ? zeroY + downY : zeroY - upY - barH;
 
-                    const cornerRadius = stacked ? (seriesIndex === topIndex ? radius : 0) : radius;
+                    const cornerRadius = !stacked || seriesIndex === topIndex || seriesIndex === bottomIndex ? radius : 0;
                     const rectWidth = stacked ? usableW : barW;
-                    const rect = this._buildRoundedRect(x, y, rectWidth, barH, cornerRadius);
+                    const rect = this._buildRoundedRect(x, y, rectWidth, barH, cornerRadius, isDown);
                     rect.setAttribute('fill', this._getColor(seriesIndex));
                     rect.setAttribute('class', 'nds-chart-bar');
 
@@ -732,9 +734,9 @@
                         null);
                     svg.appendChild(rect);
 
-                    if (dataLabels?.show && (!stacked || seriesIndex === topIndex)) {
+                    if (dataLabels?.show && (!stacked || seriesIndex === totalIndex)) {
                         const labelElement = buildSvgElement('text', {
-                            x: x + rectWidth / 2, y: y - 6,
+                            x: x + rectWidth / 2, y: isDown ? y + barH + 16 : y - 6,
                             class: 'nds-chart-data-label',
                             'text-anchor': 'middle',
                         });
@@ -742,7 +744,7 @@
                         svg.appendChild(labelElement);
                     }
 
-                    if (stacked) stackY += barH;
+                    if (stacked) { if (isDown) downY += barH; else upY += barH; }
                 });
             }
 
@@ -758,17 +760,19 @@
             wrap.appendChild(svg);
         }
 
-        _buildRoundedRect(x, y, width, height, radius) {
+        // The corners are round at the end away from zero: the top, or the bottom when isDown.
+        _buildRoundedRect(x, y, width, height, radius, isDown) {
             if (height <= 0) return buildSvgElement('path', { d: '' });
             radius = Math.min(radius, height / 2, width / 2);
+            const [end, base, turn] = isDown ? [y + height, y, y + height - radius] : [y, y + height, y + radius];
             return buildSvgElement('path', { d: [
-                `M ${x + radius} ${y}`,
-                `L ${x + width - radius} ${y}`,
-                `Q ${x + width} ${y} ${x + width} ${y + radius}`,
-                `L ${x + width} ${y + height}`,
-                `L ${x} ${y + height}`,
-                `L ${x} ${y + radius}`,
-                `Q ${x} ${y} ${x + radius} ${y}`,
+                `M ${x + radius} ${end}`,
+                `L ${x + width - radius} ${end}`,
+                `Q ${x + width} ${end} ${x + width} ${turn}`,
+                `L ${x + width} ${base}`,
+                `L ${x} ${base}`,
+                `L ${x} ${turn}`,
+                `Q ${x} ${end} ${x + radius} ${end}`,
                 'Z',
             ].join(' ') });
         }

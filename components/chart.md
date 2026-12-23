@@ -331,7 +331,7 @@ Source: the `var()` reads in `_sass/components/_chart.scss`.
 | Option | Default | Effect |
 |---|---|---|
 | `type` | `'bar'` | `'bar'`, `'line'`, `'pie'` or `'donut'`. |
-| `series` | required | Bar and line: an array of `{ name, data }`, one per series. Pie and donut: an array of numbers, one per slice. A point is a number: `null` or a missing point draws as 0, with no gap in the line. A number written as text, such as `"12"`, works too. When every pie or donut value is 0, a grey ring shows 0. A chart with no values shows "No data". |
+| `series` | required | Bar and line: an array of `{ name, data }`, one per series. Pie and donut: an array of numbers, one per slice. A point is a number: `null` or a missing point draws as 0, with no gap in the line. A negative bar goes down from zero, and a pie or donut draws no slice for it. A number written as text, such as `"12"`, works too. When every pie or donut value is 0, a grey ring shows 0. A chart with no values shows "No data". |
 | `labels` | `1`, `2`, …, pie and donut `Item 1`, `Item 2`, … | Bar and line: the x axis categories. Pie and donut: the slice names. |
 | `height` | `350`, pie and donut `300` | The height in pixels. A pie or donut is at most this tall. |
 | `colors` | the `--chart-color-*` properties | An array of colors, used in order and repeated. |
