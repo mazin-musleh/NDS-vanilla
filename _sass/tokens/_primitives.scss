@@ -48,29 +48,29 @@
 
     // Fluid typography — display sizes. FS and LH wrap in calc * --user-font-scale
     // so the user's a11y font-step setting propagates through every consumer
-    // automatically. MB (margin-bottom) stays unscaled — it's spacing, not type.
-    --typo-display-clamp-2xl-FS: calc(clamp(48px, 6vw, 72px) * var(--user-font-scale, 1));
-    --typo-display-clamp-2xl-LH: calc(clamp(58px, 7.5vw, 90px) * var(--user-font-scale, 1));
+    // automatically. MB (margin-bottom) stays unscaled — it's spacing, not type. Display text stops at 1.5: at 2 one word is wider than a phone.
+    --typo-display-clamp-2xl-FS: calc(clamp(48px, 6vw, 72px) * min(var(--user-font-scale, 1), 1.5));
+    --typo-display-clamp-2xl-LH: calc(clamp(58px, 7.5vw, 90px) * min(var(--user-font-scale, 1), 1.5));
     --typo-display-clamp-2xl-MB: clamp(14.5px, 1.875vw, 22.5px);
 
-    --typo-display-clamp-xl-FS: calc(clamp(40px, 5vw, 60px) * var(--user-font-scale, 1));
-    --typo-display-clamp-xl-LH: calc(clamp(44px, 6vw, 72px) * var(--user-font-scale, 1));
+    --typo-display-clamp-xl-FS: calc(clamp(40px, 5vw, 60px) * min(var(--user-font-scale, 1), 1.5));
+    --typo-display-clamp-xl-LH: calc(clamp(44px, 6vw, 72px) * min(var(--user-font-scale, 1), 1.5));
     --typo-display-clamp-xl-MB: clamp(11px, 1.5vw, 18px);
 
-    --typo-display-clamp-lg-FS: calc(clamp(32px, 3.75vw, 48px) * var(--user-font-scale, 1));
-    --typo-display-clamp-lg-LH: calc(clamp(38px, 5vw, 60px) * var(--user-font-scale, 1));
+    --typo-display-clamp-lg-FS: calc(clamp(32px, 3.75vw, 48px) * min(var(--user-font-scale, 1), 1.5));
+    --typo-display-clamp-lg-LH: calc(clamp(38px, 5vw, 60px) * min(var(--user-font-scale, 1), 1.5));
     --typo-display-clamp-lg-MB: clamp(9.5px, 1.25vw, 15px);
 
-    --typo-display-clamp-md-FS: calc(clamp(24px, 3vw, 36px) * var(--user-font-scale, 1));
-    --typo-display-clamp-md-LH: calc(clamp(30px, 3.67vw, 44px) * var(--user-font-scale, 1));
+    --typo-display-clamp-md-FS: calc(clamp(24px, 3vw, 36px) * min(var(--user-font-scale, 1), 1.5));
+    --typo-display-clamp-md-LH: calc(clamp(30px, 3.67vw, 44px) * min(var(--user-font-scale, 1), 1.5));
     --typo-display-clamp-md-MB: clamp(7.5px, 0.9175vw, 11px);
 
-    --typo-display-clamp-sm-FS: calc(clamp(20px, 2.5vw, 30px) * var(--user-font-scale, 1));
-    --typo-display-clamp-sm-LH: calc(clamp(26px, 3.17vw, 38px) * var(--user-font-scale, 1));
+    --typo-display-clamp-sm-FS: calc(clamp(20px, 2.5vw, 30px) * min(var(--user-font-scale, 1), 1.5));
+    --typo-display-clamp-sm-LH: calc(clamp(26px, 3.17vw, 38px) * min(var(--user-font-scale, 1), 1.5));
     --typo-display-clamp-sm-MB: clamp(6.5px, 0.7925vw, 9.5px);
 
-    --typo-display-clamp-xs-FS: calc(clamp(18px, 2vw, 24px) * var(--user-font-scale, 1));
-    --typo-display-clamp-xs-LH: calc(clamp(24px, 2.5vw, 30px) * var(--user-font-scale, 1));
+    --typo-display-clamp-xs-FS: calc(clamp(18px, 2vw, 24px) * min(var(--user-font-scale, 1), 1.5));
+    --typo-display-clamp-xs-LH: calc(clamp(24px, 2.5vw, 30px) * min(var(--user-font-scale, 1), 1.5));
     --typo-display-clamp-xs-MB: clamp(6px, 0.625vw, 7.5px);
 
     // Fluid typography — text sizes
@@ -93,18 +93,18 @@
     --typo-text-clamp-2xs-LH: calc(clamp(14px, 1.33vw, 16px) * var(--user-font-scale, 1));
 
     // Static display sizes
-    --typo-display-2xl-FS: calc(72px * var(--user-font-scale, 1));
-    --typo-display-2xl-LH: calc(90px * var(--user-font-scale, 1));
-    --typo-display-xl-FS:  calc(60px * var(--user-font-scale, 1));
-    --typo-display-xl-LH:  calc(72px * var(--user-font-scale, 1));
-    --typo-display-lg-FS:  calc(48px * var(--user-font-scale, 1));
-    --typo-display-lg-LH:  calc(60px * var(--user-font-scale, 1));
-    --typo-display-md-FS:  calc(36px * var(--user-font-scale, 1));
-    --typo-display-md-LH:  calc(44px * var(--user-font-scale, 1));
-    --typo-display-sm-FS:  calc(30px * var(--user-font-scale, 1));
-    --typo-display-sm-LH:  calc(38px * var(--user-font-scale, 1));
-    --typo-display-xs-FS:  calc(24px * var(--user-font-scale, 1));
-    --typo-display-xs-LH:  calc(32px * var(--user-font-scale, 1));
+    --typo-display-2xl-FS: calc(72px * min(var(--user-font-scale, 1), 1.5));
+    --typo-display-2xl-LH: calc(90px * min(var(--user-font-scale, 1), 1.5));
+    --typo-display-xl-FS:  calc(60px * min(var(--user-font-scale, 1), 1.5));
+    --typo-display-xl-LH:  calc(72px * min(var(--user-font-scale, 1), 1.5));
+    --typo-display-lg-FS:  calc(48px * min(var(--user-font-scale, 1), 1.5));
+    --typo-display-lg-LH:  calc(60px * min(var(--user-font-scale, 1), 1.5));
+    --typo-display-md-FS:  calc(36px * min(var(--user-font-scale, 1), 1.5));
+    --typo-display-md-LH:  calc(44px * min(var(--user-font-scale, 1), 1.5));
+    --typo-display-sm-FS:  calc(30px * min(var(--user-font-scale, 1), 1.5));
+    --typo-display-sm-LH:  calc(38px * min(var(--user-font-scale, 1), 1.5));
+    --typo-display-xs-FS:  calc(24px * min(var(--user-font-scale, 1), 1.5));
+    --typo-display-xs-LH:  calc(32px * min(var(--user-font-scale, 1), 1.5));
 
     // Static text sizes
     --typo-text-xl-FS:  calc(20px * var(--user-font-scale, 1));

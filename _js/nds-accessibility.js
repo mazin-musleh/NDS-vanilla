@@ -16,9 +16,11 @@
  *                                             while the bundle loads or the panel builds
  *   NDS.Accessibility.isStarted               true once init() ran, by a press or the loader
  * Events:
- *   (none)
+ *   nds:accessibility:sign-language (bubbles)  detail {} — the sign language button was pressed; open your service
  * Hooks:
- *   data-accessibility-panel · data-accessibility-toggle · data-accessibility-action
+ *   data-accessibility-panel · data-accessibility-toggle · data-accessibility-action · data-accessibility-link
+ *   data-accessibility-statement · data-accessibility-report · data-accessibility-sign-language
+ *                             on any toggle: the site's own addresses. None set, nothing shows
  *   (the panel markup lives in this file, not the page HTML — built into a
  *   <template> and pulled out on arm by its fixed id, nds-accessibility-panel)
  *   data-a11y-mode · data-a11y-visual · data-a11y-setting · data-a11y-value
@@ -98,6 +100,10 @@
         line_height: 'Line Height',
         letter_spacing: 'Letter Spacing',
         word_spacing: 'Word Spacing',
+        strong_focus: 'Focus Outline',
+        sign_language: 'Sign language',
+        statement: 'Accessibility statement',
+        report: 'Report an accessibility problem',
         reset: 'Reset Settings',
         mode_epilepsy_safe: 'Less motion and softer colors',
         mode_epilepsy_safe_desc: 'Can help with epilepsy and motion sensitivity',
@@ -211,7 +217,7 @@
     // multiplicatively; users want exactly one).
     const visualFilters = ['boost-contrast', 'monochrome', 'high-contrast', 'high-saturation', 'low-saturation', 'cvd-deutan', 'cvd-protan', 'cvd-tritan'];
 
-    const fontPercents = { 1: '115%', 2: '130%', 3: '150%' };   // $step-scales in _variables-a11y.scss
+    const fontPercents = { 1: '115%', 2: '130%', 3: '150%', 4: '200%' };   // $step-scales in _variables-a11y.scss
     const strengthNames = { 1: 'low', 2: 'medium', 3: 'high' };
     const isGradedFilter = name => name.startsWith('cvd-');
 
@@ -259,7 +265,7 @@
             bundles:  [],                      // active accordion bundles
             excluded: [],                      // primitives the user clicked OFF; override bundle/OS
             settings: {
-                'font-step': 0,                // 0 = default; 1/2/3 = N rungs up
+                'font-step': 0,                // 0 = default; 1-4 = N rungs up
                 'text-align': 'default',
                 'line-height': 'normal',
                 'letter-spacing': '0',
@@ -363,7 +369,7 @@
         const settings = state.settings;
         const tokens = getEffectiveTokens();
         const step = parseInt(settings['font-step'], 10) || 0;
-        if (step >= 1 && step <= 3) tokens.add('font-step-' + step);
+        if (step >= 1 && step <= 4) tokens.add('font-step-' + step);
         if (settings['text-align'] && settings['text-align'] !== 'default') {
             tokens.add('text-align-' + settings['text-align']);
         }
@@ -1101,6 +1107,7 @@
         { sel: '[data-accessibility-action]', event: 'click',
           fn: el => {
               if (el.dataset.accessibilityAction === 'reset') handleResetClick(el);
+              else if (el.dataset.accessibilityAction === 'sign-language') openSignLanguage();
           },
         },
     ];
@@ -1113,6 +1120,28 @@
         if (!scroller?.contains(el)) return;
         // On a short screen the whole panel scrolls instead: it takes what the first could not.
         [scroller, panel].forEach(box => { box.scrollTop += el.getBoundingClientRect().top - top; });
+    }
+
+    // The site's service opens over the page: the panel steps aside first.
+    function openSignLanguage() {
+        close();
+        panel.dispatchEvent(new CustomEvent('nds:accessibility:sign-language', { bubbles: true, detail: {} }));
+    }
+
+    // The statement, report and sign language entries: each shows only when a toggle carries its address.
+    // Sign language with no address is a button that fires the event.
+    function syncHelp() {
+        const getAddress = name => document.querySelector(`[data-accessibility-toggle][data-accessibility-${name}]`)?.getAttribute('data-accessibility-' + name);
+        panel.querySelectorAll('[data-accessibility-link]').forEach(link => {
+            const address = getAddress(link.dataset.accessibilityLink);
+            const url = address ? NDS.toSafeUrl(address) : '';
+            link.hidden = !url;
+            if (url) link.href = url;
+        });
+        const sign = panel.querySelector('[data-accessibility-action="sign-language"]');
+        if (sign) sign.hidden = getAddress('sign-language') !== '';
+        const help = panel.querySelector('.nds-accessibility-help');
+        if (help) help.hidden = !help.querySelector('a:not([hidden])');
     }
 
     // On a page whose script joins its letters, the letter-spacing tile goes.
@@ -1163,6 +1192,14 @@
                             aria-label="Toggle theme"
                             data-i18n-aria-label="accessibility.toggle_theme">
                         <i class="nds-icon nds-hgi-moon-02" aria-hidden="true"></i>
+                    </button>
+                    <a class="nds-btn nds-subtle" data-accessibility-link="sign-language" hidden>
+                        <i class="hgi hgi-stroke hgi-sign-language-c" aria-hidden="true"></i>
+                        <span class="nds-label" data-i18n="accessibility.sign_language">Sign language</span>
+                    </a>
+                    <button class="nds-btn nds-subtle" type="button" data-accessibility-action="sign-language" hidden>
+                        <i class="hgi hgi-stroke hgi-sign-language-c" aria-hidden="true"></i>
+                        <span class="nds-label" data-i18n="accessibility.sign_language">Sign language</span>
                     </button>
                 </div>
 
@@ -1314,7 +1351,7 @@
                         <div class="nds-accordion-body">
                             <div class="nds-grid" role="group" aria-label="Text and reading controls" data-i18n-aria-label="accessibility.aria_readable">
 
-                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="font-step" data-a11y-cycle="0,1,2,3" aria-pressed="false">
+                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="font-step" data-a11y-cycle="0,1,2,3,4" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-text-smallcaps" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.font_sizing">Font Sizing</span>
                                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
@@ -1334,6 +1371,11 @@
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="highlight-links" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-link-04" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.highlight_links">Highlight Links</span>
+                                </button>
+
+                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="strong-focus" aria-pressed="false">
+                                    <i class="hgi hgi-stroke hgi-center-focus" aria-hidden="true"></i>
+                                    <span class="nds-label" data-i18n="accessibility.strong_focus">Focus Outline</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="reading-mask" aria-pressed="false">
@@ -1449,6 +1491,11 @@
 
         </div>
 
+                <div class="nds-accessibility-help" hidden>
+                    <a class="nds-link" data-accessibility-link="statement" data-i18n="accessibility.statement" hidden>Accessibility statement</a>
+                    <a class="nds-link" data-accessibility-link="report" data-i18n="accessibility.report" hidden>Report an accessibility problem</a>
+                </div>
+
             </div>
             <button class="nds-btn nds-subtle nds-show-more" type="button" aria-label="Scroll panel" data-i18n-aria-label="accessibility.scroll_panel">
                 <i class="nds-icon nds-hgi-arrow-down-01" aria-hidden="true"></i>
@@ -1538,6 +1585,7 @@
         // A trigger a view adds later gets the link and the count too: the loader runs init() once.
         signal.addEventListener('abort', NDS.onDomAdd('[data-accessibility-toggle]', (toggles) => {
             toggles.forEach(toggle => toggle.setAttribute('aria-controls', panel.id));
+            syncHelp();
             syncUi();
         }));
 
@@ -1549,6 +1597,7 @@
         });
 
         dropExcludedTiles();
+        syncHelp();
         // A press can build the panel before the pack lands: once it is in, write the script's
         // own words (values, counts) again.
         words.load().then(syncUi);

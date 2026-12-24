@@ -127,6 +127,30 @@
  },
  {
   "section": "accessibility",
+  "key": "strong_focus",
+  "en": "Focus Outline",
+  "ar": "إطار التركيز"
+ },
+ {
+  "section": "accessibility",
+  "key": "sign_language",
+  "en": "Sign language",
+  "ar": "لغة الإشارة"
+ },
+ {
+  "section": "accessibility",
+  "key": "statement",
+  "en": "Accessibility statement",
+  "ar": "بيان إمكانية الوصول"
+ },
+ {
+  "section": "accessibility",
+  "key": "report",
+  "en": "Report an accessibility problem",
+  "ar": "الإبلاغ عن مشكلة في إمكانية الوصول"
+ },
+ {
+  "section": "accessibility",
   "key": "reset",
   "en": "Reset Settings",
   "ar": "إعادة تعيين الإعدادات"

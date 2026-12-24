@@ -436,7 +436,7 @@ $recolored: ':root:is([data-a11y*="cvd-"], [data-a11y~="high-saturation"], [data
 // so setting --user-font-scale at :root cascades to every consumer. The
 // panel chrome reads literal-px tokens so it doesn't grow.
 // ----------------------------------------------
-$step-scales: (1: 1.15, 2: 1.30, 3: 1.50);
+$step-scales: (1: 1.15, 2: 1.30, 3: 1.50, 4: 2);
 
 @each $step, $scale in $step-scales {
     :root[data-a11y~="font-step-#{$step}"] {
@@ -445,8 +445,27 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50);
 }
 
 // Body font-size aligns unstyled <p>/<li>/<span> with the scaled body-md token.
-:root:is([data-a11y~="font-step-1"], [data-a11y~="font-step-2"], [data-a11y~="font-step-3"]) #{$page} {
+:root[data-a11y*="font-step-"] #{$page} {
     font-size: var(--typo-text-md-FS);
+}
+
+// A hero has a fixed height and cuts what does not fit: with larger text it grows instead, and
+// the last line stays clear of the controls at its bottom.
+:root[data-a11y*="font-step-"] .nds-hero-section:not(.nds-sub) {
+    display: grid;
+    height: auto;
+    min-height: calc(var(--_hero-height) + var(--_hero-cover, 0px));
+
+    :is(.nds-swiper, .nds-swiper-wrapper, .nds-swiper-slide) {
+        height: auto;
+        min-height: 100%;
+    }
+
+    .nds-section-body {
+        height: auto;
+        min-height: 100%;
+        padding-block-end: calc(var(--spacing-xl) * 2 + 40px);
+    }
 }
 
 // ----------------------------------------------
@@ -513,6 +532,34 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50);
     text-decoration: underline !important;
     text-underline-offset: 2px;
     text-decoration-thickness: 2px;
+}
+
+// ----------------------------------------------
+// Strong focus — a thick ring in two tones, so it shows on any color. Around a
+// link or a field; inside a button, where a scrolling strip would cut it.
+// !important: btn-focus carries it, and a field's own outline is unset.
+// ----------------------------------------------
+:root[data-a11y~="strong-focus"] {
+    :focus-visible {
+        outline: 4px solid var(--focus-outline) !important;
+        outline-offset: 2px !important;
+        box-shadow: 0 0 0 2px var(--focus-inner), 0 0 0 8px var(--focus-inner) !important;
+    }
+
+    .nds-btn:focus-visible {
+        outline-offset: -2px !important;
+        box-shadow: inset 0 0 0 4px var(--focus-inner), 0 0 0 4px var(--focus-inner) !important;
+    }
+
+    // The field's box takes the ring: the input inside it would be cut.
+    .nds-form-control:has(> :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):focus-visible) {
+        outline: 4px solid var(--focus-outline);
+        outline-offset: 1px;
+    }
+    .nds-form-control > :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):focus-visible {
+        outline: 0 !important;
+        box-shadow: none !important;
+    }
 }
 
 // ----------------------------------------------
@@ -670,6 +717,5 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50);
 //   dyslexia-friendly    → dyslexia, highlight-links + WCAG 1.4.8 spacing
 //   adhd-friendly        → reduce-motion, highlight-titles, reading-mask
 //
-// DEFERRED — font-scale > 1.5× (use browser zoom for WCAG 1.4.4 200%),
-// plain-language toggles (content-side), JS carousel pause.
+// DEFERRED — plain-language toggles (content-side), JS carousel pause.
 // ----------------------------------------------

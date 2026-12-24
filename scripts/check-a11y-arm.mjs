@@ -546,6 +546,30 @@ const settle = async (page) => {
     await page.close();
 }
 
+// ---- the site's own help: shown only with an address, and a script address never lands in a link ----
+{
+    const page = await freshPage();
+    await page.goto(URL, { waitUntil: 'networkidle' });
+    await settle(page);
+    const help = await page.evaluate(async () => {
+        await NDS.loadBundle('accessibility');
+        const toggles = document.querySelectorAll('[data-accessibility-toggle]');
+        const read = () => [...document.querySelectorAll('[data-accessibility-panel] :is([data-accessibility-link], [data-accessibility-action="sign-language"])')].filter((el) => !el.hidden).map((el) => el.tagName + ':' + (el.dataset.accessibilityLink || 'event'));
+        const set = (values) => { toggles.forEach((t) => ['statement', 'report', 'sign-language'].forEach((n) => t.removeAttribute('data-accessibility-' + n))); for (const n in values) toggles[0].setAttribute('data-accessibility-' + n, values[n]); NDS.Accessibility.init(); };
+        const out = {};
+        set({}); out.none = read();
+        set({ statement: '/s', report: 'mailto:a@example.com', 'sign-language': '/sl' }); out.all = read();
+        set({ report: 'javascript:alert(1)' }); out.unsafe = read();
+        set({ 'sign-language': '' }); out.service = read();
+        let fired = 0;
+        document.addEventListener('nds:accessibility:sign-language', () => { fired++; });
+        document.querySelector('[data-accessibility-action="sign-language"]').click();
+        return { ...out, fired };
+    });
+    note(JSON.stringify(help) === JSON.stringify({ none: [], all: ['A:sign-language', 'A:statement', 'A:report'], unsafe: [], service: ['BUTTON:event'], fired: 1 }), 'help links show only with a safe address, and sign language can call a service', JSON.stringify(help));
+    await page.close();
+}
+
 // ---- the second Tab stop of a page opens the panel ----
 {
     const page = await freshPage();
@@ -626,6 +650,52 @@ const settle = async (page) => {
     await page.waitForTimeout(500);
     const pressed = await page.evaluate(() => !document.getElementById('t-late').paused);
     note(media.before && media.scripted && media.late && pressed, 'Pause Motion stops media that starts by itself, and a press plays it', JSON.stringify({ ...media, pressed }));
+
+    // The thick outline, on a link, a button and a field; text at 200% never scrolls the page sideways.
+    await page.evaluate(() => {
+        NDS.Accessibility.reset();
+        NDS.Accessibility.toggleMode('strong-focus');
+        document.getElementById('t-link').parentElement.insertAdjacentHTML('afterend', '<button class="nds-btn nds-primary" id="t-button"><span class="nds-label">Go</span></button><div class="nds-form-container"><div class="nds-form-control"><input type="text" id="t-field"></div></div>');
+    });
+    const rings = [];
+    for (const id of ['t-link', 't-button', 't-field']) {
+        await page.keyboard.press('Shift');
+        await page.focus('#' + id);
+        rings.push(await page.evaluate(() => { const el = document.activeElement; return [el, el.closest('.nds-form-control')].some((e) => e && getComputedStyle(e).outlineStyle === 'solid' && parseFloat(getComputedStyle(e).outlineWidth) >= 4); }));
+    }
+    note(rings.every(Boolean), 'Focus Outline draws a thick ring on a link, a button and a field', rings.join(', '));
+    const wide = [];
+    for (const width of [1280, 360]) {
+        await page.setViewportSize({ width, height: 800 });
+        wide.push(await page.evaluate(async () => {
+            NDS.Accessibility.reset();
+            NDS.Accessibility.cycleSetting('font-step', [0, 4]);
+            await new Promise((r) => setTimeout(r, 300));
+            return [parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--user-font-scale')), document.documentElement.scrollWidth - innerWidth];
+        }));
+    }
+    // The home hero grows with its text instead of cutting it.
+    const home = await freshPage();
+    await home.setViewportSize({ width: 360, height: 740 });
+    await home.goto(URL.replace('foundations/tokens.html', 'index.html'), { waitUntil: 'networkidle' });
+    const cut = await home.evaluate(async () => {
+        await NDS.loadBundle('accessibility');
+        const labels = [...document.querySelectorAll('main .nds-btn > .nds-label')];
+        const sizes = () => labels.map((el) => parseFloat(getComputedStyle(el).fontSize));
+        const before = sizes();
+        NDS.Accessibility.cycleSetting('font-step', [0, 4]);
+        await new Promise((r) => setTimeout(r, 600));
+        const twice = sizes().filter((size, at) => Math.abs(size / before[at] - 2) > 0.02).length;
+        const hero = document.querySelector('.nds-hero-section').getBoundingClientRect();
+        const cut = [...document.querySelectorAll('.nds-hero-section :is(h1, h2, p)')].map((el) => el.getBoundingClientRect())
+            .filter((r) => r.width && r.left < innerWidth && r.right > 0 && (r.top < hero.top || r.bottom > hero.bottom)).length;
+        return { cut, labels: labels.length, twice };
+    });
+    note(cut.cut === 0, 'at 200% the hero grows with its text', `${cut.cut} cut`);
+    note(cut.labels > 0 && cut.twice === 0, 'the text scale reaches a button once', `${cut.twice} of ${cut.labels} off`);
+    await home.close();
+    note(wide.every(([scale, over]) => scale === 2 && over <= 0), 'text at 200% keeps the page in its width', JSON.stringify(wide));
+    await page.setViewportSize({ width: 1280, height: 800 });
 
     const small = await page.evaluate(() => {
         NDS.Accessibility.toggleMode('motor-impaired');

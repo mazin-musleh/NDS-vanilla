@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.5"
 updated: "2.3.x"
-last_edit: "25/12/2026 - 12:43 AM"
+last_edit: "25/12/2026 - 12:51 AM"
 ---
 
 <section id="accessibility-overview" class="nds-content-section nds-doc-overview">
@@ -91,6 +91,23 @@ While settings are on, each trigger shows how many on a badge over its icon, as 
 
 The panel slides in from the end edge, and the FAB docks there too. To move both, set `data-panel-side` on the FAB: with `data-fab-side="auto"`, the FAB docks on that side too. The first button pressed builds the panel on its own `data-panel-side`, so give every trigger the same value. A custom panel uses the `data-panel-side` on its `<aside>`.
 
+### Help Links
+{: .nds-block-title}
+
+The panel can carry your site's own help. Write each address on the FAB, or on any other `data-accessibility-toggle` button. An entry with no address does not show.
+
+<script type="text/html" id="a11y-help" data-canon data-preview="none">
+<button type="button" class="nds-btn nds-secondary-outline" data-accessibility-toggle data-panel-toggle="nds-accessibility-panel"
+        data-accessibility-statement="/accessibility-statement"
+        data-accessibility-report="mailto:accessibility@example.gov.sa"
+        data-accessibility-sign-language="/sign-language">
+  <i class="nds-icon nds-hgi-accessibility" aria-hidden="true"></i>
+  <span class="nds-label">Accessibility settings</span>
+</button>
+</script>
+
+NDS does not translate to sign language. To open a service that has its own script, write `data-accessibility-sign-language` with no value. The button then closes the panel and fires `nds:accessibility:sign-language`, and your code opens the service.
+
 ### Loading
 {: .nds-block-title}
 
@@ -140,6 +157,14 @@ To change the panel, put your own copy in a `<template class="nds-panel-template
                 aria-label="Toggle theme"
                 data-i18n-aria-label="accessibility.toggle_theme">
               <i class="nds-icon nds-hgi-moon-02" aria-hidden="true"></i>
+            </button>
+            <a class="nds-btn nds-subtle" data-accessibility-link="sign-language" hidden>
+              <i class="hgi hgi-stroke hgi-sign-language-c" aria-hidden="true"></i>
+              <span class="nds-label" data-i18n="accessibility.sign_language">Sign language</span>
+            </a>
+            <button class="nds-btn nds-subtle" type="button" data-accessibility-action="sign-language" hidden>
+              <i class="hgi hgi-stroke hgi-sign-language-c" aria-hidden="true"></i>
+              <span class="nds-label" data-i18n="accessibility.sign_language">Sign language</span>
             </button>
           </div>
 
@@ -291,7 +316,7 @@ To change the panel, put your own copy in a `<template class="nds-panel-template
               <div class="nds-accordion-body">
                 <div class="nds-grid" role="group" aria-label="Text and reading controls" data-i18n-aria-label="accessibility.aria_readable">
 
-                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="font-step" data-a11y-cycle="0,1,2,3" aria-pressed="false">
+                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="font-step" data-a11y-cycle="0,1,2,3,4" aria-pressed="false">
                     <i class="hgi hgi-stroke hgi-text-smallcaps" aria-hidden="true"></i>
                     <span class="nds-label" data-i18n="accessibility.font_sizing">Font Sizing</span>
                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
@@ -311,6 +336,11 @@ To change the panel, put your own copy in a `<template class="nds-panel-template
                   <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="highlight-links" aria-pressed="false">
                     <i class="hgi hgi-stroke hgi-link-04" aria-hidden="true"></i>
                     <span class="nds-label" data-i18n="accessibility.highlight_links">Highlight Links</span>
+                  </button>
+
+                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="strong-focus" aria-pressed="false">
+                    <i class="hgi hgi-stroke hgi-center-focus" aria-hidden="true"></i>
+                    <span class="nds-label" data-i18n="accessibility.strong_focus">Focus Outline</span>
                   </button>
 
                   <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="reading-mask" aria-pressed="false">
@@ -426,6 +456,11 @@ To change the panel, put your own copy in a `<template class="nds-panel-template
 
       </div>
 
+          <div class="nds-accessibility-help" hidden>
+            <a class="nds-link" data-accessibility-link="statement" data-i18n="accessibility.statement" hidden>Accessibility statement</a>
+            <a class="nds-link" data-accessibility-link="report" data-i18n="accessibility.report" hidden>Report an accessibility problem</a>
+          </div>
+
         </div>
         <button class="nds-btn nds-subtle nds-show-more" type="button" aria-label="Scroll panel" data-i18n-aria-label="accessibility.scroll_panel">
           <i class="nds-icon nds-hgi-arrow-down-01" aria-hidden="true"></i>
@@ -497,8 +532,8 @@ The panel reads its English from the script and its Arabic from the `accessibili
           </div>
           <div class="nds-card-content">
             <div class="nds-card-text">
-              <span class="nds-card-title">Ten Reading Tiles</span>
-              <p class="nds-card-description">Font size, dyslexia font, title and link highlights, reading mask, motion pause, text alignment, line height, letter spacing and word spacing. A tile with levels shows a bar for each one, and the current level in words.</p>
+              <span class="nds-card-title">Eleven Reading Tiles</span>
+              <p class="nds-card-description">Font size, dyslexia font, title and link highlights, focus outline, reading mask, motion pause, text alignment, line height, letter spacing and word spacing. A tile with levels shows a bar for each one, and the current level in words.</p>
             </div>
           </div>
         </li>
@@ -633,6 +668,8 @@ The panel reads its English from the script and its Arabic from the `accessibili
 | Attribute | Element | Effect |
 |---|---|---|
 | `data-accessibility-toggle` | the FAB, or any button outside the panel | The first press loads the script and builds the panel. Pair it with `data-panel-toggle` |
+| `data-accessibility-statement`, `data-accessibility-report`, `data-accessibility-sign-language` | the same button | The address of your accessibility statement, your report page or email, and your sign language page. See Help Links |
+| `data-accessibility-link` | a link in the panel | `statement`, `report` or `sign-language`. The script writes the address in it, and hides it when there is none |
 | `data-panel-toggle` | the same button | `="nds-accessibility-panel"`. Opens and closes the built panel and sets `aria-expanded`. The script adds `aria-controls` once it builds the panel, so the markup leaves it out. See [Panels](../components/panel) |
 | `data-panel-side` | every `data-accessibility-toggle` button | The edge the panel slides from: `end` (default), `start`, `left` or `right`. `start` and `end` flip with the text direction. The script copies it from the first button pressed onto the panel it builds |
 | `data-fab-side` | the FAB | The FAB's edge: `start`, `end`, `left`, `right` or `bottom`. `auto` docks on the FAB's `data-panel-side`. See [FAB](../components/fab) |
@@ -643,14 +680,14 @@ The panel reads its English from the script and its Arabic from the `accessibili
 | `data-a11y-count` | the count tag in an accordion title | `modes`, `readable` or `visual`. The script writes the group's count in it. It counts inside `#a11y-modes-collapse`, `#a11y-readable-collapse` and `#a11y-visual-collapse`, so keep those ids |
 | `data-a11y-count-sr` | a screen-reader span next to the tag | The same group names. The script writes the count as text for screen readers |
 | `data-a11y-mode` | a mode switch input, or a tile button | The mode or token the control turns on and off: a name from Modes or from Tokens on `<html>` |
-| `data-a11y-setting` | a tile button with levels | The setting the tile changes. The panel's values: `font-step` `0,1,2,3`, `text-align` `default,start,end`, `line-height` `normal,1.6,1.8,2.0`, `letter-spacing` `0,0.04em,0.08em,0.12em`, `word-spacing` `0,0.16em,0.32em,0.48em` |
+| `data-a11y-setting` | a tile button with levels | The setting the tile changes. The panel's values: `font-step` `0,1,2,3,4`, `text-align` `default,start,end`, `line-height` `normal,1.6,1.8,2.0`, `letter-spacing` `0,0.04em,0.08em,0.12em`, `word-spacing` `0,0.16em,0.32em,0.48em` |
 | `data-a11y-cycle` | the same tile button, or a `cvd-*` filter tile | The values a press steps through, separated by commas. The first value is the default. On a filter tile it is `0,1,2,3`: off, low, medium and high. A filter tile without it only turns on and off |
 | `data-a11y-bars` | a span in that tile | The script adds one bar for each value after the first |
 | `data-a11y-value` | the `nds-accessibility-tile-value` span in that tile | The script writes the current value in it |
 | `data-a11y-visual` | a filter tile button | The filter the tile turns on. Turning it on turns the other filters off |
 | `data-a11y-exclude-token` | a tile button | `letter-spacing`: the script removes the tile on a page whose language is written in a script that joins its letters, such as Arabic, Persian or Urdu, because letter spacing breaks them. The browser names the script from `lang` on `<html>`. A saved letter spacing does not apply there either |
 | `data-state~="selected"` | a tile button | The script sets it, with `aria-pressed="true"`, while the tile is on, and removes it when the tile turns off |
-| `data-accessibility-action` | the reset button | `="reset"`. Two presses in a row reset every setting |
+| `data-accessibility-action` | the reset button | `="reset"`. Two presses in a row reset every setting. `="sign-language"` on the sign language button: fires the event |
 | `data-state~="arming"` | the reset button | The script sets it after the first press, and removes it after the second press, or when the visitor goes elsewhere |
 | `data-a11y` | `<html>` | The script writes the tokens that are on, separated by spaces. See Tokens on `<html>` |
 {: .nds-table .nds-responsive}
@@ -706,7 +743,8 @@ CSS reads these tokens with `[data-a11y~="…"]`. A mode writes the tokens of th
 | `highlight-links` | Highlight Links. The `dyslexia-friendly` mode | Gives every link a dashed outline, and underlines text links. The focused link shows the focus ring instead |
 | `reading-mask` | Reading Mask. The `adhd-friendly` mode | Shows the reading mask at `z-index: 850`. A layer below that is dimmed with the page |
 | `motor-impaired` | The `motor-impaired` mode | Makes every button at least 48 × 48px, and gives a height of 48px to links that stand alone: breadcrumb, footer, tag and alert links. A checkbox and a radio grow to 24px. A link in a sentence does not change |
-| `font-step-1`, `font-step-2`, `font-step-3` | Font Sizing. The `visually-impaired` mode sets step 2 | Sets `--user-font-scale` to 1.15, 1.30 or 1.50 |
+| `strong-focus` | Focus Outline | Draws a thick outline in two tones around the focused element |
+| `font-step-1`, `font-step-2`, `font-step-3`, `font-step-4` | Font Sizing. The `visually-impaired` mode sets step 2 | Sets `--user-font-scale` to 1.15, 1.30, 1.50 or 2. The `--typo-display-*` tokens stop at 1.50 |
 | `text-align-start`, `text-align-end`, `text-align-justify` | Text Alignment. The panel offers `start` and `end`: justified text is harder to read | Aligns paragraphs and list items |
 | `has-line-height`, `has-letter-spacing`, `has-word-spacing` | Line Height, Letter Spacing and Word Spacing. The `dyslexia-friendly` mode sets 1.6, 0.12em and 0.16em, with no letter spacing on a page whose script joins its letters, such as Arabic | Applies the matching `--user-*` value to paragraphs, lists and quotes |
 {: .nds-table .nds-responsive}
@@ -746,7 +784,7 @@ The toolbar's size buttons change the band's height in 40px steps, from 40px to 
 | `NDS.Accessibility.init(trigger)` | Builds and wires the panel. The first press calls it, so you rarely need it |
 {: .nds-table .nds-responsive}
 
-Before the script loads, `NDS.Accessibility` is a stub. A call to it loads the script, then runs. The component fires no events. Open the panel from a menu link:
+Before the script loads, `NDS.Accessibility` is a stub. A call to it loads the script, then runs. The one event is `nds:accessibility:sign-language`, on the panel. It bubbles, and its detail is empty. Open the panel from a menu link:
 
 <script type="text/html" id="a11y-js" data-canon data-lang="js">
 document.getElementById('menu-a11y').addEventListener('click', (e) => {

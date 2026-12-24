@@ -135,7 +135,7 @@
 }
 
 // Larger text no longer fits three tiles in a row.
-:root:is([data-a11y~="font-step-1"], [data-a11y~="font-step-2"], [data-a11y~="font-step-3"]) .nds-accessibility-panel .nds-grid {
+:root[data-a11y*="font-step-"] .nds-accessibility-panel .nds-grid {
     --max-col: 2;
 }
 
@@ -249,6 +249,18 @@
 
     .nds-scroll-more-content {
         flex: unset;
+    }
+}
+
+// The site's own help links, under the settings.
+.nds-accessibility-help {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+
+    &[hidden] {
+        display: none;
     }
 }
 
