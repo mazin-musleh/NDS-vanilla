@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "06/12/2026 - 09:40 PM"
+last_edit: "24/12/2026 - 07:58 PM"
 ---
 
 <section id="sideinfo-overview" class="nds-content-section nds-doc-overview">
@@ -165,7 +165,7 @@ The width is not in the builder: see `--nds-sideinfo-width` in the API.
 ### Sticky Column
 {: .nds-block-title}
 
-`nds-sticky` on the `aside` keeps the column in view below the main navigation while the content scrolls. While the column is taller than the screen, the script removes `nds-sticky`, so the reader can scroll to its end. It adds the class back when the column fits again. Below 960px, `nds-sticky` has no effect.
+`nds-sticky` on the `aside` keeps the column in view below the main navigation while the content scrolls. While the column is taller than the screen, the script removes `nds-sticky`, so the reader can scroll to its end. It adds the class back when the column fits again. A sticky class that your code adds later counts too. Below 960px, `nds-sticky` has no effect.
 
 ### Sticky on Small Screens
 {: .nds-block-title}
@@ -180,7 +180,7 @@ The `aside` shows where it is in the markup: after the content, it is on the end
 ### Beside the Title
 {: .nds-block-title}
 
-`nds-aside` on the sub hero narrows the hero text by the column width. At 960px and wider, the script then measures the hero and moves the column up beside the title. It measures again when the screen size changes, when the hero changes size, and after the fonts and images load. Below 960px, the column stays in its section. It works only with the column on the end side, so do not write it with `nds-reverse`.
+`nds-aside` on the sub hero narrows the hero text by the column width. At 960px and wider, the script then measures the hero and moves the column up beside the title. It measures again when the screen size changes, when the hero or anything above the column changes size, when a framework replaces the hero, when a hidden column shows, and after the fonts and images load. Below 960px, the column stays in its section. It works only with the column on the end side, so do not write it with `nds-reverse`.
 
 ### With a Side Menu
 {: .nds-block-title}
