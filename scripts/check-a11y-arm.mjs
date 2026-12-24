@@ -676,7 +676,7 @@ const settle = async (page) => {
     }
     // The home hero grows with its text instead of cutting it.
     const home = await freshPage();
-    await home.setViewportSize({ width: 360, height: 740 });
+    await home.setViewportSize({ width: 320, height: 640 });
     await home.goto(URL.replace('foundations/tokens.html', 'index.html'), { waitUntil: 'networkidle' });
     const cut = await home.evaluate(async () => {
         await NDS.loadBundle('accessibility');
@@ -689,9 +689,15 @@ const settle = async (page) => {
         const hero = document.querySelector('.nds-hero-section').getBoundingClientRect();
         const cut = [...document.querySelectorAll('.nds-hero-section :is(h1, h2, p)')].map((el) => el.getBoundingClientRect())
             .filter((r) => r.width && r.left < innerWidth && r.right > 0 && (r.top < hero.top || r.bottom > hero.bottom)).length;
-        return { cut, labels: labels.length, twice };
+        const name = document.querySelector('.nds-main-nav .nds-brand-name');
+        const text = document.createRange();
+        text.selectNodeContents(name.firstChild);
+        const [box, line, bar] = [name, text, name.closest('.nds-main-nav')].map((el) => el.getBoundingClientRect());
+        const isWhole = line.left >= box.left - 1 && line.right <= box.right + 1 && box.top >= bar.top && box.bottom <= bar.bottom;
+        return { cut, labels: labels.length, twice, isWhole };
     });
     note(cut.cut === 0, 'at 200% the hero grows with its text', `${cut.cut} cut`);
+    note(cut.isWhole, 'at 200% a phone shows the whole site name');
     note(cut.labels > 0 && cut.twice === 0, 'the text scale reaches a button once', `${cut.twice} of ${cut.labels} off`);
     await home.close();
     note(wide.every(([scale, over]) => scale === 2 && over <= 0), 'text at 200% keeps the page in its width', JSON.stringify(wide));

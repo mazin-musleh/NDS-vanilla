@@ -449,6 +449,23 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50, 4: 2);
     font-size: var(--typo-text-md-FS);
 }
 
+// The main nav has a fixed height, and a phone leaves the site name about 150px: past 1.3 it is cut.
+// The tokens carry the full scale, so the ratio takes the rest back out.
+:root[data-a11y*="font-step-"] .nds-main-nav .nds-brand {
+    --_brand-ratio: calc(min(var(--user-font-scale), 1.3) / var(--user-font-scale));
+    @media (max-width: 359px) { --_brand-ratio: calc(min(var(--user-font-scale), 1.15) / var(--user-font-scale)); }
+
+    .nds-brand-name {
+        font-size: calc(max(var(--typo-text-clamp-md-FS), var(--typo-text-sm-FS)) * var(--_brand-ratio));
+        line-height: calc(var(--typo-text-clamp-md-LH) * var(--_brand-ratio));
+    }
+
+    .nds-brand-slogan {
+        font-size: calc(var(--typo-text-sm-FS) * var(--_brand-ratio));
+        line-height: calc(var(--typo-text-sm-LH) * var(--_brand-ratio));
+    }
+}
+
 // A hero has a fixed height and cuts what does not fit: with larger text it grows instead, and
 // the last line stays clear of the controls at its bottom.
 :root[data-a11y*="font-step-"] .nds-hero-section:not(.nds-sub) {
