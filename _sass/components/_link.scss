@@ -75,8 +75,8 @@
         vertical-align: middle;
         margin-inline-start: var(--spacing-xs);
         mask: var(--_link-icon) center / contain no-repeat;
-        @include forced-ink;
         opacity: var(--nds-icons-opacity, 1);
+        @include forced-ink;
     }
 
     &.nds-icon {

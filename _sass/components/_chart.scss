@@ -42,18 +42,18 @@
     --_chart-pie-label-5: var(--chart-pie-label-5, var(--text-oncolor-primary));
     --_chart-pie-label-6: var(--chart-pie-label-6, var(--text-oncolor-primary));
     --_chart-dot-fill: var(--chart-dot-fill, var(--colors-base-white));
-    // SVG keeps its own colors in a contrast theme, so the words and lines take the theme's.
-    @media (forced-colors: active) {
-        --_chart-text: CanvasText;
-        --_chart-grid-color: GrayText;
-        --_chart-band-edge-color: CanvasText;
-    }
     position: relative;
     width: 100%;
     min-height: 200px;
     // The set min-height drops flex's content minimum, so a flex column (a modal) shrank the box under its SVG.
     flex-shrink: 0;
     font-family: var(--nds-font-family, 'IBM Plex Sans Arabic', sans-serif);
+    // SVG keeps its own colors in a contrast theme, so the words and lines take the theme's.
+    @media (forced-colors: active) {
+        --_chart-text: CanvasText;
+        --_chart-grid-color: GrayText;
+        --_chart-band-edge-color: CanvasText;
+    }
 }
 
 // ── Type Palettes ─────────────────────────────────────────────

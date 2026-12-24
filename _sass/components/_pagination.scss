@@ -133,10 +133,10 @@
 
   .nds-dropmenu-item {
     --btn-indicator-selected: var(--button-background-primary-default);
-    @media (forced-colors: active) { --btn-indicator-selected: Highlight; }
     justify-content: center;
     min-width: 40px;
     min-height: 40px;
+    @media (forced-colors: active) { --btn-indicator-selected: Highlight; }
 
     @include dark { --btn-indicator-selected: var(--button-indicator-mark); }
 

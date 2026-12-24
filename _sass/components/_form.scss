@@ -431,12 +431,12 @@ fieldset {
             height: 20px;
             background: currentColor;
             mask: var(--nds-icon-arrow-left-01) center / contain no-repeat;
-            @include forced-ink;
             opacity: var(--nds-icons-opacity, 1);
             rotate: -90deg;
             transform: rotate(var(--_caret-flip, 0deg)); // open hosts set --_caret-flip
             top: 50%;
             translate: 0 -50%;
+            @include forced-ink;
         }
     }
 
