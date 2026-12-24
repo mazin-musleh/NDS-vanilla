@@ -218,7 +218,7 @@
             const pageNumber = readPageNumber(el);
             if (isNaN(pageNumber) || seen.has(pageNumber)) return;
             seen.add(pageNumber);
-            model.push({ num: pageNumber, el, active: el.ariaCurrent === 'page' || NDS.state.has(el, 'active') });
+            model.push({ num: pageNumber, el, active: el.getAttribute('aria-current') === 'page' || NDS.state.has(el, 'active') });
         };
         list.querySelectorAll(PAGE_CONTROL_SELECTOR).forEach(push);
         getPaginationDropmenuItems(list).forEach(push);
@@ -506,7 +506,7 @@
 
         let target = null;
         [...clickables, ...dropmenuItems].forEach(el => {
-            if (el.ariaCurrent === 'page' || NDS.state.has(el, 'active')) {
+            if (el.getAttribute('aria-current') === 'page' || NDS.state.has(el, 'active')) {
                 NDS.state.clear(el);
                 NDS.aria.current(el, null);
             }
@@ -1264,7 +1264,7 @@
     // on a lazy nav with a mid-range active page the trigger (label = page
     // number) is the only holder while the menu is closed or windowed away.
     function findCurrentPage(pagination) {
-        const active = getAllPageElements(pagination).find(el => el.ariaCurrent === 'page');
+        const active = getAllPageElements(pagination).find(el => el.getAttribute('aria-current') === 'page');
         if (active) return readPageNumber(active) || null;
         const trigger = pagination.querySelector('.nds-pagination-ellipsis .nds-dropmenu-trigger');
         if (trigger && NDS.state.has(trigger, 'active')) {

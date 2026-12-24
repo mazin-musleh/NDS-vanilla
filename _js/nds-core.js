@@ -1114,14 +1114,12 @@
     //   - string attrs (label/current/sort) pass the value through as-is
     //   - null / undefined / '' → removeAttribute (idiomatic for aria-*)
     //   - null el → no-op (callers don't need to guard ahead of the call)
-    // Reads use the DOM IDL property directly — `el.ariaExpanded === 'true'`,
-    // `el.ariaLabel`, etc. — no NDS wrapper needed. Supported in every
-    // evergreen browser since 2021.
+    // Reads use `el.getAttribute('aria-expanded') === 'true'`, never the
+    // `el.ariaExpanded` property: Firefox has it only from 119 (late 2023).
     // Usage: NDS.aria.expanded(button, true);
     //        NDS.aria.expanded(toggleButton, !isOpen);
     //        NDS.aria.label(button, 'Open menu');
     //        NDS.aria.label(button, '');           // removes the attribute
-    //        if (button.ariaExpanded === 'true') { ... }   // read via IDL
     // To add a new aria-* helper, extend the NDS.aria object below with
     // `<name>: aria('aria-<name>', <isBoolean>)`. Do NOT add a flat
     // NDS.aria<Name> at the top level.

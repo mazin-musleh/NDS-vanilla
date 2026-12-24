@@ -1461,7 +1461,7 @@
                 dropmenu.querySelectorAll('.nds-accordion').forEach(accordion => {
                     if (!accordion.ndsAccordion) return;
                     NDS.findOwnParts(accordion, '.nds-accordion-btn', '.nds-accordion').forEach((button, index) => {
-                        if (button.ariaExpanded !== 'true') opened.push([accordion, index]);
+                        if (button.getAttribute('aria-expanded') !== 'true') opened.push([accordion, index]);
                     });
                     accordion.ndsAccordion.openAll();
                 });

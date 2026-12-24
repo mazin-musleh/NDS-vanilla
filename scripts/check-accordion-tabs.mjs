@@ -1,4 +1,5 @@
 // Accordion and Tabs: keys, repeated calls, destroy(), nested and missing parts, page and strip scrolling.
+// Then both, Filter and Pagination without the browser's ariaX properties, as in Firefox before 119.
 //   node scripts/check-accordion-tabs.mjs [baseUrl]    ENGINE=webkit for Safari
 //   Serves the bundles in assets/js; OLD_JS=<dir> serves those in <dir>, to prove a case fails on an older build
 import { launch, ENGINE } from './lib/browser.mjs';
@@ -176,11 +177,36 @@ await check('tabs: a scrolling strip in a panel does not hold the wheel of a bar
 
 // Last: the page loses the properties for good, as Firefox before 119 has none.
 await check('both: without the ariaExpanded and ariaSelected properties', ['open', 'closed0', 1], () => inPage(async () => {
-  delete Element.prototype.ariaExpanded; delete Element.prototype.ariaSelected;
+  for (const p of ['ariaExpanded', 'ariaSelected', 'ariaCurrent']) delete Element.prototype[p];
   await setup(acc(item(0, 1)) + tabs(2).replace('aria-selected="true"', 'aria-selected="x"').replace('aria-selected="false"', 'aria-selected="true"'));
   const start = $('.nds-accordion-collapse').getAttribute('data-state');
   $('.nds-accordion-btn').click(); await nap(400);
   return [start, ev.filter((e) => e !== 'click').join(), $('.nds-tabs').ndsTabs.getActiveTabIndex()];
+}));
+
+await check('pagination: Next moves the current page', ['2', 1, '3', 1], () => inPage(async () => {
+  const button = (inner, attrs = '') => `<button type="button" class="nds-btn nds-subtle nds-indicator" ${attrs}><span class="nds-label">${inner}</span></button>`;
+  await setup(`<nav class="nds-pagination" aria-label="t"><ul class="nds-pagination-list">
+    <li class="nds-pagination-item nds-pagination-prev">${button('Prev')}</li>
+    ${[1, 2, 3].map((n) => `<li class="nds-pagination-item">${button(n, n === 1 ? 'aria-current="page"' : '')}</li>`).join('')}
+    <li class="nds-pagination-item nds-pagination-next">${button('Next')}</li></ul></nav>`);
+  const got = [];
+  for (let i = 0; i < 2; i++) {
+    $('.nds-pagination-next button').click(); await nap(100);
+    const now = document.querySelectorAll('#at [aria-current="page"]'); got.push(now[0]?.textContent.trim(), now.length);
+  }
+  return got;
+}));
+await check('filter: clearing the option search keeps a group the user opened', [['true', 'true'], ['true', 'false']], () => inPage(async () => {
+  const group = (n) => `<div data-filter="${n}" data-filter-type="checkbox" data-filter-accordion data-filter-legend="${n}"></div>`;
+  await setup(`<div class="nds-dropmenu nds-filter" data-search data-filter-target="at-items"><button class="nds-btn nds-dropmenu-trigger" type="button"><span class="nds-label">Filter</span></button>
+    <div class="nds-dropmenu-menu" hidden><div class="nds-dropmenu-scroll">${group('sector')}${group('city')}</div></div></div>
+    <ul id="at-items" class="nds-list" data-filter-items="nds-card">${['one', 'two'].map((v) => `<li class="nds-card"><span data-filter="sector">sector ${v}</span><span data-filter="city">city ${v}</span></li>`).join('')}</ul>`);
+  $('.nds-dropmenu-trigger').click(); await nap(900);
+  const heads = [...document.querySelectorAll('#at .nds-accordion-btn')], look = () => heads.map((h) => h.getAttribute('aria-expanded'));
+  heads[0].click(); await nap(400);
+  const box = $('.nds-dropmenu-search input'), type = async (v) => { box.value = v; box.dispatchEvent(new Event('input', { bubbles: true })); await nap(400); return look(); };
+  return [await type('one'), await type('')];
 }));
 
 if (errors.length) { fails++; console.log('FAIL  no page errors\n      ' + errors.join('\n      ')); }
