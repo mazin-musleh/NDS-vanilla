@@ -21,12 +21,12 @@
 //   8. a mode does not take away another help: High Saturation keeps text readable, a highlighted link keeps
 //      its focus ring, the closed mask gives focus back and says so, media that starts by itself stays paused
 //      and a press still plays it, Motor Impaired reaches the links that stand alone
-//   node scripts/check-a11y-arm.mjs [_site]
+//   node scripts/check-a11y-arm.mjs [_site]   (ENGINE=webkit: Safari drops focus on a mouse press; stops at the video checks, WebKit has no captureStream)
 import { launch } from './lib/browser.mjs';
 import { spawn } from 'node:child_process';
 
 const DIR = process.argv[2] || '_site';
-const PORT = 4198;
+const PORT = Number(process.env.PORT) || 4198;   // two engines at once need two ports
 const URL = `http://localhost:${PORT}/NDS-vanilla/foundations/tokens.html`;
 
 const server = spawn(process.execPath, ['.claude/skills/nds-perf/gz-serve.mjs', DIR, String(PORT)], { stdio: 'ignore' });
@@ -586,6 +586,28 @@ const settle = async (page) => {
     const cleared = await page.evaluate(() => !localStorage.getItem('nds-a11y'));
     note(waits && cancelled && cleared, 'Reset waits with no time limit, and a Tab away cancels it', JSON.stringify({ waits, cancelled, cleared }));
 
+    // The same with the mouse: Safari takes the focus off a pressed button. Closing the panel cancels too.
+    await page.evaluate(() => NDS.Accessibility.setVisualFilter('monochrome'));
+    await reset.click();
+    const mouseArmed = await isArmed();
+    await panel.locator('.nds-panel-title').click();
+    const mouseCancelled = !(await isArmed());
+    await reset.click();
+    await reset.click();
+    const mouseCleared = await page.evaluate(() => !localStorage.getItem('nds-a11y'));
+    note(mouseArmed && mouseCancelled && mouseCleared, 'Reset works with the mouse, and a press elsewhere cancels it', JSON.stringify({ mouseArmed, mouseCancelled, mouseCleared }));
+    await reset.click();
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('[data-accessibility-panel]').open);
+    const closedCancels = !(await isArmed());
+    note(closedCancels, 'closing the panel cancels a waiting Reset', '');
+    await page.evaluate(() => NDS.Accessibility.open());
+    await page.waitForFunction(() => document.querySelector('[data-accessibility-panel]').matches('[data-state~="open"]:not([data-state~="opening"])'));
+
+    // A bar shows levels, so only a stepped tile has one.
+    const bars = await panel.evaluate((el) => [...el.querySelectorAll('.nds-grid .nds-btn')].filter((b) => b.classList.contains('nds-levels') !== !!b.dataset.a11yCycle).length);
+    note(bars === 0, 'only stepped tiles carry the level bar', `${bars} wrong`);
+
     // Zoom shrinks the viewport: 1280x800 at 200%, then a small one at 400%.
     const views = [];
     for (const [width, height] of [[640, 400], [320, 256]]) {
@@ -597,6 +619,18 @@ const settle = async (page) => {
         }));
     }
     note(views.every(Boolean), 'zoomed in, the panel stays open and scrolls as one', views.join(', '));
+    await page.close();
+}
+
+// ---- the mask of a return visit, closed from its toolbar ----
+{
+    const page = await freshPage();
+    await page.addInitScript(() => localStorage.setItem('nds-a11y', JSON.stringify({ modes: ['reading-mask'] })));
+    await page.goto(URL, { waitUntil: 'networkidle' });
+    await settle(page);
+    await page.locator('.nds-a11y-mask-controls [data-action="close"]').press('Enter');
+    const landed = await page.evaluate(() => document.activeElement.className);
+    note(/nds-fab/.test(landed), 'a mask closed on a return visit gives focus to the visible trigger', landed);
     await page.close();
 }
 

@@ -485,7 +485,9 @@
         if (maskControlsEl) { maskControlsEl.remove(); maskControlsEl = null; }
         // Closed from its own toolbar: focus goes back where the visitor was reading.
         if (hadFocus) {
-            const target = [maskReturnEl, document.querySelector('[data-accessibility-toggle]')].find(el => el?.isConnected && el.getClientRects().length);
+            // The skip link's button comes first in the page but hides again: the visible trigger before it.
+            const triggers = [':not(.nds-skip-link)', ''].map(not => document.querySelector('[data-accessibility-toggle]' + not));
+            const target = [maskReturnEl, ...triggers].find(el => el?.isConnected && el.getClientRects().length);
             target?.focus({ preventScroll: true });
         }
         maskReturnEl = null;
@@ -744,8 +746,9 @@
 
     // The tile's indicator bar has a part for each level after the first value.
     function setLevelCount(btn) {
+        if (!btn.dataset.a11yCycle) return;   // on or off: the plain indicator
         btn.classList.add('nds-levels');
-        btn.style.setProperty('--btn-levels', Math.max(1, NDS.splitList(btn.dataset.a11yCycle || '').length - 1));
+        btn.style.setProperty('--btn-levels', Math.max(1, NDS.splitList(btn.dataset.a11yCycle).length - 1));
     }
 
     function formatSettingValue(key, value) {
@@ -993,7 +996,8 @@
         const { signal } = resetAbortController;
         const cancel = () => { restoreResetLabel(btn); announce(words.text('reset_cancelled')); };
         btn.focus();   // Safari does not focus a clicked button
-        btn.addEventListener('focusout', () => { if (document.hasFocus()) cancel(); }, { signal });
+        // No relatedTarget: Safari drops focus on the confirming press itself. A press elsewhere is the listener below.
+        btn.addEventListener('focusout', (e) => { if (e.relatedTarget && !e.relatedTarget.contains(btn)) cancel(); }, { signal });
         document.addEventListener('pointerdown', (e) => { if (!btn.contains(e.target)) cancel(); }, { signal });
     }
 
@@ -1569,6 +1573,7 @@
         // which is one of its toggles. Only a programmatic open has no opener for
         // Panel to return to, so cover that case here.
         panel.addEventListener('nds:panel:closed', () => {
+            if (resetAbortController) restoreResetLabel(panel.querySelector('[data-accessibility-action="reset"]'));
             if (openerEl && typeof openerEl.focus === 'function' && document.contains(openerEl)) {
                 openerEl.focus();
             }
