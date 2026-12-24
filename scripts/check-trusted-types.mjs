@@ -46,6 +46,7 @@ if (process.env.JS) await context.route('**/assets/js/*.min.js*', (route) => {
     return existsSync(file) ? route.fulfill({ contentType: 'text/javascript', body: readFileSync(file) }) : route.continue();
 });
 await context.route('**/nds-docs.min.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
+await context.route('**/tt-own.js', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));   // Theme removes a script that fails
 await context.route('**/api/**', (route) => route.fulfill(route.request().url().includes('/api/results')
     ? { contentType: 'text/html', body: '<html><body><div id="tt-srv" data-filter-items>served</div></body></html>' } : { contentType: 'application/json', body: JSON.stringify([{ Title: 'Alpha one' }, { Title: 'Beta' }, { Title: 'Alpine' }]) }));
 await context.route(/\.html(\?|$)/, async (route) => {

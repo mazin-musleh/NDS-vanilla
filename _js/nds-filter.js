@@ -1772,8 +1772,8 @@
             // on navigation). null for programmatic submits with no button.
             this._triggerButton = triggerBtn || null;
 
-            // Dismiss any feedback in filter container
-            NDS.Feedback.dismissAll(this._filterContainer);
+            // Dismiss any feedback in filter container; a field's error stays with its field
+            NDS.Feedback.dismissAll(this._filterContainer, { own: true });
 
             // requestSubmit, never .submit(): .submit() skips the submit event, so
             // _setupFormSubmission's listener never fires — validation is bypassed and
@@ -2731,8 +2731,8 @@
         }
 
         syncFilters() {
-            // Dismiss any feedback in filter container
-            NDS.Feedback.dismissAll(this._filterContainer);
+            // Dismiss any feedback in filter container; a field's error stays with its field
+            NDS.Feedback.dismissAll(this._filterContainer, { own: true });
 
             // Form mode only updates state here: submitting is submitForm()'s job.
             if (this.isFormMode) {
@@ -3020,8 +3020,9 @@
 
             this.dismissNoResultsAlert();
 
-            // Dismiss any feedback in filter container
-            NDS.Feedback.dismissAll(this._filterContainer);
+            NDS.Feedback.dismissAll(this._filterContainer, { own: true });
+            // The fields are empty now: their errors go, words and outline.
+            this._filterContainer.querySelectorAll('.nds-form-container[data-status="error"], .nds-form-group[data-status="error"]').forEach(field => NDS.Form.clearStatus(field));
 
             this._dispatchResetEvent();
 

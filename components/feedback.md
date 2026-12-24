@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "07/12/2026 - 03:21 PM"
+last_edit: "24/12/2026 - 02:05 PM"
 ---
 
 <section id="feedback-overview" class="nds-content-section nds-doc-overview">
@@ -166,7 +166,7 @@ A permanent message is a hint that stays in place, such as "Use 8 characters or 
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Screen Reader Announcement</span>
-              <p class="nds-card-description"><code class="nds-inline-code lang-js">create()</code> marks the message so that a screen reader reads it when it appears. An error is read at once, and any other status after the screen reader finishes what it is reading.</p>
+              <p class="nds-card-description"><code class="nds-inline-code lang-js">create()</code> marks the message so that a screen reader reads it when it appears. An error or a critical message is read at once, and any other status after the screen reader finishes what it is reading.</p>
             </div>
           </div>
         </li>
@@ -179,7 +179,7 @@ A permanent message is a hint that stays in place, such as "Use 8 characters or 
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">One Message per Place</span>
-              <p class="nds-card-description">A new message replaces the one already in the same place, so messages never pile up. A group's message leaves the messages of the fields inside the group. A target with <code class="nds-inline-code lang-html">hidden</code> shows while a message is in it, and hides again when the last one is dismissed.</p>
+              <p class="nds-card-description">A new message replaces the one already in the same place, so messages never pile up. A group's message leaves the messages of the fields inside the group, and a message beside one element leaves the message beside another. A target with <code class="nds-inline-code lang-html">hidden</code> shows while a message is in it, and hides again when the last one is dismissed.</p>
             </div>
           </div>
         </li>
@@ -218,7 +218,7 @@ A permanent message is a hint that stays in place, such as "Use 8 characters or 
 
 | Attribute | Element | Effect |
 |---|---|---|
-| `data-status` | `.nds-feedback`, or any parent | `error`, `critical`, `success`, `warning`, `info`, `neutral` or `help`. Sets the icon and the colors |
+| `data-status` | `.nds-feedback`, or any parent | `error`, `critical`, `success`, `warning`, `info`, `neutral`, `help` or `loading`. Sets the icon and the colors |
 | `data-permanent` | `.nds-feedback` | Makes the message permanent. See Behavior |
 {: .nds-table .nds-responsive}
 
@@ -263,7 +263,7 @@ There is no `init()`: nothing scans the page for feedback. The script only build
 | Method | Effect |
 |---|---|
 | `NDS.Feedback.create(options)` | Builds a message, puts it in place and returns the element. It replaces the message already in the same place, but not a message that belongs to a field inside it |
-| `NDS.Feedback.dismiss(elOrSelector)` | Removes one message, and shows again a permanent message it hid. Returns `true` when it existed |
+| `NDS.Feedback.dismiss(elOrSelector)` | Removes one message, and shows again a permanent message it hid. Returns `false` when the message is not on the page |
 | `NDS.Feedback.dismissAll(container, options)` | Removes every message in a container except the permanent ones, which show again. With `{ own: true }`, it leaves the messages of fields nested in the container. A message has a `.nds-feedback-message` or a `role`: a bare status icon, such as an Upload row's check mark, stays |
 {: .nds-table .nds-responsive}
 
@@ -277,7 +277,7 @@ There is no `init()`: nothing scans the page for feedback. The script only build
 | `style` | `'outline'` | `'outline'`, `''` for solid, or `'ring'` |
 | `showIcon` | `true` | `false` leaves out the icon |
 | `permanent` | `false` | Makes the message permanent |
-| `ariaLive` | from the status | `'assertive'` for error, else `'polite'` |
+| `ariaLive` | from the status | `'assertive'` for error and critical, else `'polite'` |
 | `id`, `className` | none | An id and more classes for the message |
 | `onCreate(el)`, `onDismiss()` | none | Run after the message is built, and when it is dismissed |
 {: .nds-table .nds-responsive}

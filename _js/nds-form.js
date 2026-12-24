@@ -272,7 +272,8 @@
                     var position = 'append';
                     var row = target === container && container.classList.contains('nds-form-container') && NDS.field.findOwnControl(container);
                     while (row && row.parentNode !== container) row = row.parentNode;
-                    if (row) { target = row; position = 'after'; }
+                    // A caller that says prepend or append means the field, not the row.
+                    if (row && !/pend$/.test(options.position)) { target = row; position = 'after'; }
 
                     var defaults = {
                         position: position,
@@ -282,6 +283,7 @@
                         target: target,
                         status: status
                     });
+                    if (!feedbackOptions.position) feedbackOptions.position = position;
                     delete feedbackOptions.element;
                     feedback = NDS.Feedback.create(feedbackOptions);
                 } else if (message === '') {

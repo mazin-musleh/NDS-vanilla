@@ -5,7 +5,7 @@
  *                                      options {message, status, target, position, size,
  *                                      style, showIcon, id, className, ariaLive, permanent,
  *                                      onDismiss, onCreate}
- *   NDS.Feedback.dismiss(elOrSel)      remove one message — true when it existed
+ *   NDS.Feedback.dismiss(elOrSel)      remove one message — true when it was on the page
  *   NDS.Feedback.dismissAll(container, opts) clear a container (a permanent one is only unhidden);
  *                                      {own: true} leaves the messages of fields nested in it
  * Events (dispatched ON `document`, not on the message — listen there):
@@ -17,48 +17,14 @@
  * Gotchas:
  *   - There is no init(): this is a programmatic API, nothing scans for markup.
  *   - Creating a message REPLACES the existing feedback in the same target, except a nested field's.
+ *     A `hidden` target that holds the message shows with it, and hides again after it.
  *   - position is 'before' | 'after' | 'prepend' | 'append' (default 'append'); the first
  *     two insert as siblings of the target, the last two inside it.
- *   - role and aria-live are derived from status — error and warning are role="alert"; only error is assertive.
+ *   - role and aria-live are derived from status — error, critical and warning are role="alert"; only error
+ *     and critical are assertive.
  *   - A message has a .nds-feedback-message or a role; dismissAll() and a new message leave a bare
  *     status icon (an upload row's) alone.
  */
-/**
- * NDS Feedback Component
- * Programmatic feedback message creation API
- *
- * Status variants: error, success, warning, info, neutral
- *
- * Usage:
- * NDS.Feedback.create({
- *     message: 'This field is required',
- *     status: 'error',
- *     target: '#email',
- *     position: 'after',
- *     style: 'outline'
- * });
- *
- * // Icon-only feedback
- * NDS.Feedback.create({
- *     status: 'error',
- *     target: '#field',
- *     size: 'md',
- *     style: 'outline'
- * });
- *
- * // Permanent feedback (tips/hints that persist)
- * NDS.Feedback.create({
- *     message: 'This is a tip',
- *     status: 'neutral',
- *     target: '#container',
- *     permanent: true
- * });
- *
- * // When new non-permanent feedback is created, permanent feedback is hidden (not dismissed)
- * // When non-permanent feedback is dismissed, permanent feedback is restored automatically
- * // When new permanent feedback is created, it replaces the existing permanent feedback
- */
-
 (function() {
     'use strict';
 
@@ -66,27 +32,38 @@
     const FIELD = '.nds-form-container, .nds-form-group';
     // A message has its words or a role (create() always sets one); a bare status icon in a component's
     // own markup, such as an upload row's check mark, is not one and stays.
-    const isMessage = (feedback) => feedback.hasAttribute('role') || !!feedback.querySelector(':scope > .nds-feedback-message');
+    const isMessage = (feedback) => !feedback.closest('code') && (feedback.hasAttribute('role') || !!feedback.querySelector(':scope > .nds-feedback-message'));
 
-    // Private per-message state, set at different times, so one map each.
-    const dismissCallbacks = new WeakMap();
-    const hiddenPermanents = new WeakMap();
-    const hiddenTargetFeedbacks = new WeakSet();
+    // Private state, set at different times, so one map each.
+    const dismissCallbacks = new WeakMap();   // message → onDismiss
+    const dismissing = new WeakSet();         // messages whose dismiss is running
+    const hiddenBy = new WeakMap();           // permanent message → the newer one that hid it
+    const placedAt = new WeakMap();           // message create() placed → its target
+    const openedTargets = new WeakMap();      // target create() showed → true when a permanent message did it
+
+    const isPermanent = (message) => message.hasAttribute('data-permanent');
+
+    // Show again the hints a message hid.
+    const showHints = (message, root) => root.querySelectorAll('.nds-feedback[data-permanent]').forEach(hint => {
+        if (hiddenBy.get(hint) !== message) return;
+        hint.removeAttribute('hidden');
+        hiddenBy.delete(hint);
+    });
 
     const api = {
         /**
          * Create and insert a feedback element
          * @param {Object} options
          * @param {string} options.message - Feedback message text (optional, can be icon-only)
-         * @param {string} options.status - 'error', 'success', 'warning', 'info', 'neutral' (default: 'neutral')
+         * @param {string} options.status - any data-status value (default: 'neutral')
          * @param {string|Element} options.target - Target selector or element
          * @param {string} options.position - 'before', 'after', 'prepend', 'append' (default: 'append')
-         * @param {string} options.size - 'sm', 'md', 'lg' (default: 'sm')
+         * @param {string} options.size - 'sm', 'md', 'lg' (default: none, the parent's size)
          * @param {string} options.style - '', 'ring', 'outline' (default: 'outline')
          * @param {boolean} options.showIcon - Show/hide icon (default: true)
          * @param {string} options.id - Custom ID (optional)
          * @param {string} options.className - Additional CSS classes (optional)
-         * @param {string} options.ariaLive - 'polite' or 'assertive' (default: 'assertive' for error, else 'polite')
+         * @param {string} options.ariaLive - 'polite' or 'assertive' (default: 'assertive' for error and critical, else 'polite')
          * @param {boolean} options.permanent - Persist across status changes (default: false)
          * @param {Function} options.onDismiss - Callback when dismissed (optional)
          * @param {Function} options.onCreate - Callback after creation (optional)
@@ -122,13 +99,14 @@
             if (permanent) feedback.setAttribute('data-permanent', '');
 
             // Set ARIA attributes
-            const role = (status === 'error' || status === 'warning') ? 'alert' : 'status';
-            const live = ariaLive || (status === 'error' ? 'assertive' : 'polite');
+            const isError = status === 'error' || status === 'critical';
+            const role = isError || status === 'warning' ? 'alert' : 'status';
+            const live = ariaLive || (isError ? 'assertive' : 'polite');
             feedback.setAttribute('role', role);
             feedback.setAttribute('aria-live', live);
 
             // Store onDismiss callback if provided
-            if (onDismiss) {
+            if (typeof onDismiss === 'function') {
                 dismissCallbacks.set(feedback, onDismiss);
             }
 
@@ -164,7 +142,7 @@
             document.dispatchEvent(event);
 
             // Call onCreate callback
-            if (onCreate && typeof onCreate === 'function') {
+            if (typeof onCreate === 'function') {
                 onCreate(feedback);
             }
 
@@ -178,46 +156,31 @@
          */
         dismiss(feedback) {
             const el = NDS.resolveElement(feedback);
-            if (!el) return false;
-
-            // Store target element before removal
-            const targetWasHidden = hiddenTargetFeedbacks.has(el);
+            // Gone already (a late timer), or its own onDismiss asks again.
+            if (!el || dismissing.has(el)) return false;
             const parent = el.parentNode;
+            if (!parent) { showHints(el, document); return false; }   // a framework may have removed it itself
 
-            // Dispatch dismiss event
-            const event = new CustomEvent('nds:feedback:dismiss', {
-                detail: { feedback: el },
-                bubbles: true
-            });
-            document.dispatchEvent(event);
-
-            // Call onDismiss callback if stored
-            const dismissCallback = dismissCallbacks.get(el);
-            if (typeof dismissCallback === 'function') {
-                dismissCallback.call(el);
-            }
-
-            // Restore hidden permanent feedback elements
-            const hiddenPermanent = hiddenPermanents.get(el);
-            if (hiddenPermanent && hiddenPermanent.length > 0) {
-                hiddenPermanent.forEach(permanentFeedback => {
-                    if (permanentFeedback && permanentFeedback.parentNode) {
-                        permanentFeedback.removeAttribute('hidden');
+            dismissing.add(el);
+            try {
+                document.dispatchEvent(new CustomEvent('nds:feedback:dismiss', {
+                    detail: { feedback: el },
+                    bubbles: true
+                }));
+                dismissCallbacks.get(el)?.call(el);
+            } finally {
+                dismissing.delete(el);
+                el.remove();
+                showHints(el, parent);
+                // A target create() showed hides after its last message. A hint keeps it open only when it opened it.
+                if (openedTargets.has(parent)) {
+                    const isLeft = (message) => isMessage(message) && (openedTargets.get(parent) || !isPermanent(message));
+                    if (![...parent.querySelectorAll('.nds-feedback')].some(isLeft)) {
+                        parent.setAttribute('hidden', '');
+                        openedTargets.delete(parent);
                     }
-                });
-            }
-
-            // Remove from DOM
-            el.remove();
-
-            // If target was hidden and there are no more non-permanent feedback elements, hide target again
-            if (targetWasHidden && parent) {
-                const remainingFeedback = parent.querySelectorAll('.nds-feedback:not([data-permanent])');
-                if (remainingFeedback.length === 0) {
-                    parent.setAttribute('hidden', '');
                 }
             }
-
             return true;
         },
 
@@ -231,14 +194,11 @@
             // own: a field's status clear must not take a nested field's message and leave its error outline.
             const owner = own && el.closest(FIELD);
 
-            el.querySelectorAll('.nds-feedback').forEach(feedback => {
-                if (feedback.closest('code') || !isMessage(feedback)) return;
-                if (own && feedback.parentElement.closest(FIELD) !== owner) return;
-                if (feedback.hasAttribute('data-permanent')) {
-                    feedback.removeAttribute('hidden');
-                    return;
-                }
-                this.dismiss(feedback);
+            // Listed first: an onDismiss may remove a later one.
+            const messages = [...el.querySelectorAll('.nds-feedback')].filter(feedback => isMessage(feedback) && !(own && feedback.parentElement.closest(FIELD) !== owner));
+            messages.forEach(feedback => {
+                if (isPermanent(feedback)) feedback.removeAttribute('hidden');
+                else this.dismiss(feedback);
             });
         },
 
@@ -248,69 +208,45 @@
          */
         _insertIntoTarget(feedback, target, position) {
             const targetEl = NDS.resolveElement(target);
-            if (!targetEl) {
+            const isBeside = position === 'before' || position === 'after';
+            const place = isBeside ? targetEl?.parentNode : targetEl;
+            if (!place) {
                 console.warn('NDS Feedback: target element not found', target);
-                return false;
+                return;
             }
 
-            const hiddenPermanent = [];
-            const newIsPermanent = feedback.hasAttribute('data-permanent');
+            // The messages in the same place: a group's message leaves those of the fields inside it,
+            // and one beside an element leaves those beside another.
+            const owner = targetEl.closest(FIELD);
+            const getExisting = () => [...place.querySelectorAll('.nds-feedback')].filter(message => {
+                if (!isMessage(message)) return false;
+                if (!isBeside) return message.parentElement.closest(FIELD) === owner;
+                const other = placedAt.get(message);
+                return message.parentNode === place && !(other && other !== targetEl && other.parentNode === place);
+            });
 
-            // A message already there makes way: a permanent one hides under a transient
-            // newcomer, anything else leaves.
-            const makeWay = (existing) => {
-                if (existing.hasAttribute('data-permanent') && !newIsPermanent) {
-                    existing.setAttribute('hidden', '');
-                    hiddenPermanent.push(existing);
-                    return;
+            // They make way: a permanent one hides under a transient newcomer, anything else leaves.
+            // A hint the page hid itself stays the page's, unless it is hidden for a message written in the markup.
+            const makeWay = (message, index, existing) => {
+                if (!isPermanent(message) || isPermanent(feedback)) this.dismiss(message);
+                else if (!message.hasAttribute('hidden') || hiddenBy.has(message) || existing.some(other => !isPermanent(other) && !placedAt.has(other))) {
+                    message.setAttribute('hidden', '');
+                    hiddenBy.set(message, feedback);
                 }
-                hiddenPermanents.delete(existing);
-                this.dismiss(existing);
             };
+            getExisting().forEach(makeWay);
+            getExisting().forEach(makeWay);   // again: an onDismiss may have placed another
 
-            // Handle existing feedback from target area before adding new one
-            if (position === 'prepend' || position === 'append') {
-                // A group's message leaves the messages of the fields inside it.
-                const owner = targetEl.closest(FIELD);
-                targetEl.querySelectorAll('.nds-feedback').forEach(existingFeedback => {
-                    if (!existingFeedback.closest('code') && isMessage(existingFeedback) && existingFeedback.parentElement.closest(FIELD) === owner) makeWay(existingFeedback);
-                });
-            } else {
-                const parent = targetEl.parentNode;
-                parent?.querySelectorAll('.nds-feedback').forEach(existingFeedback => {
-                    if (!existingFeedback.closest('code') && isMessage(existingFeedback) && existingFeedback.parentNode === parent) makeWay(existingFeedback);
-                });
+            placedAt.set(feedback, targetEl);
+            if (isBeside) {
+                place.insertBefore(feedback, position === 'before' ? targetEl : targetEl.nextSibling);
+                return;
             }
-
-            // Store references to hidden permanent feedback on the new feedback element
-            if (hiddenPermanent.length > 0) {
-                hiddenPermanents.set(feedback, hiddenPermanent);
-            }
-
-            // Remove hidden attribute from target if it exists (for progressive enhancement)
-            // Store if target was hidden so we can restore it later
             if (targetEl.hasAttribute('hidden')) {
-                hiddenTargetFeedbacks.add(feedback);
+                openedTargets.set(targetEl, isPermanent(feedback));
                 targetEl.removeAttribute('hidden');
             }
-
-            switch(position) {
-                case 'before':
-                    targetEl.parentNode.insertBefore(feedback, targetEl);
-                    break;
-                case 'after':
-                    targetEl.parentNode.insertBefore(feedback, targetEl.nextSibling);
-                    break;
-                case 'prepend':
-                    targetEl.insertBefore(feedback, targetEl.firstChild);
-                    break;
-                case 'append':
-                default:
-                    targetEl.appendChild(feedback);
-                    break;
-            }
-
-            return true;
+            targetEl.insertBefore(feedback, position === 'prepend' ? targetEl.firstChild : null);
         }
     };
 
