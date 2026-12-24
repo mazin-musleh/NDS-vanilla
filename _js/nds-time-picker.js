@@ -1,6 +1,6 @@
 /* NDS.TimePicker — public surface
  * Rides: nds-dropmenu (the panel's open/close, escape, outside-click, positioning)
- *      · nds-customselect (each unit inside the panel is a stock .nds-select)
+ *      · nds-custom-select (each unit inside the panel is a stock .nds-select)
  *      · nds-typing (shaped typing and paste in the input)
  *      · nds-forms (invalid-value status message under the field; soft)
  * Methods:
@@ -14,7 +14,8 @@
  *                                               or outside data-min-time/data-max-time
  *   NDS.TimePicker.getValue(el)                 the 24h value, '' until the time is complete
  *   NDS.TimePicker.clear(el)                    empty the field and every unit
- *   instance.elements                           {input, formControl, container, …}, read-only
+ *   instance.elements                           {input, formControl, container, …}, read-only;
+ *                                               not on a .nds-time-fields group
  *   instance.isPanelCreated                     true once the panel is built (on first open)
  * Events:
  *   (none — a pick writes the input and dispatches native input + change; listen on the input)

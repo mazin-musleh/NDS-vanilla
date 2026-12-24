@@ -235,7 +235,7 @@
     function toXlsHtml(data, opts) {
         opts = opts || {};
         const dir = opts.dir || (NDS.isRtl ? 'rtl' : 'ltr');
-        const lang = NDS.lang || 'en';
+        const lang = NDS.lang;
         const escapeHtml = NDS.escapeHtml;
         return BOM + '<!doctype html><html lang="' + escapeHtml(lang) + '" dir="' + escapeHtml(dir) + '">'
             + '<head><meta charset="utf-8"><meta name="ProgId" content="Excel.Sheet"></head>'
@@ -282,7 +282,7 @@
     function openPrint(data, opts) {
         opts = opts || {};
         const dir = opts.dir || (NDS.isRtl ? 'rtl' : 'ltr');
-        const lang = NDS.lang || 'en';
+        const lang = NDS.lang;
         const title = opts.title || 'nds-export';
         const escapeHtml = NDS.escapeHtml;
         const tableTokens = readTableTokens();

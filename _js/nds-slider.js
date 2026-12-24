@@ -1,6 +1,6 @@
 /* NDS.Slider — public surface
  * Rides: nds-numbers (locale, thousand separators and the currency mark on the value output) · nds-field
- *        (disabled, readonly and error states)
+ *        (disabled, readonly and error states) · nds-form (a move clears the error)
  * Requires:
  *   .nds-slider-container:not(.nds-slider-range) needs .nds-slider-track — the fill never paints
  *   .nds-slider-container.nds-slider-range needs .nds-slider-min — the thumbs are not clamped and the fill never paints

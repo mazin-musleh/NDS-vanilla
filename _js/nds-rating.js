@@ -1,5 +1,6 @@
 /* NDS.Rating — public surface
- * Rides: (none — base component)
+ * Rides: nds-validation (the group's rule) · nds-field (a form reset restores the score) · nds-form (validate shows
+ *   the outcome)
  * Requires:
  *   .nds-rating needs .nds-rating-star — there is nothing to show
  * Methods:

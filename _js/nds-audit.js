@@ -699,8 +699,8 @@
     // ── migration ────────────────────────────────────────────────────
 
     const migrations = /*@migrations*/[];
-    const rows = migrations.map(([kind, name, scope, status, use, since, fix, inert]) =>
-        ({ kind, name, scope: scope || null, status, use: use || null, since, fix: fix || (use ? `Use ${use}.` : ''), inert: !!inert }));
+    const rows = migrations.map(([kind, name, scope, status, use, since, fix, inert, markup]) =>
+        ({ kind, name, scope: scope || null, status, use: use || null, since, fix: fix || (use ? `Use ${use}.` : ''), inert: !!inert, markup: !!markup }));
     const byKind = {};
     rows.forEach(row => ((byKind[row.kind] ||= new Map()).get(row.name) || byKind[row.kind].set(row.name, []).get(row.name)).push(row));
     // A deprecated name still works: a note to move on, not a break.

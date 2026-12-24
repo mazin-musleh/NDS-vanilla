@@ -68,11 +68,7 @@
             this._breadcrumb.replaceChildren(firstItem, dropdownContainer, ...lastTwoItems);
 
             // Initialize only the newly created dropdown menu
-            const dropmenuElement = dropdownContainer.querySelector('.nds-dropmenu');
-            if (dropmenuElement) {
-                // Use create() to initialize just this dropdown
-                NDS.Dropmenu.create(dropmenuElement);
-            }
+            NDS.Dropmenu.create(dropdownContainer.querySelector('.nds-dropmenu'));
         }
 
         _buildDropdown(hiddenItems) {

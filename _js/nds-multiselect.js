@@ -46,7 +46,7 @@
  * checkboxes stay the only form carrier in both modes.
  *
  * Event: `nds:multiselect:change` with { name, values, labels } on every
- * commit (each toggle when instant; Apply/chip-removal/reset when staged).
+ * commit (each toggle when instant; Apply/chip-removal when staged).
  */
 
 (function () {

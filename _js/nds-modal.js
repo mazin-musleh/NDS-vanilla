@@ -25,7 +25,7 @@
  *   - The modal is a <dialog>. A div.nds-modal logs an error and does not open.
  *   - One modal at a time: open() closes the current one first.
  *   - Enter while the modal box itself has focus clicks the first .nds-primary button in .nds-card-actions.
- *   - open() focuses the first close control (or the modal itself); close() returns focus
+ *   - open() focuses [autofocus], else the first close control (or the modal itself); close() returns focus
  *     to whatever held it before the open.
  */
 (function () {

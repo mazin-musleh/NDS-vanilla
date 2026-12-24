@@ -480,17 +480,11 @@
 
             const { scrollLeft, scrollWidth, clientWidth } = this._wrapper;
             const maxScroll = scrollWidth - clientWidth;
-            const isRtl = NDS.isRtl;
+            const position = NDS.isRtl ? Math.abs(scrollLeft) : scrollLeft;
 
             const tokens = ['has-more'];
-
-            if (isRtl) {
-                if (Math.abs(scrollLeft) <= 5) tokens.push('at-start');
-                if (Math.abs(scrollLeft) >= maxScroll - 5) tokens.push('at-end');
-            } else {
-                if (scrollLeft <= 5) tokens.push('at-start');
-                if (scrollLeft >= maxScroll - 5) tokens.push('at-end');
-            }
+            if (position <= 5) tokens.push('at-start');
+            if (position >= maxScroll - 5) tokens.push('at-end');
 
             const newState = tokens.join(' ');
             if (this._currentScrollState !== newState) {

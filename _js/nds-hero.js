@@ -1,5 +1,5 @@
 /* NDS.Hero — public surface
- * Rides: (none — base component)
+ * Rides: nds-swiper (its pause and play hold the videos; soft — a hero with no slider works without it)
  * Methods:
  *   NDS.Hero.init()          wire every hero that holds a video.nds-hero-video
  *   NDS.Hero.create(el)      wire one hero (el = the hero section or anything in it); returns its instance (hero.ndsHero)

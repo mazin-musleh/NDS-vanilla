@@ -94,6 +94,7 @@
     // Explicit re-scan (marks now, so the read may force layout) and the
     // registration path for grids added after load.
     function syncGrids(container) {
+        if (typeof container === 'string' && !(container = NDS.resolveElement(container))) return; // a missed ref is not "every grid"
         const grids = findGrids(container);
         for (let i = 0; i < grids.length; i++) { watch(grids[i]); const write = mark(grids[i]); if (write) write(); }
     }

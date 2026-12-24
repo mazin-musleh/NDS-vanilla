@@ -28,7 +28,7 @@
  *   - Author a STANDARD NDS textarea field and put .nds-editor on its container. Nothing
  *     editor-specific is authored — the editing surface and the toolbar are generated.
  *   - The adopted textarea is still the form carrier and holds the sanitized HTML. Read
- *     and write THAT, not the contenteditable, with NDS.setValue(textarea, html)
+ *     and write THAT, not the contenteditable: NDS.setValue(textarea, html)
  *     refills the surface. A form reset refills it too.
  *   - readonly and disabled are derived from the textarea's native attributes. A disabled form
  *     group or fieldset around the field disables it too.

@@ -39,7 +39,7 @@
  *                                detail.xhr, or preventDefault() to send it yourself
  *   nds:upload:progress          detail {fileData, progress}
  *   nds:upload:success           detail {fileData, response}
- *   nds:upload:error             detail {fileData, error, status, response} — abort(id) too
+ *   nds:upload:error             detail {fileData, error} — abort(id) too; an HTTP failure adds status and response
  *   nds:upload:removed           detail {fileData, fileId} — every way a file leaves: remove,
  *                                clear, form reset, Single replacing it
  * Hooks:

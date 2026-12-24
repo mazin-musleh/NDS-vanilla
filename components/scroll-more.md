@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "22/12/2026 - 07:58 AM"
+last_edit: "25/12/2026 - 12:42 AM"
 ---
 
 <section id="scroll-more-overview" class="nds-content-section nds-doc-overview">
@@ -457,7 +457,7 @@ Source: the `var()` reads in `_sass/components/_scroll-more.scss`.
 |---|---|
 | `NDS.ScrollMore.init()` | Starts every `.nds-scroll-more` on the page that has not started yet |
 | `NDS.ScrollMore.create(wrapper)` | Starts one wrapper. It does nothing on a wrapper that has started |
-| `NDS.ScrollMore.refresh(wrapper)` | Checks the overflow again. Items you add or remove need no call. Call it after a class of yours changes the size of the content |
+| `NDS.ScrollMore.refresh(wrapper)` | Checks the overflow of a wrapper, or of the one with that id, again. Items you add or remove need no call. Call it after a class of yours changes the size of the content |
 | `NDS.ScrollMore.destroy(wrapper)` | Removes the listeners, the divider it built, `data-axis` and the overflow states. Call it before you remove the wrapper |
 {: .nds-table .nds-responsive}
 

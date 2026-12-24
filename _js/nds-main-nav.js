@@ -187,19 +187,15 @@
         ? state.pendingAction.target === dropdownItem && state.pendingAction.open
         : openDropdowns.has(dropdownItem);
 
-    // Resolve the animation target for a dropdown element. needsHeight + animTarget
-    // derive from state.isMinimal, which changes at runtime.
+    // Resolve the animation target for a dropdown element. animTarget
+    // derives from state.isMinimal, which changes at runtime.
     const getDropdownAnimationTarget = (dropdownItem) => {
         const menu = dropdownItem.querySelector('.nds-nav-menu');
-        const parts = {
-            menu,
-            content: menu?.querySelector('.nds-nav-menu-content'),
-            isInMinimal: dropdownItem.closest('.nds-nav-minimal'),
-            isInPrimary: dropdownItem.closest('.nds-nav-primary'),
-        };
-        const needsHeight = state.isMinimal && parts.isInPrimary;
-        const animationTarget = parts.isInMinimal ? (parts.content || parts.menu) : (needsHeight ? parts.menu : (parts.content || parts.menu));
-        return { ...parts, needsHeight, animTarget: animationTarget };
+        const content = menu?.querySelector('.nds-nav-menu-content');
+        const isInMinimal = dropdownItem.closest('.nds-nav-minimal');
+        const isInPrimary = dropdownItem.closest('.nds-nav-primary');
+        const needsHeight = state.isMinimal && isInPrimary && !isInMinimal;
+        return { menu, isInMinimal, isInPrimary, animTarget: needsHeight ? menu : (content || menu) };
     };
 
     // Nav backdrop ownership — prevents flicker during navbar↔dropdown transitions
@@ -1053,7 +1049,8 @@
                 if (location.href !== pageUrl) return; // a route change came first
                 target.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
                 // A router keeps its state. A srcdoc frame has no address: the browser throws on the write.
-                if (location.protocol !== 'about:') history.replaceState(history.state, '', url.hash);
+                // The page's own path: a <base href> would resolve a bare #id against the site root.
+                if (location.protocol !== 'about:') history.replaceState(history.state, '', location.pathname + location.search + url.hash);
             };
             settle();
         }, { signal });

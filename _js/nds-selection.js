@@ -19,8 +19,8 @@
  *                           which acts on and shows the current page only — other pages keep
  *                           their picks (nds-tables stamps a table's header checkbox); on
  *                           anything else it is a counter
- *   data-selection-all      a button in a counter: selects every item a filter shows. Hidden
- *                           unless some, but not all, of those items are selected
+ *   data-selection-all      a button in a counter: selects every item a filter shows. Shown
+ *                           while something is selected and one of those items is not
  *   data-selection-clear    a button in a counter: clear() on click. Shown only once every item a filter
  *                           shows is selected, so it and data-selection-all never show together
  *   data-selection-count    slots the counter fills with the selected count

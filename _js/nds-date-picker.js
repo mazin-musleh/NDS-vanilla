@@ -926,7 +926,7 @@
 
         _isTodayDate: function (date) {
             // Per-render hoist: _buildDayCells stamps _renderToday once per grid.
-            return this._isSameDay(date, this._renderToday || NDS.Date.getToday());
+            return getDayKey(date) === getDayKey(this._renderToday || NDS.Date.getToday());
         },
 
         _getTodaysHijriDate: function () {
@@ -1666,15 +1666,15 @@
         _syncSelectionStates: function (btn, date) {
             if (this._isRangeMode()) {
                 this._syncRangeStates(btn, date);
-            } else if (this._state.selectedDate && this._isSameDay(date, this._state.selectedDate)) {
+            } else if (this._state.selectedDate && getDayKey(date) === getDayKey(this._state.selectedDate)) {
                 NDS.state.add(btn, 'selected');
             }
         },
 
         // Apply range selection states
         _syncRangeStates: function (btn, date) {
-            var isRangeStart = this._state.rangeStart && this._isSameDay(date, this._state.rangeStart);
-            var isRangeEnd = this._state.rangeEnd && this._isSameDay(date, this._state.rangeEnd);
+            var isRangeStart = this._state.rangeStart && getDayKey(date) === getDayKey(this._state.rangeStart);
+            var isRangeEnd = this._state.rangeEnd && getDayKey(date) === getDayKey(this._state.rangeEnd);
             var isInRange = this._state.rangeStart && this._state.rangeEnd &&
                 date > this._state.rangeStart && date < this._state.rangeEnd;
 
@@ -1875,13 +1875,6 @@
             if (!date) return '';
             var other = this._state.calendarType === 'hijri' ? 'gregorian' : 'hijri';
             return calendarConfig[other].formatDate(date, this._state.format);
-        },
-
-        // Utility methods
-        _isSameDay: function (date1, date2) {
-            return date1.getDate() === date2.getDate() &&
-                date1.getMonth() === date2.getMonth() &&
-                date1.getFullYear() === date2.getFullYear();
         },
 
         // Dropdown rendering methods

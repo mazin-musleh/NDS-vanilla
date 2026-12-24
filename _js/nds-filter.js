@@ -102,7 +102,7 @@
  *     reorder lands on top of a server-paged response, sorting that page only.
  *     Measured in scripts/check-filter-sort-ownership.mjs.
  *   - Auto-generated options come from _buildFilterInput(): div.nds-form-container plus
- *     nds-{check,radio,switch}-container, wrapping div.nds-form-header > label[for] >
+ *     nds-checkbox, nds-radio or nds-switch, wrapping div.nds-form-header > label[for] >
  *     span.nds-label and div.nds-form-control > the input. Hand-written options must match
  *     that shape — read the generator, do not guess it. A hand-written range is a
  *     [data-filter] group holding a .nds-slider-container (canon in components/slider.md);
@@ -199,9 +199,7 @@
             // nested sub-component's menu (e.g. a multiselect used as a control).
             this._targetRoots.forEach(root => {
                 if (!root.matches || !root.matches('.nds-dropmenu')) return;
-                root.querySelectorAll('.nds-dropmenu-menu').forEach(menu => {
-                    if (menu.closest('.nds-dropmenu') === root) menu.classList.add('nds-filter-menu');
-                });
+                NDS.findOwnParts(root, '.nds-dropmenu-menu', '.nds-dropmenu').forEach(menu => menu.classList.add('nds-filter-menu'));
             });
 
             // Get all filterable items (empty array if no target)

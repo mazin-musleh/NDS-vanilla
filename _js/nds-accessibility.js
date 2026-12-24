@@ -1088,10 +1088,7 @@
         { sel: 'button[data-a11y-mode]',    event: 'click',  fn: el => toggleMode(el.dataset.a11yMode) },
         { sel: 'button[data-a11y-visual]',  event: 'click',  fn: pressVisualTile, each: renderSettingBars },
         { sel: 'button[data-a11y-setting]', event: 'click',
-          fn: el => {
-              const cycle = (el.dataset.a11yCycle || '').split(',').map(text => text.trim());
-              cycleSetting(el.dataset.a11ySetting, cycle);
-          },
+          fn: el => cycleSetting(el.dataset.a11ySetting, NDS.splitList(el.dataset.a11yCycle)),
           each: renderSettingBars,
         },
         { sel: '[data-accessibility-action]', event: 'click',

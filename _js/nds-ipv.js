@@ -24,7 +24,7 @@
  *     methods drive it.
  *   - The overlay (#nds-ipv-popup-overlay) is built by the component on the FIRST open —
  *     a page where no thumbnail is clicked carries zero overlay DOM and none of the
- *     document-level listeners.
+ *     viewer's own mouse and key listeners.
  */
 /**
  * NDS Image Popup Viewer (IPV)

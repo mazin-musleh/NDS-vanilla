@@ -75,7 +75,6 @@
         if (el.closest('.nds-swiper-clone')) return; // a loop's copy: the real slide's countdown decides
         for (const [attribute, hide] of [['data-countdown-hide', ended], ['data-countdown-show', !ended]]) {
             for (const id of NDS.splitList(el.getAttribute(attribute))) {
-                if (!id) continue;
                 const linked = document.getElementById(id);
                 if (linked) linked.hidden = hide;
                 else console.warn(`NDS Countdown: ${attribute} names no element with id "${id}"`, el);

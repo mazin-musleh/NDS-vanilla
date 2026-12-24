@@ -274,7 +274,7 @@
     NDS.ScrollMore = {
         init: setupAll,
         create: setupElement,
-        refresh: checkOverflow,
+        refresh: (wrapper) => { wrapper = NDS.resolveElement(wrapper); if (wrapper) checkOverflow(wrapper); },
         destroy
     };
 

@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.0.0"
-last_edit: "08/11/2026 - 04:21 PM"
+last_edit: "25/12/2026 - 12:42 AM"
 ---
 
 <section id="grid-overview" class="nds-content-section nds-doc-overview">
@@ -348,7 +348,7 @@ The container widths apply only inside an `nds-cq` element. The screen widths st
 | Method | Effect |
 |---|---|
 | `NDS.Grid.init()` | Watches every divided grid on the page. It runs at page load |
-| `NDS.Grid.refresh(el)` | Marks the last row of `el`, or of every divided grid inside it, now, and watches a grid added after load |
+| `NDS.Grid.refresh(el)` | Marks the last row of `el` (an element or its id), or of every divided grid inside it, now, and watches a grid added after load |
 | `NDS.Grid.destroy(el)` | Stops watching `el`, or the divided grids inside it, and removes their `nds-last-row` marks |
 {: .nds-table .nds-responsive}
 
