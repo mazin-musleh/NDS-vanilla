@@ -130,16 +130,13 @@
 
 .nds-rating[data-state~="interactive"]:not([data-state~="disabled"]) {
 
-  &:hover .nds-rating-star {
+  // While a star is hovered, the preview takes the score's place.
+  &[data-state~="preview"] .nds-rating-star {
     color: var(--_star-color);
 
-    &:after {
+    &::after {
       display: none;
     }
-  }
-
-  &:active .nds-rating-star:after {
-    display: none;
   }
 
   .nds-rating-star {
@@ -149,9 +146,13 @@
     padding: 0;
     border-radius: var(--radius-sm);
 
-    &[data-state~="preview"] {
-      color: var(--_star-selected);
+    &:disabled {
+      cursor: default;
     }
+  }
+
+  &[data-state~="preview"] .nds-rating-star[data-state~="preview"] {
+    color: var(--_star-selected);
 
     &:hover {
       color: var(--_star-hovered);

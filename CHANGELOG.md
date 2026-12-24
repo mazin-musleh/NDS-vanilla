@@ -62,6 +62,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Pagination** — `NDS.Pagination.setPage()` on a content nav shows that page's items, not only its number. The menu behind the three dots lists every page: from 31 pages up, a few at its start or end could be missing. In Firefox before 119, Previous and Next work on a nav written by hand.
 - **Password** — The confirm field drops its mismatch error when the user corrects the first password.
 - **Page Layout** — With `nds-stripe`, a hidden section no longer counts, so the first section that shows stays white.
+- **Rating** — In the vote menu, the keyboard reaches the stars when Enter opens it. Stars that a framework renders again still work. The score stays on screen when the pointer is beside the stars, and shows at once after a pick, an arrow key or a form reset. `data-rating` that your code changes shows. A disabled group or fieldset turns the stars off. A group with an average and a vote checks and posts the vote. Alt+Left and other browser shortcuts work on a star, and one Escape closes a dialog around it. `enable()` no longer makes an average clickable. A form reset reaches a rating that starts disabled. A screen reader hears that a rating is required.
 - **Scroll More** — The Show more button appears when content arrives late, such as a panel that opens before its data loads. `refresh()` is needed only after a class changes the size of the content.
 - **Side Info** — In Chrome, content that grows after load, such as with Show more, pushes the footer down on a page whose only section is a Side Info section.
 - **Sort** — `refresh()` moves only the items out of place. The others keep their focus and an open menu when new rows arrive.
@@ -97,6 +98,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Loader** — `NDS.init.destroy(null)` does nothing and returns `0`; before, it released every component on the page. To release the whole page, call `NDS.init.destroy()` with no argument.
 - **Accordion and Tabs** — If your code tracks both `click` and `keydown` on a heading or a tab, count one of them: a key press now sends a `click` too.
 - **Sort** — If your code reads `orderedItems` on a table with sub-rows, it now gets the main rows only. A sub-row is the `tr.nds-sub` right after its row.
+- **Rating** — A disabled rating no longer posts its score: its hidden input is disabled too. `isDisabled()` is `true` inside a disabled group or fieldset. A `data-rating` above the number of stars, or below 0, now reads and posts as the nearest end. Without `data-rating`, the score starts at the hidden input's value, not at 0. If your code writes `data-rating` after load, the score and the hidden input now change with it. `validate()` on a rating with no group returns its score, not 0.
 - **Voice Input** — If a page dictates into a read-only field, remove `readonly`: the mic no longer opens for it. If two forms have a field with the same name, `data-voice-target` now fills the one in the button's form; to fill the other, use its `id`.
 
 ## [2.3.1] - 2026-12-12

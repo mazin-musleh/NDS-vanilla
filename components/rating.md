@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "23/12/2026 - 09:52 PM"
+updated: "2.3.x"
+last_edit: "24/12/2026 - 10:30 AM"
 ---
 
 <section id="rating-overview" class="nds-content-section nds-doc-overview">
@@ -81,8 +81,8 @@ Pick another component when:
   </button>
   <div class="nds-dropmenu-menu nds-rating-menu" hidden>
     <div class="nds-dropmenu-item" data-no-auto-close>
-      <span class="nds-label">Rate this service</span>
-      <div class="nds-rating">
+      <span class="nds-label" id="rating-menu-label">Rate this service</span>
+      <div class="nds-rating" aria-labelledby="rating-menu-label">
         <button class="nds-rating-star" type="button"></button>
         <button class="nds-rating-star" type="button"></button>
         <button class="nds-rating-star" type="button"></button>
@@ -145,7 +145,7 @@ Pick another component when:
 
 ### Display
 
-Stars built from `<span>` elements show `data-rating` and nothing else. They do not react to the pointer or the keyboard. Set `data-rating` to the score, from 0 to the number of stars.
+Stars built from `<span>` elements show `data-rating` and nothing else. They do not react to the pointer or the keyboard. Set `data-rating` to the score, from 0 to the number of stars. When your code writes a new score there, the stars follow.
 
 ### Interactive
 
@@ -153,15 +153,19 @@ Stars built from `<button>` elements let the user pick a score. Hover shows the 
 
 ### Form
 
-The Form structure puts an interactive rating in a `.nds-form-group`, with a `<legend>` that asks the question. The stars are buttons, not inputs, so the score posts through a hidden input with `data-rating-value`. The script writes the score into it on each pick, and 0 when no star is picked. After a form reset, the script puts back the score the page loaded with. [User Feedback](../components/user-feedback) uses the same input.
+The Form structure puts an interactive rating in a `.nds-form-group`, with a `<legend>` that asks the question. The stars are buttons, not inputs, so the score posts through a hidden input with `data-rating-value`. The script writes the score into it on each pick, and 0 when no star is picked. After a form reset, the script puts back the score the page loaded with. Without `data-rating`, the rating starts at the value of the hidden input. A disabled rating does not submit its score. [User Feedback](../components/user-feedback) uses the same input.
+
+A group can hold an average and a vote. The hidden input and the required check then belong to the vote, the rating with buttons.
+
+To disable the rating with its group, write `data-state="disabled"` on the `.nds-form-group`.
 
 ### Required
 
-`data-required` on the `.nds-form-group` makes the score required. [Forms](../components/form) validation treats `data-rating="0"` as empty: it shows "Please choose a rating" and focuses the first star.
+`data-required` on the `.nds-form-group` makes the score required. [Forms](../components/form) validation treats `data-rating="0"` as empty: it shows "Please choose a rating" and focuses the first star. A screen reader hears that the rating is required.
 
 ### Menu
 
-The Menu structure puts a display rating and a vote count in a [Dropmenu](../components/dropmenu) trigger. The panel holds an interactive rating and a Vote button. Put `nds-rating-menu` on the `.nds-dropmenu-menu`. The page owns the vote: listen for `nds:rating:change`, and send the score from your own code.
+The Menu structure puts a display rating and a vote count in a [Dropmenu](../components/dropmenu) trigger. The panel holds an interactive rating and a Vote button. `aria-labelledby` names the rating by its label, so give the label an `id` that no other element on the page has. Put `nds-rating-menu` on the `.nds-dropmenu-menu`. The page owns the vote: listen for `nds:rating:change`, and send the score from your own code.
 
 </div>
   </div>
@@ -235,7 +239,7 @@ The Menu structure puts a display rating and a vote count in a [Dropmenu](../com
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Keyboard Navigation</span>
-              <p class="nds-card-description">The rating is one tab stop. The arrow keys pick the next or previous score; left and right follow the text direction. Home and End pick the lowest and highest score. Enter and Space pick the focused star. Escape leaves the star.</p>
+              <p class="nds-card-description">The rating is one tab stop. The arrow keys pick the next or previous score; left and right follow the text direction. Home and End pick the lowest and highest score. Enter and Space pick the focused star. Keys pressed with Alt, Ctrl or Command stay with the browser.</p>
             </div>
           </div>
         </li>
@@ -327,15 +331,16 @@ The Menu structure puts a display rating and a vote count in a [Dropmenu](../com
 
 | Attribute | Element | Effect |
 |---|---|---|
-| `data-rating` | `.nds-rating` | The score, from 0 to the number of stars. The script writes the new score here on every pick |
+| `data-rating` | `.nds-rating` | The score, from 0 to the number of stars. A number outside that range shows as the nearest end. The script writes the new score here on every pick. When your code writes it, the stars, the name and the hidden input follow, and `nds:rating:change` does not fire |
 | `data-state~="interactive"` | `.nds-rating` | The script sets it at load when the first star is a `<button>` and the rating is not disabled. It turns on hover, press and pointer styles |
 | `data-state~="disabled"` | `.nds-rating` | Write it, with `disabled` on each star, for a rating that starts disabled. The script also sets it in `disable()` and removes it in `enable()` |
+| `data-state~="preview"` | `.nds-rating` | The script sets it while the pointer is on a star, and removes it on a pick or when the pointer leaves |
 | `data-state~="selected"` | `.nds-rating-star` | The script sets it on the first N stars, where N is the whole part of the score, and removes it when the score drops |
 | `data-state~="half"` | `.nds-rating-star` | The script sets it on the star after the whole stars when the score rounds to a half |
-| `data-state~="preview"` | `.nds-rating-star` | The script sets it on the stars up to the hovered star, and removes it when the pointer leaves |
+| `data-state~="preview"` | `.nds-rating-star` | The script sets it on the stars up to the hovered star, and removes it on a pick or when the pointer leaves |
 | `data-value` | `.nds-rating-star` | The script writes the 1-based position of the star |
 | `data-required` | `.nds-form-group` that holds a rating | The rating must be above 0 before the form submits |
-| `data-rating-value` | a hidden `<input>` in the `.nds-form-group`, or in `.nds-rating` | Holds the score for the form. The script writes it on each pick, and 0 when no star is picked |
+| `data-rating-value` | a hidden `<input>` in the `.nds-form-group`, or in `.nds-rating` | Holds the score for the form. The script writes it on each pick, and 0 when no star is picked. It is disabled with the rating |
 {: .nds-table .nds-responsive}
 
 ### CSS Custom Properties
@@ -374,7 +379,7 @@ The instance is on the element as `el.ndsRating`. It is there once the component
 | `NDS.Rating.create(el)` | Start one rating and return its instance. It returns the existing instance when there is one |
 | `NDS.Rating.destroy(el)` | The same as `el.ndsRating.destroy()` |
 | `NDS.Rating.validate(el, options)` | Check the rating group and return `{ valid, message, rating }`. Pass `{ showMessage: false }` to check without a message |
-| `NDS.Rating.enable(el)` | Start the rating if needed, then take it out of disabled |
+| `NDS.Rating.enable(el)` | Start the rating if needed, then take it out of disabled. A disabled group around it still holds it. `<span>` stars stay display only |
 | `NDS.Rating.getValue(el)` | Return the score, 0 for no stars, or `''` when the rating is not found. `el` is the rating, its group, its hidden input, its `id` or a selector |
 | `NDS.Rating.setValue(el, value)` | Set the score and return `true`. It returns `false`, and changes nothing, when `value` is not from 0 to the star count, or the rating is not found. The event fires only when the score changes |
 | `NDS.Rating.clear(el)` | Set the score to 0, with no stars. Return `true`, or `false` when the rating is not found |
@@ -382,7 +387,7 @@ The instance is on the element as `el.ndsRating`. It is there once the component
 | `el.ndsRating.getValue()` | Return the score |
 | `el.ndsRating.clear()` | Set the score to 0 |
 | `el.ndsRating.enable()`, `el.ndsRating.disable()` | Enable or disable the rating |
-| `el.ndsRating.isDisabled()` | Return whether the rating is disabled |
+| `el.ndsRating.isDisabled()` | Return whether the rating is disabled, by itself or by a group or fieldset around it |
 | `el.ndsRating.destroy()` | Remove the listeners and `el.ndsRating`. `NDS.Rating.create(el)` then starts a new one |
 {: .nds-table .nds-responsive}
 

@@ -159,9 +159,10 @@
         /** Get all focusable elements in the menu in DOM order. [hidden]
          *  elements are skipped — focus() on them silently fails, which would
          *  wedge the Tab walk on their neighbor. */
+        // A radio group in an item (a rating) counts through its one tab stop.
         _getFocusableElements() {
             return this._getOwnItems(
-                'input:not([type="hidden"]):not(:disabled):not([hidden]), textarea:not(:disabled):not([hidden]), :is(a, button).nds-dropmenu-item:not(:disabled):not([hidden])'
+                'input:not([type="hidden"]):not(:disabled):not([hidden]), textarea:not(:disabled):not([hidden]), :is(a, button).nds-dropmenu-item:not(:disabled):not([hidden]), .nds-dropmenu-item:not([hidden]) [role="radiogroup"] [role="radio"][tabindex="0"]:not(:disabled)'
             );
         }
 
@@ -735,7 +736,8 @@
         }
 
         _handleMenuKeydown(e) {
-            const elements = this._getFocusableElements();
+            // Only Tab stops at a radio group: its own arrows would pick, and never lead on.
+            const elements = this._getFocusableElements().filter((el) => e.key === 'Tab' || el.matches('input, textarea, .nds-dropmenu-item'));
             const currentIndex = this._resolveCurrentIndex(elements);
             const isInput = this._isInputElement(document.activeElement);
 
