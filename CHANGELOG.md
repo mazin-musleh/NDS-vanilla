@@ -35,6 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 - **Accessibility** — Every reading setting changes the panel too, wider letters widen the words, Motor Impaired mode keeps Swiper dots small and enlarges the reading mask's buttons, and tiles have clearer names and order. The reading mask's buttons hold still while the mask is resized.
+- **Accessibility** — Escape closes the reading mask also while the cookie notice shows.
 - **Accordion** — Arrow keys step over disabled and hidden items, and browser shortcuts work on a heading. An item that a script opens in a closed tab no longer scrolls the page. In Firefox before 119, an open item closes.
 - **Accessibility** — Colorblind mode and the Deuteranopia filter move red and green apart; before, they showed the page as a colorblind visitor sees it. The text, spacing and highlight settings work on every page, and reach modals and panels. The device's more contrast setting turns on High Contrast at page load.
 - **Accessibility** — In a Windows contrast theme, icons, checkboxes, charts and selected items show again.

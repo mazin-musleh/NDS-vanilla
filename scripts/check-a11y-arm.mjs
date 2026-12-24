@@ -624,6 +624,25 @@ const settle = async (page) => {
     await page.close();
 }
 
+// ---- a first visit: the cookie notice is back once the panel closes, and Escape still closes the mask ----
+{
+    const page = await freshPage();
+    await page.goto(URL, { waitUntil: 'networkidle' });
+    await settle(page);
+    await page.locator('.nds-cookies').waitFor({ state: 'visible' }).catch(() => {});
+    await page.evaluate(() => NDS.Accessibility.open());
+    await page.waitForFunction(() => document.querySelector('[data-accessibility-panel]')?.matches('[data-state~="open"]:not([data-state~="opening"])'));
+    await page.evaluate(() => NDS.Accessibility.toggleMode('reading-mask'));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(1200);
+    const between = await page.evaluate(() => ({ notice: !!document.querySelector('.nds-cookies')?.checkVisibility(), mask: !!document.querySelector('.nds-a11y-mask-controls') }));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    const after = await page.evaluate(() => ({ mask: !!document.querySelector('.nds-a11y-mask-controls'), said: [...document.querySelectorAll('[aria-live]')].some((el) => el.checkVisibility() && el.textContent === 'Reading Mask off') }));
+    note(between.notice && between.mask && !after.mask && after.said, 'Escape closes the mask while the cookie notice shows', JSON.stringify({ between, after }));
+    await page.close();
+}
+
 // ---- the second Tab stop of a page opens the panel ----
 {
     const page = await freshPage();
