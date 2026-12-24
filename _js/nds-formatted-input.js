@@ -46,7 +46,7 @@
  *   - iban shows groups of four (letters only in the country; an SA one is 22 digits after it), and a phone with data-groups or a slot format shows its groups: input.value
  *     holds the spaces; a submit and new FormData(form) send the value without them. Inserts go
  *     through this file there, and a maxlength shorter than the format is removed: the format sets the most.
- *   - A phone with a code drops its leading 0 (not +39/+378/+379) and a pasted
+ *   - A phone with a code drops its leading 0 (not +39/+378/+379) and a typed or pasted
  *     "+966…" (another country its picker lists picks that country), and submits E.164
  *     ("+966551234567"); without one it keeps the number as typed, 0 included, up to 15 digits. The code joins in the formdata event only: input.value keeps the
  *     local number, so code reading it (jQuery serialize(), framework state) gets no code: it
@@ -54,7 +54,7 @@
  *   - A national ID of a country with no rule keeps capitals and digits and checks nothing; SA's rule ships.
  *     An IBAN starting with a digit gets the country's letters, SA's by default.
  *   - A phone with data-groups, or a slot or named format, fails a value that leaves a slot empty ("Incomplete
- *     value"); a pattern on its input adds a rule, checked on the value as shown, separators included.
+ *     value"), and so does a phone's unfinished code ("+96"); a pattern on its input adds a rule, checked on the value as shown, separators included.
  *   - plate takes the 17 letters of a Saudi plate in either script (ا for أ, ي for ى, ه for هـ) and
  *     shows them in its script (see lang); letters always come before digits. It submits the Latin letters, then the
  *     digits ("ABJ1234"), and fails a value with no letter or no digit ("Incomplete value"). Without a
@@ -193,14 +193,17 @@
         var size = PLATE_SIZES[container.getAttribute('data-vehicle') === 'motorcycle' ? 'motorcycle' : 'car'];
         // data-submit="arabic": the letters submit in Arabic, هـ as ه.
         var submitArabic = container.getAttribute('data-submit') === 'arabic';
-        var letters = [], digits = '', last = null, lettersBefore = 0, digitsBefore = 0;
+        var letters = [], digits = '', last = null, lettersBefore = 0, digitsBefore = 0, overflows = false;
         text = NDS.toLatinDigits(text);
         var arabic = isPlateArabic(input, text);
         for (var i = 0; i < text.length; i++) {
             var letter = plateLetters[text[i]];
             if (letter && letters.length < size.letters) letters.push(letter);
             else if (/\d/.test(text[i]) && digits.length < size.digits) digits += text[i];
-            else continue;
+            else {
+                if (i >= caret && (letter || /\d/.test(text[i]))) overflows = true;
+                continue;
+            }
             if (i >= caret) continue;
             last = letter ? 'letter' : 'digit';
             lettersBefore = letters.length;
@@ -214,6 +217,7 @@
             complete: letters.length > 0 && digits.length > 0,
             submitted: letters.map(function(pair) { return submitArabic ? pair[0][0] : pair[1]; }).join('') + digits,
             arabic: arabic,
+            overflows: overflows,
         };
     }
 
@@ -280,7 +284,9 @@
         var shown = NDS.typing.group(text, caret, format);
         var from = caret - (inserted || '').length;
         if (shown.dropped.every(function(index) { return index >= from && index < caret; })) return shown;
-        return NDS.typing.group(text, caret, format, true);
+        shown = NDS.typing.group(text, caret, format, true);
+        shown.overflows = shown.dropped.some(function(index) { return index >= caret; });
+        return shown;
     }
 
     // The slot format a field shows (NDS.typing.group): an IBAN's groups of four, a .nds-formatted field's
@@ -331,17 +337,36 @@
         return { code: hidden ? readDialCode(hidden.value) : null, source: input.closest('.nds-form-container') };
     }
 
+    // The + or 00 of a full number. Arabic text wraps a copied number in invisible direction marks.
+    var FULL_LEAD = /^[\s\u200E\u200F\u202A-\u202E\u2066-\u2069]*(?:\+|00)\s*/;
+
+    // The codes a phone takes: each country its picker lists, or its own, as [{ code, source }].
+    function getListedCodes(input) {
+        var picker = getCountryPicker(input);
+        if (!picker) return [{ code: getPhoneSetup(input).code, source: null }];
+        return [].map.call(picker.querySelectorAll('.nds-dropmenu-item'), function(item) {
+            return { code: readDialCode(item.getAttribute('data-value')), source: item };
+        }).filter(function(listed) { return listed.code; });
+    }
+
+    // A code still being typed ("0", "00", "+9" of "+966"): it stays in the field until the whole code is in.
+    function isCodeStart(input, text) {
+        if (!getPhoneSetup(input).code) return false;
+        if (/^\s*0\s*$/.test(text)) return true;
+        var lead = text.match(FULL_LEAD), digits = lead && text.slice(lead[0].length).replace(/\D/g, '');
+        return !!lead && getListedCodes(input).some(function(listed) {
+            return listed.code.length - 1 > digits.length && listed.code.startsWith(digits, 1);
+        });
+    }
+
     // A full number ("+971 50…", "00971 50…"): the code it starts with, the field's own or a country its picker
     // lists (the longest that fits), its source, and where the national number starts. Null: no code the field takes.
     function readFullNumber(input, text) {
-        var lead = text.match(/^\s*(?:\+|00)\s*/);
+        var lead = text.match(FULL_LEAD);
         if (!lead) return null;
-        var picker = getCountryPicker(input);
-        var sources = picker ? picker.querySelectorAll('.nds-dropmenu-item') : [null];
         var best = null;
-        [].forEach.call(sources, function(source) {
-            var code = source ? readDialCode(source.getAttribute('data-value')) : getPhoneSetup(input).code;
-            if (code && text.startsWith(code.slice(1), lead[0].length) && (!best || code.length > best.code.length)) best = { code: code, source: source };
+        getListedCodes(input).forEach(function(listed) {
+            if (text.startsWith(listed.code.slice(1), lead[0].length) && (!best || listed.code.length > best.code.length)) best = listed;
         });
         if (best) {
             var end = lead[0].length + best.code.length - 1;
@@ -365,7 +390,7 @@
     // The number a phone submits: its country code, then its digits ("+966551234567"). Without a code, the digits
     // alone and a null nationalNumber: a 0 typed there may or may not be a trunk prefix.
     function getPhoneNumber(input) {
-        var digits = input.value.replace(/\D/g, ''), code = digits && getPhoneSetup(input).code;
+        var digits = isCodeStart(input, input.value) ? '' : input.value.replace(/\D/g, ''), code = digits && getPhoneSetup(input).code;
         return { value: code ? code + digits : digits, countryCode: code || null, nationalNumber: code ? digits : null };
     }
 
@@ -405,17 +430,18 @@
     }
 
     // A phone's digits, its code and its group format. A phone with a code drops the code of a full number
-    // ("+966 55…", "00966 55…"), picking its country when a picker lists it, and its leading zero, the
+    // ("+966 55…", "00966 55…"), whose country the stamp picks (picked) when a picker lists it, and its leading zero, the
     // trunk prefix. A paste may bring spaces, dashes or +.
     function formatPhone(input, text, caret, opts) {
-        var setup = getPhoneSetup(input), code = setup.code, source = setup.source, from = 0;
+        var setup = getPhoneSetup(input), code = setup.code, source = setup.source, from = 0, picked = null;
+        if (isCodeStart(input, text)) {
+            var started = keepCharacters(text, caret, 0, /\d/), plus = text.indexOf('+');
+            return { text: (plus < 0 ? '' : '+') + started.text, caret: started.caret + (plus >= 0 && plus < caret ? 1 : 0), code: code, groupFormat: null };
+        }
         var full = code && readFullNumber(input, text);
         if (full) {
             from = full.from;
-            if (full.code !== code) {
-                if (!opts.dry) pickCountry(input, full.source);
-                source = full.source;
-            }
+            if (full.code !== code) source = picked = full.source;
             code = full.code;
         }
         var format = (source && source.getAttribute('data-groups')) || null;
@@ -428,7 +454,7 @@
         var kept = keepCharacters(text, caret, from, /\d/, code && keepZero.indexOf(code) < 0);
         // A separator typed after the last digit reaches the groups, which show it ("55 ").
         var tail = format && kept.text ? text.match(/\D*$/)[0] : '';
-        return { text: kept.text + tail, caret: kept.caret + (caret === text.length ? tail.length : 0), code: code, groupFormat: format };
+        return { text: kept.text + tail, caret: kept.caret + (caret === text.length ? tail.length : 0), code: code, groupFormat: format, picked: picked };
     }
 
     // A value that leaves a slot of its format empty, or does not fit it, fails as incomplete; a whole one fails
@@ -489,9 +515,24 @@
             if (phone && most === Infinity) most = 15 - (formatted.code ? formatted.code.length - 1 : 0);
             if (rule && rule.length < most) most = rule.length;
             shown = format ? shapeSlots(formatted.text, formatted.caret, format, opts.inserted)
-                : { value: formatted.text.slice(0, most), caret: Math.min(formatted.caret, most) };
+                : { value: formatted.text.slice(0, most), caret: Math.min(formatted.caret, most),
+                    overflows: formatted.text.length > most && formatted.caret < formatted.text.length };
+        }
+        // A full field takes no more, as with maxlength: the insert gives way, never what was after the caret.
+        if (shown.overflows && opts.inserted) {
+            // A full number pasted in front of the old one replaces it.
+            if (phone && formatted.code && caret === opts.inserted.length && readFullNumber(input, opts.inserted)) {
+                return stampIdentifier(input, Object.assign({}, opts, { text: opts.inserted }));
+            }
+            // No format holds this many: a huge paste is not walked back one character at a time.
+            var fits = Math.min(opts.inserted.length - 1, 200), at = Math.max(0, caret - opts.inserted.length);
+            return stampIdentifier(input, Object.assign({}, opts, {
+                text: text.slice(0, at + fits) + text.slice(caret), caret: at + fits, inserted: opts.inserted.slice(0, fits),
+            }));
         }
         if (opts.dry) return shown;
+        // Before the write: its input event stamps again, with the new country's groups.
+        if (phone && formatted.picked) pickCountry(input, formatted.picked);
         if (shown.value !== input.value) {
             if (opts.quiet) input.value = shown.value;
             else NDS.setValue(input, shown.value, { change: false });
@@ -508,6 +549,7 @@
     // The field's own message for the value it shows; every kind goes through setOwnMessage.
     function stampMessage(input, kind, shown, format, rule) {
         if (kind === 'plate') setOwnMessage(input, shown.value && !shown.complete ? strings.text('incomplete') : '');
+        else if (kind === 'phone' && isCodeStart(input, shown.value)) setOwnMessage(input, strings.text('incomplete'));
         else if (kind === 'phone' || kind === 'formatted') checkFilled(input, shown.value, format, kind === 'formatted' && getFormatRule(input));
         else {
             var clean = shown.value.replace(/\s/g, ''), iban = kind === 'iban';
@@ -594,7 +636,8 @@
             // ponytail: a name two fields share keeps what the browser wrote.
             'formdata:capture': function(e) {
                 [].forEach.call(e.target.elements || [], function(el) {
-                    var sent = el.name ? getSubmitted(el) : null;
+                    // A disabled field sends nothing: its twin with the same name keeps its own value.
+                    var sent = el.name && !el.matches(':disabled') ? getSubmitted(el) : null;
                     if (sent === null || e.formData.getAll(el.name).length !== 1) return;
                     e.formData.set(el.name, sent);
                 });

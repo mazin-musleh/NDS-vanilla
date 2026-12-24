@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.0.0"
-last_edit: "31/10/2026 - 09:20 PM"
+last_edit: "24/12/2026 - 02:55 AM"
 ---
 
 <section id="formatted-input-overview" class="nds-content-section nds-doc-overview">
@@ -243,12 +243,12 @@ A `phone` field, its input `type="tel"`, keeps only the digits. A number holds a
 
 A phone's code is the value of the hidden input in its `.nds-prefix`. With a fixed `+966`, write that input yourself, next to its label. A country picker needs none: Dropmenu writes it, from the `data-value` of the picked country item. The field then shows the local number. A submit and `new FormData(form)` send the whole number in E.164 form: the country code, then the digits, with no spaces (`+966551234567`). `input.value` keeps the local number, without the code.
 
-A pasted full number, such as `+966 55 123 4567` or `00966551234567`, loses the code. A pasted number with the code but no `+`, such as `966551234567`, loses the code when it is longer than the field holds (`data-groups` or `maxlength`). A zero at the start of the local number is a trunk prefix, so the field removes it. Numbers in Italy, San Marino and Vatican City (`+39`, `+378`, `+379`) keep it.
+A full number, typed or pasted, such as `+966 55 123 4567` or `00966551234567`, loses the code. While the user types the code, it stays in the field, which fails with "Incomplete value" until the code is whole. A pasted number with the code but no `+`, such as `966551234567`, loses the code when it is longer than the field holds (`data-groups` or `maxlength`). A zero at the start of the local number is a trunk prefix, so the field removes it. Numbers in Italy, San Marino and Vatican City (`+39`, `+378`, `+379`) keep it.
 
 ### Country Picker
 {: .nds-block-title #country-picker}
 
-Phone with country puts a [Dropmenu](../components/dropmenu) with `data-select-name` before the input. The picker writes the picked code to a hidden input of that name, so the code also submits as its own field. A pasted full number from another listed country picks that country. A new pick shows the number in the groups of that country.
+Phone with country puts a [Dropmenu](../components/dropmenu) with `data-select-name` before the input. The picker writes the picked code to a hidden input of that name, so the code also submits as its own field. A full number from another listed country, typed or pasted, picks that country. A new pick shows the number in the groups of that country.
 
 ### Number Groups
 {: .nds-block-title #number-groups}
@@ -308,7 +308,7 @@ idType.addEventListener('change', function () {
 
 A value that leaves a slot empty fails with "Incomplete value", at blur and at submit. An empty field passes unless it is required. For a rule the shape cannot hold, add a `pattern` to the input. It checks the value as the field shows it, separators included: `[34]-[0-9]{6}` takes only a first digit of 3 or 4 in a `0-000000` shape.
 
-A delete can move letters onto digit slots, as when the user deletes `AB` from `AB-123456`. The field then keeps every character until the value fits its shape again. It never drops a character the user did not just type. An IBAN works the same way.
+A delete can move letters onto digit slots, as when the user deletes `AB` from `AB-123456`. The field then keeps every character until the value fits its shape again. It never drops a character the user did not just type: a full field takes no more until the user deletes something. An IBAN works the same way.
 
 The field reads `data-format` at each key, so a script can change the shape at any time. Call `NDS.Form.refresh(input)` after the change to reshape the value the field already holds. A rule can also live in a script, with `setCustomValidity()` as on any [text field](../components/form). "Incomplete value" shows first while a slot is empty.
 
@@ -502,7 +502,7 @@ NDS.FormattedInput.addFormat('card', {
 
 | Attribute | Element | Effect |
 |---|---|---|
-| `input type="hidden"` | in the `.nds-prefix` of a phone field | Its `value` is the code the submit puts before the number (`+966`). The field also drops it from a pasted full number. Give it a `name` to also send the code as its own field |
+| `input type="hidden"` | in the `.nds-prefix` of a phone field | Its `value` is the code the submit puts before the number (`+966`). The field also drops it from a full number, typed or pasted. Give it a `name` to also send the code as its own field |
 | `data-format` | the `.nds-form-container` of a `.nds-formatted` field | The shape. A built-in kind: `phone` (keeps the digits; with a code, submits the whole number, `+966551234567`), `national-id` (follows the ID rule of its country, Saudi Arabia by default, and fails a wrong number), `iban` (groups of four, capitals, missing country letters added, fails a wrong IBAN), `plate` (a Saudi plate's letters and digits, submitted as `ABJ1234`), or `vat` (a Saudi VAT number: 15 digits, the first and the last `3`). Or the name of a format `addFormat()` added (`card`), or the shape of the value: `0` takes a digit, `A` a capital letter, `a` a small letter, `*` a letter or a digit as typed, `ح` an Arabic letter, and any other character goes between them (`AA-000000`, `ححح 0000`) |
 | `data-select-name` | the `.nds-dropmenu` in a phone field's `.nds-form-control` | Makes the menu the field's country picker. The picked code submits in a hidden input of this name. See [Dropmenu](../components/dropmenu) |
 | `data-select-value` | the same `.nds-dropmenu` | The `data-value` of the country picked at page load. It wins over an item with `data-state="selected"` |
@@ -527,7 +527,7 @@ The script shows the message in Arabic or English to match the page. The other c
 | `national-id` | Invalid national ID number |
 | `iban` | Invalid IBAN |
 | `vat` | Invalid VAT number |
-| A slot left empty, in a shape or a phone's `data-groups` | Incomplete value |
+| A slot left empty, in a shape or a phone's `data-groups`, or a phone's country code not finished | Incomplete value |
 | A named format whose `check` fails | Its `message`, or Invalid value |
 | `plate` with no letter or no digit | Incomplete value |
 {: .nds-table .nds-responsive}

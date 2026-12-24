@@ -24,7 +24,7 @@
  *   - Arabic digits are read as Latin ones. A mask's units take digits only; group() takes letters too.
  *   - type() types over a whole value, as a date field does; group() inserts and moves the rest along,
  *     as a plain text box does.
- *   - A field it shaped gets a bubbling change on blur: WebKit sends none when a script wrote the last edit.
+ *   - A field it shaped gets a bubbling change on blur or on submit: WebKit sends none when a script wrote the last edit.
  */
 (() => {
     'use strict';
@@ -315,9 +315,11 @@
             write(type(getMask(), value, start, end, e.data));
         }, { signal });
         // WebKit sends no change on blur when a script wrote the last edit: send it here.
-        input.addEventListener('blur', () => {
-            if (shaped) input.dispatchEvent(new Event('change', { bubbles: true }));
-        }, { signal });
+        const commit = () => { if (shaped) input.dispatchEvent(new Event('change', { bubbles: true })); };
+        input.addEventListener('blur', commit, { signal });
+        // Enter submits with the focus still in the field. At the submit, not the key: a browser that sends
+        // its own change has done so by now. On window, ahead of every listener that reads the form.
+        window.addEventListener('submit', (e) => { if (e.target === input.form) commit(); }, { capture: true, signal });
     }
 
     // Text laid into a slot format ("00 000 0000"): 0 takes a digit, A a letter written as a capital, a one

@@ -8,6 +8,7 @@
 //   INITIAL    the value a field holds once built, from the value its markup ships (initial)
 //   SUBMIT     what new FormData(form) sends for a field showing a value (submit)
 //   EVENTS     keys typed into an empty field: the nds:phone:change count and the last detail (events)
+//   ENTER      keys typed in a form, then Enter: one change, then the submit
 //   MESSAGES   keys typed into an empty field and the field left: the message it shows (messages)
 //   VALIDITY   keys typed into an empty field: its validationMessage, '' when valid (validity)
 //   prepare / ready: a function a pattern runs in each page before its fields mount / once they are built
@@ -289,7 +290,7 @@ const PATTERNS = {
             message: 'Check the card number',
         }),
         ready: () => NDS.FormattedInput.addFormat('late-card', { format: '0000 0000 0000 0000' }),
-        validity: [['card', '4111111111111111', ''], ['card', '4111111111111112', 'Check the card number'], ['card', '4111', 'Incomplete value'],
+        validity: [['saudi', '+96', 'Incomplete value'], ['saudi', '0', 'Incomplete value'], ['saudi', '+966551234567', ''], ['card', '4111111111111111', ''], ['card', '4111111111111112', 'Check the card number'], ['card', '4111', 'Incomplete value'],
             ['vat', '300000000000003', ''], ['vat', '300000000000004', 'Invalid VAT number'], ['vat', '200000000000003', 'Invalid VAT number'], ['vat', '3000', 'Incomplete value']],
         initial: { cardLate: '4111 1111 1111 1111', plateServedAr: 'أ ب ح ١٢٣٤', plateServedEn: 'ABJ 1234' },
         cases: [
@@ -381,6 +382,20 @@ const PATTERNS = {
             ['saudi', '', '{Paste:966551234567}', '55 123 4567'],
             ['saudi', '', '{Paste:9660551234567}', '55 123 4567'],
             ['world', '', '{Paste:+971 50 123 4567}', '501234567'],
+            // A full number typed key by key: the code stays until it is whole, then goes to the prefix.
+            ['saudi', '', '+', '+|'], ['saudi', '', '+96', '+96|'], ['saudi', '', '+966', '|'], ['saudi', '', '009', '009|'],
+            ['saudi', '', '+96{Backspace}', '+9|'], ['saudi', '', '+4', '4|'], ['saudi', '', '+966551234567', '55 123 4567|'],
+            ['saudi', '', '+966 0551234567', '55 123 4567|'], ['saudi', '', '00966551234567', '55 123 4567|'], ['saudi', '', '٠٠٩٦٦٥٥١٢٣٤٥٦٧', '55 123 4567|'],
+            ['world', '', '+971501234567', '501234567|'], ['world', '', '00971501234567', '501234567|'],
+            // Copied from Arabic text, inside invisible direction marks.
+            ['world', '', '{Paste:\u202A+971 50 123 4567\u202C}', '501234567'], ['saudi', '', '{Paste:\u2066+966 55 123 4567\u2069}', '55 123 4567'],
+            // Pasted in front of the old number: the new one replaces it.
+            ['world', '|55 123 4567', '{Paste:+971501234567}', '501234567'], ['saudi', '|55 123 4567', '{Paste:+966 50 111 2222}', '50 111 2222'],
+            // A full field takes no more: the insert gives way, never what follows the caret.
+            ['saudi', '|55 123 4567', '9', '|55 123 4567'], ['saudi', '55 |123 4567', '9', '55 |123 4567'], ['saudi', '55 [12]3 4567', '99', '55 99|3 4567'],
+            ['saudi', '|55 123 45', '{Paste:9999}', '99 |551 2345'], ['plain', '|0551234567', '9', '|0551234567'],
+            ['iban', 'SA03 |8000 0000 6080 1016 7519', '9', 'SA03 |8000 0000 6080 1016 7519'], ['plate', 'AB-|1234', '9', 'AB-|1234'], ['plate', '|AB-1234', 'C', '|AB-1234'],
+            ['plateEn', '|ABJ 1234', 'D', '|ABJ 1234'], ['plateEn', 'ABJ |1234', '9', 'ABJ| 1234'], ['plateAr', '|أ ب ح ١٢٣٤', 'D', '|أ ب ح ١٢٣٤'], ['vat', '|300000000000003', '9', '|300000000000003'],
             ['italy', '', '0612345678', '0612345678|'],
             ['italy', '', '{Paste:+39 06 1234 5678}', '0612345678'],
         ],
@@ -561,6 +576,48 @@ for (const name of patterns) {
         }, [`${name}-${field}`, shown]);
         if (sent !== want) failures.push(`${name}/${field} submit: "${shown}" sends "${sent}", want "${want}"`);
     }
+}
+// SUBMIT, a disabled twin of the same name: it sends nothing, so the live field's value stands.
+if (patterns.includes('group')) {
+    const sent = await pages[0].evaluate((html) => {
+        const form = document.createElement('form');
+        form.innerHTML = html + '<fieldset disabled>' + html + '</fieldset>';
+        form.querySelectorAll('input[type="tel"]').forEach((input, i) => { input.name = 'phone'; input.value = i ? '' : '55 123 4567'; });
+        document.body.append(form);
+        const sent = new FormData(form).getAll('phone').join();
+        form.remove();
+        return sent;
+    }, PATTERNS.group.fields.saudi);
+    if (sent !== '+966551234567') failures.push(`group/saudi with a disabled twin sends "${sent}"`);
+}
+// ENTER: in a form, one change before the submit (each field once: its listener stays), whether a script or the browser wrote the last key.
+for (const [field, keys] of [['date-dmy', '28052026'], ['date-iso', '20260528'], ['time-h24', '1430'], ['time-h12', '0230p']].filter(([field]) => patterns.includes(field.split('-')[0]))) {
+    const mounted = await pages[0].evaluate((id) => {
+        const input = document.getElementById(id);
+        if (!input) return false;
+        const box = input.closest('.nds-form-container'), form = document.createElement('form');
+        box.before(form);
+        form.append(box);
+        window.__enter = [];
+        input.addEventListener('change', () => window.__enter.push('change'));
+        // Two text fields' worth of form: a submit button makes Enter submit.
+        form.append(document.createElement('button'));
+        form.addEventListener('submit', (e) => { e.preventDefault(); window.__enter.push('submit'); });
+        input.value = '';
+        input.focus();
+        return true;
+    }, field);
+    if (!mounted) { failures.push(`${field.replace('-', '/')} enter: no such field`); continue; }
+    await pages[0].keyboard.type(keys);
+    await pages[0].keyboard.press('Enter');
+    const got = await pages[0].evaluate((id) => {
+        const input = document.getElementById(id), form = input.closest('form');
+        form.lastChild.remove();
+        form.replaceWith(...form.childNodes);
+        input.value = '';
+        return window.__enter.join();
+    }, field);
+    if (got !== 'change,submit') failures.push(`${field.replace('-', '/')} enter: "${keys}" sends ${got}, want change,submit`);
 }
 // EVENTS: keys typed with a listener on the input, then the field emptied again.
 for (const name of patterns) {
