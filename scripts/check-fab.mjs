@@ -65,6 +65,27 @@ check('a page that gets short shows it, one that grows hides it at its end', asy
   await run(page, () => { tall.style.height = '3000px'; }); await run(page, () => scrollTo(0, 99999));
   return [[short, true], [await shown(page), false]];
 });
+check('a page that shrinks a little near its top shows it', async () => {
+  const page = await open(tall(860) + fab('f'));
+  await run(page, () => scrollTo(0, 60)); const before = await shown(page);
+  await run(page, () => { tall.style.height = '800px'; });
+  return [[before, false], [await shown(page), true]];
+});
+check('content that lands after a tall hero hides it, and shows it when the content goes', async () => {
+  const page = await open(hero(690) + '<div id="late"></div>' + fab('f')); const alone = await shown(page);
+  await run(page, () => { late.style.height = '3000px'; }); const long = await shown(page);
+  await run(page, () => { late.style.height = '30px'; });
+  return [[alone, true], [long, false], [await shown(page), true]];
+});
+check('a height a ResizeObserver callback changes raises no loop error', async () => {
+  const page = await open('<div id="box" style="height:50px"></div><div id="pad"></div>' + tall(900) + fab('f'));
+  return [[await page.evaluate(async () => {
+    let errors = 0; addEventListener('error', (e) => { if (/ResizeObserver loop/.test(e.message)) errors++; });
+    NDS.onElementResize(box, () => { pad.style.height = box.offsetHeight + 'px'; });
+    for (const height of [90, 140, 60]) { box.style.height = `${height}px`; await new Promise((r) => setTimeout(r, 80)); }
+    return errors;
+  }), 0]];
+});
 check('a hero that cannot scroll away does not hide it', async () => {
   const page = await open(hero(690) + fab('f'));
   return [[await shown(page), true]];

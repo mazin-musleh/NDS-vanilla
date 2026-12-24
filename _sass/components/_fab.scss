@@ -224,10 +224,21 @@ html[dir="rtl"] .nds-fab-dock > :not([dir]) {
     transform: none;
 }
 
-// Zero-height IntersectionObserver target at the end of <body>.
+// Zero-height mark at the end of <body>. Its children are the rulers nds-fab.js observes:
+// 4 screens up from the page end, and from the page top. Up, because down would make the page scroll.
 .nds-fab-sentinel {
     height: 0;
     pointer-events: none;
+
+    > div {
+        position: absolute; // no top: it starts where the sentinel is
+        width: 1px;
+        height: 400vh;
+        transform: translateY(-100%);
+        visibility: hidden;
+
+        &:last-child { top: 0; }
+    }
 }
 
 // ----------------------------------------------

@@ -38,6 +38,7 @@
     const INIT_ATTRIBUTE = 'data-nds-fab-initialized';
     const DEFAULT_POSITION = 'right';   // physical default edge
     const TUCK_DISTANCE = 120;   // px from the page end where the docks slide out
+    const RULER_STEPS = Object.freeze(Array.from({ length: 1001 }, (_, i) => i / 1000));   // 4 screens in 1000: a report every 3px or so
     const forcedEdges = new WeakMap();   // FAB → the edge register() was given
     const riddenPanels = new WeakMap();   // thumb → the open panel it moved aside for
     const createdDocks = new WeakSet();   // docks we built; an authored one is not ours to remove
@@ -197,12 +198,17 @@
 
         // Tuck the docks out to their edge as the page bottom nears, so a fixed
         // dock never covers page-end content. Footer-independent: a zero-height
-        // sentinel at the end of <body> marks the bottom; one pooled observer
-        // (rootMargin lifts the trigger ~120px early) toggles data-fab-tucked
-        // on <html>; CSS slides the docks out.
+        // sentinel at the end of <body> marks the bottom. Two rulers inside it rise 4
+        // screens, one from the page end and one from the page top: a scroll or a new
+        // height moves at least one, its visible share changes, and a pooled observer
+        // reports it. At the end of a page that gets short, only the top one moves.
+        // data-fab-tucked on <html> is the result; CSS slides the docks out.
+        // Not a ResizeObserver on <body>: every other callback that changes a height
+        // then raises the "ResizeObserver loop" error.
         const sentinel = document.createElement('div');
         sentinel.className = 'nds-fab-sentinel';
         NDS.aria.hidden(sentinel, true);
+        const [endRuler, topRuler] = [1, 2].map(() => sentinel.appendChild(document.createElement('div')));
         document.body.appendChild(sentinel);
         runtimeSentinel = sentinel;
         // Two reasons to tuck, one attribute: the page bottom nearing, or a hero
@@ -211,13 +217,13 @@
         // undo it: on a short page the FAB would be hidden for good.
         // Seeded from rects: the observers report a frame late, and the FAB
         // is revealed this task, so it would paint, then slide out.
-        let bottomNear = sentinel.getBoundingClientRect().top <= window.innerHeight + TUCK_DISTANCE;
         const heroOffs = new Map();
         const heroesUnder = new Set();
         const syncTucked = () => {
             const vh = window.innerHeight, end = sentinel.getBoundingClientRect().top;
             // From the body, not scrollY: an open modal's scroll lock sets that to 0.
             const pageTop = document.body.getBoundingClientRect().top;
+            const bottomNear = end <= vh + TUCK_DISTANCE;
             const isScrollable = end - pageTop - vh > TUCK_DISTANCE;
             const canLeave = (hero) => {
                 const { top, bottom } = hero.getBoundingClientRect();
@@ -239,15 +245,14 @@
         document.querySelectorAll('.nds-hero-section').forEach(watchHero);
         syncTucked();
         runtimeOffs.push(
-            NDS.onIntersect(sentinel, (entry) => { bottomNear = entry.isIntersecting; syncTucked(); }, { rootMargin: `0px 0px ${TUCK_DISTANCE}px 0px` }),
+            NDS.onIntersect(endRuler, syncTucked, { rootMargin: '0px 0px 300% 0px', threshold: RULER_STEPS }),
+            NDS.onIntersect(topRuler, syncTucked, { rootMargin: '400% 0px 0px 0px', threshold: RULER_STEPS }),
             NDS.onDomAdd('.nds-hero-section', (heroes) => heroes.forEach(watchHero)),
             NDS.onDomRemove('.nds-hero-section', (heroes) => {
                 heroes.forEach(hero => { heroOffs.get(hero)?.(); heroOffs.delete(hero); heroesUnder.delete(hero); });
                 syncTucked();
             }),
             () => heroOffs.forEach(off => off()),
-            // The page can grow or shrink with the sentinel still in range.
-            NDS.onElementResize(document.body, syncTucked),
             NDS.onResize(syncTucked),
             NDS.onDomRemove('.nds-panel', (panels) => panels.forEach(ridePanel)),
         );

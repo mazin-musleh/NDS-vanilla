@@ -52,7 +52,6 @@ const cases = {
         same('beside the title at load', await page.evaluate(() => gap()), 24);
         same('a taller hero in its place', await page.evaluate(() => { const next = hero().cloneNode(true); next.style.paddingBottom = '200px'; hero().replaceWith(next); return gap(); }), 24);
         same('the new hero grows', await page.evaluate(() => { hero().insertAdjacentHTML('beforeend', '<div style="height:60px">x</div>'); return gap(); }), 24);
-        page.loopErrors = 0;   // WebKit reports one when a hero grows, as it always has
         same('a notice above the row', await page.evaluate(() => { aside.closest('.nds-content-section').insertAdjacentHTML('afterbegin', '<div id="notice" style="height:120px">x</div>'); return gap(); }), 24);
         same('the notice grows', await page.evaluate(() => { document.getElementById('notice').style.height = '200px'; return gap(); }), 24);
         same('the notice leaves', await page.evaluate(() => { document.getElementById('notice').remove(); return gap(); }), 24);
