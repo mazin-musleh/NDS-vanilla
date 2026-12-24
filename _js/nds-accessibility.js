@@ -744,7 +744,7 @@
             '[data-a11y-mode="' + name + '"], [data-a11y-visual="' + name + '"], [data-a11y-setting="' + name + '"]'
         );
         if (!el) return name;
-        const lab = el.querySelector('.nds-label');
+        const lab = (el.labels?.[0] || el).querySelector('.nds-label');   // a switch is named by its <label>
         return lab ? lab.textContent.trim() : name;
     }
 
@@ -1099,6 +1099,16 @@
         },
     ];
 
+    // Font Sizing grows the panel too: the control stays where it was, so the next press lands on it.
+    function keepInPlace(el, change) {
+        const scroller = panel.querySelector('.nds-scroll-more-content');
+        const top = el.getBoundingClientRect().top;
+        change(el);
+        if (!scroller?.contains(el)) return;
+        // On a short screen the whole panel scrolls instead: it takes what the first could not.
+        [scroller, panel].forEach(box => { box.scrollTop += el.getBoundingClientRect().top - top; });
+    }
+
     // On a page whose script joins its letters, the letter-spacing tile goes.
     function dropExcludedTiles() {
         if (panel && isLetterSpacingBlocked()) panel.querySelectorAll('[data-a11y-exclude-token="letter-spacing"]').forEach(el => el.remove());
@@ -1170,7 +1180,7 @@
                 <div class="nds-accordion-collapse" id="a11y-modes-collapse" data-state="open">
                     <div class="nds-accordion-content">
                         <div class="nds-accordion-body">
-                            <fieldset class="nds-form-group nds-switch-group">
+                            <fieldset class="nds-form-group nds-switch-group" aria-label="Accessibility Modes" data-i18n-aria-label="accessibility.section_modes">
 
                                 <div class="nds-form-container nds-switch">
                                     <div class="nds-form-header">
@@ -1525,16 +1535,6 @@
             osMediaQueries[key].addEventListener('change', () => syncRoot(), { signal });
         }
 
-        // Close on width change. Panel re-measures the header offset itself.
-        let prevW = window.innerWidth;
-        const offResize = NDS.onResize(() => {
-            const width = window.innerWidth;
-            if (width === prevW) return;
-            prevW = width;
-            if (isPanelOpen()) close();
-        });
-        signal.addEventListener('abort', offResize);
-
         // A trigger a view adds later gets the link and the count too: the loader runs init() once.
         signal.addEventListener('abort', NDS.onDomAdd('[data-accessibility-toggle]', (toggles) => {
             toggles.forEach(toggle => toggle.setAttribute('aria-controls', panel.id));
@@ -1544,7 +1544,7 @@
         wire.forEach(({ sel: selector, event, fn, each }) => {
             panel.querySelectorAll(selector).forEach(el => {
                 if (each) each(el);
-                el.addEventListener(event, () => fn(el), { signal });
+                el.addEventListener(event, () => keepInPlace(el, fn), { signal });
             });
         });
 

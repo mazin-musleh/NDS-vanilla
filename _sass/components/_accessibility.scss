@@ -7,19 +7,21 @@
 @use '../mixins' as *;
 
 // ----------------------------------------------
-// Panel-private design tokens. Decoupled from --typo-* so global font
-// scaling can't reach the chrome. Font-family is pinned panel-locally to
+// Panel-private design tokens. The text follows Font Sizing up to 1.3: a
+// visitor who needs large text must read the panel too, and past that the
+// tiles run out of width. Font-family is pinned panel-locally to
 // the brand typeface (--nds-font-brand): dyslexia mode redefines
 // --nds-font-family at :root, so the panel re-pins it to break that chain
 // while still following the active brand font.
 // ----------------------------------------------
 .nds-accessibility-panel {
-    --a11y-text-FS: 14px;
-    --a11y-text-LH: 20px;
-    --a11y-section-FS: 16px;
-    --a11y-section-LH: 24px;
-    --a11y-title-FS: 18px; // --typo-text-lg, frozen
-    --a11y-title-LH: 28px;
+    --_a11y-scale: min(var(--user-font-scale, 1), 1.3);
+    --a11y-text-FS: calc(14px * var(--_a11y-scale));
+    --a11y-text-LH: calc(20px * var(--_a11y-scale));
+    --a11y-section-FS: calc(16px * var(--_a11y-scale));
+    --a11y-section-LH: calc(24px * var(--_a11y-scale));
+    --a11y-title-FS: calc(18px * var(--_a11y-scale)); // --typo-text-lg
+    --a11y-title-LH: calc(28px * var(--_a11y-scale));
     --a11y-icon-FS: 24px;
     --a11y-font-family: var(--nds-font-brand);
 
@@ -35,8 +37,7 @@
 }
 
 // `:root` prefix bumps specificity past the default .nds-btn rule whose
-// --_btn-FS calc reads --user-font-scale. Pinning literal px bypasses
-// the calc so panel buttons stay readable regardless of global scaling.
+// --_btn-FS calc reads --user-font-scale with no limit.
 :root .nds-accessibility-panel .nds-btn {
     --_btn-size-base: var(--a11y-btn-size);
     --_btn-FS: var(--a11y-text-FS);
@@ -84,9 +85,7 @@
 // ----------------------------------------------
 // Header
 // ----------------------------------------------
-// Same size as .nds-panel-title, minus the scaling: that token multiplies by
-// --user-font-scale, and the panel must not deform as the visitor raises font
-// scaling from inside it.
+// Same size as .nds-panel-title, with the panel's limit on the scaling.
 .nds-accessibility-panel .nds-panel-title {
     font-size: var(--a11y-title-FS);
     line-height: var(--a11y-title-LH);
@@ -122,6 +121,7 @@
 
 
 .nds-accessibility-panel .nds-scroll-more-content {
+    overflow-anchor: none; // the script keeps the pressed control in place
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xl);
@@ -132,6 +132,34 @@
     --max-col: 3;
     --min-col: 2;
     --gap: var(--spacing-md);
+}
+
+// Larger text no longer fits three tiles in a row.
+:root:is([data-a11y~="font-step-1"], [data-a11y~="font-step-2"], [data-a11y~="font-step-3"]) .nds-accessibility-panel .nds-grid {
+    --max-col: 2;
+}
+
+// Motor Impaired reaches the page only: the panel's own buttons take the same 48px.
+:root[data-a11y~="motor-impaired"] .nds-accessibility-panel {
+    --a11y-btn-size: 48px;
+}
+
+// A short screen, or a page zoomed in: the fixed header and footer left 24px for the settings.
+// The panel covers the main nav and scrolls as one.
+@media (max-height: 480px) {
+    .nds-panel.nds-accessibility-panel {
+        --_panel-top: var(--panel-top, 0px);
+        --_panel-z: var(--panel-z, 1001);
+        overflow-y: auto;
+
+        .nds-panel-body,
+        .nds-panel-body > .nds-scroll-more,
+        .nds-scroll-more-content {
+            flex: none;
+            max-height: none;
+            overflow: visible;
+        }
+    }
 }
 
 // ----------------------------------------------

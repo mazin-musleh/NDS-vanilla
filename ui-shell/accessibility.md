@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.5"
 updated: "2.3.x"
-last_edit: "23/12/2026 - 11:34 PM"
+last_edit: "25/12/2026 - 12:31 AM"
 ---
 
 <section id="accessibility-overview" class="nds-content-section nds-doc-overview">
@@ -163,7 +163,7 @@ To change the panel, put your own copy in a `<template class="nds-panel-template
           <div class="nds-accordion-collapse" id="a11y-modes-collapse" data-state="open">
             <div class="nds-accordion-content">
               <div class="nds-accordion-body">
-                <fieldset class="nds-form-group nds-switch-group">
+                <fieldset class="nds-form-group nds-switch-group" aria-label="Accessibility Modes" data-i18n-aria-label="accessibility.section_modes">
 
                   <div class="nds-form-container nds-switch">
                     <div class="nds-form-header">
@@ -624,7 +624,7 @@ The panel reads its English from the script and its Arabic from the `accessibili
 | Class | Element | Effect |
 |---|---|---|
 | `nds-accessibility-toggle` | the FAB | Names the FAB for your own CSS. NDS gives it no styles, and `nds-fab` docks it |
-| `nds-accessibility-panel` | the panel `<dialog>` | Fixes the panel's text sizes, so Font Sizing and the dyslexia font do not change the panel. Pair it with `nds-panel` |
+| `nds-accessibility-panel` | the panel `<dialog>` | Sets the panel's own text sizes: Font Sizing makes them up to 1.3 times larger, and the dyslexia font does not change them. On a screen up to 480px high, the panel covers the main nav and scrolls as one. Pair it with `nds-panel` |
 | `nds-panel-template` | a `<template>` | Holds your own panel. See [Panels](../components/panel) |
 | `nds-accessibility-modes` | the accordion in the panel | Sets the padding of the mode switches |
 | `nds-accessibility-quick` | a row in the panel body | The row of quick buttons, such as the theme button |

@@ -16,6 +16,8 @@
 //   6. the modes themselves: media pauses once, the color filters reach the top layer once,
 //      and each color blindness filter separates the colors it is for and keeps text readable;
 //      every readable setting changes the page, on a <body> with no class and under a framework's root <div>
+//   7. the panel serves the visitor it is for: it stays open on zoom, a short screen scrolls it whole,
+//      its text and buttons grow, the pressed tile does not move, and a switch is announced by its name
 //   node scripts/check-a11y-arm.mjs [_site]
 import { launch } from './lib/browser.mjs';
 import { spawn } from 'node:child_process';
@@ -456,6 +458,48 @@ const settle = async (page) => {
         return failed;
     });
     note(dead.length === 0, 'every readable setting changes the page', dead.join(', '));
+    await page.close();
+}
+
+// ---- the panel itself, for the visitor it serves ----
+{
+    const page = await freshPage();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(URL, { waitUntil: 'networkidle' });
+    await settle(page);
+    const panel = page.locator('[data-accessibility-panel]');
+    await page.evaluate(() => NDS.Accessibility.open());
+    await page.waitForFunction(() => document.querySelector('[data-accessibility-panel]')?.matches('[data-state~="open"]:not([data-state~="opening"])'));
+
+    await panel.locator('#a11y-mode-motor-impaired').press('Space');
+    const motor = await panel.evaluate((el) => ({ said: el.querySelector('[data-a11y-status]').textContent, close: el.querySelector('[data-panel-close]').offsetHeight }));
+    note(/^Motor Impaired Mode /.test(motor.said), 'a switch is announced by its name', motor.said);
+    note(motor.close >= 48, 'Motor Impaired enlarges the panel\'s own buttons', `${motor.close}px`);
+
+    await panel.locator('.nds-accordion-btn').nth(1).click();
+    await page.waitForTimeout(600);
+    const tile = panel.locator('[data-a11y-setting="font-step"]');
+    await tile.scrollIntoViewIfNeeded();
+    const tops = [];
+    for (let i = 0; i < 4; i++) {
+        tops.push(Math.round((await tile.boundingBox()).y));
+        if (i < 3) await tile.evaluate((el) => el.click());
+    }
+    const size = await tile.evaluate((el) => parseFloat(getComputedStyle(el.querySelector('.nds-label')).fontSize));
+    note(size > 18, 'Font Sizing enlarges the panel\'s own text', `${size}px`);
+    note(new Set(tops).size === 1, 'the pressed tile stays in place as the text grows', tops.join(', '));
+
+    // Zoom shrinks the viewport: 1280x800 at 200%, then a small one at 400%.
+    const views = [];
+    for (const [width, height] of [[640, 400], [320, 256]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(400);
+        views.push(await panel.evaluate((el) => {
+            const inner = el.querySelector('.nds-scroll-more-content');
+            return el.open && el.clientHeight === innerHeight && el.scrollWidth <= el.clientWidth && inner.scrollHeight <= inner.clientHeight + 1;
+        }));
+    }
+    note(views.every(Boolean), 'zoomed in, the panel stays open and scrolls as one', views.join(', '));
     await page.close();
 }
 
