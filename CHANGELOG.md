@@ -38,6 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Accessibility** — In a Windows contrast theme, icons, checkboxes, charts and selected items show again.
 - **Accessibility** — The panel stays open when the page is zoomed, scrolls whole on a short screen, and its text and buttons grow with the visitor's settings. A screen reader hears a mode's name, not its code.
 - **Accessibility** — Highlighted links keep their focus ring, the reading mask gives focus back when it closes, Pause Motion stops videos that start later, every color filter keeps text readable, and Motor Impaired mode enlarges links that stand alone.
+- **Accordion** — A title of several lines no longer spills out of its header.
 - **Alert** — A button in an alert inside a form no longer sends the form. An alert closed from the keyboard gives focus back. Toasts at the same corner stack.
 - **Audit** — `.nds-form` on a layout element with no submit button is no longer reported. A `vat` field without `.nds-formatted` is. Your CSS for a name that is still right on some elements, such as `.nds-tag.nds-ghost`, is no longer reported as removed.
 - **Autocomplete** — A field used before its script loads shows suggestions. The menu no longer opens again after Escape, a pick or a clear.

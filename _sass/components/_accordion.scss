@@ -56,12 +56,14 @@
         --btn-bg-hover: var(--button-background-secondary-hovered);
         --btn-bg-active: var(--button-background-secondary-pressed);
         --btn-bg-selected: var(--button-background-transparent-default) !important;
-        --btn-height: var(--_accordion-header-height);
+        // Grows with a title of several lines; a fixed height let it run over the next header.
+        --btn-height: auto;
+        --btn-height-min: max(var(--_accordion-header-height), var(--_btn-LH) + 2px);
         --nds-button-icon-size: 20px !important;
         justify-content: space-between;
         width: 100%;
         border-radius: 0 !important;
-        padding: var(--_accordion-header-padding) var(--spacing-xl);
+        padding: 0 var(--spacing-xl); // the title carries the block padding
         font-size: var(--typo-text-md-FS);
         line-height: var(--typo-text-md-LH);
         white-space: normal;
@@ -133,7 +135,7 @@
             --btn-bg-active: transparent;
             --btn-color: var(--link-neutral);
             --btn-color-hover: var(--link-neutral-hovered);
-            --btn-height: var(--_btn-size);
+            --btn-height-min: max(var(--_btn-size), var(--_btn-LH) + 2px);
             --btn-icon-size: calc(var(--_btn-size) / 2);
             --_btn-after-size: calc(var(--_btn-size) / 2); // chevron keeps its menu-btn size
             width: fit-content;
