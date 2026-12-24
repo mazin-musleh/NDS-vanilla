@@ -317,6 +317,7 @@ $section-breakout: ':where(.nds-content-wrapper, .nds-hero-section, .nds-content
     &.nds-lg .nds-bullet { --_bullet-size: 16px; }
     &.nds-md .nds-bullet { --_bullet-size: 12px; }
     &.nds-sm .nds-bullet { --_bullet-size: 8px; }
+    &.nds-sm { gap: var(--spacing-xl); } // 24px from dot to dot, as their press areas
 }
 
 .nds-bullet {
@@ -338,6 +339,14 @@ $section-breakout: ':where(.nds-content-wrapper, .nds-hero-section, .nds-content
     padding: 0;
     user-select: none;
     touch-action: manipulation;
+    position: relative;
+
+    // WCAG 2.5.8: a 24px press area around the smaller dot.
+    &::after {
+        content: "";
+        position: absolute;
+        inset: calc((var(--_bullet-size) - 24px) / 2 - 1px);
+    }
 
     &:hover {
         --_bullet-bg: var(--swiper-bullet-default-hovered, var(--swiper-bullet-background-hovered));
