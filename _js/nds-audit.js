@@ -265,7 +265,7 @@
 
     // A built-in kind without .nds-formatted is a plain text box: nothing shapes or checks it.
     addRule({ id: 'formatted-preset', group: 'structure', docs: 'components/formatted-input.html', check(context) {
-        context.find('.nds-form-container:is([data-format="phone"], [data-format="iban"], [data-format="national-id"], [data-format="plate"]):not(.nds-formatted)').forEach(el => {
+        context.find('.nds-form-container:is([data-format="phone"], [data-format="iban"], [data-format="national-id"], [data-format="plate"], [data-format="vat"]):not(.nds-formatted)').forEach(el => {
             const kind = el.getAttribute('data-format');
             context.report(el, `data-format="${kind}" without .nds-formatted: nothing shapes or checks the field.`, `Add nds-formatted: class="nds-form-container nds-formatted" data-format="${kind}".`, 'error');
         });

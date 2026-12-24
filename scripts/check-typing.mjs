@@ -9,6 +9,7 @@
 //   SUBMIT     what new FormData(form) sends for a field showing a value (submit)
 //   EVENTS     keys typed into an empty field: the nds:phone:change count and the last detail (events)
 //   ENTER      keys typed in a form, then Enter: one change, then the submit
+//   CHANGE     keys typed and the field left: how many change events it sends
 //   MESSAGES   keys typed into an empty field and the field left: the message it shows (messages)
 //   VALIDITY   keys typed into an empty field: its validationMessage, '' when valid (validity)
 //   prepare / ready: a function a pattern runs in each page before its fields mount / once they are built
@@ -80,6 +81,9 @@ const PATTERNS = {
             ['dmy', '28|/05/1983', '07', '28/07/1983'],
             ['dmy', '28/[05]/1983', '11', '28/11/1983'],
             ['dmy', '28/05/19[83]', '4', '28/05/194|'],
+            // A typed separator ends a one-digit part over a whole value too, and a range's start alone is a whole value.
+            ['dmy', '|28/05/1983', '1/6/2026', '01/06/2026|'], ['short', '|28/05/1983', '1/6/', '1/06/|1983'],
+            ['range', '|01/03/2026 - ', '15', '15/|03/2026 - '],
             ['range', '01/03/2026 - 1|5/03/2026', '2', '01/03/2026 - 12/|03/2026'],
             ['short', '9/|5/2026', '7', '9/7/|2026'],
             ['short', '1|/5/2026', '5', '15/|5/2026'],
@@ -199,6 +203,8 @@ const PATTERNS = {
             readonly: timeField('HH:mm').replace('<input', '<input readonly'),
         },
         cases: [
+            // A word composed in front of a value types over it, as single keys do.
+            ['h12', '|02:30 PM', '{Compose:1|11}', '11:|30 PM'],
             ['h24', '', '1430', '14:30|'],
             ['h24', '', '9', '09:|'],
             ['h24', '', '2:', '02:|'],
@@ -266,6 +272,11 @@ const PATTERNS = {
             // .nds-formatted: the author's slots: digits only, capitals then digits, small letters, either as typed.
             border: formField('formatted', '<input type="text" class="nds-input">', ' data-format="0 000 000 000"'),
             plate: formField('formatted', '<input type="text" class="nds-input">', ' data-format="AA-0000"'),
+            ref: formField('formatted', '<input type="text" class="nds-input">', ' data-format="REF-0000"'),
+            any: formField('formatted', '<input type="text" class="nds-input">', ' data-format="REF-****"'),
+            dial: formField('formatted', '<input type="text" class="nds-input">', ' data-format="+966 00 000"'),
+            mid: formField('formatted', '<input type="text" class="nds-input">', ' data-format="00-REF-00"'),
+            wide: formField('formatted', '<input type="text" class="nds-input">', ' data-format="AA - 0000"'),
             small: formField('formatted', '<input type="text" class="nds-input">', ' data-format="aa-**"'),
             // A Saudi plate: three Arabic letters, four digits.
             arabic: formField('formatted', '<input type="text" class="nds-input">', ' data-format="ححح 0000"'),
@@ -389,6 +400,17 @@ const PATTERNS = {
             ['world', '', '+971501234567', '501234567|'], ['world', '', '00971501234567', '501234567|'],
             // Copied from Arabic text, inside invisible direction marks.
             ['world', '', '{Paste:\u202A+971 50 123 4567\u202C}', '501234567'], ['saudi', '', '{Paste:\u2066+966 55 123 4567\u2069}', '55 123 4567'],
+            // The first digit deleted: a 0 behind it waits for the next one.
+            ['saudi', '|50 123 4567', '{Delete}', '|01 234 567'], ['saudi', '|50 123 4567', '{Delete}5', '5|0 123 4567'],
+            // The format's own letters are no text of the user's: an edit goes past them, and Backspace takes a cut run whole.
+            ['ref', '|REF-123', '9', 'REF-9|123'], ['ref', '|REF-1234', '9', 'REF-|1234'], ['ref', 'R|EF-1234', '{Backspace}', 'R|EF-1234'], ['ref', '|REF-1234', '{Delete}', 'REF-234'],
+            ['ref', '1', '{Backspace}{Backspace}', ''], ['ref', '[REF-1234]', '5', 'REF-5|'], ['ref', '', '{Paste:ref-1234}', 'REF-1234'],
+            ['any', '[RE]F-1234', '{Delete}', 'REF-1234'], ['dial', '[+9]66 55 123', '{Delete}', '+966 55 123'], ['dial', '+[96]6 55 123', '{Delete}', '+966 55 123'],
+            ['world', '', '+97{Home}{ArrowRight}{Delete}', '|7'],
+            ['mid', '12-REF|-34', '{Backspace}', '1|3-REF-4'], ['mid', '12-RE|F-3', '9', '12-REF-9|3'], ['mid', '12|-REF-34', '{Delete}', '12-REF-|4'],
+            ['wide', 'AB - |', '{Backspace}', 'AB|'], ['wide', '', 'ab-', 'AB - |'], ['wide', '', 'ab1{Backspace}{Backspace}{Backspace}', 'A|'],
+            // A whole IBAN typed over with no country, and one copied with its label.
+            ['iban', '[SA03 8000 0000 6080 1016 7519]', '0380000000608010167519', 'SA03 8000 0000 6080 1016 7519|'], ['iban', '', '{Paste:IBAN: SA03 8000 0000 6080 1016 7519}', 'SA03 8000 0000 6080 1016 7519'],
             // Pasted in front of the old number: the new one replaces it.
             ['world', '|55 123 4567', '{Paste:+971501234567}', '501234567'], ['saudi', '|55 123 4567', '{Paste:+966 50 111 2222}', '50 111 2222'],
             // A full field takes no more: the insert gives way, never what follows the caret.
@@ -591,7 +613,7 @@ if (patterns.includes('group')) {
     if (sent !== '+966551234567') failures.push(`group/saudi with a disabled twin sends "${sent}"`);
 }
 // ENTER: in a form, one change before the submit (each field once: its listener stays), whether a script or the browser wrote the last key.
-for (const [field, keys] of [['date-dmy', '28052026'], ['date-iso', '20260528'], ['time-h24', '1430'], ['time-h12', '0230p']].filter(([field]) => patterns.includes(field.split('-')[0]))) {
+for (const [field, keys] of [['date-dmy', '28052026'], ['date-iso', '20260528'], ['time-h24', '1430'], ['time-h12', '0230p'], ['group-plateEn', 'abj1']].filter(([field]) => patterns.includes(field.split('-')[0]))) {
     const mounted = await pages[0].evaluate((id) => {
         const input = document.getElementById(id);
         if (!input) return false;
@@ -618,6 +640,52 @@ for (const [field, keys] of [['date-dmy', '28052026'], ['date-iso', '20260528'],
         return window.__enter.join();
     }, field);
     if (got !== 'change,submit') failures.push(`${field.replace('-', '/')} enter: "${keys}" sends ${got}, want change,submit`);
+}
+// CHANGE: a field a script wrote last sends one change on blur, and none when it holds what it held.
+for (const [id, keys, back, want] of [['group-iban', 'sa03', 0, 1], ['group-plateEn', 'abj1', 0, 1], ['date-iso', '7', 1, 0]].filter(([id]) => patterns.includes(id.split('-')[0]))) {
+    await pages[0].evaluate((id) => { const input = document.getElementById(id); input.value = ''; window.__change = 0; input.onchange = () => window.__change++; input.focus(); }, id);
+    await pages[0].keyboard.type(keys);
+    for (let i = 0; i < back; i++) { await pages[0].keyboard.press('Control+A'); await pages[0].keyboard.press('Delete'); }
+    const got = await pages[0].evaluate((id) => { const input = document.getElementById(id); input.blur(); input.onchange = null; input.value = ''; return window.__change; }, id);
+    if (got !== want) failures.push(`${id.replace('-', '/')} change: "${keys}" then blur sends ${got}, want ${want}`);
+}
+if (patterns.includes('group')) {
+    const got = await pages[0].evaluate(async ({ world, saudi, id }) => {
+        const wait = () => new Promise((resolve) => setTimeout(resolve, 50)), out = {}, F = NDS.FormattedInput, host = document.createElement('div');
+        host.innerHTML = '<div>' + world + '</div><form id="far"></form><div>' + saudi + '</div><div>' + id + '</div>';
+        host.querySelectorAll('input[type="tel"]')[1].setAttribute('form', 'far');
+        host.querySelectorAll('input[type="tel"]')[1].setAttribute('value', '+966551234567');
+        document.body.append(host);
+        await NDS.init.mount(host);
+        await wait();
+        const [phone, far] = host.querySelectorAll('input[type="tel"]'), nid = host.querySelector('[data-format="national-id"] input'), events = [];
+        // The picker reset from code: the phone takes the new code and says so.
+        F.setValue(phone, '+971501234567');
+        phone.addEventListener('nds:phone:change', (e) => events.push(e.detail.value));
+        NDS.Dropmenu.reset(host.querySelector('.nds-dropmenu'));
+        out.reset = [phone.value, ...events].join();
+        // A field its form names by id is shaped again after a reset.
+        F.setValue(far, '501112222');
+        document.getElementById('far').insertAdjacentHTML('beforeend', '<input type="hidden" name="elements">');
+        document.getElementById('far').reset();
+        await wait();
+        out.far = far.value;
+        // The message follows the language.
+        F.setValue(nid, '1234567890');
+        const { lang, dir } = document.documentElement, english = nid.validationMessage;
+        const changed = () => new Promise((resolve) => document.addEventListener('nds:language:change', resolve, { once: true }));
+        let done = changed();
+        document.documentElement.lang = lang === 'ar' ? 'en' : 'ar';
+        await done;
+        out.language = english !== nid.validationMessage;
+        done = changed();
+        Object.assign(document.documentElement, { lang, dir });
+        await done;
+        host.remove();
+        return out;
+    }, { world: PATTERNS.group.fields.world, saudi: PATTERNS.group.fields.saudi, id: formField('national-id', '<input type="text" class="nds-input">') });
+    const want = { reset: '50 123 4567,+966501234567', far: '55 123 4567', language: true };
+    for (const key in want) if (got[key] !== want[key]) failures.push(`group/${key} state: "${got[key]}", want "${want[key]}"`);
 }
 // EVENTS: keys typed with a listener on the input, then the field emptied again.
 for (const name of patterns) {

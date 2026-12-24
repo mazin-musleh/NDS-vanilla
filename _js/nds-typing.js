@@ -8,12 +8,14 @@
  *   NDS.typing.addTypingListeners(input, options)  shaped typing and paste on the input: options { getMask(), read(text)
  *                                     (the text in the field's format, or null), adopt() (commit what the
  *                                     read just found; true when it did), signal, decimal }
- *   NDS.typing.group(text, caret, format, loose)  text in a slot format ("00 000 0000": 0 a digit, A a capital,
- *                                     a a small letter, * either as typed, ح an Arabic letter; loose, any in any slot)
+ *   NDS.typing.group(text, caret, format, { loose, deleted })  text in a slot format ("00 000 0000": 0 a digit, A a capital,
+ *                                     a a small letter, * either as typed, ح an Arabic letter; loose, any in any slot;
+ *                                     deleted, the text a delete left: a separator it cut is not written back)
  *                                     → { value, caret, dropped, open }: what a phone or an IBAN field
  *                                     shows, the indexes of the letters and digits it left out, and
  *                                     the slots still empty
  *   NDS.typing.isSlotCharacter(char)  true for a character some slot takes: a Latin or Arabic letter, a digit (Arabic too)
+ *   NDS.typing.isSlot(char)           true for a character of a format that is a slot, not a fixed one
  * Events:
  *   (none — a write goes through NDS.setValue, so Forms hears it)
  * Hooks:
@@ -40,7 +42,10 @@
         const pieces = format.split(tokens).map((piece, index) => (index % 2 ? Object.assign({ token: piece }, getUnit(piece)) : piece));
         const units = pieces.filter((_, index) => index % 2);
         const digitUnits = units.filter((unit) => !unit.words);
+        // A range is one format twice: start is its first half, up to the separator between the two.
+        const half = units.length / 2, isRange = half >= 1 && units.every((unit, index) => unit.token === units[(index + half) % units.length]?.token);
         const mask = {
+            start: isRange ? { pieces: pieces.slice(0, half * 2 + 1) } : null,
             pieces, digitUnits,
             separators: pieces.filter((_, index) => !(index % 2)).join(''),
             maxDigits: digitUnits.reduce((sum, unit) => sum + unit.size, 0),
@@ -187,7 +192,8 @@
         character = toLatinDigits(character);
         value = toLatinDigits(value);
         const key = mask.word && mask.word.keys[character];
-        if (!key && !isComplete(mask, value)) return getTypedIn(mask, value, position, end, character);
+        const isWhole = isComplete(mask, value) || (mask.start && isComplete(mask.start, value));
+        if (!key && !isWhole) return getTypedIn(mask, value, position, end, character);
         const runs = getRuns(mask, value);
         const i = runs.findIndex((candidate) => candidate.end > position);
         // A one-digit open unit grows when the two digits fit ("|9/5" + "1" → "19/5", "1|/5" + "2" → "12/5"),
@@ -211,6 +217,12 @@
             const wordRun = runs.find((candidate) => candidate.unit.words);
             if (!wordRun) return null;
             return { value: value.slice(0, wordRun.start) + mask.word.label(key) + value.slice(wordRun.end), caret: position };
+        }
+        // A separator typed after a unit's first digit ends the unit there, as at the end ("1/" over "28/05" → "01/05").
+        const only = (run.unit.open ? '' : '0') + run.text[0];
+        if (position === run.start + 1 && run.text.length === 2 && run.unit.first !== undefined && value[run.end] === character
+            && run.unit.valid(only)) {
+            return { value: value.slice(0, run.start) + only + value.slice(run.end), caret: run.start + only.length + 1 };
         }
         // A typed separator steps over the one at the caret; any other key is refused.
         if (!/^\d$/.test(character) || run.unit.words) return value[position] === character ? { value, caret: position + 1 } : null;
@@ -257,7 +269,7 @@
     // text in the field's format, or null) is that value, which adopt() may commit (true); anything
     // else goes in as if typed, under the same limits.
     function addTypingListeners(input, { getMask, read, adopt, signal, decimal }) {
-        let shaped = false;
+        let shaped = false, reported = input.value, composing = '';
         // decimal, not numeric: its keypad has a separator key, and forms blocks non-digits under numeric.
         if (decimal && !input.hasAttribute('inputmode')) {
             input.inputMode = 'decimal';
@@ -275,7 +287,8 @@
             if (adopt && adopt()) return;
             write({ value: text, caret: text.length });
         };
-        input.addEventListener('change', () => { shaped = false; }, { signal });
+        input.addEventListener('change', () => { shaped = false; reported = input.value; }, { signal });
+        input.addEventListener('focus', () => { reported = input.value; }, { signal });
         input.addEventListener('input', (e) => {
             // A paste with no text to read in beforeinput: read what landed.
             if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop') {
@@ -283,18 +296,19 @@
                 if (text !== null) take(text);
                 return;
             }
-            if (e.inputType !== 'insertText' || e.isComposing || input.selectionEnd !== input.value.length) return;
+            if (e.inputType !== 'insertText' || !e.data || e.isComposing || input.selectionEnd !== input.value.length) return;
             const before = input.value.slice(0, -e.data.length);
             const { value } = type(getMask(), before, before.length, before.length, e.data);
             // The prototype setter, as NDS.setValue writes: React's own would record the value, and the
             // input event in flight would then reach its onChange as no change.
             if (value !== input.value) { Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value').set.call(input, value); shaped = true; }
         }, { signal });
-        // A composed word (a phone keyboard) is shaped once it commits, as if typed at the end.
+        // A composed word (a phone keyboard) is shaped once it commits, as if typed over the text it took the place of.
+        input.addEventListener('compositionstart', () => { composing = input.value; }, { signal });
         input.addEventListener('compositionend', (e) => {
-            if (!e.data || input.readOnly || input.selectionEnd !== input.value.length) return;
-            const before = input.value.slice(0, -e.data.length);
-            write(type(getMask(), before, before.length, before.length, e.data));
+            if (!e.data || input.readOnly) return;
+            const caret = input.selectionEnd, start = Math.max(0, caret - e.data.length), after = input.value.slice(caret);
+            write(type(getMask(), composing, start, Math.max(start, composing.length - after.length), e.data));
         }, { signal });
         input.addEventListener('beforeinput', (e) => {
             // Chrome sends beforeinput on a readonly field too.
@@ -315,7 +329,7 @@
             write(type(getMask(), value, start, end, e.data));
         }, { signal });
         // WebKit sends no change on blur when a script wrote the last edit: send it here.
-        const commit = () => { if (shaped) input.dispatchEvent(new Event('change', { bubbles: true })); };
+        const commit = () => { if (shaped && input.value !== reported) input.dispatchEvent(new Event('change', { bubbles: true })); };
         input.addEventListener('blur', commit, { signal });
         // Enter submits with the focus still in the field. At the submit, not the key: a browser that sends
         // its own change has done so by now. On window, ahead of every listener that reads the form.
@@ -326,14 +340,15 @@
     // written small, * a letter or a digit as typed, ح an Arabic letter, and anything else is written as it is once a later slot
     // is filled, or once the user types it after the last character ("AB-"). A character the next slot does not take is dropped,
     // and so is everything past the last slot. The caret stays after the same characters, and past a
-    // separator a later one follows. loose: every slot takes any character a slot takes, as typed. Returns
+    // separator a later one follows. loose: every slot takes any character a slot takes, as typed. deleted: a separator a delete cut goes whole. Returns
     // { value, caret, dropped, open }: dropped, the indexes of the letters and digits left out; open, the
     // slots left.
     const SLOTS = Object.freeze({ 0: /\d/, A: /[A-Za-z]/, a: /[A-Za-z]/, '*': /[A-Za-z\d]/, 'ح': /[ء-غف-ي]/ });
     // Arabic digits too: a field may show them (a plate in Arabic).
     const SLOT_CHARACTER = /[A-Za-z\dء-غف-ي٠-٩۰-۹]/;
     const isSlotCharacter = (char) => SLOT_CHARACTER.test(char);
-    function group(text, caret, format, loose) {
+    const isSlot = (char) => !!SLOTS[char];
+    function group(text, caret, format, { loose, deleted } = {}) {
         text = toLatinDigits(text);
         const slots = [...format].filter((char) => SLOTS[char]);
         // The fixed characters before each slot ("REF-" in "REF-0000"): the value carries them, and they fill no slot.
@@ -342,9 +357,16 @@
         let before = 0, last = -1, read = 0;
         for (let index = 0; index < text.length; index++) {
             const slot = slots[kept.length];
-            if (text[index] === fixed[kept.length][read]) { read++; continue; }
+            const run = fixed[kept.length] || '';
+            if (text[index] === run[read]) { read++; continue; }
+            // The whole fixed run in another case ("ref-1234"), as a server or a script may write it.
+            if (!read && run && text.substr(index, run.length).toLowerCase() === run.toLowerCase()) { read = run.length; index += read - 1; continue; }
+            // The end of a run a delete cut ("F-" of "REF-"), before a slot takes it.
+            const cut = deleted ? [...run].findIndex((_, i) => i >= read && text.startsWith(run.slice(i), index)) : -1;
+            if (cut >= 0) { index += run.length - cut - 1; read = run.length; continue; }
             if (!slot || !(loose ? SLOT_CHARACTER : SLOTS[slot]).test(text[index])) {
-                if (isSlotCharacter(text[index])) dropped.push(index);
+                // What is left of a fixed run an edit cut ("F-" of "REF-") is no character of the user's.
+                if (isSlotCharacter(text[index]) && !run.includes(text[index])) dropped.push(index);
                 continue;
             }
             let char = text[index];
@@ -363,12 +385,13 @@
         // The separators before the next slot, when the user typed one of them after the last character.
         let gap = '';
         for (let index = next; index < format.length && !SLOTS[format[index]]; index++) gap += format[index];
-        if (gap && [...text.slice(last + 1)].some((char) => gap.includes(char))) {
+        const rest = text.slice(last + 1);
+        if (gap && (deleted ? rest.includes(gap) : [...rest].some((char) => gap.includes(char)))) {
             value += gap;
             if (caret > last) at = value.length;
         }
         return { value, caret: at, dropped, open: slots.length - kept.length };
     }
 
-    NDS.typing ={ compile, addTypingListeners, group, isSlotCharacter };
+    NDS.typing = { compile, addTypingListeners, group, isSlotCharacter, isSlot };
 })();

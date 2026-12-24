@@ -1,5 +1,5 @@
 /* NDS.FormattedInput — public surface (a .nds-formatted field: the class on the .nds-form-container, and its
- * data-format there: a built-in kind (phone, national-id, iban, plate), a name addFormat() added, or a slot
+ * data-format there: a built-in kind (phone, national-id, iban, plate, vat), a name addFormat() added, or a slot
  * format of its own; the field's input is the one its .nds-form-control holds)
  * Rides: nds-field (its part) · nds-typing (group) · nds-dropmenu (a phone's country picker)
  * Methods:
@@ -21,8 +21,7 @@
  *   nds:phone:change            detail {value, countryCode, nationalNumber} — from a phone field's input,
  *                               when the number it submits changes (typing, a paste, a country pick, a reset)
  * Hooks:
- *   data-format on a .nds-formatted field's container: phone, national-id, iban, plate, vat, a name addFormat()
- *   added ("card"), or its slots (0 a digit, A a capital, a a small letter,
+ *   data-format on a .nds-formatted field's container: phone, national-id, iban, plate, vat, or its slots (0 a digit, A a capital, a a small letter,
  *   * a letter or a digit as typed, ح an Arabic letter: "AA-0000", "ححح 0000"), or the name of one addFormat()
  *   added ("card": small letters, digits and dashes, with a letter other than a)
  *   data-groups on a phone field's container, or on each item of its country picker: the groups the
@@ -139,10 +138,17 @@
 
     // A field's data-format that is no built-in kind: a named format's rule, or { format } for a slot format of its own.
     // Null: none, or a name not added yet.
+    var warnedNames = new Set();
     function getFormatRule(input) {
         var written = input.closest('.nds-form-container').getAttribute('data-format');
         if (!written) return null;
-        return isFormatName(written) ? formats.get(written) || null : { format: written };
+        if (!isFormatName(written)) return { format: written };
+        // A slot format with small fixed letters looks like a name, and shapes nothing.
+        if (!formats.has(written) && written.indexOf('00') >= 0 && !warnedNames.has(written)) {
+            warnedNames.add(written);
+            console.warn('NDS FormattedInput: data-format "' + written + '" reads as a name; for a slot format with small fixed letters, add it with addFormat()');
+        }
+        return formats.get(written) || null;
     }
 
     function isNationalId(value, country) {
@@ -280,11 +286,11 @@
     // text in its slots, dropping only what was just inserted (it ends at the caret): when the letter and digit
     // slots would drop characters already there (a deleted country moves letters onto digit slots), every
     // slot takes either until the value fits again.
-    function shapeSlots(text, caret, format, inserted) {
-        var shown = NDS.typing.group(text, caret, format);
+    function shapeSlots(text, caret, format, inserted, deleted) {
+        var shown = NDS.typing.group(text, caret, format, { deleted: deleted });
         var from = caret - (inserted || '').length;
         if (shown.dropped.every(function(index) { return index >= from && index < caret; })) return shown;
-        shown = NDS.typing.group(text, caret, format, true);
+        shown = NDS.typing.group(text, caret, format, { loose: true, deleted: deleted });
         shown.overflows = shown.dropped.some(function(index) { return index >= caret; });
         return shown;
     }
@@ -391,7 +397,9 @@
     // alone and a null nationalNumber: a 0 typed there may or may not be a trunk prefix.
     function getPhoneNumber(input) {
         var digits = isCodeStart(input, input.value) ? '' : input.value.replace(/\D/g, ''), code = digits && getPhoneSetup(input).code;
-        return { value: code ? code + digits : digits, countryCode: code || null, nationalNumber: code ? digits : null };
+        // A 0 a delete left in front stays in the field until the next key, and never goes after the code.
+        if (code && keepZero.indexOf(code) < 0) digits = digits.replace(/^0+/, '');
+        return { value: code && digits ? code + digits : digits, countryCode: code || null, nationalNumber: code ? digits : null };
     }
 
     // nds:phone:change when the submitted number changes; the first stamp (setup) only records it.
@@ -421,6 +429,9 @@
     // gets country back, when one is given.
     function formatIban(text, caret, country) {
         text = text.toUpperCase();
+        // Copied with its label ("IBAN: SA03 …"): no country is IB.
+        var label = text.match(/^\s*IBAN[\s:]*(?=[A-Z]{2}\d|\d)/);
+        if (label) { text = text.slice(label[0].length); caret = Math.max(0, caret - label[0].length); }
         var lead = text.search(/[A-Z0-9]/);
         if (country && country !== 'ANY' && lead >= 0 && /\d/.test(text[lead])) {
             text = text.slice(0, lead) + country + text.slice(lead);
@@ -438,7 +449,8 @@
             var started = keepCharacters(text, caret, 0, /\d/), plus = text.indexOf('+');
             return { text: (plus < 0 ? '' : '+') + started.text, caret: started.caret + (plus >= 0 && plus < caret ? 1 : 0), code: code, groupFormat: null };
         }
-        var full = code && readFullNumber(input, text);
+        // What a delete leaves is no new number: its 00 is no lead, and its first 0 may wait for the digit before it.
+        var full = code && !opts.deleted && readFullNumber(input, text);
         if (full) {
             from = full.from;
             if (full.code !== code) source = picked = full.source;
@@ -451,7 +463,7 @@
         if (code && !full && opts.country && room > 0 && typed.length > room && typed.startsWith(code.slice(1))) {
             for (var seen = 0; seen < code.length - 1; from++) if (/\d/.test(text[from])) seen++;
         }
-        var kept = keepCharacters(text, caret, from, /\d/, code && keepZero.indexOf(code) < 0);
+        var kept = keepCharacters(text, caret, from, /\d/, code && !opts.deleted && keepZero.indexOf(code) < 0);
         // A separator typed after the last digit reaches the groups, which show it ("55 ").
         var tail = format && kept.text ? text.match(/\D*$/)[0] : '';
         return { text: kept.text + tail, caret: kept.caret + (caret === text.length ? tail.length : 0), code: code, groupFormat: format, picked: picked };
@@ -481,7 +493,9 @@
     // checkValidity() (blur and submit) fails the field with a localized message. Empty = valid. opts:
     // text and caret, an edit to write in place of the value; inserted, the text that edit typed or pasted
     // (the slots may drop it, never what was there); quiet, write it without an input event;
-    // country, a whole value that may lack an IBAN's country (a paste, a first key, the page's own value).
+    // deleted, the edit was a delete; country, a whole value that may lack an IBAN's country (a paste, a first key, the page's own value).
+    // The write's own input event stamps again (its message must be new before Form reads it): still the same delete.
+    var writingDelete = false;
     function stampIdentifier(input, opts) {
         var kind = getKind(input);
         if (!kind) return;
@@ -514,7 +528,7 @@
             // A phone holds at most 15 digits, its country code included (E.164).
             if (phone && most === Infinity) most = 15 - (formatted.code ? formatted.code.length - 1 : 0);
             if (rule && rule.length < most) most = rule.length;
-            shown = format ? shapeSlots(formatted.text, formatted.caret, format, opts.inserted)
+            shown = format ? shapeSlots(formatted.text, formatted.caret, format, opts.inserted, opts.deleted)
                 : { value: formatted.text.slice(0, most), caret: Math.min(formatted.caret, most),
                     overflows: formatted.text.length > most && formatted.caret < formatted.text.length };
         }
@@ -535,7 +549,10 @@
         if (phone && formatted.picked) pickCountry(input, formatted.picked);
         if (shown.value !== input.value) {
             if (opts.quiet) input.value = shown.value;
-            else NDS.setValue(input, shown.value, { change: false });
+            else {
+                writingDelete = !!opts.deleted;
+                try { NDS.setValue(input, shown.value, { change: false }); } finally { writingDelete = false; }
+            }
         }
         if (focused) try { input.setSelectionRange(shown.caret, shown.caret); } catch (_) {}
         if (phone) reportPhone(input);
@@ -583,6 +600,39 @@
         return true;
     }
 
+    // The run of fixed characters around index i of a shown value ("REF-" in "REF-1234"), as { from, to }, when it
+    // holds a letter or a digit; null for a plain separator, or where a slot follows a slot.
+    function getFixedRun(format, value, i) {
+        var from = i, to = i, isSlot = NDS.typing.isSlot;
+        while (from > 0 && !isSlot(format[from - 1])) from--;
+        while (to < value.length && !isSlot(format[to])) to++;
+        return [].some.call(value.slice(from, to), NDS.typing.isSlotCharacter) ? { from: from, to: to } : null;
+    }
+
+    // A browser sends no change on blur for a value a script wrote last: the field sends it (focusout below).
+    var reported = new WeakMap(), edited = new WeakSet();
+    function stampEdit(input, edit) {
+        var before = input.value;
+        stampIdentifier(input, edit);
+        if (input.value !== before) edited.add(input);
+    }
+
+    function reportEdit(input) {
+        if (edited.delete(input) && input.value !== reported.get(input)) input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    // Enter submits with the focus still in the field; on window, ahead of every listener that reads the form.
+    window.addEventListener('submit', function(e) { [].forEach.call(e.target.elements || [], reportEdit); }, true);
+
+    // The message a field holds, in the page's language: the pack may land after the first stamp, or the language change.
+    function translateMessages() {
+        document.querySelectorAll('.nds-formatted .nds-form-control > input').forEach(function(input) {
+            // A message the page set since stays; a disabled or readonly field reports none.
+            if (ownMessages.has(input) && (!input.willValidate || input.validationMessage === ownMessages.get(input))) stampIdentifier(input, { quiet: true });
+        });
+    }
+    document.addEventListener('nds:language:change', translateMessages);
+    if (!strings.ready()) strings.load().then(translateMessages);
+
     // Registered before Form's parts (this file loads first), so its beforeinput runs before Form's digits part.
     NDS.field.addType('formatted', {
         setupInput: function(input) { stampIdentifier(input, { country: true }); },
@@ -593,42 +643,62 @@
                 var field = context.input;
                 if (e.isComposing || field.readOnly || !getKind(field)) return;
                 var data = e.data || (e.dataTransfer && e.dataTransfer.getData('text/plain'));
-                var start = field.selectionStart, value = field.value;
+                var start = field.selectionStart, end = field.selectionEnd, value = field.value, kind = getKind(field);
+                // A code still being typed ("+97") shows outside the groups.
+                var format = kind === 'plate' || (kind === 'phone' && isCodeStart(field, value)) ? null : getGroupFormat(field);
                 // An identifier takes every insert here: the browser's maxlength would count a group's spaces,
                 // and a numeric field would block a paste with one.
                 if (data && /^insert/.test(e.inputType)) {
+                    // Inside the format's own letters ("RE|F-12"), the text goes after them; a selection takes a whole run with it.
+                    var first = format && getFixedRun(format, value, start), last = format && getFixedRun(format, value, end);
+                    if (first && (start === end || start > first.from)) start = first.to;
+                    if (last && (field.selectionStart === end || end > last.from)) end = last.to;
                     var edit = {
-                        text: value.slice(0, start) + data + value.slice(field.selectionEnd), caret: start + data.length,
-                        country: !value || /^insertFrom(Paste|Drop)$/.test(e.inputType), inserted: data,
+                        text: value.slice(0, start) + data + value.slice(end), caret: start + data.length,
+                        country: !(value.slice(0, start) + value.slice(end)) || /^insertFrom(Paste|Drop)$/.test(e.inputType), inserted: data,
                     };
                     // Already in shape: the browser inserts it, faster than a script write.
                     var shown = stampIdentifier(field, Object.assign({ dry: true }, edit));
-                    if (shown.value === edit.text && shown.caret === edit.caret) return;
+                    if (shown.value === edit.text && shown.caret === edit.caret && start === field.selectionStart && end === field.selectionEnd) return;
                     e.preventDefault();
-                    stampIdentifier(field, edit);
+                    stampEdit(field, edit);
                     return;
                 }
                 // A delete that meets a group's space takes the character past it too, as the space comes back
                 // (a plate's هـ is two characters). A space at the end, one the user typed, goes alone; a plate has none.
-                var back = e.inputType === 'deleteContentBackward', at = back ? start - 1 : start, isSlotCharacter = NDS.typing.isSlotCharacter;
-                var plate = getKind(field) === 'plate';
-                if ((plate || getGroupFormat(field)) && /^deleteContent(Backward|Forward)$/.test(e.inputType) && start === field.selectionEnd
-                    && value[at] && !isSlotCharacter(value[at]) && (plate || [].some.call(value.slice(at), isSlotCharacter))) {
-                    var from = at, to = at + 1;
-                    if (back) { while (from > 0 && !isSlotCharacter(value[from - 1])) from--; from--; }
-                    else { while (to < value.length && !isSlotCharacter(value[to])) to++; to++; }
-                    if (from < 0 || to > value.length) return;
+                // The format's own letters ("REF-") are passed the same way.
+                var back = e.inputType === 'deleteContentBackward', at = back ? start - 1 : start, plate = kind === 'plate';
+                var isOwn = function(i) { return format ? i < format.length && NDS.typing.isSlot(format[i]) : NDS.typing.isSlotCharacter(value[i]); };
+                var next = at;
+                while (next < value.length && !isOwn(next)) next++;
+                if ((plate || format) && /^deleteContent(Backward|Forward)$/.test(e.inputType) && start === end
+                    && value[at] && !isOwn(at) && (plate || next < value.length)) {
+                    var from = at, to = next + 1;
+                    if (back) { while (from > 0 && !isOwn(from - 1)) from--; from--; }
+                    if (from < 0) { if (format) e.preventDefault(); return; }
+                    if (!back && to > value.length) return;
                     e.preventDefault();
-                    stampIdentifier(field, { text: value.slice(0, from) + value.slice(back ? start : to), caret: from });
+                    stampEdit(field, { text: value.slice(0, from) + value.slice(back ? next : to), caret: from, deleted: true });
                 }
             },
             // A keyboard composing a word owns its text until it commits (Android): a rewrite then doubles it.
             input: function(e, context) {
-                if (context && !e.isComposing) stampIdentifier(context.input, { country: writingValue || /^insertFrom(Paste|Drop)$/.test(e.inputType), inserted: e.data });
+                if (context && !e.isComposing) stampEdit(context.input, {
+                    country: writingValue || /^insertFrom(Paste|Drop)$/.test(e.inputType), inserted: e.data, deleted: writingDelete || /^delete/.test(e.inputType),
+                });
             },
             // A word composed into an empty field takes the country, as one typed does.
             compositionend: function(e, context) {
-                if (context) stampIdentifier(context.input, { country: e.data === context.input.value, inserted: e.data });
+                if (context) stampEdit(context.input, { country: e.data === context.input.value, inserted: e.data });
+            },
+            focusin: function(e, context) { if (context) reported.set(context.input, context.input.value); },
+            change: function(e, context) {
+                if (!context) return;
+                edited.delete(context.input);
+                reported.set(context.input, context.input.value);
+            },
+            focusout: function(e, context) {
+                if (context) reportEdit(context.input);
             },
             // Submit and new FormData(form) send the value without its groups ("SA03 8000 …" → "SA038000…"),
             // a phone the whole number, its country code first (E.164: "+966551234567"), and a plate its Latin

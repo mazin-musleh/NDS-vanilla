@@ -192,7 +192,14 @@
     // The browser restores the values after the reset event: re-sync then, unless it was cancelled.
     handlers.reset = (e) => {
         const form = e.target;
-        setTimeout(() => { if (!e.defaultPrevented) refresh(form); });
+        setTimeout(() => {
+            if (e.defaultPrevented) return;
+            refresh(form);
+            // A field outside the form that names it (form="id") resets with it.
+            // The prototype's getter: a control named "elements" hides the form's own.
+            const elements = Object.getOwnPropertyDescriptor(HTMLFormElement.prototype, 'elements').get.call(form);
+            for (const el of elements) if (!form.contains(el) && el.matches('input:not([type="hidden"]), textarea, select')) refresh(el);
+        });
     };
 
     // The same wait for a component that keeps its own value: a hidden carrier, a chip list, a file list.

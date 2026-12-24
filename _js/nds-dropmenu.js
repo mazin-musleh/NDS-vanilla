@@ -538,13 +538,21 @@
         clear() {
             if (!this._selectHidden) return false;
             this._clearSelection();
+            this._syncField();
             return true;
         }
 
         reset() {
             if (!this._selectHidden) return false;
             this._resetSelection();
+            this._syncField();
             return true;
+        }
+
+        // A picker inside a field's control (a phone's country): neither call fires a select, so the field re-syncs here.
+        _syncField() {
+            const control = this.dropmenu.parentElement?.closest('.nds-form-control');
+            NDS.field.refresh(control?.querySelector(':scope > input:not([type="hidden"])'));
         }
 
         // Only where the author wrote none; destroy() takes back what this wrote.

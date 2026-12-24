@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.0.0"
-last_edit: "24/12/2026 - 02:55 AM"
+last_edit: "24/12/2026 - 03:28 AM"
 ---
 
 <section id="formatted-input-overview" class="nds-content-section nds-doc-overview">
@@ -308,7 +308,7 @@ idType.addEventListener('change', function () {
 
 A value that leaves a slot empty fails with "Incomplete value", at blur and at submit. An empty field passes unless it is required. For a rule the shape cannot hold, add a `pattern` to the input. It checks the value as the field shows it, separators included: `[34]-[0-9]{6}` takes only a first digit of 3 or 4 in a `0-000000` shape.
 
-A delete can move letters onto digit slots, as when the user deletes `AB` from `AB-123456`. The field then keeps every character until the value fits its shape again. It never drops a character the user did not just type: a full field takes no more until the user deletes something. An IBAN works the same way.
+A delete can move letters onto digit slots, as when the user deletes `AB` from `AB-123456`. The field then keeps every character until the value fits its shape again. It never drops a character the user did not just type: a full field takes no more until the user deletes something. An edit never changes the letters the shape writes itself, such as `REF-` in `REF-0000`: typing in front of them goes after them. A shape with small fixed letters, such as `ref-0000`, reads as a name: add it with `addFormat()`. An IBAN works the same way.
 
 The field reads `data-format` at each key, so a script can change the shape at any time. Call `NDS.Form.refresh(input)` after the change to reshape the value the field already holds. A rule can also live in a script, with `setCustomValidity()` as on any [text field](../components/form). "Incomplete value" shows first while a slot is empty.
 
