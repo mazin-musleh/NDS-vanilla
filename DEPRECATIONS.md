@@ -23,6 +23,7 @@ with `status: deprecated`, so the audit warns about it until the next major remo
 
 | Class | Replacement | Deprecated in | Declared at |
 |---|---|---|---|
+| `.nds-accessibility-tile-bars` with `data-a11y-bars`, in a copied accessibility panel | nothing: delete the span, the tile's `nds-indicator` line shows the levels | 2.3.x | `_sass/components/_accessibility.scss` (`display: none`) |
 | `.nds-primary` on `.nds-content-section` / `.nds-hero-section` | `data-theme="dark oncolor primary"` | 2.1.0 | `_sass/layout/_section.scss` (`&.nds-primary`, the text `:is()`), `_content-layout.scss` gutter + striping `:not()`, the three event packs' striping |
 | `.nds-gradient-primary` on the same | `data-theme="dark oncolor primary gradient"` | 2.1.0 | `_section.scss` (`&.nds-gradient-primary`), `_variables-a11y.scss` HC gradient rule, same `:not()` lists |
 | `.nds-neutral` on the same | `data-theme="dark neutral"` | 2.1.0 | `_section.scss` (`&.nds-neutral`), same `:not()` lists |

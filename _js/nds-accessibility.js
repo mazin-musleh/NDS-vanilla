@@ -685,12 +685,11 @@
             else removeState(el, 'selected');
         };
 
-        // A stepped tile: the lit bars, and the same value as words for a screen reader.
+        // A stepped tile: the lit parts of its indicator bar, and the value in words.
         const setLevel = (btn, level, text) => {
             const valueEl = btn.querySelector('[data-a11y-value]');
             if (valueEl) valueEl.textContent = text;
-            const bars = btn.querySelectorAll('[data-a11y-bars] .nds-accessibility-tile-bar');
-            bars.forEach((bar, i) => (i < level ? addState : removeState)(bar, 'active'));
+            btn.style.setProperty('--btn-level', level);
         };
 
         panel.querySelectorAll('[data-a11y-mode]').forEach(el => {
@@ -742,19 +741,10 @@
         document.querySelectorAll('[data-accessibility-toggle]').forEach(toggle => NDS.setBadge(toggle, total));
     }
 
-    // Render (cycle.length - 1) bars in [data-a11y-bars]. Idempotent.
-    function renderSettingBars(btn) {
-        const cycle = NDS.splitList(btn.dataset.a11yCycle);
-        const barsEl = btn.querySelector('[data-a11y-bars]');
-        if (!barsEl || barsEl.children.length) return;
-        const levels = Math.max(0, cycle.length - 1);
-        const fragment = document.createDocumentFragment();
-        for (let i = 0; i < levels; i++) {
-            const bar = document.createElement('span');
-            bar.className = 'nds-accessibility-tile-bar';
-            fragment.appendChild(bar);
-        }
-        barsEl.appendChild(fragment);
+    // The tile's indicator bar has a part for each level after the first value.
+    function setLevelCount(btn) {
+        btn.classList.add('nds-levels');
+        btn.style.setProperty('--btn-levels', Math.max(1, NDS.splitList(btn.dataset.a11yCycle || '').length - 1));
     }
 
     function formatSettingValue(key, value) {
@@ -1114,10 +1104,10 @@
     const wire = [
         { sel: 'input[data-a11y-mode]',     event: 'change', fn: el => toggleMode(el.dataset.a11yMode) },
         { sel: 'button[data-a11y-mode]',    event: 'click',  fn: el => toggleMode(el.dataset.a11yMode) },
-        { sel: 'button[data-a11y-visual]',  event: 'click',  fn: pressVisualTile, each: renderSettingBars },
+        { sel: 'button[data-a11y-visual]',  event: 'click',  fn: pressVisualTile, each: setLevelCount },
         { sel: 'button[data-a11y-setting]', event: 'click',
           fn: el => cycleSetting(el.dataset.a11ySetting, NDS.splitList(el.dataset.a11yCycle)),
-          each: renderSettingBars,
+          each: setLevelCount,
         },
         { sel: '[data-accessibility-action]', event: 'click',
           fn: el => {
@@ -1369,35 +1359,30 @@
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="font-step" data-a11y-cycle="0,1,2,3,4" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-text-smallcaps" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.font_sizing">Font Sizing</span>
-                                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                                     <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="line-height" data-a11y-cycle="normal,1.6,1.8,2.0" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-paragraph-spacing" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.line_height">Line Height</span>
-                                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                                     <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="letter-spacing" data-a11y-cycle="0,0.04em,0.08em,0.12em" data-a11y-exclude-token="letter-spacing" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-letter-spacing" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.letter_spacing">Letter Spacing</span>
-                                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                                     <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="word-spacing" data-a11y-cycle="0,0.16em,0.32em,0.48em" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-text-kerning" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.word_spacing">Word Spacing</span>
-                                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                                     <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="text-align" data-a11y-cycle="default,start,end" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-text-align-left" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.text_align">Text Alignment</span>
-                                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                                     <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
                                 </button>
 
@@ -1480,21 +1465,18 @@
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-deutan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.visual_cvd_deutan">Green Color Blindness</span>
-                                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                                     <span class="nds-accessibility-tile-value" data-a11y-value>off</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-protan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.visual_cvd_protan">Red Color Blindness</span>
-                                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                                     <span class="nds-accessibility-tile-value" data-a11y-value>off</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-tritan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.visual_cvd_tritan">Blue Color Blindness</span>
-                                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                                     <span class="nds-accessibility-tile-value" data-a11y-value>off</span>
                                 </button>
 

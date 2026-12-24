@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.5"
 updated: "2.3.x"
-last_edit: "25/12/2026 - 01:42 AM"
+last_edit: "25/12/2026 - 02:12 AM"
 ---
 
 <section id="accessibility-overview" class="nds-content-section nds-doc-overview">
@@ -319,35 +319,30 @@ To change the panel, put your own copy in a `<template class="nds-panel-template
                   <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="font-step" data-a11y-cycle="0,1,2,3,4" aria-pressed="false">
                     <i class="hgi hgi-stroke hgi-text-smallcaps" aria-hidden="true"></i>
                     <span class="nds-label" data-i18n="accessibility.font_sizing">Font Sizing</span>
-                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                     <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
                   </button>
 
                   <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="line-height" data-a11y-cycle="normal,1.6,1.8,2.0" aria-pressed="false">
                     <i class="hgi hgi-stroke hgi-paragraph-spacing" aria-hidden="true"></i>
                     <span class="nds-label" data-i18n="accessibility.line_height">Line Height</span>
-                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                     <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
                   </button>
 
                   <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="letter-spacing" data-a11y-cycle="0,0.04em,0.08em,0.12em" data-a11y-exclude-token="letter-spacing" aria-pressed="false">
                     <i class="hgi hgi-stroke hgi-letter-spacing" aria-hidden="true"></i>
                     <span class="nds-label" data-i18n="accessibility.letter_spacing">Letter Spacing</span>
-                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                     <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
                   </button>
 
                   <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="word-spacing" data-a11y-cycle="0,0.16em,0.32em,0.48em" aria-pressed="false">
                     <i class="hgi hgi-stroke hgi-text-kerning" aria-hidden="true"></i>
                     <span class="nds-label" data-i18n="accessibility.word_spacing">Word Spacing</span>
-                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                     <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
                   </button>
 
                   <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="text-align" data-a11y-cycle="default,start,end" aria-pressed="false">
                     <i class="hgi hgi-stroke hgi-text-align-left" aria-hidden="true"></i>
                     <span class="nds-label" data-i18n="accessibility.text_align">Text Alignment</span>
-                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                     <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
                   </button>
 
@@ -430,21 +425,18 @@ To change the panel, put your own copy in a `<template class="nds-panel-template
                   <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-deutan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                     <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
                     <span class="nds-label" data-i18n="accessibility.visual_cvd_deutan">Green Color Blindness</span>
-                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                     <span class="nds-accessibility-tile-value" data-a11y-value>off</span>
                   </button>
 
                   <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-protan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                     <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
                     <span class="nds-label" data-i18n="accessibility.visual_cvd_protan">Red Color Blindness</span>
-                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                     <span class="nds-accessibility-tile-value" data-a11y-value>off</span>
                   </button>
 
                   <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-tritan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                     <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
                     <span class="nds-label" data-i18n="accessibility.visual_cvd_tritan">Blue Color Blindness</span>
-                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                     <span class="nds-accessibility-tile-value" data-a11y-value>off</span>
                   </button>
 
@@ -533,7 +525,7 @@ The panel reads its English from the script and its Arabic from the `accessibili
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Eleven Reading Tiles</span>
-              <p class="nds-card-description">Font size, dyslexia font, title and link highlights, keyboard outline, reading mask, motion pause, text alignment, line height, letter spacing and word spacing. A tile with levels shows a bar for each one, and the current level in words.</p>
+              <p class="nds-card-description">Font size, dyslexia font, title and link highlights, keyboard outline, reading mask, motion pause, text alignment, line height, letter spacing and word spacing. A tile with levels names the current level, and its indicator line has a part for each one.</p>
             </div>
           </div>
         </li>
@@ -658,7 +650,6 @@ The panel reads its English from the script and its Arabic from the `accessibili
 | `nds-accessibility-modes` | the accordion in the panel | Sets the padding of the mode switches |
 | `nds-accessibility-quick` | a row in the panel body | The row of quick buttons, such as the theme button |
 | `nds-accessibility-tile-value` | a span in a tile with levels | Shows the current level in words |
-| `nds-accessibility-tile-bars` | a span in a tile with levels | Holds the level bars. The script adds one `nds-accessibility-tile-bar` for each level |
 | `nds-a11y-count` | a tag in an accordion title | Shows the number of controls that are on in that group. It hides while empty |
 {: .nds-table .nds-responsive}
 
@@ -683,7 +674,6 @@ The panel reads its English from the script and its Arabic from the `accessibili
 | `data-a11y-mode` | a mode switch input, or a tile button | The mode or token the control turns on and off: a name from Modes or from Tokens on `<html>` |
 | `data-a11y-setting` | a tile button with levels | The setting the tile changes. The panel's values: `font-step` `0,1,2,3,4`, `text-align` `default,start,end`, `line-height` `normal,1.6,1.8,2.0`, `letter-spacing` `0,0.04em,0.08em,0.12em`, `word-spacing` `0,0.16em,0.32em,0.48em` |
 | `data-a11y-cycle` | the same tile button, or a `cvd-*` filter tile | The values a press steps through, separated by commas. The first value is the default. On a filter tile it is `0,1,2,3`: off, low, medium and high. A filter tile without it only turns on and off |
-| `data-a11y-bars` | a span in that tile | The script adds one bar for each value after the first |
 | `data-a11y-value` | the `nds-accessibility-tile-value` span in that tile | The script writes the current value in it |
 | `data-a11y-visual` | a filter tile button | The filter the tile turns on. Turning it on turns the other filters off |
 | `data-a11y-exclude-token` | a tile button | `letter-spacing`: the script removes the tile on a page whose language is written in a script that joins its letters, such as Arabic, Persian or Urdu, because letter spacing breaks them. The browser names the script from `lang` on `<html>`. A saved letter spacing does not apply there either |

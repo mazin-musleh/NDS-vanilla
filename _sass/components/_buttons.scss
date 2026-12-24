@@ -664,6 +664,28 @@ $btn-disabled: ':is(:disabled, [data-state~="disabled"], [aria-disabled="true"])
     &:is(:active, [data-state~="pressed"])::before {
       background-color: var(--_btn-indicator-active);
     }
+
+    // The bar as a level: --btn-levels parts, the first --btn-level lit. It shows at rest too.
+    // It takes the text color, and sits off the edge, so it does not read as the plain indicator.
+    &.nds-levels::before {
+      // One part and the 3px gap after it. The last gap falls past the bar's end.
+      --_btn-level-step: calc((100% + 3px) / var(--btn-levels, 3));
+      --_btn-level-end: calc(var(--_btn-indicator-size) / 2);
+      --_btn-lit: calc(var(--btn-level, 0) * var(--_btn-level-step) - 1px);
+      --_btn-level-line: currentColor var(--_btn-lit), color-mix(in srgb, currentColor 25%, transparent) var(--_btn-lit);
+      bottom: calc(var(--_btn-size) / 10);
+      background: linear-gradient(to left, var(--_btn-level-line));
+      // Each part: a round start, a round end, and the straight run between them.
+      mask:
+        radial-gradient(circle at var(--_btn-level-end) 50%, #000 var(--_btn-level-end), #0000 0) left / var(--_btn-level-step) 100% repeat-x,
+        radial-gradient(circle at calc(100% - 3px - var(--_btn-level-end)) 50%, #000 var(--_btn-level-end), #0000 0) left / var(--_btn-level-step) 100% repeat-x,
+        linear-gradient(to right, #0000 var(--_btn-level-end), #000 0 calc(100% - 3px - var(--_btn-level-end)), #0000 0) left / var(--_btn-level-step) 100% repeat-x;
+      border-radius: 0;
+      // The bar keeps its own colors in a contrast theme (btn-indicator): take the button's.
+      @media (forced-colors: active) { color: ButtonText; }
+
+      @include ltr { background: linear-gradient(to right, var(--_btn-level-line)); }
+    }
   }
 
   // ==============================================

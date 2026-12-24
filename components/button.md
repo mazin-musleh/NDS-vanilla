@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "20/11/2026 - 04:28 PM"
+updated: "2.3.x"
+last_edit: "25/12/2026 - 01:58 AM"
 ---
 
 <section id="btn-overview" class="nds-content-section nds-doc-overview">
@@ -144,6 +144,10 @@ A row on `.nds-btn` changes every button in a group. A row on `.nds-btn:first-ch
 | Destructive | Destructive (hint: Error colors for delete and remove) | `.nds-destructive` | `.nds-btn:not(.nds-neutral)` | Error colors, for delete, remove or any action that cannot be undone. It works with every variant except neutral |
 | On color | On color (hint: For a deep primary or dark background) | `.nds-oncolor` | `.nds-btn` | For a button on a deep primary or dark background. Inside an on-color area (`data-theme="dark oncolor"`), the button already takes this look: skip the class |
 | Indicator | Indicator (hint: A bar at the bottom edge on hover and when selected) | `.nds-indicator` | `.nds-btn` | A bar at the bottom edge. It shows on hover, focus and the selected state, as in a tab or a menu bar |
+| Indicator | Levels (hint: The bar cut into parts, to show a level such as 2 of 4) | `.nds-indicator` | `.nds-btn` | The bar has one part for each level, in the text color, a little above the edge. It shows at rest too. For a button that steps through values, such as text size |
+| Indicator | Levels (hint: The bar cut into parts, to show a level such as 2 of 4) | `.nds-levels` | `.nds-btn` | The same |
+| Indicator | Levels (hint: The bar cut into parts, to show a level such as 2 of 4) | `--btn-levels: 4` | `.nds-btn` | The same. The number of parts |
+| Indicator | Levels (hint: The bar cut into parts, to show a level such as 2 of 4) | `--btn-level: 2` | `.nds-btn` | The same. The number of lit parts, from the start edge. `0` lights none |
 | Circle | Circle (hint: Round ends) | `.nds-circle` | `.nds-btn:not(.nds-btn-group > .nds-btn)` | Round ends. An icon-only button becomes a circle. No effect in a group, which owns its corners |
 | Full width | Full width | `.nds-full` | `.nds-btn:not(.nds-btn-group > .nds-btn)` | Fills the width of its container, with the content centered |
 | Full width | Full width | `.nds-full` | `.nds-btn-group` | On a group, the group fills the width and its buttons share it equally. Put it on the group, not on its buttons |
@@ -262,6 +266,7 @@ A row on `.nds-btn` changes every button in a group. A row on `.nds-btn:first-ch
 - Add `nds-loading` and `disabled` while a request runs, so a second press does not send it again. A `form.nds-form` does this for its submit button: see [Text Fields](../components/form), Submit Validation.
 - Keep labels short: a verb and a noun, such as "Save draft". A long label does not wrap, except in a stacked button.
 - Use a status for feedback on the button itself, and remove it after about two seconds. For a message the user must read, use an [Alert](../components/alert).
+- On a `nds-levels` button, write the level in words too, such as "Medium". The bar is only a picture, so a screen reader does not read it. Do not use it on an SM button: the bar sits against the text.
 
 </div>
   </div>
@@ -315,6 +320,8 @@ Set these on the button itself. There, a size property wins over the size classe
 | `--btn-color`, `--btn-color-hover`, `--btn-color-disabled` | set by the variant | Text and icon color |
 | `--btn-border`, `--btn-border-hover`, `--btn-border-active`, `--btn-border-selected`, `--btn-border-disabled` | set by the variant | Border color in each state |
 | `--btn-indicator-size` | `3px`, `2px` on SM | Height of the indicator bar |
+| `--btn-levels` | `3` | Parts of the bar on a `nds-levels` button |
+| `--btn-level` | `0` | Lit parts of that bar. Your script writes it on each press |
 | `--btn-loading-color`, `--btn-loading-track` | set by the variant | Spinner colors |
 | `--btn-group-radius` | `var(--radius-md)` | Corner radius of a group, the same at every button size |
 | `--progress-duration` | `4000ms` | Time the ring takes to fill |

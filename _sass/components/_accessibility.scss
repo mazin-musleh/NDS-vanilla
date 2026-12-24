@@ -186,9 +186,10 @@
     justify-content: center;
     --btn-width: 100%;
     --btn-height: auto; // a label may take two lines
-    --btn-height-min: calc(116px * min(var(--_a11y-scale), 1.3)); // icon, label, bars and value, clear of the indicator
+    --btn-height-min: calc(104px * min(var(--_a11y-scale), 1.3)); // icon, label and value, clear of the bars
     --btn-padding: var(--spacing-xs);
     padding-block: var(--spacing-md);
+    align-self: stretch;
     white-space: normal;
 
     .nds-label {
@@ -234,31 +235,14 @@
     }
 }
 
-// Step indicator on cycled tiles.
+// Room above the nds-levels line of a stepped tile.
+.nds-accessibility-panel .nds-grid > .nds-btn.nds-levels {
+    padding-block-end: var(--spacing-xl);
+}
+
+// Deprecated: a copied panel may still have the span that held the bars.
 .nds-accessibility-tile-bars {
-    display: inline-flex;
-    gap: 3px;
-    align-items: center;
-    margin-block-start: var(--spacing-xs);
-    pointer-events: none;
-}
-
-.nds-accessibility-tile-bar {
-    width: 14px;
-    height: 3px;
-    background-color: currentColor;
-    border-radius: 2px;
-    opacity: 0.25;
-    transition: opacity var(--nds-transition);
-
-    &[data-state~="active"] {
-        opacity: 1;
-    }
-}
-
-// Step 0 shows a single dim hint bar.
-.nds-accessibility-panel .nds-grid>.nds-btn:not([data-state~="selected"]) .nds-accessibility-tile-bar {
-    opacity: 0.18;
+    display: none;
 }
 
 // ----------------------------------------------

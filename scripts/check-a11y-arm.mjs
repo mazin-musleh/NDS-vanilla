@@ -398,7 +398,7 @@ const settle = async (page) => {
         const api = window.NDS.Accessibility;
         const tile = document.querySelector('[data-a11y-visual="cvd-protan"]');
         const green = document.querySelector('[data-a11y-visual="cvd-deutan"]');
-        const read = (el) => `${document.documentElement.dataset.a11y || 'none'}/${el.querySelectorAll('[data-state~="active"]').length}/${el.getAttribute('aria-pressed')}`;
+        const read = (el) => `${document.documentElement.dataset.a11y || 'none'}/${el.style.getPropertyValue('--btn-level')}/${el.getAttribute('aria-pressed')}`;
         const steps = [1, 2, 3, 4].map(() => { tile.click(); return read(tile); });
         const cleared = localStorage.getItem('nds-a11y');
         api.toggleMode('colorblind');
@@ -562,6 +562,16 @@ const settle = async (page) => {
     });
     note(dead.none.length === 0, 'every reading setting changes the panel too', dead.none.join(', '));
     note(dead.words === '0.16', 'wider letters widen the words too', `${dead.words}em`);
+
+    // A stepped tile shows its level on the button's own bar (nds-levels), and says it in words.
+    const level = await tile.evaluate((el) => {
+        NDS.Accessibility.cycleSetting('font-step', [0, 2]);
+        const bar = getComputedStyle(el, '::before');
+        const seen = [el.classList.contains('nds-levels'), el.style.getPropertyValue('--btn-levels'), el.style.getPropertyValue('--btn-level'), bar.backgroundImage.includes('50%'), el.querySelector('[data-a11y-value]').textContent];
+        NDS.Accessibility.cycleSetting('font-step', [2, 0]);
+        return seen.join(' ');
+    });
+    note(level === 'true 4 2 true 130%', 'a stepped tile shows its level on the button bar and in words', level);
 
     // Reset: no time limit, a Tab away cancels, two presses reset.
     const reset = panel.locator('[data-accessibility-action="reset"]');
