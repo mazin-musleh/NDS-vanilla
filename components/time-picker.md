@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.3.x"
-last_edit: "05/11/2026 - 12:02 PM"
+last_edit: "24/12/2026 - 03:51 AM"
 ---
 
 <section id="time-picker-overview" class="nds-content-section nds-doc-overview">
@@ -150,7 +150,7 @@ The field fills when every list has a value, and each later pick changes it at o
 - `HH` and `H`: the hour from 0 to 23, with and without a leading zero
 - `hh` and `h`: the hour from 1 to 12, with and without a leading zero
 - `mm` and `ss`: the minute and the second
-- `A` and `a`: AM or PM, in capitals or in lowercase
+- `A` and `a`: AM or PM, in capitals or in lowercase. Put it last only: with AM/PM first, typed digits do not show until the user types `a` or `p`
 
 Any other character stays as written. `ss` adds a Second list, and `A` or `a` adds an AM/PM list. With `data-format="hh:mm A"`, the field shows `02:30 PM`, and `.nds-time-value` holds `14:30`.
 
