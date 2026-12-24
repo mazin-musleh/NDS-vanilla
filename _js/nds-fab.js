@@ -4,10 +4,11 @@
  * Methods:
  *   NDS.Fab.init()                     route every .nds-fab into its dock
  *   NDS.Fab.register(fab, override)     route one FAB now — for a FAB another component
- *                                       injected; override forces an edge
+ *                                       injected, or an id; override forces an edge, kept
+ *                                       through a direction change
  *   NDS.Fab.destroy(fabOrContainer)     un-route a FAB back to where it was authored, or
- *                                       every FAB authored inside a container. Returns the
- *                                       count. NDS.init.destroy(view) calls the second form
+ *                                       every FAB authored inside a container. A FAB that a
+ *                                       script made leaves the page. Returns the count. NDS.init.destroy(view) calls the second form
  *   NDS.Fab.getDock(pos)                the dock element at that edge, created if missing
  *   NDS.Fab.resolvePosition(fab, override)   which edge this FAB resolves to
  * Events:
@@ -19,7 +20,8 @@
  *   data-fab-dock-side  on a .nds-fab-dock you author yourself
  *   written by the component: data-fab-riding on a thumb that moved aside for its panel,
  *                             data-fab-tucked on <html> near the page bottom, and while a
- *                             .nds-hero-section reaches into the viewport's bottom 15%
+ *                             .nds-hero-section reaches into the viewport's bottom 15%.
+ *                             Never when scrolling cannot bring the FAB back
  * Gotchas:
  *   - Ship a FAB with the `hidden` attribute. The router strips it once the FAB is docked,
  *     so it never flashes at the spot you authored it.
@@ -30,42 +32,14 @@
  *     A view removed without NDS.Fab.destroy() (or NDS.init.destroy) leaves its FAB behind,
  *     pinned over the next screen — the destroy call is what puts it back first.
  */
-/**
- * NDS Fab — routes floating action buttons into fixed edge docks.
- *
- * Ownership is inverted from a plain container: the POSITION lives on the FAB
- * and docks are static edge slots. A FAB is moved into the slot matching its
- * position, so FABs that resolve to the same edge stack together while `auto`
- * FABs follow their panel — the two goals don't fight.
- *
- *   .nds-fab           marks an element (button or container) as a FAB — the
- *                      routing marker, exactly like every other NDS component's
- *                      root class. init() scans for this.
- *   data-fab-side      which edge (optional; absent === auto). The DOCKS are
- *                      static physical positions (left / right / bottom); a
- *                      FAB resolves to one — so the FAB is free to move while
- *                      the docks stay put and logical/physical never overlap:
- *     left | right | bottom   that physical dock (fixed, regardless of dir)
- *     start | end             LOGICAL — resolves by direction: end → left in
- *                             RTL / right in LTR; start → the mirror
- *     auto                    follow the toggled panel to its edge
- *                             (data-panel-toggle → panel data-panel-side, or the
- *                             toggle's own while the panel is unbuilt); a
- *                             top sheet or a FAB with no side → the reading-end
- *                             edge; a bottom sheet resolves to the bottom dock
- *
- * Delegated: routing runs after the reveal. A FAB ships with `hidden`, so the
- * universal [hidden] rule in _fold.scss (blocking critical CSS) keeps it off
- * first paint; register() strips the attribute once the FAB is docked, so it
- * never flashes at its source spot.
- * Injected FABs (built by another component) call NDS.Fab.register(fab).
- */
-
 (function () {
     'use strict';
 
     const INIT_ATTRIBUTE = 'data-nds-fab-initialized';
     const DEFAULT_POSITION = 'right';   // physical default edge
+    const TUCK_DISTANCE = 120;   // px from the page end where the docks slide out
+    const forcedEdges = new WeakMap();   // FAB → the edge register() was given
+    const riddenPanels = new WeakMap();   // thumb → the open panel it moved aside for
     const createdDocks = new WeakSet();   // docks we built; an authored one is not ours to remove
 
     const order = (el) => parseInt(el.dataset.fabOrder, 10) || 0;
@@ -77,7 +51,7 @@
     // resolve to the same edge.
     const getDockPosition = (el) => el.dataset.fabDockSide || DEFAULT_POSITION;
 
-    // Map a side to one of the PHYSICAL docks. Physical left/right/bottom pass
+    // Map a side to one of the PHYSICAL docks: they stay put, the FAB moves. Physical left/right/bottom pass
     // through unchanged; logical start/end resolve by direction (so `end` lands
     // in the left dock on an RTL page, the right dock on LTR). That's what lets
     // a FAB move between edges while the docks themselves stay static.
@@ -91,18 +65,21 @@
     // only 'auto' (or absent) follows the toggled panel's side, falling back to
     // the reading-end edge when there's no panel.
     function resolvePosition(fab, override) {
-        const side = override || fab.dataset.fabSide || 'auto';
+        const side = override || forcedEdges.get(fab) || fab.dataset.fabSide || 'auto';
         if (side !== 'auto') return toEdge(side);
-        // The toggle is the FAB itself, or — on a group — one of its buttons, so
-        // `auto` has to descend to find it. ridePanel climbs the same boundary
-        // from the other side (btn.closest('.nds-fab')); both must agree or a
-        // grouped FAB docks at one edge while its panel opens from another.
-        const btn = fab.matches('[data-panel-toggle]') ? fab : fab.querySelector('[data-panel-toggle]');
-        const panel = btn ? document.getElementById(btn.dataset.panelToggle) : null;
+        const btn = getToggles(fab)[0];
+        const panel = getPanel(btn);
         // A panel built on first press (accessibility) is absent at dock time and takes
         // its side from the toggle, so read the same value there.
         return toEdge((panel || btn)?.getAttribute('data-panel-side') || 'end');
     }
+
+    // The toggle is the FAB itself, or — on a group — one of its buttons, so
+    // `auto` has to descend to find it. ridePanel climbs the same boundary
+    // from the other side (btn.closest('.nds-fab')); both must agree or a
+    // grouped FAB docks at one edge while its panel opens from another.
+    const getToggles = (fab) => [fab, ...fab.querySelectorAll('[data-panel-toggle]')].filter(el => el.dataset.panelToggle);
+    const getPanel = (btn) => document.getElementById(btn?.dataset.panelToggle);
 
     // Find the static slot at `pos`, creating it lazily if absent.
     function getDock(position) {
@@ -122,18 +99,27 @@
     // data-fab-order (default 0) so cross-source stacking is deterministic.
     // `override` forces a position, ignoring the FAB's own data-fab-side.
     function register(fab, override) {
+        fab = NDS.resolveElement(fab);
         if (!fab) return null;
+        if (override) forcedEdges.set(fab, override);
+        else forcedEdges.delete(fab);
         // Before the dock exists: its first style must already carry the tuck, or it slides out.
         setupRuntime();
         // Mark where the FAB was authored before the first move, so destroy() can put it back
         // and a framework holding it still finds its spot. A re-register (a direction flip
-        // re-routes every FAB) keeps the first mark: markHome() skips a node already moved.
-        NDS.markHome(fab);
-        const slot = getDock(resolvePosition(fab, override));
-        slot.appendChild(fab);
-        [...slot.children].sort((left, right) => order(left) - order(right)).forEach(child => slot.appendChild(child));
+        // re-routes every FAB) keeps the first mark. One a script made has no home, and a dock
+        // we moved it to is not one.
+        if (!(fab.hasAttribute(INIT_ATTRIBUTE) && fab.parentElement?.matches('.nds-fab-dock'))) NDS.markHome(fab);
+        const slot = getDock(resolvePosition(fab));
+        // Only this FAB moves, and only when it must: a moved node loses focus.
+        const { previousElementSibling: before, nextElementSibling: after } = fab;
+        const isPlaced = fab.parentElement === slot && !(before && order(before) > order(fab)) && !(after && order(after) < order(fab));
+        // The prototype's own: a FAB authored in this dock has markHome's stand-in on the dock's methods.
+        if (!isPlaced) Node.prototype.insertBefore.call(slot, fab, [...slot.children].find(child => child !== fab && order(child) > order(fab)) || null);
         fab.removeAttribute('hidden');   // reveal now that it's docked (it ships `hidden` to avoid a pre-route flash)
         fab.setAttribute(INIT_ATTRIBUTE, 'true');
+        // Its panel may be open already.
+        getToggles(fab).map(getPanel).forEach(panel => { if (panel) ridePanel(panel); });
         return slot;
     }
 
@@ -159,13 +145,12 @@
         // Reads the START of the slide, not its end: data-state gains `open` up
         // front and `closing` before the return trip, where nds:panel:opened
         // only lands after the transition — too late to travel together.
-        const riding = NDS.state.has(panel, 'open') && !NDS.state.has(panel, 'closing');
+        const riding = panel.isConnected && NDS.state.has(panel, 'open') && !NDS.state.has(panel, 'closing');
         const sheet = side === 'bottom';
         const edge = toEdge(side);
 
-        // Size is settled the moment `open` lands: the panel animates on transform,
-        // which never reflows it — and a pure translate leaves the rect's own
-        // width/height untouched, so it can be read mid-slide. Measured on the first
+        // The slide is a pure translate: it leaves the rect's own width and height
+        // untouched, so they can be read mid-slide. Measured on the first
         // thumb that rides and reused for the rest — a panel with no thumb never
         // measures, and no thumb's style write forces a reflow for the next's read.
         // getBoundingClientRect, NOT offsetWidth/offsetHeight: those round to whole
@@ -176,10 +161,14 @@
 
         document.querySelectorAll('[data-panel-toggle="' + panel.id + '"]').forEach(btn => {
             const fab = btn.closest('.nds-fab');
-            if (!fab || !fab.classList.contains('nds-fab-thumb')) return;
-            if (resolvePosition(fab) !== edge) return;   // not the same edge — nothing to ride
+            if (!fab?.hasAttribute(INIT_ATTRIBUTE) || !fab.classList.contains('nds-fab-thumb')) return;
 
-            if (!riding) { fab.removeAttribute('data-fab-riding'); return; }
+            // On another edge there is nothing to ride.
+            if (!riding || getDockPosition(fab.parentElement) !== edge) {
+                // Another panel of its group, or a new one with this id, may hold it.
+                if (riddenPanels.get(fab) === panel) { fab.removeAttribute('data-fab-riding'); riddenPanels.delete(fab); }
+                return;
+            }
             if (ride === undefined) {
                 const rect = panel.getBoundingClientRect();
                 ride = sheet
@@ -188,18 +177,23 @@
             }
             fab.style.setProperty('--_fab-ride', ride);
             fab.setAttribute('data-fab-riding', '');
+            riddenPanels.set(fab, panel);
         });
+
+        // An open panel can change size: its own resize control, a rotated phone.
+        if (ride === undefined) { panelResizeOffs.get(panel)?.(); panelResizeOffs.delete(panel); }
+        else if (!panelResizeOffs.has(panel)) panelResizeOffs.set(panel, NDS.onElementResize(panel, () => ridePanel(panel)));
     }
 
     // One-time page-level setup, wired on the first routed FAB. The subscriptions are
     // shared by every FAB on the page, so they are released only when the last one goes
     // (cleanupRuntime) — never on an individual destroy().
-    let runtimeSet = false;
     let runtimeOffs = [];
+    const panelResizeOffs = new Map();   // panel a thumb rides → off()
     let runtimeSentinel = null;
     function setupRuntime() {
-        if (runtimeSet) return;
-        runtimeSet = true;
+        if (runtimeSentinel?.isConnected) return;
+        if (runtimeSentinel) cleanupRuntime();   // its <body> was swapped out
 
         // Tuck the docks out to their edge as the page bottom nears, so a fixed
         // dock never covers page-end content. Footer-independent: a zero-height
@@ -213,28 +207,50 @@
         runtimeSentinel = sentinel;
         // Two reasons to tuck, one attribute: the page bottom nearing, or a hero
         // reaching into the bottom band the docks occupy (a tall stacked hero on
-        // a phone). Either alone keeps the docks out.
-        // Skip on a short page (sentinel always in view) so the FAB isn't
-        // hidden permanently — only tuck when there's room to scroll.
-        const scrollable = () => document.documentElement.scrollHeight - window.innerHeight > 4;
-        const hero = document.querySelector('.nds-hero-section');
-        // Seeded from rects now: the observers report a frame late, and the FAB
+        // a phone). Either alone keeps the docks out, but only while scrolling can
+        // undo it: on a short page the FAB would be hidden for good.
+        // Seeded from rects: the observers report a frame late, and the FAB
         // is revealed this task, so it would paint, then slide out.
-        const vh = window.innerHeight, heroRect = hero?.getBoundingClientRect();
-        let bottomNear = scrollable() && sentinel.getBoundingClientRect().top <= vh + 120;
-        let heroUnder = !!heroRect && heroRect.top < vh && heroRect.bottom > vh * 0.85;
-        const syncTucked = () => document.documentElement.toggleAttribute('data-fab-tucked', bottomNear || heroUnder);
+        let bottomNear = sentinel.getBoundingClientRect().top <= window.innerHeight + TUCK_DISTANCE;
+        const heroOffs = new Map();
+        const heroesUnder = new Set();
+        const syncTucked = () => {
+            const vh = window.innerHeight, end = sentinel.getBoundingClientRect().top;
+            // From the body, not scrollY: an open modal's scroll lock sets that to 0.
+            const pageTop = document.body.getBoundingClientRect().top;
+            const isScrollable = end - pageTop - vh > TUCK_DISTANCE;
+            const canLeave = (hero) => {
+                const { top, bottom } = hero.getBoundingClientRect();
+                return top - pageTop >= vh || bottom - Math.max(end - vh, 0) < vh * 0.85;   // by scrolling up, or down
+            };
+            document.documentElement.toggleAttribute('data-fab-tucked', (bottomNear && isScrollable) || [...heroesUnder].some(canLeave));
+        };
+        const watchHero = (hero) => {
+            if (heroOffs.has(hero)) return;
+            const rect = hero.getBoundingClientRect();
+            if (rect.top < window.innerHeight && rect.bottom > window.innerHeight * 0.85) heroesUnder.add(hero);
+            // Root shrunk to the viewport's bottom 15%: the hero counts only while it
+            // actually sits under the docks, not merely while it is on screen.
+            heroOffs.set(hero, NDS.onIntersect(hero, (entry) => {
+                heroesUnder[entry.isIntersecting ? 'add' : 'delete'](hero);
+                syncTucked();
+            }, { rootMargin: '-85% 0px 0px 0px' }));
+        };
+        document.querySelectorAll('.nds-hero-section').forEach(watchHero);
         syncTucked();
-        runtimeOffs.push(NDS.onIntersect(sentinel, (entry) => {
-            bottomNear = entry.isIntersecting && scrollable();
-            syncTucked();
-        }, { rootMargin: '0px 0px 120px 0px' }));
-        // Root shrunk to the viewport's bottom 15%: the hero counts only while it
-        // actually sits under the docks, not merely while it is on screen.
-        if (hero) runtimeOffs.push(NDS.onIntersect(hero, (entry) => {
-            heroUnder = entry.isIntersecting;
-            syncTucked();
-        }, { rootMargin: '-85% 0px 0px 0px' }));
+        runtimeOffs.push(
+            NDS.onIntersect(sentinel, (entry) => { bottomNear = entry.isIntersecting; syncTucked(); }, { rootMargin: `0px 0px ${TUCK_DISTANCE}px 0px` }),
+            NDS.onDomAdd('.nds-hero-section', (heroes) => heroes.forEach(watchHero)),
+            NDS.onDomRemove('.nds-hero-section', (heroes) => {
+                heroes.forEach(hero => { heroOffs.get(hero)?.(); heroOffs.delete(hero); heroesUnder.delete(hero); });
+                syncTucked();
+            }),
+            () => heroOffs.forEach(off => off()),
+            // The page can grow or shrink with the sentinel still in range.
+            NDS.onElementResize(document.body, syncTucked),
+            NDS.onResize(syncTucked),
+            NDS.onDomRemove('.nds-panel', (panels) => panels.forEach(ridePanel)),
+        );
 
         // One pooled observer for every panel on the page.
         runtimeOffs.push(NDS.onAttributeChange('.nds-panel', ['data-state'], (panels) => panels.forEach(ridePanel)));
@@ -243,10 +259,10 @@
         // FAB resolves to the opposite edge, so it must move to stay with its
         // panel (which flips via CSS). Physical FABs and the docks don't move.
         runtimeOffs.push(NDS.onAttributeChange('html', ['dir'], () => {
-            document.querySelectorAll('.nds-fab').forEach(fab => {
-                if (fab.closest('code')) return;
-                if (fab.parentElement?.closest('.nds-fab')) return;   // outermost wins, as in init()
-                register(fab);
+            document.querySelectorAll('.nds-fab[' + INIT_ATTRIBUTE + ']').forEach(fab => {
+                const { hidden } = fab;   // the app may have hidden it since
+                register(fab, forcedEdges.get(fab));
+                fab.hidden = hidden;
             });
         }));
     }
@@ -256,9 +272,10 @@
     function cleanupRuntime() {
         runtimeOffs.forEach(off => off());
         runtimeOffs = [];
+        panelResizeOffs.forEach(off => off());
+        panelResizeOffs.clear();
         runtimeSentinel?.remove();
         runtimeSentinel = null;
-        runtimeSet = false;
         document.documentElement.removeAttribute('data-fab-tucked');
     }
 
@@ -283,7 +300,10 @@
             const fab = elOrRoot;
             if (!fab.hasAttribute(INIT_ATTRIBUTE)) return 0;   // never routed — nothing was taken
             // Back to its marker: with a view the app already removed, it leaves with that view.
+            // One a script made has no home: it leaves the page.
             if (NDS.sendHome(fab)) fab.setAttribute('hidden', '');
+            else fab.remove();
+            forcedEdges.delete(fab);
             fab.removeAttribute(INIT_ATTRIBUTE);
             fab.removeAttribute('data-fab-riding');
             fab.style.removeProperty('--_fab-ride');

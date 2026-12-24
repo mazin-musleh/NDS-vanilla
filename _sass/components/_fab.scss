@@ -178,6 +178,11 @@
     @include reduced-motion { transition: none; }
 }
 
+// The dock is LTR for its edges only: a FAB's own text and buttons follow the page.
+html[dir="rtl"] .nds-fab-dock > :not([dir]) {
+    direction: rtl;
+}
+
 // ----------------------------------------------
 // Page-end tuck
 // ----------------------------------------------
@@ -211,6 +216,12 @@
 }
 [data-fab-tucked] .nds-fab-dock[data-fab-dock-side="bottom"] {
     transform: translateY(calc(100% + var(--_fab-dock-offset-y)));
+}
+
+// Keyboard focus brings its dock back: a focused button must show.
+[data-fab-tucked] .nds-fab-dock:has(:focus-visible) {
+    --_fab-dock-hit: auto;
+    transform: none;
 }
 
 // Zero-height IntersectionObserver target at the end of <body>.
@@ -255,7 +266,8 @@
 // ----------------------------------------------
 // Extra space between a FAB and the one before it in the dock: sm, md (any
 // other value too) or lg. An attribute, since nds-sm/md already size the button.
-// Side docks stack on the block axis, the bottom dock on the inline one. The
+// Side docks stack on the block axis, the bottom dock on the inline one, always left
+// to right, so its margin is physical. The
 // bottom rule never touches margin-block-end: a bottom thumb owns it (below).
 .nds-fab-dock > [data-fab-gap] {
     --_fab-gap: var(--fab-gap, var(--spacing-xl));
@@ -269,7 +281,7 @@
 }
 
 .nds-fab-dock[data-fab-dock-side="bottom"] > [data-fab-gap] {
-    margin-inline-start: var(--_fab-gap);
+    margin-left: var(--_fab-gap);
 }
 
 // ----------------------------------------------
@@ -311,6 +323,11 @@
         border-top-left-radius: 0;
         border-bottom-left-radius: 0;
         border-left-width: 0;
+    }
+
+    .nds-badge {
+        left: auto;
+        right: var(--_badge-offset);
     }
 }
 

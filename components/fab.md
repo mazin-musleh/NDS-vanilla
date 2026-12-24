@@ -5,8 +5,8 @@ hero_title: Floating Action Button - Platforms Code Template
 hero_description: A floating action button (FAB) stays at an edge of the screen while the page scrolls, for a main action that the user needs on every part of the page.
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 since: "1.5.0"
-updated: "2.0.0"
-last_edit: "05/11/2026 - 12:02 PM"
+updated: "2.3.x"
+last_edit: "24/12/2026 - 01:36 PM"
 lang: en
 direction: ltr
 ---
@@ -259,7 +259,7 @@ A button group with `nds-fab` docks as one item, with one shadow around the whol
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Page-End Tuck</span>
-              <p class="nds-card-description">Near the end of a page that scrolls, the docks slide out past their edge, so a FAB never covers the footer. They also slide out while a hero fills the bottom of the screen.</p>
+              <p class="nds-card-description">Near the end of a page that scrolls, the docks slide out past their edge, so a FAB never covers the footer. They also slide out while a hero fills the bottom of the screen. A FAB stays when the page is too short to scroll it back, and it returns when the Tab key reaches it.</p>
             </div>
           </div>
         </li>
@@ -322,6 +322,9 @@ A button group with `nds-fab` docks as one item, with one shadow around the whol
 - Give an icon-only FAB an `aria-label` that names the action.
 - Do not write the square corners of a thumb yourself. The dock sets them from its edge, so they stay right when the FAB moves.
 - In an app that swaps views, call `NDS.Fab.destroy(view)` or `NDS.init.destroy(view)` before you remove a view. A FAB lives in a dock on `<body>`, so it stays on the screen after its view is gone.
+- Do the same for a view that the app keeps while it is hidden, such as one in Vue's `<KeepAlive>`. When the view shows again, call `NDS.Fab.init()`.
+- In React, listen for the click with `addEventListener`, through a ref. The dock is outside React's root element, so `onClick` does not run. A FAB that only opens a panel needs no listener.
+- Give a submit FAB a `form` attribute with the `id` of its form, because the dock is outside the form.
 
 </div>
   </div>
@@ -389,8 +392,8 @@ A FAB in the page docks by itself. Call the API for a FAB that a script makes af
 | Method | Effect |
 |---|---|
 | `NDS.Fab.init()` | Docks every `nds-fab` that is not docked yet |
-| `NDS.Fab.register(fab, edge)` | Docks one FAB now and returns its dock. `edge` is optional and replaces the FAB's `data-fab-side` |
-| `NDS.Fab.destroy(fab)` | Puts a FAB back where it was written, hidden again. Pass a container to do this for every FAB written inside it. Returns the count |
+| `NDS.Fab.register(fab, edge)` | Docks one FAB, or the one with that `id`, now and returns its dock. `edge` is optional and replaces the FAB's `data-fab-side`, also after a direction change |
+| `NDS.Fab.destroy(fab)` | Puts a FAB back where it was written, hidden again. A FAB that a script made leaves the page. Pass a container to do this for every FAB written inside it. Returns the count |
 | `NDS.Fab.getDock(edge)` | Returns the dock at `left`, `right` or `bottom`, and makes it if it is missing |
 | `NDS.Fab.resolvePosition(fab)` | Returns the edge the FAB docks on: `left`, `right` or `bottom` |
 {: .nds-table .nds-responsive}

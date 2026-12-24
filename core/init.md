@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.7.0"
 updated: "2.3.x"
-last_edit: "24/12/2026 - 08:09 AM"
+last_edit: "24/12/2026 - 01:36 PM"
 ---
 
 <section id="init-overview" class="nds-content-section nds-doc-overview">
@@ -155,7 +155,7 @@ For the same reason, do not let a [Filter](../components/filter) `data-ajax` req
 ### Kept and Animated Views
 {: .nds-block-title}
 
-A view that the framework keeps while it is hidden, such as one in Vue's `<KeepAlive>`, keeps its components. Do not call `destroy` when it hides, or `mount` when it shows again.
+A view that the framework keeps while it is hidden, such as one in Vue's `<KeepAlive>`, keeps its components. Do not call `destroy` when it hides, or `mount` when it shows again. Only a FAB needs a call, because it sits in a dock on `<body>`: call `NDS.Fab.destroy(view)` when the view hides, and `NDS.Fab.init()` when it shows again.
 
 A view that leaves with an animation, such as one in Vue's `<Transition>`, stays on the page until the animation ends. Its unmount hooks run when the animation starts, so a `destroy` there stops its components while the user still sees them. Call `destroy` when the animation ends instead. Keep the animation: NDS needs no change to it.
 
