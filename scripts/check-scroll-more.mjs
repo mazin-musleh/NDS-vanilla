@@ -1,5 +1,5 @@
 // Scroll More: the Show more button is there when the content overflows and only then, through resizes, a rotated
-// phone, hidden boxes and late content; one paint at most without it; no ResizeObserver loop error.
+// phone, hidden boxes and late content; never a paint late; no ResizeObserver loop error. Tabs too: a tab list has max-width: 100%.
 //   node scripts/check-scroll-more.mjs       ENGINE=webkit for Safari
 //   Serves its own pages with the bundles in assets/js and the CSS of a built site. No server needed.
 //   SITE=<build dir>, default _site. OLD=<dir> serves old bundles from <dir>
@@ -12,8 +12,7 @@ const BTN = '<button type="button" class="nds-btn nds-show-more" aria-label="Sho
 const words = (n) => 'Words that wrap on a narrow box. '.repeat(n);
 // Sized by its content up to a cap, as a panel's or a modal's body is.
 const box = (id, inner, style = '', wrapperStyle = '') => `<div style="display:flex;flex-direction:column;${style}"><div id="${id}" class="nds-scroll-more" style="min-height:0;${wrapperStyle}"><div class="nds-scroll-more-content">${inner}</div>${BTN}</div></div>`;
-// Taller than its button, as NDS rows are: a shorter one grows with the button, and reports one loop error at load.
-const row = (id, count) => `<div id="${id}" class="nds-scroll-more"><div class="nds-scroll-more-content" style="display:flex;overflow-x:auto">${`<span style="flex:none;width:120px;height:64px">item</span>`.repeat(count)}</div>${BTN}</div>`;
+const row = (id, count) => `<div id="${id}" class="nds-scroll-more"><div class="nds-scroll-more-content" style="display:flex;overflow-x:auto">${`<span style="flex:none;width:120px;height:20px;line-height:20px">item</span>`.repeat(count)}</div>${BTN}</div>`;
 
 const browser = await launch();
 async function open(body, viewport) {
@@ -35,7 +34,7 @@ async function open(body, viewport) {
             const seen = btn.getClientRects().length > 0 && getComputedStyle(btn).visibility !== 'hidden';
             return has !== over ? `button ${has}, overflow ${over}` : has !== seen ? `state ${has}, button seen ${seen}` : `${has}`;
         };
-        // Frames with overflow and no button, until the next call. One more than the paints: it looks before the observers run.
+        // Frames with overflow and no button, until the next call. Up to 1 is no late paint: it looks before the observers run.
         window.watch = (id) => { let bare = 0, on = true; const el = document.getElementById(id), content = el.querySelector('.nds-scroll-more-content');
             const look = () => { if (!on) return; if (content.clientHeight && content.scrollHeight > content.clientHeight + 2 && !el.hasAttribute('data-axis')) bare++; requestAnimationFrame(look); };
             requestAnimationFrame(look); return () => { on = false; return bare; }; };
@@ -64,8 +63,8 @@ check('a window dragged across the point where it stops fitting', DESKTOP, box('
     }
     return pairs;
 });
-check('one paint at most without the button', DESKTOP, box('a', words(40), 'max-height:260px'), async (page) => [
-    [await page.evaluate(async () => { const stop = watch('a'), late = []; document.querySelector('#a').parentNode.style.width = '260px'; await settle(); return stop() <= 2 && state('a'); }), 'true'],
+check('never a paint without the button', DESKTOP, box('a', words(40), 'max-height:260px'), async (page) => [
+    [await page.evaluate(async () => { const stop = watch('a'), late = []; document.querySelector('#a').parentNode.style.width = '260px'; await settle(); return stop() <= 1 && state('a'); }), 'true'],
 ]);
 check('a box that shows has its button in the first paint', DESKTOP, `<div id="host" style="display:none">${box('a', words(120), 'max-height:200px;width:400px')}</div>`, async (page) => [
     [await page.evaluate(async () => { const out = []; for (let i = 0; i < 2; i++) { host.style.display = ''; await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); out.push(state('a')); host.style.display = 'none'; await settle(); } return out.join(); }), 'true,true'],
@@ -84,6 +83,15 @@ check('the cookie panel on a phone turned both ways', PHONE, '<div id="a" class=
     for (const size of [SIDEWAYS, PHONE, SIDEWAYS, PHONE, DESKTOP, PHONE]) { await page.setViewportSize(size); await page.waitForTimeout(450); }
     seen.push(await page.evaluate(() => { const body = document.querySelector('dialog[open] .nds-scroll-more'); body.id = 'b'; return state('b'); }));
     return [[seen.join(), 'true,false']];
+});
+const TABS = `<div class="nds-tabs"><div id="a" class="nds-tab-list-container nds-scroll-more"><div class="nds-tab-list nds-scroll-more-content" role="tablist" aria-label="t">${[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<button type="button" class="nds-tab" role="tab">Tab number ${i}</button>`).join('')}</div>${BTN}</div><div class="nds-tab-content">${'<div class="nds-tab-panel" role="tabpanel">x</div>'.repeat(8)}</div></div>`;
+check('tabs: the button at the same widths when the window shrinks and grows', DESKTOP, TABS, async (page) => {
+    const widths = []; for (let w = 1280; w >= 700; w -= 20) widths.push(w);
+    const read = async (w) => { await page.setViewportSize({ width: w, height: 800 }); return page.evaluate(async () => { await new Promise((r) => setTimeout(r, 60)); for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); return document.getElementById('a').hasAttribute('data-axis'); }); };
+    const down = {}, differ = []; for (const w of widths) down[w] = await read(w);
+    for (const w of [...widths].reverse()) if (await read(w) !== down[w]) differ.push(w);
+    const some = Object.values(down);
+    return [[differ.join() || 'same', 'same'], [some.includes(true) && some.includes(false), true]];
 });
 check('no flicker at any height near the edge', PHONE, box('a', words(20), 'max-height:300px'), async (page) => [
     [await page.evaluate(async () => {

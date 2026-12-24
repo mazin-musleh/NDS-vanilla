@@ -93,14 +93,15 @@
 
     // While overflowing, the button and the end padding take room the content gets back once
     // they go: without it, a wrapper that grew to fit again kept its button. None when the
-    // content caps its own size, as it would not grow into the room.
+    // content caps its own size, as it would not grow into the room. 100% is no cap: a tab list has it.
+    const isCapped = (max) => max !== 'none' && max !== '100%';
     function getSpareRoom(wrapper, content) {
         const axis = wrapper.getAttribute('data-axis'), spare = { vertical: 0, horizontal: 0 };
         if (!axis) return spare;
         const box = getComputedStyle(wrapper), own = getComputedStyle(content);
-        if (axis === 'vertical' && own.maxHeight === 'none') {
+        if (axis === 'vertical' && !isCapped(own.maxHeight)) {
             spare.vertical = wrapper.clientHeight - parseFloat(box.paddingTop) - parseFloat(box.paddingBottom) - content.offsetHeight + parseFloat(own.paddingBlockEnd);
-        } else if (axis === 'horizontal' && own.maxWidth === 'none') {
+        } else if (axis === 'horizontal' && !isCapped(own.maxWidth)) {
             spare.horizontal = wrapper.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight) - content.offsetWidth + parseFloat(own.paddingInlineEnd);
         }
         return spare;
@@ -227,16 +228,21 @@
         // initial callback runs the first measure, so init stays free of
         // forced layout and hidden (display:none) instances measure on reveal.
         // Watch the wrapper: the button and padding measure() stamps shrink the content, a self-resize (RO loop error).
-        // They also resize a wrapper its content sizes, such as a panel's body, so a visible wrapper gets or loses
-        // them next frame, re-checked. One that just showed gets them now: it must not paint without its button.
-        setup.offResize = NDS.onElementResize(wrapper, (entry) => {
-            const wasShown = setup.isShown, hadAxis = wrapper.hasAttribute('data-axis');
-            setup.isMeasured = true;
-            setup.isShown = entry.contentRect.width > 0;
-            const write = measure(wrapper);
-            if (!write?.resizes || (!wasShown && !hadAxis)) return write;
-            recheck();
-        });
+        // They also resize a wrapper its content sizes, such as a panel's body: the write lands now, so the button is
+        // never late, and the watch stops until the next frame, where it starts with a fresh measure.
+        const watchSize = () => {
+            setup.offResize = NDS.onElementResize(wrapper, () => {
+                setup.isMeasured = true;
+                const write = measure(wrapper);
+                if (!write?.resizes) return write;
+                return () => {
+                    write();
+                    setup.offResize();
+                    requestAnimationFrame(() => { if (wrapperSetups.get(wrapper) === setup) watchSize(); });
+                };
+            });
+        };
+        watchSize();
         // NDS.init.destroy(view) finds instances through an nds* backref on the element.
         wrapper.ndsScrollMore = { destroy: () => destroy(wrapper) };
         wrapper.setAttribute('data-nds-scroll-more-initialized', 'true');
