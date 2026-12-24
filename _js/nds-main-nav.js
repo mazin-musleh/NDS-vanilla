@@ -304,7 +304,11 @@
                 // Same guard as the minimal branch above: only retry when there is content
                 // whose layout could still arrive.
                 if (scrollWidth === 0 && clientWidth === 0 && dom.primary.firstElementChild) { this.schedule('low'); return; }
-                hasOverflow = scrollWidth > clientWidth;
+                // The show-more gives its room back once it goes: without it, a bar that grew to fit again
+                // kept its button. 1px less, so rounding cannot flip it back and forth.
+                const showMore = wasOverflowing && dom.primary.parentElement.querySelector(':scope > .nds-show-more');
+                const spare = showMore ? Math.max(Math.floor(showMore.getBoundingClientRect().width) - 1, 0) : 0;
+                hasOverflow = scrollWidth > clientWidth + spare;
             }
 
             // Overflow state stable — the nav layout is already final.

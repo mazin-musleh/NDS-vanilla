@@ -37,6 +37,7 @@ node scripts/check-bundle-once.mjs              # a bundle loaded twice runs onc
 node scripts/check-countdown.mjs                # countdown: server time, targets, kept views, copies, destroy, language, bad dates; ENGINE=webkit
 node scripts/check-sideinfo.mjs                 # side info: place beside the title, sticky and strip, hero swaps, hidden views, notices, destroy; ENGINE=webkit
 node scripts/check-scroll-more.mjs              # scroll more: the button is there only when content overflows, on resize, rotation, late content; no loop error; ENGINE=webkit
+node scripts/check-mainnav-more.mjs            # main nav show-more: same widths when the window shrinks and grows, no blinking, the phone drawer; ENGINE=webkit
 node scripts/check-cookies.mjs                  # cookie panel and stored consent: head script, other tabs, focus, countdown, own panel, blocked cookies; ENGINE=webkit
 node scripts/check-loader-failures.mjs          # a bundle that fails, arrives late or answers with an HTML page, and initBudgetMs 0; ENGINE=webkit; JS=<dir> for other bundles
 node scripts/check-a11y.mjs [page.html …]       # axe (WCAG A/AA) + a Tab walk (visible stop, focus ring, no trap) on every built page, LTR and RTL; --dir, --no-keys, --width 360 (phone), --rules target-size, ENGINE=webkit
