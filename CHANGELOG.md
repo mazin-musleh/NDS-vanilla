@@ -40,6 +40,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Alert** — A button in an alert inside a form no longer sends the form. An alert closed from the keyboard gives focus back. Toasts at the same corner stack.
 - **Audit** — `.nds-form` on a layout element with no submit button is no longer reported. A `vat` field without `.nds-formatted` is. Your CSS for a name that is still right on some elements, such as `.nds-tag.nds-ghost`, is no longer reported as removed.
 - **Autocomplete** — A field used before its script loads shows suggestions. The menu no longer opens again after Escape, a pick or a clear.
+- **Button** — Small buttons and page numbers no longer grow twice as much as the text around them when a visitor enlarges the text.
 - **Calendar** — A date and a view that your code writes together show the right week or month. A shared link opens on its own date. The today mark moves on at midnight, and focus stays in the calendar after a press on a day of another month.
 - **Chart** — Negative bars, zeros, charts with no values and numbers sent as text draw right. A chart of whole numbers no longer shows ticks between them. A chart takes more or fewer labels than points.
 - **Code** — A long block prints whole. Text highlighted again gets the right language tag and keeps its blank lines. Nested CSS and quotes in a regular expression no longer spoil the colors after them.

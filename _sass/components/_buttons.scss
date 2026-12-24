@@ -53,12 +53,11 @@
   --_btn-padding: var(--btn-padding, var(--_btn-padding-default));
   --_btn-radius: var(--btn-radius, var(--radius-sm));
 
-  // Outer * --user-font-scale wraps both the consumer-override path and
-  // the default calc, so an explicit --btn-FS still respects the global
-  // a11y scale. Components that pin --user-font-scale: 1 inside their
-  // subtree (e.g. the accessibility panel) get unscaled button labels
-  // without having to override --_btn-FS directly.
-  --_btn-FS: calc(var(--btn-FS, var(--_btn-FS-base, calc(var(--_btn-size) / 4 + 6px))) * var(--user-font-scale, 1));
+  // The visitor's text scale applies once: to an author's --btn-FS and to the default. A -base is
+  // a --typo-* token, which carries the scale already. With no --btn-FS the knob line is invalid,
+  // so the next one falls through.
+  --_btn-FS-knob: calc(var(--btn-FS) * var(--user-font-scale, 1));
+  --_btn-FS: var(--_btn-FS-knob, var(--_btn-FS-base, calc((var(--_btn-size) / 4 + 6px) * var(--user-font-scale, 1))));
   --_btn-LH: var(--btn-LH, var(--_btn-LH-base, calc(var(--_btn-FS) * 1.5)));
   --_btn-icon-size: var(--btn-icon-size, calc(var(--_btn-size) / 2 + 4px));
 
