@@ -3,6 +3,7 @@
 {% include head.html %}
 <body{% if page.body_class %} class="{{ page.body_class }}"{% endif %}>
     {% include skip-link.html %}
+    <button type="button" class="nds-skip-link" data-accessibility-toggle data-panel-toggle="nds-accessibility-panel" data-panel-side="end">{% if page.lang == 'ar' %}إعدادات إمكانية الوصول{% else %}Accessibility settings{% endif %}</button>
     <header{% if page.header_theme %} data-theme="{{ page.header_theme }}"{% endif %}>
         {% include topbar.html %}
         {% include mainnav.html %}

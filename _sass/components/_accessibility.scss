@@ -171,7 +171,7 @@
     align-items: center;
     justify-content: center;
     --btn-width: 100%;
-    --btn-height-min: 96px;
+    --btn-height-min: calc(116px * var(--_a11y-scale)); // icon, label, bars and value, clear of the indicator
     --btn-radius: var(--radius-md);
 
     >i {
@@ -201,8 +201,18 @@
     --btn-indicator-selected: var(--_pi);
 }
 
-// Step indicator on cycled tiles. The precise value lives in a sibling
-// SR-only text node; the bars are pure visual.
+// The current value of a stepped tile, in words: the bars alone do not say which.
+.nds-accessibility-tile-value {
+    font-size: calc(12px * var(--_a11y-scale));
+    line-height: calc(16px * var(--_a11y-scale));
+    display: block; // ::first-letter needs a block
+
+    &::first-letter {
+        text-transform: uppercase;
+    }
+}
+
+// Step indicator on cycled tiles.
 .nds-accessibility-tile-bars {
     display: inline-flex;
     gap: 3px;
@@ -249,15 +259,6 @@
 .nds-accessibility-panel .nds-panel-footer {
     .nds-btn {
         --btn-width: 100%;
-    }
-
-    // Reset countdown — small circle anchored to inline-end so it
-    // doesn't overlap the centered confirm label. Reduce-motion exemption
-    // for time-conveying progress is system-wide in _variables-a11y.scss.
-    .nds-btn.nds-progress .nds-progress-circle {
-        --_progress-size-base: 24px;
-        inset-inline-start: auto;
-        inset-inline-end: var(--spacing-md);
     }
 }
 

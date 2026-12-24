@@ -362,5 +362,7 @@
   background: var(--background-primary);
   color: var(--text-oncolor-primary);
   text-decoration: none;
+  font: inherit; // the accessibility settings one is a button
+  border: 0;
   @include btn-focus;
 }

@@ -503,7 +503,7 @@ const settle = async (page) => {
     await panel.locator('#a11y-mode-motor-impaired').press('Space');
     await page.waitForTimeout(200);   // NDS.announce writes after a short delay
     const motor = await panel.evaluate((el) => ({ said: el.querySelector('[data-a11y-status]').textContent, close: el.querySelector('[data-panel-close]').offsetHeight }));
-    note(/^Motor Impaired Mode /.test(motor.said), 'a switch is announced by its name', motor.said);
+    note(/^Bigger buttons /.test(motor.said), 'a switch is announced by its name', motor.said);
     note(motor.close >= 48, 'Motor Impaired enlarges the panel\'s own buttons', `${motor.close}px`);
 
     await panel.locator('.nds-accordion-btn').nth(1).click();
@@ -519,6 +519,19 @@ const settle = async (page) => {
     note(size > 18, 'Font Sizing enlarges the panel\'s own text', `${size}px`);
     note(new Set(tops).size === 1, 'the pressed tile stays in place as the text grows', tops.join(', '));
 
+    // Reset: no time limit, a Tab away cancels, two presses reset.
+    const reset = panel.locator('[data-accessibility-action="reset"]');
+    const isArmed = () => reset.evaluate((el) => el.matches('[data-state~="arming"]'));
+    await reset.press('Enter');
+    await page.waitForTimeout(5300);
+    const waits = await isArmed();
+    await page.keyboard.press('Shift+Tab');
+    const cancelled = !(await isArmed()) && await page.evaluate(() => !!localStorage.getItem('nds-a11y'));
+    await reset.press('Enter');
+    await reset.press('Enter');
+    const cleared = await page.evaluate(() => !localStorage.getItem('nds-a11y'));
+    note(waits && cancelled && cleared, 'Reset waits with no time limit, and a Tab away cancels it', JSON.stringify({ waits, cancelled, cleared }));
+
     // Zoom shrinks the viewport: 1280x800 at 200%, then a small one at 400%.
     const views = [];
     for (const [width, height] of [[640, 400], [320, 256]]) {
@@ -530,6 +543,24 @@ const settle = async (page) => {
         }));
     }
     note(views.every(Boolean), 'zoomed in, the panel stays open and scrolls as one', views.join(', '));
+    await page.close();
+}
+
+// ---- the second Tab stop of a page opens the panel ----
+{
+    const page = await freshPage();
+    await page.goto(URL, { waitUntil: 'networkidle' });
+    await settle(page);
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    const label = await page.evaluate(() => document.activeElement.textContent);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelector('[data-accessibility-panel]')?.contains(document.activeElement)).catch(() => {});
+    const inside = await page.evaluate(() => !!document.querySelector('[data-accessibility-panel]')?.contains(document.activeElement));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(600);
+    const back = await page.evaluate(() => document.activeElement.matches('.nds-skip-link[data-accessibility-toggle]'));
+    note(label === 'Accessibility settings' && inside && back, 'the second Tab stop opens the panel, and Escape goes back to it', JSON.stringify({ label, inside, back }));
     await page.close();
 }
 

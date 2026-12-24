@@ -82,14 +82,14 @@
         close_panel: 'Close accessibility panel',
         toggle_theme: 'Toggle theme',
         scroll_panel: 'Scroll panel',
-        section_modes: 'Accessibility Modes',
-        section_readable: 'Readable Experience',
-        section_visual: 'Visually Pleasing Experience',
-        aria_readable: 'Readable experience controls',
-        aria_visual: 'Visual adjustments',
+        section_modes: 'Quick Settings',
+        section_readable: 'Text and Reading',
+        section_visual: 'Colors and Contrast',
+        aria_readable: 'Text and reading controls',
+        aria_visual: 'Color and contrast controls',
         default: 'Default',
         font_sizing: 'Font Sizing',
-        dyslexia: 'Dyslexia Friendly',
+        dyslexia: 'Dyslexia Font',
         highlight_titles: 'Highlight Titles',
         highlight_links: 'Highlight Links',
         reading_mask: 'Reading Mask',
@@ -99,25 +99,25 @@
         letter_spacing: 'Letter Spacing',
         word_spacing: 'Word Spacing',
         reset: 'Reset Settings',
-        mode_epilepsy_safe: 'Epilepsy Safe Mode',
-        mode_epilepsy_safe_desc: 'Stops motion and dampens color intensity',
-        mode_visually_impaired: 'Visually Impaired Mode',
-        mode_visually_impaired_desc: 'Enlarges text and boosts contrast for clearer reading',
-        mode_cognitive_disability: 'Cognitive Disability Mode',
-        mode_cognitive_disability_desc: 'Highlights titles and stops motion to reduce distraction',
-        mode_motor_impaired: 'Motor Impaired Mode',
-        mode_motor_impaired_desc: 'Enlarges click targets',
-        mode_colorblind: 'Colorblind Mode',
-        mode_colorblind_desc: 'Adjusts colors to distinguish red and green clearly',
-        mode_dyslexia_friendly: 'Dyslexia Friendly Mode',
-        mode_dyslexia_friendly_desc: 'Uses a clearer font and widens line and word spacing',
-        mode_adhd_friendly: 'ADHD Friendly Mode',
-        mode_adhd_friendly_desc: 'Stops motion, highlights titles, and enables the reading mask',
+        mode_epilepsy_safe: 'Less motion and softer colors',
+        mode_epilepsy_safe_desc: 'Can help with epilepsy and motion sensitivity',
+        mode_visually_impaired: 'Bigger text and strong contrast',
+        mode_visually_impaired_desc: 'Can help with low vision',
+        mode_cognitive_disability: 'Clear titles, no motion',
+        mode_cognitive_disability_desc: 'Can help with cognitive disabilities',
+        mode_motor_impaired: 'Bigger buttons',
+        mode_motor_impaired_desc: 'Can help with motor disabilities or shaky hands',
+        mode_colorblind: 'Easier red and green',
+        mode_colorblind_desc: 'Can help with color blindness',
+        mode_dyslexia_friendly: 'Different letters, more space',
+        mode_dyslexia_friendly_desc: 'Some people with dyslexia prefer this',
+        mode_adhd_friendly: 'Focus on one part',
+        mode_adhd_friendly_desc: 'Some people with ADHD may like this. Adds a reading mask, clear titles and no motion',
         visual_boost_contrast: 'Boost Contrast',
         visual_monochrome: 'Monochrome',
         visual_high_contrast: 'High Contrast',
-        visual_high_saturation: 'High Saturation',
-        visual_low_saturation: 'Low Saturation',
+        visual_high_saturation: 'Stronger Colors',
+        visual_low_saturation: 'Softer Colors',
         visual_cvd_deutan: 'Deuteranopia',
         visual_cvd_protan: 'Protanopia',
         visual_cvd_tritan: 'Tritanopia',
@@ -127,9 +127,8 @@
         reset_announce: 'All accessibility settings reset to default.',
         reset_done: 'Settings reset',
         active: 'active',
-        confirm_reset: 'Click again to confirm',
+        confirm_reset: 'Press again to confirm',
         confirm_reset_msg: 'Press the reset button again to confirm.',
-        confirm_reset_remaining: { one: 'Confirm reset within 1 second.', other: 'Confirm reset within {n} seconds.' },
         reset_cancelled: 'Reset cancelled.',
         start: 'Start',
         end: 'End',
@@ -155,7 +154,6 @@
         '0.16em':  'small',  '0.32em':  'medium',  '0.48em':  'large',
     };
 
-    const RESET_CONFIRM_MS = 5000;  // arming window
     const RESET_DONE_MS = 2000;     // post-reset success flash
     const READY_MAX_MS = 3000;      // longest wait for the panel's CSS and bundles
 
@@ -213,6 +211,7 @@
     // multiplicatively; users want exactly one).
     const visualFilters = ['boost-contrast', 'monochrome', 'high-contrast', 'high-saturation', 'low-saturation', 'cvd-deutan', 'cvd-protan', 'cvd-tritan'];
 
+    const fontPercents = { 1: '115%', 2: '130%', 3: '150%' };   // $step-scales in _variables-a11y.scss
     const strengthNames = { 1: 'low', 2: 'medium', 3: 'high' };
     const isGradedFilter = name => name.startsWith('cvd-');
 
@@ -246,9 +245,8 @@
     let maskTopEl = null;
     let maskBottomEl = null;
     let maskControlsEl = null;
-    let resetTimer = null;          // armed by first reset click
+    let resetAbortController = null; // armed by the first reset press, until the next one or a cancel
     let resetDoneTimer = null;      // post-reset visible-flash
-    let resetCountdownTimer = null; // mid-arming SR announcement
     let initDone = false;
     let motionAbortController = null; // while reduce-motion is on: stops media that starts by itself
     let maskReturnEl = null;          // where focus was before it entered the mask toolbar
@@ -694,7 +692,7 @@
             const cycle = NDS.splitList(btn.dataset.a11yCycle);
             const current = String(state.settings[key]);
             const index = Math.max(0, cycle.indexOf(current));
-            setPressed(btn, index > 0);
+            setPressed(btn, current !== cycle[0]);   // a saved value the tile no longer offers is still on
             setLevel(btn, index, formatSettingValue(key, current));
         });
         // Live "(n)" counter next to each accordion title. Empty when 0
@@ -741,7 +739,7 @@
     function formatSettingValue(key, value) {
         if (key === 'font-step') {
             const count = parseInt(value, 10) || 0;
-            return count === 0 ? words.text('default') : '+' + count;
+            return count === 0 ? words.text('default') : fontPercents[count];
         }
         if (key === 'text-align') {
             return words.has(value) ? words.text(value) : words.text('default');
@@ -958,8 +956,7 @@
         NDS.status.clear(btn);
     }
 
-    // Two-click reset confirmation. Visible countdown via the
-    // .nds-progress button pattern (components/button.md → Animated Progress).
+    // Two-press reset confirmation.
     function handleResetClick(btn) {
         // Restore the real label if a post-reset flash is mid-flight, so
         // arming doesn't capture "Settings reset" as the original.
@@ -968,10 +965,7 @@
             resetDoneTimer = null;
             endResetFlash(btn);
         }
-        if (resetTimer) {
-            clearTimeout(resetTimer);
-            resetTimer = null;
-            if (resetCountdownTimer) { clearTimeout(resetCountdownTimer); resetCountdownTimer = null; }
+        if (resetAbortController) {
             restoreResetLabel(btn);
             reset();
             return;
@@ -981,30 +975,18 @@
         btn.dataset.originalLabel = label.textContent;
         label.textContent = words.text('confirm_reset');
         addState(btn, 'arming');
-        btn.style.setProperty('--progress-duration', RESET_CONFIRM_MS + 'ms');
-        btn.classList.add('nds-progress');
         announce(words.text('confirm_reset_msg'));
-        // Mid-window reminder so SR users aren't navigating blind through the
-        // 5s arming window (countdown is purely visual otherwise — WCAG 2.2.3).
-        const remainingMs = 2000;
-        const remainingSeconds = Math.round(remainingMs / 1000);
-        resetCountdownTimer = setTimeout(() => {
-            resetCountdownTimer = null;
-            // Only announce if still armed — the second-click path already
-            // cleared the timer and announced the success message.
-            if (resetTimer) {
-                announce(words.text('confirm_reset_remaining', { n: remainingSeconds }));
-            }
-        }, RESET_CONFIRM_MS - remainingMs);
-        resetTimer = setTimeout(() => {
-            resetTimer = null;
-            if (resetCountdownTimer) { clearTimeout(resetCountdownTimer); resetCountdownTimer = null; }
-            restoreResetLabel(btn);
-            announce(words.text('reset_cancelled'));
-        }, RESET_CONFIRM_MS);
+        // No time limit (WCAG 2.2.1): it waits until the visitor goes elsewhere.
+        resetAbortController = new AbortController();
+        const { signal } = resetAbortController;
+        const cancel = () => { restoreResetLabel(btn); announce(words.text('reset_cancelled')); };
+        btn.focus();   // Safari does not focus a clicked button
+        btn.addEventListener('focusout', () => { if (document.hasFocus()) cancel(); }, { signal });
+        document.addEventListener('pointerdown', (e) => { if (!btn.contains(e.target)) cancel(); }, { signal });
     }
 
     function restoreResetLabel(btn) {
+        if (resetAbortController) { resetAbortController.abort(); resetAbortController = null; }
         const label = btn.querySelector('.nds-label');
         if (label && btn.dataset.originalLabel) {
             label.textContent = btn.dataset.originalLabel;
@@ -1012,8 +994,6 @@
             NDS.i18n.translate(label);   // a label saved before the pack landed comes back in the page language
         }
         removeState(btn, 'arming');
-        btn.classList.remove('nds-progress');
-        btn.style.removeProperty('--progress-duration');
     }
 
     // ----------------------------------------------
@@ -1102,9 +1082,8 @@
         if (isPanelOpen()) close();
         // A reset still asking to confirm, or flashing done, gets its own label back.
         const resetBtn = panel && panel.querySelector('[data-accessibility-action="reset"]');
-        if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; if (resetBtn) restoreResetLabel(resetBtn); }
+        if (resetAbortController && resetBtn) restoreResetLabel(resetBtn);
         if (resetDoneTimer) { clearTimeout(resetDoneTimer); resetDoneTimer = null; if (resetBtn) endResetFlash(resetBtn); }
-        if (resetCountdownTimer) { clearTimeout(resetCountdownTimer); resetCountdownTimer = null; }
         if (initAbortController) { initAbortController.abort(); initAbortController = null; }
         removeMask();
     }
@@ -1188,12 +1167,12 @@
                 </div>
 
         <!-- Accessibility settings — one accordion, three items:
-             Modes (switches), Readable Experience (tile grid), Visually
-             Pleasing (tile grid). First item open by default; the other
+             Quick Settings (switches), Text and Reading (tile grid), Colors
+             and Contrast (tile grid). First item open by default; the other
              two collapsed to keep the panel compact on first open. -->
         <div class="nds-accordion nds-lg nds-accessibility-modes" id="a11y-accordion">
 
-            <!-- Item 1: Accessibility Modes (bundle switches) -->
+            <!-- Item 1: Quick Settings (bundle switches) -->
             <div class="nds-accordion-item">
                 <h3 class="nds-accordion-header">
                     <button class="nds-btn nds-subtle nds-menu-btn nds-accordion-btn"
@@ -1201,19 +1180,19 @@
                             aria-expanded="true"
                             data-state="open"
                             aria-controls="a11y-modes-collapse">
-                        <span class="nds-accordion-title"><span data-i18n="accessibility.section_modes">Accessibility Modes</span> <span class="nds-a11y-count nds-tag nds-green nds-rounded nds-sm" data-a11y-count="modes" aria-hidden="true"></span><span class="nds-sr-only" data-a11y-count-sr="modes"></span></span>
+                        <span class="nds-accordion-title"><span data-i18n="accessibility.section_modes">Quick Settings</span> <span class="nds-a11y-count nds-tag nds-green nds-rounded nds-sm" data-a11y-count="modes" aria-hidden="true"></span><span class="nds-sr-only" data-a11y-count-sr="modes"></span></span>
                     </button>
                 </h3>
                 <div class="nds-accordion-collapse" id="a11y-modes-collapse" data-state="open">
                     <div class="nds-accordion-content">
                         <div class="nds-accordion-body">
-                            <fieldset class="nds-form-group nds-switch-group" aria-label="Accessibility Modes" data-i18n-aria-label="accessibility.section_modes">
+                            <fieldset class="nds-form-group nds-switch-group" aria-label="Quick Settings" data-i18n-aria-label="accessibility.section_modes">
 
                                 <div class="nds-form-container nds-switch">
                                     <div class="nds-form-header">
                                         <label for="a11y-mode-epilepsy-safe">
-                                            <span class="nds-label" data-i18n="accessibility.mode_epilepsy_safe">Epilepsy Safe Mode</span>
-                                            <span class="nds-info"  data-i18n="accessibility.mode_epilepsy_safe_desc">Stops motion and dampens color intensity</span>
+                                            <span class="nds-label" data-i18n="accessibility.mode_epilepsy_safe">Less motion and softer colors</span>
+                                            <span class="nds-info"  data-i18n="accessibility.mode_epilepsy_safe_desc">Can help with epilepsy and motion sensitivity</span>
                                         </label>
                                     </div>
                                     <div class="nds-form-control">
@@ -1227,8 +1206,8 @@
                                 <div class="nds-form-container nds-switch">
                                     <div class="nds-form-header">
                                         <label for="a11y-mode-visually-impaired">
-                                            <span class="nds-label" data-i18n="accessibility.mode_visually_impaired">Visually Impaired Mode</span>
-                                            <span class="nds-info"  data-i18n="accessibility.mode_visually_impaired_desc">Enlarges text and boosts contrast for clearer reading</span>
+                                            <span class="nds-label" data-i18n="accessibility.mode_visually_impaired">Bigger text and strong contrast</span>
+                                            <span class="nds-info"  data-i18n="accessibility.mode_visually_impaired_desc">Can help with low vision</span>
                                         </label>
                                     </div>
                                     <div class="nds-form-control">
@@ -1242,8 +1221,8 @@
                                 <div class="nds-form-container nds-switch">
                                     <div class="nds-form-header">
                                         <label for="a11y-mode-cognitive-disability">
-                                            <span class="nds-label" data-i18n="accessibility.mode_cognitive_disability">Cognitive Disability Mode</span>
-                                            <span class="nds-info"  data-i18n="accessibility.mode_cognitive_disability_desc">Highlights titles and stops motion to reduce distraction</span>
+                                            <span class="nds-label" data-i18n="accessibility.mode_cognitive_disability">Clear titles, no motion</span>
+                                            <span class="nds-info"  data-i18n="accessibility.mode_cognitive_disability_desc">Can help with cognitive disabilities</span>
                                         </label>
                                     </div>
                                     <div class="nds-form-control">
@@ -1257,8 +1236,8 @@
                                 <div class="nds-form-container nds-switch">
                                     <div class="nds-form-header">
                                         <label for="a11y-mode-motor-impaired">
-                                            <span class="nds-label" data-i18n="accessibility.mode_motor_impaired">Motor Impaired Mode</span>
-                                            <span class="nds-info"  data-i18n="accessibility.mode_motor_impaired_desc">Enlarges click targets</span>
+                                            <span class="nds-label" data-i18n="accessibility.mode_motor_impaired">Bigger buttons</span>
+                                            <span class="nds-info"  data-i18n="accessibility.mode_motor_impaired_desc">Can help with motor disabilities or shaky hands</span>
                                         </label>
                                     </div>
                                     <div class="nds-form-control">
@@ -1272,8 +1251,8 @@
                                 <div class="nds-form-container nds-switch">
                                     <div class="nds-form-header">
                                         <label for="a11y-mode-colorblind">
-                                            <span class="nds-label" data-i18n="accessibility.mode_colorblind">Colorblind Mode</span>
-                                            <span class="nds-info"  data-i18n="accessibility.mode_colorblind_desc">Adjusts colors to distinguish red and green clearly</span>
+                                            <span class="nds-label" data-i18n="accessibility.mode_colorblind">Easier red and green</span>
+                                            <span class="nds-info"  data-i18n="accessibility.mode_colorblind_desc">Can help with color blindness</span>
                                         </label>
                                     </div>
                                     <div class="nds-form-control">
@@ -1287,8 +1266,8 @@
                                 <div class="nds-form-container nds-switch">
                                     <div class="nds-form-header">
                                         <label for="a11y-mode-dyslexia-friendly">
-                                            <span class="nds-label" data-i18n="accessibility.mode_dyslexia_friendly">Dyslexia Friendly Mode</span>
-                                            <span class="nds-info"  data-i18n="accessibility.mode_dyslexia_friendly_desc">Uses a clearer font and widens line and word spacing</span>
+                                            <span class="nds-label" data-i18n="accessibility.mode_dyslexia_friendly">Different letters, more space</span>
+                                            <span class="nds-info"  data-i18n="accessibility.mode_dyslexia_friendly_desc">Some people with dyslexia prefer this</span>
                                         </label>
                                     </div>
                                     <div class="nds-form-control">
@@ -1302,8 +1281,8 @@
                                 <div class="nds-form-container nds-switch">
                                     <div class="nds-form-header">
                                         <label for="a11y-mode-adhd-friendly">
-                                            <span class="nds-label" data-i18n="accessibility.mode_adhd_friendly">ADHD Friendly Mode</span>
-                                            <span class="nds-info"  data-i18n="accessibility.mode_adhd_friendly_desc">Stops motion, highlights titles, and enables the reading mask</span>
+                                            <span class="nds-label" data-i18n="accessibility.mode_adhd_friendly">Focus on one part</span>
+                                            <span class="nds-info"  data-i18n="accessibility.mode_adhd_friendly_desc">Some people with ADHD may like this. Adds a reading mask, clear titles and no motion</span>
                                         </label>
                                     </div>
                                     <div class="nds-form-control">
@@ -1320,31 +1299,31 @@
                 </div>
             </div>
 
-            <!-- Item 2: Readable Experience (tile grid) -->
+            <!-- Item 2: Text and Reading (tile grid) -->
             <div class="nds-accordion-item">
                 <h3 class="nds-accordion-header">
                     <button class="nds-btn nds-subtle nds-menu-btn nds-accordion-btn"
                             type="button"
                             aria-expanded="false"
                             aria-controls="a11y-readable-collapse">
-                        <span class="nds-accordion-title"><span data-i18n="accessibility.section_readable">Readable Experience</span> <span class="nds-a11y-count nds-tag nds-green nds-rounded nds-sm" data-a11y-count="readable" aria-hidden="true"></span><span class="nds-sr-only" data-a11y-count-sr="readable"></span></span>
+                        <span class="nds-accordion-title"><span data-i18n="accessibility.section_readable">Text and Reading</span> <span class="nds-a11y-count nds-tag nds-green nds-rounded nds-sm" data-a11y-count="readable" aria-hidden="true"></span><span class="nds-sr-only" data-a11y-count-sr="readable"></span></span>
                     </button>
                 </h3>
                 <div class="nds-accordion-collapse" id="a11y-readable-collapse">
                     <div class="nds-accordion-content">
                         <div class="nds-accordion-body">
-                            <div class="nds-grid" role="group" aria-label="Readable experience controls" data-i18n-aria-label="accessibility.aria_readable">
+                            <div class="nds-grid" role="group" aria-label="Text and reading controls" data-i18n-aria-label="accessibility.aria_readable">
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="font-step" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-text-smallcaps" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.font_sizing">Font Sizing</span>
                                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
-                                    <span class="nds-sr-only" data-a11y-value>Default</span>
+                                    <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="dyslexia" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-glasses" aria-hidden="true"></i>
-                                    <span class="nds-label" data-i18n="accessibility.dyslexia">Dyslexia Friendly</span>
+                                    <span class="nds-label" data-i18n="accessibility.dyslexia">Dyslexia Font</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="highlight-titles" aria-pressed="false">
@@ -1358,7 +1337,7 @@
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="reading-mask" aria-pressed="false">
-                                    <i class="nds-icon nds-hgi-search-01" aria-hidden="true"></i>
+                                    <i class="hgi hgi-stroke hgi-distribute-vertical-center" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.reading_mask">Reading Mask</span>
                                 </button>
 
@@ -1367,32 +1346,32 @@
                                     <span class="nds-label" data-i18n="accessibility.pause_motion">Pause Motion</span>
                                 </button>
 
-                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="text-align" data-a11y-cycle="default,end,start,justify" aria-pressed="false">
+                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="text-align" data-a11y-cycle="default,start,end" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-text-align-left" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.text_align">Text Alignment</span>
                                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
-                                    <span class="nds-sr-only" data-a11y-value>Default</span>
+                                    <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="line-height" data-a11y-cycle="normal,1.6,1.8,2.0" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-paragraph-spacing" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.line_height">Line Height</span>
                                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
-                                    <span class="nds-sr-only" data-a11y-value>Default</span>
+                                    <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="letter-spacing" data-a11y-cycle="0,0.04em,0.08em,0.12em" data-a11y-exclude-token="letter-spacing" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-letter-spacing" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.letter_spacing">Letter Spacing</span>
                                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
-                                    <span class="nds-sr-only" data-a11y-value>Default</span>
+                                    <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="word-spacing" data-a11y-cycle="0,0.16em,0.32em,0.48em" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-text-kerning" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.word_spacing">Word Spacing</span>
                                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
-                                    <span class="nds-sr-only" data-a11y-value>Default</span>
+                                    <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
                                 </button>
 
                             </div>
@@ -1401,20 +1380,20 @@
                 </div>
             </div>
 
-            <!-- Item 3: Visually Pleasing Experience (single-pick filters + colorblind primitive) -->
+            <!-- Item 3: Colors and Contrast (single-pick filters + colorblind primitive) -->
             <div class="nds-accordion-item">
                 <h3 class="nds-accordion-header">
                     <button class="nds-btn nds-subtle nds-menu-btn nds-accordion-btn"
                             type="button"
                             aria-expanded="false"
                             aria-controls="a11y-visual-collapse">
-                        <span class="nds-accordion-title"><span data-i18n="accessibility.section_visual">Visually Pleasing Experience</span> <span class="nds-a11y-count nds-tag nds-green nds-rounded nds-sm" data-a11y-count="visual" aria-hidden="true"></span><span class="nds-sr-only" data-a11y-count-sr="visual"></span></span>
+                        <span class="nds-accordion-title"><span data-i18n="accessibility.section_visual">Colors and Contrast</span> <span class="nds-a11y-count nds-tag nds-green nds-rounded nds-sm" data-a11y-count="visual" aria-hidden="true"></span><span class="nds-sr-only" data-a11y-count-sr="visual"></span></span>
                     </button>
                 </h3>
                 <div class="nds-accordion-collapse" id="a11y-visual-collapse">
                     <div class="nds-accordion-content">
                         <div class="nds-accordion-body">
-                            <div class="nds-grid" role="group" aria-label="Visual adjustments" data-i18n-aria-label="accessibility.aria_visual">
+                            <div class="nds-grid" role="group" aria-label="Color and contrast controls" data-i18n-aria-label="accessibility.aria_visual">
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="boost-contrast" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-flash" aria-hidden="true"></i>
@@ -1433,33 +1412,33 @@
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="high-saturation" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-sparkles" aria-hidden="true"></i>
-                                    <span class="nds-label" data-i18n="accessibility.visual_high_saturation">High Saturation</span>
+                                    <span class="nds-label" data-i18n="accessibility.visual_high_saturation">Stronger Colors</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="low-saturation" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-droplet" aria-hidden="true"></i>
-                                    <span class="nds-label" data-i18n="accessibility.visual_low_saturation">Low Saturation</span>
+                                    <span class="nds-label" data-i18n="accessibility.visual_low_saturation">Softer Colors</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-deutan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.visual_cvd_deutan">Deuteranopia</span>
                                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
-                                    <span class="nds-sr-only" data-a11y-value>off</span>
+                                    <span class="nds-accessibility-tile-value" data-a11y-value>off</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-protan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.visual_cvd_protan">Protanopia</span>
                                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
-                                    <span class="nds-sr-only" data-a11y-value>off</span>
+                                    <span class="nds-accessibility-tile-value" data-a11y-value>off</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-tritan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.visual_cvd_tritan">Tritanopia</span>
                                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
-                                    <span class="nds-sr-only" data-a11y-value>off</span>
+                                    <span class="nds-accessibility-tile-value" data-a11y-value>off</span>
                                 </button>
 
                             </div>
@@ -1480,12 +1459,6 @@
     <div class="nds-panel-footer">
         <button class="nds-btn nds-secondary-outline" type="button" data-accessibility-action="reset">
             <span class="nds-label" data-i18n="accessibility.reset">Reset Settings</span>
-            <div class="nds-progress-circle">
-                <svg width="100%" height="100%" viewBox="0 0 24 24">
-                    <circle class="nds-progress-bg" cx="12" cy="12" r="10" fill="none" stroke-width="2"></circle>
-                    <circle class="nds-progress-track" cx="12" cy="12" r="10" fill="none" stroke-width="2" stroke-dasharray="62.83" stroke-dashoffset="62.83" stroke-linecap="round"></circle>
-                </svg>
-            </div>
         </button>
     </div>
 </dialog>`;

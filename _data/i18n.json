@@ -32,32 +32,32 @@
  {
   "section": "accessibility",
   "key": "section_modes",
-  "en": "Accessibility Modes",
-  "ar": "أوضاع إمكانية الوصول"
+  "en": "Quick Settings",
+  "ar": "إعدادات سريعة"
  },
  {
   "section": "accessibility",
   "key": "section_readable",
-  "en": "Readable Experience",
-  "ar": "تجربة القراءة"
+  "en": "Text and Reading",
+  "ar": "النص والقراءة"
  },
  {
   "section": "accessibility",
   "key": "section_visual",
-  "en": "Visually Pleasing Experience",
-  "ar": "التجربة البصرية"
+  "en": "Colors and Contrast",
+  "ar": "الألوان والتباين"
  },
  {
   "section": "accessibility",
   "key": "aria_readable",
-  "en": "Readable experience controls",
-  "ar": "عناصر تحكم تجربة القراءة"
+  "en": "Text and reading controls",
+  "ar": "عناصر تحكم النص والقراءة"
  },
  {
   "section": "accessibility",
   "key": "aria_visual",
-  "en": "Visual adjustments",
-  "ar": "التعديلات البصرية"
+  "en": "Color and contrast controls",
+  "ar": "عناصر تحكم الألوان والتباين"
  },
  {
   "section": "accessibility",
@@ -74,8 +74,8 @@
  {
   "section": "accessibility",
   "key": "dyslexia",
-  "en": "Dyslexia Friendly",
-  "ar": "داعم لعسر القراءة"
+  "en": "Dyslexia Font",
+  "ar": "خط لعسر القراءة"
  },
  {
   "section": "accessibility",
@@ -93,7 +93,7 @@
   "section": "accessibility",
   "key": "reading_mask",
   "en": "Reading Mask",
-  "ar": "مجهر القراءة"
+  "ar": "قناع القراءة"
  },
  {
   "section": "accessibility",
@@ -134,86 +134,86 @@
  {
   "section": "accessibility",
   "key": "mode_epilepsy_safe",
-  "en": "Epilepsy Safe Mode",
-  "ar": "وضع مراعٍ للصرع"
+  "en": "Less motion and softer colors",
+  "ar": "حركة أقل وألوان أهدأ"
  },
  {
   "section": "accessibility",
   "key": "mode_epilepsy_safe_desc",
-  "en": "Stops motion and dampens color intensity",
-  "ar": "يوقف الحركة ويخفّف حدة الألوان"
+  "en": "Can help with epilepsy and motion sensitivity",
+  "ar": "قد يساعد في حالات الصرع والحساسية من الحركة"
  },
  {
   "section": "accessibility",
   "key": "mode_visually_impaired",
-  "en": "Visually Impaired Mode",
-  "ar": "وضع ذوي الإعاقة البصرية"
+  "en": "Bigger text and strong contrast",
+  "ar": "نص أكبر وتباين قوي"
  },
  {
   "section": "accessibility",
   "key": "mode_visually_impaired_desc",
-  "en": "Enlarges text and boosts contrast for clearer reading",
-  "ar": "يكبّر الخط ويعزّز التباين لقراءة أوضح"
+  "en": "Can help with low vision",
+  "ar": "قد يساعد في حالات ضعف البصر"
  },
  {
   "section": "accessibility",
   "key": "mode_cognitive_disability",
-  "en": "Cognitive Disability Mode",
-  "ar": "وضع داعم للإعاقة المعرفية"
+  "en": "Clear titles, no motion",
+  "ar": "عناوين بارزة دون حركة"
  },
  {
   "section": "accessibility",
   "key": "mode_cognitive_disability_desc",
-  "en": "Highlights titles and stops motion to reduce distraction",
-  "ar": "يبرز العناوين ويوقف الحركة لتقليل الإلهاء"
+  "en": "Can help with cognitive disabilities",
+  "ar": "قد يساعد في حالات الإعاقة المعرفية"
  },
  {
   "section": "accessibility",
   "key": "mode_motor_impaired",
-  "en": "Motor Impaired Mode",
-  "ar": "وضع ذوي الإعاقة الحركية"
+  "en": "Bigger buttons",
+  "ar": "أزرار أكبر"
  },
  {
   "section": "accessibility",
   "key": "mode_motor_impaired_desc",
-  "en": "Enlarges click targets",
-  "ar": "يكبّر مناطق النقر"
+  "en": "Can help with motor disabilities or shaky hands",
+  "ar": "قد يساعد في حالات الإعاقة الحركية أو رعشة اليد"
  },
  {
   "section": "accessibility",
   "key": "mode_colorblind",
-  "en": "Colorblind Mode",
-  "ar": "وضع عمى الألوان"
+  "en": "Easier red and green",
+  "ar": "تمييز أسهل للأحمر والأخضر"
  },
  {
   "section": "accessibility",
   "key": "mode_colorblind_desc",
-  "en": "Adjusts colors to distinguish red and green clearly",
-  "ar": "يضبط الألوان لتمييز الأحمر والأخضر بوضوح"
+  "en": "Can help with color blindness",
+  "ar": "قد يساعد في حالات عمى الألوان"
  },
  {
   "section": "accessibility",
   "key": "mode_dyslexia_friendly",
-  "en": "Dyslexia Friendly Mode",
-  "ar": "وضع داعم لعسر القراءة"
+  "en": "Different letters, more space",
+  "ar": "حروف مختلفة وتباعد أوسع"
  },
  {
   "section": "accessibility",
   "key": "mode_dyslexia_friendly_desc",
-  "en": "Uses a clearer font and widens line and word spacing",
-  "ar": "يستخدم خطًا أوضح ويوسّع تباعد الأسطر والكلمات"
+  "en": "Some people with dyslexia prefer this",
+  "ar": "قد يفضّله بعض من لديهم عسر القراءة"
  },
  {
   "section": "accessibility",
   "key": "mode_adhd_friendly",
-  "en": "ADHD Friendly Mode",
-  "ar": "وضع داعم لاضطراب فرط الحركة وتشتت الانتباه"
+  "en": "Focus on one part",
+  "ar": "التركيز على جزء واحد"
  },
  {
   "section": "accessibility",
   "key": "mode_adhd_friendly_desc",
-  "en": "Stops motion, highlights titles, and enables the reading mask",
-  "ar": "يوقف الحركة ويبرز العناوين مع مجهر القراءة"
+  "en": "Some people with ADHD may like this. Adds a reading mask, clear titles and no motion",
+  "ar": "قد يناسب بعض من لديهم فرط الحركة وتشتت الانتباه. يضيف قناع القراءة ويبرز العناوين ويوقف الحركة"
  },
  {
   "section": "accessibility",
@@ -236,14 +236,14 @@
  {
   "section": "accessibility",
   "key": "visual_high_saturation",
-  "en": "High Saturation",
-  "ar": "تشبع عالٍ"
+  "en": "Stronger Colors",
+  "ar": "ألوان أقوى"
  },
  {
   "section": "accessibility",
   "key": "visual_low_saturation",
-  "en": "Low Saturation",
-  "ar": "تشبع منخفض"
+  "en": "Softer Colors",
+  "ar": "ألوان أهدأ"
  },
  {
   "section": "accessibility",
@@ -302,20 +302,14 @@
  {
   "section": "accessibility",
   "key": "confirm_reset",
-  "en": "Click again to confirm",
-  "ar": "انقر مرة أخرى للتأكيد"
+  "en": "Press again to confirm",
+  "ar": "اضغط مرة أخرى للتأكيد"
  },
  {
   "section": "accessibility",
   "key": "confirm_reset_msg",
   "en": "Press the reset button again to confirm.",
   "ar": "اضغط زر إعادة التعيين مرة أخرى للتأكيد."
- },
- {
-  "section": "accessibility",
-  "key": "confirm_reset_remaining",
-  "en": "one: Confirm reset within 1 second. · other: Confirm reset within {n} seconds.",
-  "ar": "one: أكّد إعادة التعيين خلال ثانية واحدة. · two: أكّد إعادة التعيين خلال ثانيتين. · few: أكّد إعادة التعيين خلال {n} ثوانٍ. · many: أكّد إعادة التعيين خلال {n} ثانية. · other: أكّد إعادة التعيين خلال {n} ثانية."
  },
  {
   "section": "accessibility",
@@ -375,31 +369,31 @@
   "section": "accessibility",
   "key": "mask_toolbar",
   "en": "Reading mask controls",
-  "ar": "عناصر تحكم مجهر القراءة"
+  "ar": "عناصر تحكم قناع القراءة"
  },
  {
   "section": "accessibility",
   "key": "mask_size_down",
   "en": "Decrease mask band",
-  "ar": "تصغير شريط المجهر"
+  "ar": "تصغير نافذة القراءة"
  },
  {
   "section": "accessibility",
   "key": "mask_size_up",
   "en": "Increase mask band",
-  "ar": "تكبير شريط المجهر"
+  "ar": "تكبير نافذة القراءة"
  },
  {
   "section": "accessibility",
   "key": "mask_grab",
   "en": "Drag mask vertically. Use arrow keys to nudge.",
-  "ar": "اسحب المجهر رأسيًا. استخدم مفاتيح الأسهم لتحريكه."
+  "ar": "اسحب قناع القراءة رأسيًا. استخدم مفاتيح الأسهم لتحريكه."
  },
  {
   "section": "accessibility",
   "key": "mask_close",
   "en": "Close reading mask",
-  "ar": "إغلاق مجهر القراءة"
+  "ar": "إغلاق قناع القراءة"
  },
  {
   "section": "alert",
