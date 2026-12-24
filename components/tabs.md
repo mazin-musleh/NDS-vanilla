@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.1.2"
-last_edit: "28/11/2026 - 03:55 PM"
+updated: "2.3.x"
+last_edit: "24/12/2026 - 08:09 AM"
 ---
 
 <section id="tabs-overview" class="nds-content-section nds-doc-overview">
@@ -486,7 +486,7 @@ The instance lives on the element as `ndsTabs`. It is there once the component s
 | `NDS.Tabs.init()` | Starts every `.nds-tabs` on the page that has not started yet |
 | `NDS.Tabs.create(element)` | Starts one tab set and returns its instance, or the instance it already has. Returns `null` when the tab set has no tab list, tabs or panels |
 | `NDS.Tabs.destroy(element)` | The same as `instance.destroy()` |
-| `instance.goTo(index)` | Opens a tab by its position, from 0 |
+| `instance.goTo(index)` | Opens a tab by its position, from 0, and scrolls the tab row to it. A position with no tab or no panel does nothing |
 | `instance.getActiveTabIndex()` | Returns the position of the open tab |
 | `instance.getActiveTab()`, `instance.getActivePanel()` | Return the open tab and its panel |
 | `instance.destroy()` | Removes the listeners. The markup stays as it is |

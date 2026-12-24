@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.3.x"
-last_edit: "22/12/2026 - 12:10 AM"
+last_edit: "24/12/2026 - 08:09 AM"
 ---
 
 <section id="helpers-overview" class="nds-content-section nds-doc-overview">
@@ -191,7 +191,7 @@ One observer of each kind serves the whole page. Each call returns an `off()` fu
 | `NDS.resolveElement(ref)` | Returns the element for an `id` or a selector, or `null` when none matches. Anything that is not a string comes back as is, so an element stays an element and a missing argument stays `undefined` |
 | `NDS.getStickyHeaderBottom()` | The bottom edge of the sticky header, in px |
 | `NDS.getVisibleBox()` | The part of the screen the visitor sees: `{ top, left, right, bottom }`. A zoom or an on-screen keyboard makes it smaller |
-| `NDS.scrollBelowNav(el, { offsetVar, offsetEl })` | Scrolls `el` into view below the sticky header, when the header covers it. The gap comes from the custom property `offsetVar`, 120px without one |
+| `NDS.scrollBelowNav(el, { offsetVar, offsetEl })` | Scrolls `el` into view below the sticky header, when the header covers it. An element that is not on show, such as one in a closed tab, does not scroll the page. The gap comes from the custom property `offsetVar`, 120px without one |
 | `NDS.scrollLock.lock()`, `.unlock()` | Stops and restores the page scroll. The calls are counted: the last `unlock()` restores it |
 | `NDS.trapFocus(getEl)` | Returns a `keydown` handler for `document` that keeps Tab inside the element `getEl()` returns. When it returns `null`, Tab moves as usual |
 | `NDS.focusableSel` | A selector for the elements that can take focus |

@@ -1,7 +1,7 @@
 /* NDS.Accordion — public surface
  * Rides: (none — base component)
  * Requires:
- *   .nds-accordion needs one .nds-accordion-collapse per .nds-accordion-btn — a button without its collapse toggles nothing
+ *   .nds-accordion needs one .nds-accordion-collapse per .nds-accordion-btn — one button without its collapse makes every later button open the wrong item
  * Methods:
  *   NDS.Accordion.init()              scan .nds-accordion; a live root adopts new items
  *   NDS.Accordion.create(container)    instance one accordion — returns the live controller
@@ -53,12 +53,15 @@
         else if (collapse.getAttribute('hidden') === 'until-found') collapse.removeAttribute('hidden');
     };
 
+    // The attribute, not button.ariaExpanded: Firefox has that property only from 119.
+    const isOpen = (button) => button?.getAttribute('aria-expanded') === 'true';
+
     class NdsAccordion {
         constructor(accordionContainer) {
             this._accordionContainer = accordionContainer;
             this._buttons = findOwnParts(accordionContainer, '.nds-accordion-btn');
             this._collapses = findOwnParts(accordionContainer, '.nds-accordion-collapse');
-            this._isAnimating = false; // Simple flag to prevent clicks during animation
+            this._isAnimating = false;
 
             if (this._buttons.length === 0) {
                 console.warn('NDS Accordion: No accordion buttons found');
@@ -72,7 +75,7 @@
         }
 
         init() {
-            this._addEventListeners();
+            this._buttons.forEach(button => this._addButtonListeners(button));
             this._setupInitialState();
             this._setupKeyboardNavigation();
         }
@@ -97,7 +100,7 @@
         _syncItem(button, collapse) {
             if (!collapse) return;
 
-            if (button.ariaExpanded === 'true') {
+            if (isOpen(button)) {
                 NDS.state.set(collapse, 'open');
                 NDS.state.set(button, 'open');
                 setFindable(collapse, false);
@@ -107,10 +110,6 @@
                 NDS.aria.expanded(button, false);
                 setFindable(collapse, true);
             }
-        }
-
-        _addEventListeners() {
-            this._buttons.forEach(button => this._addButtonListeners(button));
         }
 
         // The index is resolved at click time rather than captured at bind time:
@@ -151,26 +150,30 @@
             // a nested accordion's included, and the index is read now so refresh() needs nothing.
             this._accordionContainer.addEventListener('beforematch', (e) => {
                 const index = this._collapses.indexOf(e.target);
-                if (index !== -1 && this._buttons[index]?.ariaExpanded !== 'true') this._show(index, false, true);
+                if (index !== -1 && !isOpen(this._buttons[index])) this._show(index, false, true);
             }, { capture: true, signal: this.abortController.signal });
         }
 
         _handleKeyDown(e) {
             const currentButton = e.target;
-            const currentIndex = this._buttons.indexOf(currentButton);
             // A nested accordion's keys bubble here; they are not this accordion's.
-            if (currentIndex === -1) return;
-            let targetIndex = currentIndex;
+            if (!this._buttons.includes(currentButton)) return;
+            // Browser shortcuts: Ctrl+End, Cmd+ArrowDown, Alt+Home.
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            // A disabled button, or one in an item a filter or a page hides, takes no focus.
+            const buttons = this._buttons.filter(button => !button.disabled && button.getClientRects().length);
+            const currentIndex = buttons.indexOf(currentButton);
+            let targetIndex;
 
             switch (e.key) {
                 case 'ArrowDown':
                     e.preventDefault();
-                    targetIndex = currentIndex < this._buttons.length - 1 ? currentIndex + 1 : 0;
+                    targetIndex = currentIndex < buttons.length - 1 ? currentIndex + 1 : 0;
                     break;
 
                 case 'ArrowUp':
                     e.preventDefault();
-                    targetIndex = currentIndex > 0 ? currentIndex - 1 : this._buttons.length - 1;
+                    targetIndex = currentIndex > 0 ? currentIndex - 1 : buttons.length - 1;
                     break;
 
                 case 'Home':
@@ -180,26 +183,25 @@
 
                 case 'End':
                     e.preventDefault();
-                    targetIndex = this._buttons.length - 1;
+                    targetIndex = buttons.length - 1;
                     break;
 
                 case 'Enter':
                 case ' ':
+                    // A real button clicks by itself; a held Enter would click it again and again.
+                    if (currentButton.tagName === 'BUTTON') {
+                        if (e.key === 'Enter' && e.repeat) e.preventDefault();
+                        return;
+                    }
                     e.preventDefault();
-                    this._toggle(currentIndex);
+                    if (!e.repeat) currentButton.click();
                     return;
 
                 default:
                     return;
             }
 
-            this._focusButton(targetIndex);
-        }
-
-        _focusButton(index) {
-            if (index >= 0 && index < this._buttons.length) {
-                this._buttons[index].focus();
-            }
+            buttons[targetIndex]?.focus();
         }
 
         _toggle(index) {
@@ -210,9 +212,7 @@
             
             if (this._isAnimating) return;
 
-            const isCurrentlyExpanded = button.ariaExpanded === 'true';
-            
-            if (isCurrentlyExpanded) {
+            if (isOpen(button)) {
                 this._hide(index);
             } else {
                 this._show(index);
@@ -229,21 +229,20 @@
             if (!keepOthers && !this._isAlwaysOpen) {
                 this._hideAll(index, instant);
             }
+            if (isOpen(button)) return;
 
             if (!instant) this._lock();
 
-            // Update button state immediately
             NDS.aria.expanded(button, true);
             NDS.state.set(button, 'open');
             setFindable(collapse, false);
 
-            // Set collapse to opening, then open after animation
             NDS.state.set(collapse, instant ? 'open' : 'opening');
 
             this._animate(collapse, () => {
                 NDS.state.set(collapse, 'open');
-                // A long item closing above this one pulls its heading up past the nav.
-                if (!instant) NDS.scrollBelowNav(button, {
+                // A long item closing above this one pulls its heading up past the nav. openAll() closes nothing.
+                if (!instant && !keepOthers) NDS.scrollBelowNav(button, {
                     offsetVar: '--accordion-scroll-offset',
                     offsetEl: this._accordionContainer,
                 });
@@ -255,20 +254,19 @@
             const button = this._buttons[index];
             const collapse = this._collapses[index];
 
-            if (!button || !collapse) return;
+            if (!button || !collapse || !isOpen(button)) return;
 
             if (!instant) this._lock();
 
-            // Update button state immediately
             NDS.aria.expanded(button, false);
             NDS.state.clear(button);
 
-            // Set collapse to closing, then remove after animation
             if (!instant) NDS.state.set(collapse, 'closing');
 
             this._animate(collapse, () => {
                 NDS.state.clear(collapse);
-                setFindable(collapse, true);
+                // destroy() mid-slide: with no beforematch listener left, the item must not be findable.
+                if (!this.abortController.signal.aborted) setFindable(collapse, true);
                 this._dispatchToggleEvent(index, button, collapse, false);
             }, instant);
         }
@@ -282,7 +280,7 @@
 
         _hideAll(excludeIndex = -1, instant = false) {
             this._buttons.forEach((button, index) => {
-                if (index !== excludeIndex && button.ariaExpanded === 'true') {
+                if (index !== excludeIndex && isOpen(button)) {
                     this._hide(index, instant);
                 }
             });
@@ -310,7 +308,6 @@
             this._accordionContainer.dispatchEvent(event);
         }
 
-        // Public API methods
         openItem(index) {
             if (index >= 0 && index < this._buttons.length) {
                 this._show(index);
@@ -331,7 +328,7 @@
 
         openAll() {
             this._buttons.forEach((button, index) => {
-                if (button.ariaExpanded !== 'true') this._show(index, true);
+                if (!isOpen(button)) this._show(index, true);
             });
         }
 
@@ -345,7 +342,7 @@
                     index,
                     button,
                     collapse: this._collapses[index],
-                    isOpen: button.ariaExpanded === 'true'
+                    isOpen: isOpen(button)
                 }))
                 .filter(item => item.isOpen);
         }
@@ -368,7 +365,6 @@
         const accordionContainers = document.querySelectorAll('.nds-accordion');
         
         accordionContainers.forEach(container => {
-            // Skip elements inside code examples
             if (container.closest('code')) {
                 return;
             }

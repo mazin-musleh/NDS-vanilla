@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.1.2"
-last_edit: "27/11/2026 - 03:01 PM"
+updated: "2.3.x"
+last_edit: "24/12/2026 - 08:09 AM"
 ---
 
 <section id="accordion-overview" class="nds-content-section nds-doc-overview">
@@ -388,8 +388,8 @@ The instance lives on `.nds-accordion` as `ndsAccordion`. It is there once the c
 | `NDS.Accordion.init()` | Starts every accordion on the page that has not started yet. On an accordion that already started, it picks up the new items |
 | `NDS.Accordion.create(element)` | Starts one accordion and returns its instance, or the instance it already has. Returns `null` when it has no buttons |
 | `NDS.Accordion.destroy(container)` | The same as `instance.destroy()`. The open items stay open |
-| `instance.openItem(index)`, `instance.closeItem(index)`, `instance.toggleItem(index)` | Open, close or toggle an item by its position |
-| `instance.openAll()` | Opens every item, also in an accordion without `always-open` |
+| `instance.openItem(index)`, `instance.closeItem(index)`, `instance.toggleItem(index)` | Open, close or toggle an item by its position. Opening an open item, or closing a closed one, sends no event |
+| `instance.openAll()` | Opens every item, also in an accordion without `always-open`. The page does not scroll |
 | `instance.closeAll()` | Closes every open item |
 | `instance.getOpenItems()` | Returns the open items, each as `{ index, button, collapse, isOpen }` |
 | `instance.refresh()` | Picks up the items put into this accordion after it started |
