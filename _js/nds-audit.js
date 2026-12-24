@@ -635,7 +635,7 @@
     const isResolved = (attribute, value) => {
         if (idRefs.has(attribute)) return !!document.getElementById(value) || isInTemplate(value);
         if (selectorRefs.has(attribute)) { try { return !!document.querySelector(value); } catch { return false; } }
-        if (attribute === 'data-voice-target') return !!(document.getElementById(value) || document.querySelector(`[name="${CSS.escape(value)}"], [data-name="${CSS.escape(value)}"]`));
+        if (attribute === 'data-voice-target') return [...document.querySelectorAll(`#${CSS.escape(value)}, [name="${CSS.escape(value)}"], [data-name="${CSS.escape(value)}"]`)].some(el => el.matches('input:not([type="hidden"]), textarea') || el.localName.includes('-'));
         return !!NDS.resolveElement(value) || isInTemplate(value.replace(/^#/, ''));
     };
     addRule({ id: 'id-reference', severity: 'error', check(context) {

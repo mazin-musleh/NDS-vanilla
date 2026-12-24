@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "01/11/2026 - 05:15 PM"
+updated: "2.3.x"
+last_edit: "24/12/2026 - 10:00 AM"
 ---
 
 <section id="voice-overview" class="nds-content-section nds-doc-overview">
@@ -180,7 +180,7 @@ A button inside `.nds-form-control` dictates into that field's input or text are
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Page Language</span>
-              <p class="nds-card-description">Each time the mic opens, the script reads <code class="nds-inline-code lang-html">lang</code> on <code class="nds-inline-code lang-html">&lt;html&gt;</code>. Recognition uses Arabic (<code class="nds-inline-code lang-html">ar-SA</code>) when it is <code class="nds-inline-code lang-html">ar</code>, and English (<code class="nds-inline-code lang-html">en-US</code>) for any other value. The field needs no <code class="nds-inline-code lang-html">lang</code> of its own.</p>
+              <p class="nds-card-description">Each time the mic opens, the script reads <code class="nds-inline-code lang-html">lang</code> on <code class="nds-inline-code lang-html">&lt;html&gt;</code>. Recognition uses Arabic (<code class="nds-inline-code lang-html">ar-SA</code>) when it is <code class="nds-inline-code lang-html">ar</code>, and the <code class="nds-inline-code lang-html">lang</code> value itself for any other language. With no <code class="nds-inline-code lang-html">lang</code>, it uses <code class="nds-inline-code lang-html">en-US</code>. The field needs no <code class="nds-inline-code lang-html">lang</code> of its own.</p>
             </div>
           </div>
         </li>
@@ -232,7 +232,7 @@ A button inside `.nds-form-control` dictates into that field's input or text are
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Time Limit</span>
-              <p class="nds-card-description">The mic closes 30 seconds after it opens, and the field shows a timeout message. It also closes when focus leaves the field, when the form is sent, or when the button is removed from the page.</p>
+              <p class="nds-card-description">The mic closes 30 seconds after it opens, and the field shows a timeout message. It also closes when focus leaves the field and its button, when the form is sent, when the visitor opens another tab, or when the button is removed from the page. Text that the visitor types around the dictated words stays; a change to the words themselves closes the mic.</p>
             </div>
           </div>
         </li>
@@ -263,7 +263,7 @@ A button inside `.nds-form-control` dictates into that field's input or text are
 
 - Use voice input on search fields and long free-text fields. Typing these takes the most effort.
 - Never add it to a password, OTP or other secret field. People near the user can hear what they say.
-- Do not point it at a read-only field or a `<select>`. A read-only field still takes the text, and a `<select>` loses its choice.
+- Do not point it at a read-only field or a `<select>`. The mic does not open for them.
 - Write `aria-label="Start voice input"` and `aria-pressed="false"` on the button.
 - Keep the `nds-hgi-mic-01` icon as an `<i>` directly inside the button. The color animation styles only that element.
 - The browser asks for permission to use the mic the first time. When voice input is a main part of a service, say why in the info text.
@@ -331,7 +331,7 @@ The script shows these under the field for 4 seconds, in the page language. They
 | `not-allowed` | Microphone permission required | مطلوب إذن الميكروفون |
 | `audio-capture` | Microphone access denied | تم رفض الوصول للميكروفون |
 | `network` | Network error | خطأ في الشبكة |
-| `aborted` | Voice input cancelled | تم إلغاء إدخال الصوت |
+| `aborted` | Voice input cancelled | تم إلغاء الإدخال الصوتي |
 | `language-not-supported` | Language not supported | اللغة غير مدعومة |
 | `timeout` | Voice input timed out | انتهت مهلة إدخال الصوت |
 | `unsupported` | Voice input is not supported in this browser | إدخال الصوت غير مدعوم في هذا المتصفح |

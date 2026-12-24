@@ -78,6 +78,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Top Bar** — With large text and wide word spacing, the stamp text shortens and the buttons no longer go off the side.
 - **Tooltip** — Escape closes the balloon only, not the modal or menu around it. A click on a menu's trigger closes it too, and `open()` called from another button's click works. It no longer covers its trigger's open menu, closes with its modal, and still shows after a pick or a script changes the trigger's text. A main navigation added after load counts when a tooltip or a menu picks its side.
 - **Verify** — A chart under an open dialog is no longer reported as blank.
+- **Voice Input** — Text typed while the mic is open stays, and a value that your code sets is no longer overwritten. The mic stays open when only the window loses focus, and closes when focus leaves its button or the page is hidden. A stop before the final words sends `change`. The words respect `maxlength`, and a read-only field takes none. `data-voice-target` finds only a text field, in the button's own form first. The field's own error comes back after a mic message. The closing tone plays each time, and the label follows the page language.
 
 ### Documentation
 - **Card** — [Card](https://ndsvanilla.dev/components/card.html) says to show statistic cards in fours, and how to set the grid for three.
@@ -96,6 +97,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Loader** — `NDS.init.destroy(null)` does nothing and returns `0`; before, it released every component on the page. To release the whole page, call `NDS.init.destroy()` with no argument.
 - **Accordion and Tabs** — If your code tracks both `click` and `keydown` on a heading or a tab, count one of them: a key press now sends a `click` too.
 - **Sort** — If your code reads `orderedItems` on a table with sub-rows, it now gets the main rows only. A sub-row is the `tr.nds-sub` right after its row.
+- **Voice Input** — If a page dictates into a read-only field, remove `readonly`: the mic no longer opens for it. If two forms have a field with the same name, `data-voice-target` now fills the one in the button's form; to fill the other, use its `id`.
 
 ## [2.3.1] - 2026-12-12
 
