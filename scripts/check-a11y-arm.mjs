@@ -18,6 +18,9 @@
 //      every readable setting changes the page, on a <body> with no class and under a framework's root <div>
 //   7. the panel serves the visitor it is for: it stays open on zoom, a short screen scrolls it whole,
 //      its text and buttons grow, the pressed tile does not move, and a switch is announced by its name
+//   8. a mode does not take away another help: High Saturation keeps text readable, a highlighted link keeps
+//      its focus ring, the closed mask gives focus back and says so, media that starts by itself stays paused
+//      and a press still plays it, Motor Impaired reaches the links that stand alone
 //   node scripts/check-a11y-arm.mjs [_site]
 import { launch } from './lib/browser.mjs';
 import { spawn } from 'node:child_process';
@@ -308,6 +311,24 @@ const settle = async (page) => {
             }
             api.reset();
         }
+        // The other filters, for a visitor who sees every color: painted by the browser, read back.
+        const paint = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+        const filtered = (color, filter) => {
+            paint.filter = filter;
+            paint.fillStyle = `rgb(${color.map((v) => Math.round(v * 255)).join(' ')})`;
+            paint.fillRect(0, 0, 1, 1);
+            return [...paint.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255);
+        };
+        result.plain = [];
+        for (const name of ['boost-contrast', 'monochrome', 'high-saturation', 'low-saturation']) for (const mode of ['', ' dark']) {
+            root.dataset.theme = (theme + mode).trim();
+            api.reset();
+            const plain = readPairs();
+            api.setVisualFilter(name);
+            const { filter } = getComputedStyle(root);
+            readPairs().forEach((pair, at) => result.plain.push({ name: `${name}: ${pair.name}${mode}`, colors: pair.colors.map((c) => filtered(c, filter)), plain: plain[at].colors }));
+        }
+        api.reset();
         root.dataset.theme = theme;
         card.remove();
         return result;
@@ -336,6 +357,13 @@ const settle = async (page) => {
         const [light, dark] = [a, b].map(([r, g, bl]) => 0.2126 * r + 0.7152 * g + 0.0722 * bl).sort((x, y) => y - x);
         return (light + 0.05) / (dark + 0.05);
     };
+    const { plain: plainFilters } = filters;
+    delete filters.plain;
+    const faint = plainFilters.flatMap(({ name, colors, plain }) => {
+        const now = contrast(colors.map(toLinear));
+        return now < Math.min(4.4, contrast(plain.map(toLinear)) - 0.1) ? `${name} ${now.toFixed(1)}` : [];
+    });
+    note(plainFilters.length > 0 && faint.length === 0, 'contrast, monochrome and saturation keep NDS text readable', faint.slice(0, 30).join(', '));
     const mix = (matrix, share) => matrix.map((v, at) => v * share + (at % 4 ? 0 : 1 - share));
     for (const type in filters) {
         const matrices = filters[type].map(({ filter }) => (filter.match(/values='([^']+)'/)?.[1] || '').trim().split(/\s+/).map(Number));
@@ -454,6 +482,7 @@ const settle = async (page) => {
         modal.append(document.getElementById('t-read'));
         document.body.append(modal);
         modal.showModal();
+        document.activeElement.blur();   // the opened modal focused its link: a focused link shows its ring, not the mark
         run('in a modal outside main');
         return failed;
     });
@@ -472,6 +501,7 @@ const settle = async (page) => {
     await page.waitForFunction(() => document.querySelector('[data-accessibility-panel]')?.matches('[data-state~="open"]:not([data-state~="opening"])'));
 
     await panel.locator('#a11y-mode-motor-impaired').press('Space');
+    await page.waitForTimeout(200);   // NDS.announce writes after a short delay
     const motor = await panel.evaluate((el) => ({ said: el.querySelector('[data-a11y-status]').textContent, close: el.querySelector('[data-panel-close]').offsetHeight }));
     note(/^Motor Impaired Mode /.test(motor.said), 'a switch is announced by its name', motor.said);
     note(motor.close >= 48, 'Motor Impaired enlarges the panel\'s own buttons', `${motor.close}px`);
@@ -500,6 +530,77 @@ const settle = async (page) => {
         }));
     }
     note(views.every(Boolean), 'zoomed in, the panel stays open and scrolls as one', views.join(', '));
+    await page.close();
+}
+
+// ---- a mode does not take away another help ----
+{
+    const page = await freshPage();
+    await page.goto(URL, { waitUntil: 'networkidle' });
+    await settle(page);
+    await page.evaluate(async () => {
+        await NDS.loadBundle('accessibility');
+        NDS.Accessibility.init();
+        document.querySelector('main').insertAdjacentHTML('afterbegin', '<p>Text <a href="#t" id="t-link">a link</a> text.</p>');
+        document.addEventListener('keydown', (e) => { window.tLast = e.key; });
+    });
+    const ring = () => page.evaluate(() => { const c = getComputedStyle(document.getElementById('t-link')); return [c.outlineStyle, c.outlineColor, c.outlineOffset].join(' '); });
+    const focusLink = async () => { await page.evaluate(() => document.activeElement.blur()); await page.keyboard.press('Shift'); await page.focus('#t-link'); };
+    await focusLink();
+    const normal = await ring();
+    await page.evaluate(() => { NDS.Accessibility.toggleMode('highlight-links'); document.activeElement.blur(); });
+    const marked = await ring();
+    await focusLink();
+    note(await ring() === normal && marked !== normal && /dashed/.test(marked), 'a highlighted link keeps its focus ring', `${marked} / ${await ring()}`);
+
+    // The mask: opened, reached from the link, closed by its own button, then by Escape.
+    const closings = [];
+    for (const how of ['button', 'Escape']) {
+        await page.evaluate(() => NDS.Accessibility.toggleMode('reading-mask'));
+        await page.waitForTimeout(150);
+        await page.focus('#t-link');
+        await page.focus('.nds-a11y-mask-controls [data-action="close"]');
+        await page.keyboard.press(how === 'button' ? 'Enter' : 'Escape');
+        await page.waitForTimeout(200);
+        closings.push(await page.evaluate(() => ({ focus: document.activeElement.id, said: [...document.querySelectorAll('[aria-live]')].some((el) => el.checkVisibility() && el.textContent === 'Reading Mask off') })));
+    }
+    note(closings.every((c) => c.focus === 't-link' && c.said), 'closing the mask gives focus back and says so', JSON.stringify(closings));
+
+    // Media: real streams, so play and pause are the browser's own.
+    const media = await page.evaluate(async () => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        setInterval(() => context.fillRect(0, 0, Math.random() * 99, 99), 40);
+        window.tVideo = (autoplay) => {
+            const video = Object.assign(document.createElement('video'), { muted: true, autoplay, playsInline: true, srcObject: canvas.captureStream(20) });
+            document.querySelector('main').prepend(video);
+            return video;
+        };
+        await wait(5500);   // the key presses above no longer count as a press
+        const scripted = tVideo(false);
+        scripted.play().catch(() => {});
+        await wait(500);
+        const before = !scripted.paused;
+        NDS.Accessibility.toggleMode('reduce-motion');
+        const late = tVideo(true);
+        await wait(1200);
+        const button = Object.assign(document.createElement('button'), { id: 't-play', textContent: 'Play' });
+        button.onclick = () => late.play();
+        late.id = 't-late';
+        document.querySelector('main').prepend(button);
+        return { before, scripted: scripted.paused, late: late.paused };
+    });
+    await page.click('#t-play');
+    await page.waitForTimeout(500);
+    const pressed = await page.evaluate(() => !document.getElementById('t-late').paused);
+    note(media.before && media.scripted && media.late && pressed, 'Pause Motion stops media that starts by itself, and a press plays it', JSON.stringify({ ...media, pressed }));
+
+    const small = await page.evaluate(() => {
+        NDS.Accessibility.toggleMode('motor-impaired');
+        return { alone: Math.min(...[...document.querySelectorAll('.nds-footer-link, .nds-breadcrumb a')].filter((a) => a.checkVisibility()).map((a) => a.offsetHeight)), inText: document.getElementById('t-link').offsetHeight };
+    });
+    note(small.alone >= 48 && small.inText < 48, 'Motor Impaired enlarges links that stand alone', JSON.stringify(small));
     await page.close();
 }
 

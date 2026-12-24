@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.5"
 updated: "2.3.x"
-last_edit: "25/12/2026 - 12:31 AM"
+last_edit: "25/12/2026 - 12:37 AM"
 ---
 
 <section id="accessibility-overview" class="nds-content-section nds-doc-overview">
@@ -696,7 +696,7 @@ CSS reads these tokens with `[data-a11y~="…"]`. A mode writes the tokens of th
 
 | Token | Set by | Effect |
 |---|---|---|
-| `reduce-motion` | Pause Motion. The Epilepsy Safe, Cognitive Disability and ADHD Friendly modes. The device's reduced motion setting | Stops animations and transitions, and pauses autoplay video and audio once. Progress bars, progress rings and loading spinners keep moving |
+| `reduce-motion` | Pause Motion. The Epilepsy Safe, Cognitive Disability and ADHD Friendly modes. The device's reduced motion setting | Stops animations and transitions. Pauses autoplay media and muted videos, also those that start later. A press on Play still plays them. Progress bars, progress rings and loading spinners keep moving |
 | `high-contrast` | High Contrast. The Visually Impaired mode. The device's more contrast setting | Swaps the semantic color tokens for black on white, or white on black in dark mode |
 | `boost-contrast` | Boost Contrast | `filter: contrast(1.15)` on the page |
 | `monochrome` | Monochrome | `filter: grayscale(1)` on the page |
@@ -708,15 +708,15 @@ CSS reads these tokens with `[data-a11y~="…"]`. A mode writes the tokens of th
 | `cvd-level-1`, `cvd-level-3` | The strength of a color blindness filter | Low or high strength. With neither, the strength is medium |
 | `dyslexia` | Dyslexia Friendly. The Dyslexia Friendly mode | Changes the font to OpenDyslexic for Latin text and Maqroo for Arabic text, and sets body text to weight 500 |
 | `highlight-titles` | Highlight Titles. The Cognitive Disability and ADHD Friendly modes | Outlines every heading in the warning colors |
-| `highlight-links` | Highlight Links. The Dyslexia Friendly mode | Gives every link a dashed outline, and underlines text links |
+| `highlight-links` | Highlight Links. The Dyslexia Friendly mode | Gives every link a dashed outline, and underlines text links. The focused link shows the focus ring instead |
 | `reading-mask` | Reading Mask. The ADHD Friendly mode | Shows the reading mask at `z-index: 850`. A layer below that is dimmed with the page |
-| `motor-impaired` | The Motor Impaired mode | Makes every button at least 48 × 48px |
+| `motor-impaired` | The Motor Impaired mode | Makes every button at least 48 × 48px, and gives a height of 48px to links that stand alone: breadcrumb, footer, tag and alert links. A checkbox and a radio grow to 24px. A link in a sentence does not change |
 | `font-step-1`, `font-step-2`, `font-step-3` | Font Sizing. The Visually Impaired mode sets step 2 | Sets `--user-font-scale` to 1.15, 1.30 or 1.50 |
 | `text-align-start`, `text-align-end`, `text-align-justify` | Text Alignment | Aligns paragraphs and list items |
 | `has-line-height`, `has-letter-spacing`, `has-word-spacing` | Line Height, Letter Spacing and Word Spacing. The Dyslexia Friendly mode sets 1.6, 0.12em and 0.16em, with no letter spacing on a page whose script joins its letters, such as Arabic | Applies the matching `--user-*` value to paragraphs, lists and quotes |
 {: .nds-table .nds-responsive}
 
-While a color blindness filter is on, NDS uses a stronger shade for its links, status colors, code, and primary and danger buttons, so the filter does not make them pale. A color of your own does not change: check it with each filter on.
+While a color filter is on, NDS uses a stronger shade for its links, status colors, code, and primary and danger buttons, so the filter does not make them pale. A color of your own does not change: check it with each filter on.
 
 The text and highlight rules reach the page's `header`, `main` and `footer`, and every modal and panel. The accessibility panel, the cookie panel and the FAB keep their look.
 
@@ -728,7 +728,7 @@ The text and highlight rules reach the page's `header`, `main` and `footer`, and
 | `Arrow Up`, `Arrow Down` | Moves the band 20px. Focus must be on the move button in the mask toolbar |
 | `Page Up`, `Page Down` | Moves the band 100px |
 | `Home`, `End` | Moves the band to the top or the bottom of the screen |
-| `Escape` | Turns the reading mask off, when the panel is closed |
+| `Escape` | Turns the reading mask off, when the panel is closed. If focus was in the mask toolbar, it goes back where it was before |
 {: .nds-table .nds-responsive}
 
 The toolbar's size buttons change the band's height in 40px steps, from 40px to 320px.

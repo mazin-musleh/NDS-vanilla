@@ -52,6 +52,7 @@ $cvd-filters: (
         3: '1 -0.806 0.806 0 0  0 0.379 0.621 0 0  0 0.105 0.895 0 0',
     ),
 );
+$recolored: ':root:is([data-a11y*="cvd-"], [data-a11y~="high-saturation"], [data-a11y~="low-saturation"], [data-a11y~="monochrome"], [data-a11y~="boost-contrast"])';
 @media not (forced-colors: active) {
     @each $mode, $strengths in $cvd-filters {
         @each $level, $matrix in $strengths {
@@ -64,11 +65,11 @@ $cvd-filters: (
         }
     }
 
-    // A cvd filter pales some colored text. NDS owns those colors, so they start one or two rungs
+    // A filter pales some colored text. NDS owns those colors, so they start one or two rungs
     // stronger and stay readable; check-a11y-arm.mjs measures each one under every filter.
     // Fills that carry white text, the same in both themes.
-    :root[data-a11y*="cvd-"],
-    :root[data-a11y*="cvd-"] [data-theme~="dark"]:not([data-theme~="oncolor"]) {
+    #{$recolored},
+    #{$recolored} [data-theme~="dark"]:not([data-theme~="oncolor"]) {
         --button-background-primary-default: var(--colors-primary-700);
         --button-background-primary-hovered: var(--colors-primary-800);
         --button-background-danger-primary-default: var(--colors-red-800);
@@ -82,7 +83,7 @@ $cvd-filters: (
         --tag-background-warning: var(--colors-yellow-800);
         --tag-background-error: var(--colors-red-800);
     }
-    :root[data-a11y*="cvd-"] {
+    #{$recolored} {
         --text-primary: var(--colors-primary-700);
         --text-tertiary: var(--colors-tertiary-800);
         --text-secondary-paragraph: var(--colors-neutral-600);
@@ -98,8 +99,8 @@ $cvd-filters: (
         --syntax-keyword: var(--colors-tertiary-800);
         --syntax-comment: var(--colors-neutral-600);
     }
-    :root[data-a11y*="cvd-"][data-theme~="dark"]:not([data-theme~="oncolor"]),
-    :root[data-a11y*="cvd-"] [data-theme~="dark"]:not([data-theme~="oncolor"]) {
+    #{$recolored}[data-theme~="dark"]:not([data-theme~="oncolor"]),
+    #{$recolored} [data-theme~="dark"]:not([data-theme~="oncolor"]) {
         --text-primary: var(--colors-primary-200);
         --text-primary-strong: var(--colors-primary-200);
         --text-tertiary: var(--colors-tertiary-300);
@@ -113,14 +114,22 @@ $cvd-filters: (
         --tag-text-warning: var(--colors-yellow-200);
         --tag-text-error: var(--colors-red-200);
     }
-    :root[data-a11y*="cvd-"][data-theme~="dark"],
-    :root[data-a11y*="cvd-"] [data-theme~="dark"] {
+    #{$recolored}[data-theme~="dark"],
+    #{$recolored} [data-theme~="dark"] {
         --syntax-tag: var(--colors-red-300);
         --syntax-attr: var(--colors-yellow-200);
         --syntax-string: var(--colors-green-300);
         --syntax-property: var(--colors-blue-300);
         --syntax-keyword: var(--colors-tertiary-200);
         --syntax-comment: var(--colors-neutral-300);
+    }
+
+    // High Saturation brightens red and yellow the most.
+    :root[data-a11y~="high-saturation"]:not([data-theme~="dark"]) {
+        --text-error: var(--colors-red-900);
+        --text-warning: var(--colors-yellow-900);
+        --tag-text-error: var(--colors-red-900);
+        --tag-text-warning: var(--colors-yellow-900);
     }
 
     @each $mode, $filter in $a11y-filters {
@@ -288,7 +297,7 @@ $cvd-filters: (
 // Avatars: inset --_hc-fg ring. outline (not box-shadow) so it paints
 // over the avatar's <img> too; negative offset pulls it inside the edge;
 // modern browsers clip the outline to the 50% radius.
-:root[data-a11y~="high-contrast"] .nds-avatar {
+:root[data-a11y~="high-contrast"] .nds-avatar:not(:focus-visible) {
     outline: 2px solid var(--_hc-fg);
     outline-offset: -2px;
 }
@@ -470,8 +479,10 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50);
 // !important beats inherited oncolor (white) hero headings.
 // ----------------------------------------------
 :root[data-a11y~="highlight-titles"] #{$page} :is(h1, h2, h3, h4, h5, h6) {
-    outline: 2px solid var(--border-warning);
-    outline-offset: 2px;
+    &:not(:focus-visible) {
+        outline: 2px solid var(--border-warning);
+        outline-offset: 2px;
+    }
     background-color: var(--background-warning-faint);
     color: var(--text-warning) !important;
     padding-inline: var(--spacing-xs);
@@ -481,8 +492,8 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50);
 // Dark mode: --border-warning resolves dark on dark — swap to the
 // lighter warning border. Title bg also swaps because --background-
 // warning-25 is neutral-900 in dark, not amber.
-:root[data-a11y~="highlight-titles"][data-theme~="dark"] #{$page} :is(h1, h2, h3, h4, h5, h6),
-:root[data-a11y~="highlight-links"][data-theme~="dark"] #{$page} a {
+:root[data-a11y~="highlight-titles"][data-theme~="dark"] #{$page} :is(h1, h2, h3, h4, h5, h6):not(:focus-visible),
+:root[data-a11y~="highlight-links"][data-theme~="dark"] #{$page} a:not(:focus-visible) {
     outline-color: var(--border-warning-light);
 }
 :root[data-a11y~="highlight-titles"][data-theme~="dark"] #{$page} :is(h1, h2, h3, h4, h5, h6) {
@@ -491,9 +502,10 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50);
 
 // ----------------------------------------------
 // Highlight links — outline on every <a>, underline only on text links
-// (button-styled anchors keep their shape signal).
+// (button-styled anchors keep their shape signal). The focused one shows the
+// focus ring instead: an outline here would hide it.
 // ----------------------------------------------
-:root[data-a11y~="highlight-links"] #{$page} a {
+:root[data-a11y~="highlight-links"] #{$page} a:not(:focus-visible) {
     outline: 2px dashed var(--text-warning);
     outline-offset: 2px;
 }
@@ -594,7 +606,7 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50);
 }
 
 // ----------------------------------------------
-// Motor Impaired — 48×48 targets. Bundle has no primitives; the bundle
+// Motor Impaired — 48×48 targets, a 24px checkbox and radio (the label is part of theirs). Bundle has no primitives; the bundle
 // name itself stamps onto data-a11y. Focus rings come from the global
 // `*:focus-visible` rule in _reset.scss — no override needed.
 // ----------------------------------------------
@@ -602,6 +614,17 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50);
     :is(.nds-btn, button, [role="button"], a.nds-btn, input[type="button"], input[type="submit"]) {
     min-block-size: 48px;
     min-inline-size: 48px;
+}
+
+// Links that stand alone. A link in a sentence keeps the line height (WCAG 2.5.8's inline exception).
+:root[data-a11y~="motor-impaired"] #{$page}
+    :is(.nds-breadcrumb a, .nds-footer-link, .nds-footer-links a, .nds-footer-policy a, .nds-footer-logos a, .nds-alert-actions a, a.nds-tag):not(.nds-btn) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 48px;
+}
+:root[data-a11y~="motor-impaired"] #{$page} :is(.nds-checkbox-input, .nds-radio-input) {
+    --nds-input-size: 24px;
 }
 
 // ----------------------------------------------

@@ -250,7 +250,8 @@
     let resetDoneTimer = null;      // post-reset visible-flash
     let resetCountdownTimer = null; // mid-arming SR announcement
     let initDone = false;
-    let motionPaused = false; // reduce-motion already paused the media once
+    let motionAbortController = null; // while reduce-motion is on: stops media that starts by itself
+    let maskReturnEl = null;          // where focus was before it entered the mask toolbar
     let mounted = null;       // resolves once the bundles the built panel needs are in
     let arming = false;       // cold build in flight — see runArmed()
 
@@ -397,16 +398,26 @@
         setMotionPause(tokens.has('reduce-motion'));
     }
 
-    // WCAG 2.2.2 Pause, Stop, Hide. One-shot pause on activation; we don't
-    // auto-resume on toggle-off (motion-sensitive users own resume).
+    // Media that moves with no one asking: autoplay, or a muted video a script starts. A hero runs its own.
+    const isAmbient = media => (media.autoplay || (media.muted && media.tagName === 'VIDEO'))
+        && !media.closest('.nds-hero-section')?.ndsHero;
+
+    // WCAG 2.2.2 Pause, Stop, Hide. Pauses what plays now and what starts by itself later. A press
+    // (user activation) plays it: the visitor asked. We don't auto-resume on toggle-off
+    // (motion-sensitive users own resume).
     function setMotionPause(active) {
-        if (active === motionPaused) return;
-        motionPaused = active;
-        if (!active) return;
-        const media = document.querySelectorAll('video[autoplay], audio[autoplay]');
-        for (let i = 0; i < media.length; i++) {
-            if (!media[i].paused) media[i].pause();
-        }
+        if (active === !!motionAbortController) return;
+        if (!active) { motionAbortController.abort(); motionAbortController = null; return; }
+        motionAbortController = new AbortController();
+        document.querySelectorAll('video, audio').forEach(media => {
+            if (!media.paused && isAmbient(media)) media.pause();
+        });
+        // play does not bubble: capture.
+        // ponytail: a browser without userActivation (Firefox < 120) pauses only autoplay media.
+        document.addEventListener('play', (e) => {
+            const pressed = navigator.userActivation ? navigator.userActivation.isActive : !e.target.autoplay;
+            if (!pressed && isAmbient(e.target)) e.target.pause();
+        }, { capture: true, signal: motionAbortController.signal });
     }
 
     // Reading mask — telescope-style: fixed at saved Y, only moves on
@@ -454,9 +465,16 @@
 
     function removeMask() {
         if (maskAbortController) { maskAbortController.abort(); maskAbortController = null; }
+        const hadFocus = !!maskControlsEl?.contains(document.activeElement);
         if (maskTopEl)      { maskTopEl.remove();      maskTopEl      = null; }
         if (maskBottomEl)   { maskBottomEl.remove();   maskBottomEl   = null; }
         if (maskControlsEl) { maskControlsEl.remove(); maskControlsEl = null; }
+        // Closed from its own toolbar: focus goes back where the visitor was reading.
+        if (hadFocus) {
+            const target = [maskReturnEl, document.querySelector('[data-accessibility-toggle]')].find(el => el?.isConnected && el.getClientRects().length);
+            target?.focus({ preventScroll: true });
+        }
+        maskReturnEl = null;
     }
 
     function setReadingMask(active) {
@@ -485,9 +503,13 @@
                 toolbarGap = parseFloat(getComputedStyle(root).getPropertyValue('--spacing-md')) || 8;
             };
 
+            const sizeButtons = [['size-down', MASK_BAND_MIN], ['size-up', MASK_BAND_MAX]]
+                .map(([action, limit]) => ({ btn: maskControlsEl.querySelector(`[data-action="${action}"]`), limit }));
+
             const render = () => {
                 const vh = window.innerHeight;
                 const band = state.settings['mask-band'] || 60;
+                sizeButtons.forEach(({ btn, limit }) => NDS.aria.disabled(btn, band === limit));
                 // Clamp by viewport edges + sticky header (NOT toolbar height,
                 // so the band can reach the very last row of content).
                 currentY = Math.max(
@@ -531,6 +553,10 @@
                 if (e.defaultPrevented || [...document.querySelectorAll('.nds-modal, .nds-panel, .nds-dropmenu-menu')].some(el => el.getClientRects().length)) return;
                 e.preventDefault();
                 toggleMode('reading-mask');
+            }, { signal });
+
+            maskControlsEl.addEventListener('focusin', (e) => {
+                if (e.relatedTarget && !maskControlsEl.contains(e.relatedTarget)) maskReturnEl = e.relatedTarget;
             }, { signal });
 
             // Toolbar click handler (delegated). Close routes through
@@ -730,10 +756,11 @@
     }
 
     // Live-region announcer (WCAG 4.1.3) — delegates the clear-then-set
-    // re-utterance to NDS.announce, scoped to the panel's own status region.
-    // Passing null when the panel is absent keeps "no panel → no announce".
+    // re-utterance to NDS.announce. A closed panel hides its own status region (the mask
+    // closed by its button or Escape), so the page's shared one speaks then.
     function announce(message) {
-        NDS.announce(message, panel ? panel.querySelector('[data-a11y-status]') : null);
+        if (!panel) return;
+        NDS.announce(message, isPanelOpen() ? panel.querySelector('[data-a11y-status]') : undefined);
     }
 
     // Resolve a localized label by reading the visible <span class="nds-label">. Mode, filter
