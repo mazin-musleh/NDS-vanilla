@@ -85,6 +85,7 @@
 
 .nds-slider-track {
     position: relative;
+    isolation: isolate;   // the script lifts a thumb: inside the track only
     flex: 1;
     min-width: 0;
     height: var(--_hit-size);

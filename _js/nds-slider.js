@@ -1,5 +1,6 @@
 /* NDS.Slider — public surface
- * Rides: nds-numbers (locale, thousand separators and the currency mark on the value output)
+ * Rides: nds-numbers (locale, thousand separators and the currency mark on the value output) · nds-field
+ *        (disabled, readonly and error states)
  * Requires:
  *   .nds-slider-container:not(.nds-slider-range) needs .nds-slider-track — the fill never paints
  *   .nds-slider-container.nds-slider-range needs .nds-slider-min — the thumbs are not clamped and the fill never paints
@@ -8,12 +9,14 @@
  *   NDS.Slider.init()              wire the delegated input listener; initialize every
  *                              .nds-slider-container
  *   NDS.Slider.refresh(el)     measure one container again, or all of them with no argument,
- *                              after its min or max changed
- *   NDS.Slider.create(el)      initialize one container
- *   NDS.Slider.destroy(el)     release one container, or all of them with no argument
+ *                              after its min or max changed; a null does nothing
+ *   NDS.Slider.create(el)      initialize one container and return it; null on a missed ref. Here, in refresh()
+ *                              and in destroy(), el is the container or anything in it
+ *   NDS.Slider.destroy(el)     release one container, or all of them with no argument; a null does nothing.
+ *                              A released slider still on the page shows its skeleton until create()
  *   NDS.Slider.getValue(el)    a single slider's number; el is its container or an input in it; '' on a missed ref or a range
  *   NDS.Slider.setValue(el, n) move a single slider like a user; false (nothing written) when n is not a finite
- *                              number or lies outside the input's min..max
+ *                              number or lies outside the input's min..max; the browser rounds n to a step
  *   NDS.Slider.getValues(el)   a range slider's [min, max]; [] on a missed ref or a single slider
  *   NDS.Slider.setValues(el, [min, max])   move both thumbs; false (nothing written) on a bad number or min above max
  *   NDS.Slider.clear(el)       back to the input's min (a range: its whole span)
@@ -29,7 +32,8 @@
  *   - A readonly input ignores the step keys (browsers ignore readonly on a range input);
  *     data-state="readonly" on the container sets it through the forms script.
  *   - Range mode is the .nds-slider-range class on the container. The two thumbs are
- *     clamped so they can never cross.
+ *     clamped so they can never cross, before any input listener reads them.
+ *   - One disabled or readonly thumb locks both: the state is the field's.
  *   - Add .nds-number-format to the value element to opt into number formatting.
  *   - The value's width is reserved for the widest possible value so the bar does not
  *     jitter; .nds-stacked drops that reservation.
@@ -48,6 +52,7 @@
     var SENTINEL = 'data-nds-slider-initialized';
     var STEP_KEYS = /^(Arrow(Up|Down|Left|Right)|Home|End|Page(Up|Down))$/;
     var offResizes = new WeakMap();
+    var nativeValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
 
     function getBounds(input) {
         var min = parseFloat(input.min);
@@ -61,10 +66,15 @@
         return ((parseFloat(input.value) - bounds.min) / (bounds.max - bounds.min)) * 100;
     }
 
+    // The container of a ref to it or to anything in it.
+    function findContainer(el) {
+        el = NDS.resolveElement(el);
+        return el && el.closest ? el.closest('.nds-slider-container') : null;
+    }
+
     // The inputs of a container, an input or a part in it: {one} for a single slider, {min, max} for a range; {} on a missed ref.
     function getInputs(el) {
-        var container = NDS.resolveElement(el);
-        container = container && container.closest ? container.closest('.nds-slider-container') : null;
+        var container = findContainer(el);
         if (!container) return {};
         if (container.classList.contains('nds-slider-range')) {
             return { min: container.querySelector('.nds-slider-min'), max: container.querySelector('.nds-slider-max') };
@@ -108,9 +118,13 @@
     // thousand-separators or locales; .nds-number-format on the output opts in.
     function writeValue(output, raw) {
         if (!output) return;
-        output.textContent = raw;
+        // On an Arabic page a bare minus moves to the right of its number: a left-to-right mark holds it.
+        output.textContent = raw.charAt(0) === '-' ? '\u200E' + raw : raw;
         formatOutput(output);
     }
+
+    // toFixed() takes 100 at most.
+    function countDecimals(text) { return Math.min((text.split('.')[1] || '').length, 100); }
 
     // Reserve the output's width for the widest value the input can produce so
     // the inline (beside-bar) layout doesn't jitter as the value changes — the
@@ -121,11 +135,14 @@
         var maxN = parseFloat(input.max);
         var minN = parseFloat(input.min);
         if (isNaN(maxN) && isNaN(minN)) return;
-        var maxText = isNaN(maxN) ? '' : String(maxN);
-        var minText = isNaN(minN) ? '' : String(minN);
+        // With the decimals a step can add: 0.55 is wider than the 1 it stops at.
+        var decimals = Math.max(countDecimals(input.step), countDecimals(input.min));
+        var maxText = isNaN(maxN) ? '' : maxN.toFixed(decimals);
+        var minText = isNaN(minN) ? '' : minN.toFixed(decimals);
         var widestRaw = maxText.length >= minText.length ? maxText : minText;
         var clone = output.cloneNode(false);
         clone.textContent = widestRaw;
+        clone.removeAttribute('id');
         clone.style.cssText = 'position:absolute;visibility:hidden;width:auto;min-width:0;pointer-events:none;';
         output.parentNode.appendChild(clone);
         formatOutput(clone);
@@ -143,16 +160,33 @@
         writeValue(container.querySelector('.nds-slider-value'), input.value);
     }
 
+    var isCrossed = function (inputs) { return !!inputs.min && !!inputs.max && parseFloat(inputs.min.value) > parseFloat(inputs.max.value); };
+
+    // Never let the thumbs cross: put the moved one at the other's value, or at its own nearest step before it.
+    // Fires nothing: the moved thumb's own input event is still on its way. True when the value changed.
+    function clampThumb(moved, inputs) {
+        if (!isCrossed(inputs)) return false;
+        var before = moved.value;
+        nativeValue.set.call(moved, (moved === inputs.min ? inputs.max : inputs.min).value);
+        // The two steps can differ, so the browser may round to the far side. step="any" never rounds, and throws here.
+        if (isCrossed(inputs) && moved.step !== 'any') moved === inputs.min ? moved.stepDown() : moved.stepUp();
+        return moved.value !== before;
+    }
+
+    // Start values, or values a reset brings back, that cross: no event is on its way, so this one fires them.
+    function settleThumbs(container) {
+        var inputs = getInputs(container);
+        // The focused one moved, perhaps before this script came; with none, the highest gives way.
+        var moved = document.activeElement === inputs.min ? inputs.min : inputs.max;
+        if (moved && clampThumb(moved, inputs)) NDS.setValue(moved, moved.value);
+    }
+
     function syncRange(container) {
         var minInput = container.querySelector('.nds-slider-min');
         var maxInput = container.querySelector('.nds-slider-max');
         if (!minInput || !maxInput) return;
-
-        // Never let the thumbs cross: clamp the dragged one to the other's value.
-        if (parseFloat(minInput.value) > parseFloat(maxInput.value)) {
-            var clamped = document.activeElement === minInput ? minInput : maxInput;
-            NDS.setValue(clamped, clamped === minInput ? maxInput.value : minInput.value);
-        }
+        // Where the thumbs meet, the one on top must have room to move: past the middle that is the lowest.
+        minInput.style.zIndex = getPercent(minInput) > 50 ? '2' : '';
 
         var track = container.querySelector('.nds-slider-track');
         if (track) {
@@ -192,28 +226,68 @@
 
     function setupContainer(container) {
         if (container.getAttribute(SENTINEL) === 'true') return;
+        // A framework can add the container first: its inputs bring it back here.
+        var inputs = getInputs(container);
+        if (!inputs.one && !(inputs.min && inputs.max)) return;
         container.setAttribute(SENTINEL, 'true');
+        settleThumbs(container);
         syncSlider(container);
         // Cold-init: the pooled observer's initial callback applies the reservation
-        // off the sync path and re-runs it on font-load / resize. .nds-stacked
+        // off the sync path and re-runs it when the container's size changes. .nds-stacked
         // toggles are handled by the onAttributeChange watcher in addDocumentListeners.
         if (offResizes.has(container)) offResizes.get(container)();
         offResizes.set(container, NDS.onElementResize(container, function () { syncReservation(container); }));
     }
 
+    var clampedInput = null; // the thumb a drag pushed against the other, until its change event
     var bound = false;
     function addDocumentListeners() {
         if (bound) return;
         bound = true;
+        // In capture: no listener, yours or a framework's, reads thumbs that cross. The event's target is the
+        // thumb that moved; the focused one is not, since Safari does not focus a dragged thumb.
+        document.addEventListener('input', function (e) {
+            var target = e.target;
+            if (!target.matches || !target.matches('.nds-slider')) return;
+            if (clampThumb(target, getInputs(target)) && e.isTrusted) clampedInput = target;
+            // The input sits in the track, so the forms script never sees its edits: the status clears here, before
+            // your listener sets one of its own.
+            var container = findContainer(target);
+            var group = target.closest('.nds-form-group');
+            if (container && NDS.status.get(container)) NDS.Form.clearStatus(container);
+            if (group && NDS.status.get(group)) NDS.field.refresh(target, { validate: true });
+        }, true);
+        // Safari sends no change at the end of a drag whose value a script wrote: send it then. Others send their own first.
+        document.addEventListener('change', function (e) { if (e.target === clampedInput) clampedInput = null; }, true);
+        ['pointerup', 'pointercancel'].forEach(function (type) {
+            document.addEventListener(type, function (e) {
+                if (!clampedInput || !e.isPrimary) return; // a second finger lifting is not the end of the drag
+                // The timeout outlasts the browser's own change, which comes on the mouseup after this event.
+                setTimeout(function () {
+                    var input = clampedInput;
+                    clampedInput = null;
+                    if (input && input.isConnected) input.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+            }, true);
+        });
         document.addEventListener('input', function (e) {
             var target = e.target;
             if (!target || !target.matches || !target.matches('.nds-slider')) return;
             var container = target.closest('.nds-slider-container');
             if (container) syncSlider(container);
         });
-        // A form reset moves the thumb back without an input event.
-        NDS.field.onReset(document, function (form) { form.querySelectorAll('.nds-slider-container').forEach(syncSlider); });
-        // Browsers ignore readonly on a range input, so the keys would still move it.
+        // A form reset moves the thumb back without an input event, also on an input that names the form (form="id").
+        NDS.field.onReset(document, function (form) {
+            document.querySelectorAll('.nds-slider-container').forEach(function (container) {
+                var inputs = getInputs(container);
+                if (![inputs.one, inputs.min, inputs.max].some(function (input) { return input && input.form === form; })) return;
+                settleThumbs(container);
+                syncSlider(container);
+            });
+        });
+        // disabled or readonly written on an input after load: its field takes the state, so the bar dims and the mouse stops.
+        NDS.onAttributeChange('.nds-slider', ['disabled', 'readonly'], function (inputs) { inputs.forEach(function (input) { NDS.field.refresh(input); }); });
+        // Browsers ignore readonly on a range input, so the keys would still move it, with Alt, Ctrl or Meta too.
         document.addEventListener('keydown', function (e) {
             var target = e.target;
             if (target && target.readOnly && target.matches && target.matches('.nds-slider') && STEP_KEYS.test(e.key)) e.preventDefault();
@@ -221,9 +295,20 @@
         // Toggling .nds-stacked (a class change) neither re-runs init nor fires a
         // resize — re-apply the reservation when a container's class changes.
         // onAttributeChange hands the callback a nodes array.
-        NDS.onAttributeChange('.nds-slider-container', ['class'], function (containers) { containers.forEach(syncReservation); });
+        NDS.onAttributeChange('.nds-slider-container', ['class'], function (containers) {
+            containers.forEach(function (container) { if (container.hasAttribute(SENTINEL)) syncReservation(container); });
+        });
         // onDomAdd hands the callback a nodes array, not one element.
-        NDS.onDomAdd('.nds-slider-container', function (nodes) { nodes.forEach(setupContainer); });
+        NDS.onDomAdd('.nds-slider-container, .nds-slider', function (nodes) {
+            new Set(nodes.map(findContainer)).forEach(function (container) {
+                if (!container) return;
+                // The forms script starts a field when its control is added: an input put in the control later needs it too.
+                NDS.field.create(container);
+                if (!container.hasAttribute(SENTINEL)) return setupContainer(container);
+                settleThumbs(container);
+                syncSlider(container);
+            });
+        });
     }
 
     function init() {
@@ -232,7 +317,7 @@
     }
 
     function refresh(el) {
-        if (el && !(el = NDS.resolveElement(el))) return; // a missed ref is not "every slider"
+        if (arguments.length && !(el = findContainer(el))) return; // a missed ref, or an emptied framework ref, is not "every slider"
         addDocumentListeners();
         var list = el ? [el] : document.querySelectorAll('.nds-slider-container');
         list.forEach(function (container) {
@@ -245,7 +330,7 @@
         init: init,
         refresh: refresh,
         destroy: function (el) {
-            if (typeof el === 'string' && !(el = NDS.resolveElement(el))) return; // a missed ref is not "every slider"
+            if (arguments.length && !(el = findContainer(el))) return; // as in refresh()
             var list = el ? [el] : document.querySelectorAll('[' + SENTINEL + ']');
             list.forEach(function (container) {
                 container.removeAttribute(SENTINEL);
@@ -257,7 +342,7 @@
         },
         // A page with no slider at load never runs init(), so create() binds the delegates too.
         create: function (el) {
-            el = NDS.resolveElement(el);
+            el = findContainer(el);
             if (!el) return null;
             addDocumentListeners(); setupContainer(el); return el;
         },

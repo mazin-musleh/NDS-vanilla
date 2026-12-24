@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.2.0"
-updated: "2.0.0"
-last_edit: "05/11/2026 - 12:02 PM"
+updated: "2.3.x"
+last_edit: "24/12/2026 - 02:30 PM"
 ---
 
 <section id="slider-overview" class="nds-content-section nds-doc-overview">
@@ -112,7 +112,9 @@ Currency makes two changes on a `.nds-slider-value`: write both. A range slider 
 ### Range
 {: .nds-block-title}
 
-The `nds-slider-range` class on the container turns on two thumbs. Each thumb is its own input, so the user can tab to it and move it with the keys. The thumbs cannot cross: a thumb dragged past the other stops at its value.
+The `nds-slider-range` class on the container turns on two thumbs. Each thumb is its own input, so the user can tab to it and move it with the keys. The thumbs cannot cross: a thumb dragged past the other stops at its value. With a different `step` on each input, it stops at its nearest step. Your `input` listener never reads a lowest value above the highest.
+
+The two thumbs share one state. When you disable one input, both lock.
 
 ### Stacked
 {: .nds-block-title}
@@ -219,7 +221,7 @@ The `nds-loading` class shows the bar and the value as a skeleton, and hides the
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">State Sync</span>
-              <p class="nds-card-description"><code class="nds-inline-code lang-html">disabled</code> or <code class="nds-inline-code lang-html">readonly</code> on the inputs and the same <code class="nds-inline-code lang-html">data-state</code> token on the container stay in sync, in both directions. Write one: the forms script sets the other.</p>
+              <p class="nds-card-description"><code class="nds-inline-code lang-html">disabled</code> or <code class="nds-inline-code lang-html">readonly</code> on the inputs and the same <code class="nds-inline-code lang-html">data-state</code> token on the container stay in sync, in both directions, also when your script changes them after the page loads. Write one: the script sets the other.</p>
             </div>
           </div>
         </li>
@@ -295,17 +297,17 @@ The `NDS.Slider` script loads after the page shows. Until it loads, each call lo
 | Method | Effect |
 |---|---|
 | `NDS.Slider.init()` | Starts every slider on the page. It runs once at page load, and a slider added later starts on its own. The first slider on a page that had none needs `NDS.init.mount()` on the new content |
-| `NDS.Slider.refresh(container)` | Measures one container again, or every container with no argument |
-| `NDS.Slider.create(container)` | Starts one container and returns it |
-| `NDS.Slider.destroy(container)` | Stops one container, or every container with no argument |
+| `NDS.Slider.refresh(el)` | Measures one slider again, or every slider with no argument. `null` does nothing |
+| `NDS.Slider.create(el)` | Starts one slider and returns its container, or `null` when it is not found |
+| `NDS.Slider.destroy(el)` | Stops one slider, or every slider with no argument. `null` does nothing. Call it before you remove the slider: one that stays on the page shows its skeleton until `create()` |
 | `NDS.Slider.getValue(el)` | Single slider. Returns its value as a number, or `''` for a range or when the slider is not found. `el` is the container, an input in it, its `id` or a selector |
-| `NDS.Slider.setValue(el, n)` | Single slider. Moves it as a user does and returns `true`. It returns `false`, and changes nothing, when `n` is not a finite number or is outside the input's `min` and `max` |
+| `NDS.Slider.setValue(el, n)` | Single slider. Moves it as a user does and returns `true`. It returns `false`, and changes nothing, when `n` is not a finite number or is outside the input's `min` and `max`. The browser rounds `n` to the nearest `step`, so read the result with `getValue()` |
 | `NDS.Slider.getValues(el)` | Range slider (`.nds-slider-range`). Returns `[min, max]` as numbers, or `[]` for a single slider or when the slider is not found |
 | `NDS.Slider.setValues(el, [min, max])` | Range slider. Moves both thumbs and returns `true`. It returns `false`, and changes nothing, when a number is bad or `min` is above `max` |
 | `NDS.Slider.clear(el)` | Moves a single slider to its `min`, and a range to its whole span |
 {: .nds-table .nds-responsive}
 
-The slider fires no event of its own. Listen for the native `input` event on the input.
+The slider fires no event of its own. Listen for the native `input` event on the input. It fires on every step of a drag, and `change` fires once, on release.
 
 <script type="text/html" id="slider-js" data-canon data-lang="js">
 var input = document.querySelector('#slider-budget');
