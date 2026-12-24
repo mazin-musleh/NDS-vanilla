@@ -14,7 +14,7 @@ ruby _plugins/js_processor.rb check-audit   # the pre-commit hook: is the staged
 python scripts/optimize-assets.py <path>        # shrink SVG/PNG/JPG — dry-run report; add --apply to write
 node scripts/svg-render-diff.mjs <path>         # REQUIRED after an SVG --apply: proves the render is unchanged
 python scripts/check-data-state-tails.py        # after any [data-state]/[data-status] rule change, or a rule on a flag the JS writes on <html>/<body> — --report lists every tail
-python scripts/check-css.py [--report|--unused] # built CSS: dangling var(), dead fallbacks, duplicate decls, global token in a component dark block, !important on transform/opacity/filter, anything after a pseudo-element (`::after > *`), a part size knob NDS writes, a List step a nested list keeps; --unused = rules no page/JS uses
+python scripts/check-css.py [--report|--unused] # built CSS: dangling var(), dead fallbacks, duplicate decls, global token in a component dark block, !important on transform/opacity/filter, anything after a pseudo-element (`::after > *`), "any child" after a :has() (`:has(…) > *`), a part size knob NDS writes, a List step a nested list keeps; --unused = rules no page/JS uses
 ```
 
 **`nds-audit.min.js` embeds data from all over the repo, so a commit can leave it behind.** The `pre-commit` hook stops a commit that leaves it behind: run `ruby _plugins/js_processor.rb` and stage the bundle in that same commit.

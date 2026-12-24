@@ -274,6 +274,12 @@
     }
 }
 
+// For the .nds-end grid below; a flex content ignores it. Not under that grid's :has():
+// "any child" after a :has() makes Chrome restyle the whole page on small changes.
+:where(.nds-stepper-content) > * {
+    grid-column: 1 / -1;
+}
+
 // nds-row: the parts sit side by side from the start edge; the centering above is for a column.
 .nds-stepper .nds-stepper-content.nds-row {
     justify-content: flex-start;
@@ -578,12 +584,12 @@
     // A grid, not a float (the content is a flex column, which ignores floats). The column
     // is capped, so a row of buttons cannot crush the text. A wrapped action matches
     // nothing here and stays stacked. Phones stack it (below the layout block).
+    // The other children span both columns through the :where() rule above.
     .nds-stepper-content:has(> .nds-stepper-action.nds-end) {
         display: grid;
         grid-template-columns: minmax(0, 1fr) fit-content(var(--stepper-action-width, 40%));
         align-content: start;
 
-        > * { grid-column: 1 / -1; }
         > .nds-stepper-text { grid-column: 1; }
         > .nds-stepper-action.nds-end {
             grid-column: 2;

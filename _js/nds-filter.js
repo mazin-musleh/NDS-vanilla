@@ -1339,7 +1339,7 @@
             const text = line.textContent;
             if (this._countLine === undefined || this._countLine === text) { this._countLine = text; return; }
             this._countLine = text;
-            NDS.announce(line.innerText.trim());
+            NDS.onNextPaint(() => NDS.announce(line.innerText.trim())); // innerText needs layout: read it after the paint
         }
 
         // displayLabel may be a DOM node (range chips render formatted

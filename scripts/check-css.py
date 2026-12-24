@@ -24,6 +24,8 @@ SCSS source, because the file a declaration came from is gone after compiling.
   8. list-step  a property a card or List size step writes that the nested card/list reset
                 does not clear and a list does not set on itself: a list nested in an SM
                 list would take the outer size (card-md)
+  9. has-tail   "any child" after a :has() (`:has(…) > *`, `> :not(.x)`): Chrome then restyles
+                the whole page on small DOM changes (home taps 2-3x slower, 2026-12-24)
 
 The [data-state] tail check stays in check-data-state-tails.py (mkrelease runs it).
 """
@@ -145,6 +147,18 @@ def dead_selector(prelude):
     return next((s.strip() for s in flat.split(',') if AFTER_PSEUDO_ELEMENT.search(s.strip())), None)
 
 
+def any_child_after_has(prelude):
+    """The first selector whose last part names nothing, somewhere below a :has()."""
+    flat = prelude
+    while (nxt := re.sub(r'(:[\w-]+)?\([^()]*\)', lambda m: '§' if m[1] == ':has' else '', flat)) != flat:
+        flat = nxt  # arguments go, a :has() leaves its mark
+    for selector in flat.split(','):
+        *above, last = re.split(r'[\s>+~]+', selector.strip())
+        if any('§' in part for part in above) and re.fullmatch(r'\*?(:[\w-]+)*', last):
+            return selector.strip().replace('§', ':has(…)')
+    return None
+
+
 def required_classes(selector):
     """Classes a selector cannot match without: those outside any parens, so
     :not(.x) and the arms of :is()/:where() never make a rule look unused."""
@@ -232,6 +246,8 @@ def main():
             on_root = not nested and ':root' in [s.strip() for s in prelude.split(',')]
             if bad := dead_selector(prelude):
                 problems.append(('selector', bundle, prelude, f'{bad} — only a pseudo-class may follow a pseudo-element; the browser drops this whole rule'))
+            if tail := any_child_after_has(prelude):
+                problems.append(('has-tail', bundle, prelude, f'{tail} — Chrome restyles the whole page on small DOM changes; name the child, or move the rule out of the :has()'))
             seen = {}
             for prop, value in decls(body):
                 if SIZE_KNOBS.match(prop) and value != 'initial':

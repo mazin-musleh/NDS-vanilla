@@ -1230,8 +1230,8 @@
             stamp('[data-paged-count]', count);
             const before = counterText.get(wrap), text = wrap.textContent;
             counterText.set(wrap, text);
-            // innerText: only the line in view, not one a hidden view repeats.
-            if (before !== undefined && before !== text) NDS.announce(wrap.innerText.trim());
+            // innerText: only the line in view, not one a hidden view repeats. After the paint: it needs layout.
+            if (before !== undefined && before !== text) NDS.onNextPaint(() => NDS.announce(wrap.innerText.trim()));
         });
     }
 
@@ -1242,7 +1242,7 @@
         stampRecordSlots(list.id, from, to, count);
     }
 
-    // Settles synchronously so the page swap never flashes all-items then hides. Layout reads: lockTableColumns, and the counter's innerText when its text changes.
+    // Settles synchronously so the page swap never flashes all-items then hides. Layout read: lockTableColumns.
     function showPage(items, pageNumber, perPage) {
         const start = (pageNumber - 1) * perPage;
         const end = start + perPage;

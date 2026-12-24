@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Date Picker** — `year`, `month`, `daysInMonth` and `startOffset` in what `CalendarConfig.*.generateCalendarData()` returns are deprecated and go in v3. Use `firstDay` and `lastDay`.
 - **Drawer** — When the current page changes during a search, the submenus above it stay open after the box is cleared, and the other matches stay open while it is not.
 - **Filter, Pagination and Selection** — Less repeated work on each change in long lists.
+- **Performance** — Pages answer a tap faster on phones, most of all long pages with a toolbar, such as a home page with a paged list.
 - **Footer** — On the brand surface, the line under each column heading is stronger, as in the DGA design. The canon drops the divider line above the bottom bar; a footer that keeps it still works.
 - **Icons** — The icon stylesheet is 44% smaller to download: 17 KB, down from 31 KB (gzipped). The icons look the same.
 - **Image Popup Viewer** — The arrows sit at the bottom, on each side of the zoom value, away from the middle of the image. Every button has a dark background, so it shows on any image.
