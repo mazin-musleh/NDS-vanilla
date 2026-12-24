@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "17/11/2026 - 10:52 PM"
+last_edit: "24/12/2026 - 04:32 PM"
 ---
 
 <section id="cookies-overview" class="nds-content-section nds-doc-overview">
@@ -218,7 +218,7 @@ Accept allows every category. Reject and Reject All allow only the necessary coo
 
 ### Close
 
-The close button stores no choice. The panel then does not open by itself for 30 minutes. An outside click does not close the panel. When it closes, focus goes back to the trigger that opened it.
+The close button stores no choice. The panel then does not open by itself for 30 minutes. An outside click does not close the panel. When it closes, focus goes back to the trigger that opened it, unless the user has moved to another part of the page.
 
 </div>
   </div>
@@ -377,7 +377,7 @@ The built panel reads its English from the script and its Arabic from the `cooki
 | `necessary` | — (always allowed) | — |
 | `performance` | `analytics_storage` | Every name that starts with `_ga`, `_gid` or `_gat` (GA4's `_ga_<id>` too), and `window['ga-disable-<id>']` is set |
 | `functional` | `functionality_storage`, `personalization_storage` | — |
-| `targeting` | `ad_storage`, `ad_user_data`, `ad_personalization` | Every name that starts with `_gcl`, `_fbp` or `_fbc` |
+| `targeting` | `ad_storage`, `ad_user_data`, `ad_personalization` | Every name that starts with `_gcl`, `_gac`, `_fbp` or `_fbc` |
 {: .nds-table .nds-responsive}
 
 A category that is not in this table reaches only `isAllowed()` and the event.
@@ -401,7 +401,7 @@ The `NDS.Cookies` script loads after the page shows. Until it loads, each call l
 
 | Event | Fired on | Detail |
 |---|---|---|
-| `nds:cookies:consent` | `document` | `{ consent, categories }`. `consent` is the `NDS.consent.get()` value. `categories` maps each category to `true` or `false`. Closing the panel is not a choice, so it fires no event |
+| `nds:cookies:consent` | `document` | `{ consent, categories }`. `consent` is the `NDS.consent.get()` value. `categories` maps each category to `true` or `false`. Closing the panel is not a choice, so it fires no event. A page also fires it when the visitor comes back to it after a choice in another tab or on another page |
 {: .nds-table .nds-responsive}
 
 The choice is stored in the `nds-consent` cookie as `accepted`, `declined` or the allowed categories joined with commas. The close button writes `nds-cookies-dismissed` for 30 minutes, which is never read as consent. To ask again, call `NDS.cookie.delete('nds-consent')`, then `NDS.Cookies.open()`.
@@ -426,7 +426,7 @@ window.GA_TRACKING_ID = 'G-XXXXXXXXXX'; // or an array of ids
 // Apply a stored choice now: gtag.js can send a hit before the NDS scripts run.
 (function () {
   var match = document.cookie.match(/(?:^|; )nds-consent=([^;]+)/);
-  var stored = match ? match[1] : '';
+  var stored = match ? decodeURIComponent(match[1]) : '';
   function state(category) {
     return stored === 'accepted' || stored.split(',').indexOf(category) > -1 ? 'granted' : 'denied';
   }

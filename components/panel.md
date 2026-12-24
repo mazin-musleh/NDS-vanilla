@@ -6,7 +6,7 @@ hero_description: A panel is a surface that slides in from an edge of the screen
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 since: "1.5.0"
 updated: "2.3.x"
-last_edit: "22/12/2026 - 07:23 AM"
+last_edit: "24/12/2026 - 04:36 PM"
 lang: en
 direction: ltr
 ---
@@ -291,7 +291,7 @@ A lazy panel keeps its markup in a `<template class="nds-panel-template">`, so i
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Focus Management</span>
-              <p class="nds-card-description">Focus moves to the first close button when the panel opens, or to the panel when it has none, and back when it closes: to the toggle, or to what had focus when a script opened it. A panel destroyed while open, as a framework unmount or React's StrictMode does, sends it back too. Escape and a click outside close the top panel.</p>
+              <p class="nds-card-description">Focus moves to the first close button when the panel opens, or to the panel when it has none, and back when it closes: to the toggle, or to what had focus when a script opened it. It stays put when the user has moved on to another part of the page. A panel destroyed while open, as a framework unmount or React's StrictMode does, sends it back too. Escape and a click outside close the top panel.</p>
             </div>
           </div>
         </li>
@@ -437,7 +437,7 @@ Each method takes the panel element or its `id`.
 
 | Method | Effect |
 |---|---|
-| `NDS.Panel.open(panel, { focus })` | Opens the panel, by the [Stacking](#panel-stacking) rules. For a lazy panel, pass its `id`: the element is not in the page yet. Pass `{ focus: false }` when the page opens it on its own, so focus stays where the user is |
+| `NDS.Panel.open(panel, { focus, opener })` | Opens the panel, by the [Stacking](#panel-stacking) rules. Focus goes back to `opener` when it closes. For a lazy panel, pass its `id`: the element is not in the page yet. Pass `{ focus: false }` when the page opens it on its own, so focus stays where the user is |
 | `NDS.Panel.close(panel)` | Closes the panel |
 | `NDS.Panel.toggle(panel)` | Opens or closes the panel |
 | `NDS.Panel.isOpen(panel)` | Returns `true` while the panel is open and not closing |

@@ -6,7 +6,8 @@
  *   NDS.consent.set(categories)       store a choice: true (all), false (none) or an array of
  *                                     allowed categories; applies it and fires the event
  * Events:
- *   nds:cookies:consent   on document — detail { consent, categories: { necessary, performance, … } }
+ *   nds:cookies:consent   on document — detail { consent, categories: { necessary, performance, … } }; also
+ *                         when this page finds a choice made in another tab or on a later page
  * Hooks:
  *   data-ga-tracking-id   on any element — a GA id to disable while performance is denied
  *                         (window.GA_TRACKING_ID, a string or an array, works too)
@@ -19,7 +20,7 @@
  *     personalization_storage · targeting → ad_storage, ad_user_data, ad_personalization.
  *     Any other category only reaches isAllowed() and the event.
  *   - Denying performance sets window['ga-disable-<id>'] for every tracking id and clears
- *     _ga, _gid, _gat. Denying targeting clears _fbp, _fbc.
+ *     _ga, _gid, _gat. Denying targeting clears _gcl, _gac, _fbp, _fbc.
  *   - Stored as nds-consent (NDS.cookie): 'accepted', 'declined', or the allowed categories comma-joined.
  */
 (() => {
@@ -31,8 +32,8 @@
         functional: ['functionality_storage', 'personalization_storage'],
         targeting: ['ad_storage', 'ad_user_data', 'ad_personalization'],
     };
-    // Name prefixes: GA4 sets _ga_<id>, Ads sets _gcl_au.
-    const trackers = { performance: ['_ga', '_gid', '_gat'], targeting: ['_gcl', '_fbp', '_fbc'] };
+    // Name prefixes: GA4 sets _ga_<id>, Ads sets _gcl_au and _gac_<id>.
+    const trackers = { performance: ['_ga', '_gid', '_gat'], targeting: ['_gcl', '_gac', '_fbp', '_fbc'] };
 
     function get() {
         const value = NDS.cookie.get(KEY);
@@ -54,11 +55,16 @@
         return ids;
     }
 
+    let applied; // the stored value this page last acted on
+
     function syncConsent() {
+        applied = NDS.cookie.get(KEY);
         const performanceAllowed = isAllowed('performance');
         // The flag is in-memory only, so it is set again on every load.
         getTrackingIds().forEach(id => { window['ga-disable-' + id] = !performanceAllowed; });
-        const names = document.cookie.split(';').map(cookie => cookie.split('=')[0].trim());
+        let cookies = '';
+        try { cookies = document.cookie; } catch { /* a sandboxed iframe has none */ }
+        const names = cookies.split(';').map(cookie => cookie.split('=')[0].trim());
         Object.keys(trackers).forEach(category => {
             if (!isAllowed(category)) names.filter(cookieName => trackers[category].some(prefix => cookieName.startsWith(prefix))).forEach(NDS.cookie.delete);
         });
@@ -73,15 +79,33 @@
         const list = Array.isArray(choice) ? choice.filter(category => category !== 'necessary') : [];
         NDS.cookie.set(KEY, choice === true ? 'accepted' : list.length ? list.join(',') : 'declined', 365);
         syncConsent();
+        reportConsent(list);
+    }
+
+    function reportConsent(list = []) {
         const categories = { necessary: true };
-        Object.keys(gtagSignals).concat(list).forEach(category => { categories[category] = isAllowed(category); });
+        // A page's own panel can name more, also while it waits in its <template>.
+        const roots = [document, ...Array.from(document.querySelectorAll('template'), template => template.content)];
+        const named = roots.flatMap(root => Array.from(root.querySelectorAll('[data-cookies-category]'), input => input.dataset.cookiesCategory));
+        Object.keys(gtagSignals).concat(named, list).forEach(category => { categories[category] = isAllowed(category); });
         // The hook for anything NDS does not know (Clarity, a vendor pixel): the listener owns its SDK.
         document.dispatchEvent(new CustomEvent('nds:cookies:consent', {
             detail: { consent: get(), categories },
         }));
     }
 
+    // A choice made in another tab, or on a page the visitor comes Back from, must reach this one too.
+    function syncStored() {
+        const stored = NDS.cookie.get(KEY);
+        if (stored === applied) return;
+        syncConsent();
+        if (stored) reportConsent(get() === 'custom' ? stored.split(',') : []);
+    }
+
     syncConsent();
+    window.addEventListener('pageshow', (e) => { if (e.persisted) syncStored(); });
+    window.addEventListener('focus', syncStored); // two windows side by side: neither is ever hidden
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncStored(); });
 
     NDS.consent = { get, isAllowed, set };
 })();

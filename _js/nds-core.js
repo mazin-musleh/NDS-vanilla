@@ -1723,11 +1723,14 @@
     // are no cookies, so values fall back to NDS.cache (its nds-cache: prefix and envelope).
     NDS.cookie = (() => {
         const isLocalFile = window.location.protocol === 'file:';
+        // A sandboxed iframe throws on any use of document.cookie.
+        const read = () => { try { return document.cookie; } catch { return ''; } };
+        const write = (text) => { try { document.cookie = text; } catch { /* nothing to store in */ } };
         return {
             get(name) {
                 if (isLocalFile) return NDS.cache.get(name);
                 const prefix = name + '=';
-                const hit = document.cookie.split(';').map(pair => pair.trim()).find(pair => pair.startsWith(prefix));
+                const hit = read().split(';').map(pair => pair.trim()).find(pair => pair.startsWith(prefix));
                 if (!hit) return null;
                 // A server encodes its cookies (Express res.cookie): give back the text it stored.
                 try { return decodeURIComponent(hit.slice(prefix.length)); } catch { return hit.slice(prefix.length); }
@@ -1735,17 +1738,18 @@
             set(name, value, days) {
                 if (isLocalFile) return NDS.cache.set(name, value, days * 1440);
                 const expires = new Date(Date.now() + days * 864e5).toUTCString();
-                document.cookie = `${name}=${encodeURIComponent(value)};expires=${expires};path=/;SameSite=Lax`;
+                // Commas stay readable: a head script reads the consent list before NDS loads.
+                write(`${name}=${encodeURIComponent(value).replace(/%2C/g, ',')};expires=${expires};path=/;SameSite=Lax`);
             },
             delete(name) {
                 if (isLocalFile) return NDS.cache.clear(name);
                 const expired = name + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/';
-                document.cookie = expired;
+                write(expired);
                 // Trackers set theirs on the root domain (_ga on .example.com), which a delete on
                 // www. alone misses. The browser ignores the bare public suffix.
                 const labels = window.location.hostname.split('.');
                 for (let i = 0; i < labels.length - 1; i++) {
-                    document.cookie = expired + '; domain=' + labels.slice(i).join('.');
+                    write(expired + '; domain=' + labels.slice(i).join('.'));
                 }
             },
         };

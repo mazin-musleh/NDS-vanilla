@@ -161,9 +161,10 @@
     let wired = false;
     let initDone = false;
     let chose = false;
-    let opener = null;
+    let hasOpener = false;
     let autoTimer = null;
     let closeAbortController = null;
+    let switchedAt = -Infinity;
 
     // The done view closes itself: keyboard focus pauses it, a click keeps it. No hover pause: the
     // choosing click leaves the pointer on the panel. Only keyboard focus: a click leaves it on the close button.
@@ -206,6 +207,9 @@
         closeAbortController = null;
     }
 
+    const findView = (panel, name) => panel.querySelector(`[data-cookies-view="${name}"]`);
+    const focusClose = (panel, name) => findView(panel, name)?.querySelector('[data-panel-close]')?.focus();
+
     function showView(panel, name) {
         panel.querySelectorAll('[data-cookies-view]').forEach(view => { view.hidden = view.dataset.cookiesView !== name; });
         if (name === 'manage') {
@@ -220,13 +224,18 @@
         // An open before the delay, or before init(): the auto-open would flip its view back to the notice.
         initDone = true;
         clearTimeout(autoTimer);
+        cancelClose(); // the countdown of the last choice
         addDocumentListeners();
         const panel = await resolvePanel();
         if (!panel) return;
         chose = false;
-        opener = from;
-        showView(panel, view === 'manage' ? 'manage' : 'notice');
-        NDS.Panel.open(panel, { focus });
+        hasOpener = !!from;
+        const name = view === 'manage' && findView(panel, 'manage') ? 'manage' : 'notice';
+        const wasOpen = NDS.state.has(panel, 'open') && !NDS.state.has(panel, 'closing');
+        showView(panel, name);
+        NDS.Panel.open(panel, { focus, opener: from });
+        // Open already (the auto-open): Panel has nothing to do, but the visitor asked for it.
+        if (wasOpen && focus) focusClose(panel, name);
     }
 
     function close() {
@@ -246,9 +255,15 @@
         if (action !== 'manage' && action !== 'undo') chose = true;
         // Undo goes back to the choice: the stored one stays until the next replaces it.
         const view = action === 'manage' ? 'manage' : action === 'undo' ? 'notice' : 'done';
+        // A page's own panel may lack the view: with no thanks to show, the choice ends it.
+        if (!findView(panel, view)) { if (view === 'done') close(); return; }
         showView(panel, view);
-        panel.querySelector('[data-cookies-view="' + view + '"] [data-panel-close]')?.focus();
-        if (view === 'done') scheduleClose(panel); else cancelClose();
+        focusClose(panel, view);
+        if (view === 'done') {
+            scheduleClose(panel);
+            // Its status text was there before the view showed, so a screen reader may not read it.
+            NDS.announce(findView(panel, view).querySelector('[role="status"]')?.textContent.trim());
+        } else cancelClose();
     }
 
     function addDocumentListeners() {
@@ -256,15 +271,21 @@
         wired = true;
         document.addEventListener('click', (e) => {
             const btn = e.target.closest('#' + PANEL_ID + ' [data-cookies-action]');
-            if (btn) handleAction(btn);
+            // The second press of a double click lands on the button that took the first one's place.
+            if (!btn || (e.isTrusted && e.timeStamp - switchedAt < 400)) return;
+            switchedAt = e.timeStamp;
+            handleAction(btn);
+        });
+        // The auto-open has no opener: a keyboard user goes back where they came from.
+        document.addEventListener('focusin', (e) => {
+            const panel = e.target.closest('#' + PANEL_ID);
+            if (panel && !hasOpener && !NDS.state.has(panel, 'closing') && e.relatedTarget && !panel.contains(e.relatedTarget) && e.target.matches(':focus-visible')) NDS.Panel.open(panel, { focus: false, opener: e.relatedTarget });
         });
         document.addEventListener('nds:panel:closed', (e) => {
             if (e.detail.panel.id !== PANEL_ID) return;
             cancelClose();
             // Closed with no choice: ask again later, not on every page.
             if (!chose && !NDS.consent.get()) NDS.cookie.set(DISMISS_KEY, '1', 30 / 1440);
-            if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
-            opener = null;
         });
     }
 

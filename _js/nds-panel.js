@@ -6,7 +6,8 @@
  *   NDS.Panel.create(panel)        prepare one panel
  *   NDS.Panel.destroy(panel)       tear one down (closes it and releases the scroll lock)
  *   NDS.Panel.open(idOrEl, opts?)  open it, by the stacking rules below. { focus: false }
- *                                  leaves focus where it is (a panel the page opens on its own)
+ *                                  leaves focus where it is (a panel the page opens on its own);
+ *                                  { opener: el } gets the focus back on close
  *   NDS.Panel.close(idOrEl)        close it
  *   NDS.Panel.toggle(idOrEl)       open or close it
  *   NDS.Panel.isOpen(idOrEl)       open and not closing?
@@ -212,7 +213,7 @@
         openPanel(waiting.pop());
     }
 
-    function open(ref, { focus = true } = {}) {
+    function open(ref, { focus = true, opener } = {}) {
         // An id first, also one still inside a <template>, so a tag name never wins.
         let panel = typeof ref === 'string' ? NDS.fromTemplate(ref.replace(/^#/, '')) || NDS.resolveElement(ref) : ref;
         if (!panel) return;
@@ -221,7 +222,8 @@
         if (!panel.hasAttribute(INIT_ATTRIBUTE)) return;
         // Opened by code, not a toggle: focus goes back where it was on close, as a Modal's does.
         const from = document.activeElement;
-        if (focus && !openers.has(panel) && from && from !== document.body && !panel.contains(from)) openers.set(panel, from);
+        if (opener) openers.set(panel, opener);
+        else if (focus && !openers.has(panel) && from && from !== document.body && !panel.contains(from)) openers.set(panel, from);
         // On the panel, not a local: a swap opens it later from close()'s cleanup.
         if (focus) noFocusPanels.delete(panel); else noFocusPanels.add(panel);
 
@@ -279,6 +281,9 @@
         findToggles(panel).forEach(btn => NDS.aria.expanded(btn, false));
 
         armTransition(panel, () => {
+            // Focus elsewhere: the visitor has moved on, and going back would take them out of a field.
+            const active = document.activeElement;
+            const isFocusFree = !active || active === document.body || panel.contains(active);
             clearState(panel);
             NDS.dialog.close(panel);
             modalPanels.delete(panel);
@@ -298,7 +303,7 @@
             if (pendingOpen !== panel && !silent) openers.delete(panel);
             // preventScroll: the page may have scrolled while the panel was open; focus goes
             // back to the opener without jumping the page to it.
-            if (!silent && !pendingOpen && opener && typeof opener.focus === 'function' && document.contains(opener)) {
+            if (isFocusFree && !silent && !pendingOpen && opener && typeof opener.focus === 'function' && document.contains(opener)) {
                 opener.focus({ preventScroll: true });
             }
 
