@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.0.0"
-last_edit: "24/12/2026 - 03:28 AM"
+last_edit: "24/12/2026 - 03:41 AM"
 ---
 
 <section id="formatted-input-overview" class="nds-content-section nds-doc-overview">
@@ -243,7 +243,7 @@ A `phone` field, its input `type="tel"`, keeps only the digits. A number holds a
 
 A phone's code is the value of the hidden input in its `.nds-prefix`. With a fixed `+966`, write that input yourself, next to its label. A country picker needs none: Dropmenu writes it, from the `data-value` of the picked country item. The field then shows the local number. A submit and `new FormData(form)` send the whole number in E.164 form: the country code, then the digits, with no spaces (`+966551234567`). `input.value` keeps the local number, without the code.
 
-A full number, typed or pasted, such as `+966 55 123 4567` or `00966551234567`, loses the code. While the user types the code, it stays in the field, which fails with "Incomplete value" until the code is whole. A pasted number with the code but no `+`, such as `966551234567`, loses the code when it is longer than the field holds (`data-groups` or `maxlength`). A zero at the start of the local number is a trunk prefix, so the field removes it. Numbers in Italy, San Marino and Vatican City (`+39`, `+378`, `+379`) keep it.
+A full number, typed or pasted, such as `+966 55 123 4567` or `00966551234567`, loses the code. While the user types the code, it stays in the field, which fails with "Incomplete value" until the code is whole. A full number with a code the field does not take, such as `+44 7911 123456` in a `+966` field, stays as a whole and fails with "Country code not accepted". A pasted number with the code but no `+`, such as `966551234567`, loses the code when it is longer than the field holds (`data-groups` or `maxlength`). A zero at the start of the local number is a trunk prefix, so the field removes it. Numbers in Italy, San Marino and Vatican City (`+39`, `+378`, `+379`) keep it.
 
 ### Country Picker
 {: .nds-block-title #country-picker}
@@ -528,6 +528,7 @@ The script shows the message in Arabic or English to match the page. The other c
 | `iban` | Invalid IBAN |
 | `vat` | Invalid VAT number |
 | A slot left empty, in a shape or a phone's `data-groups`, or a phone's country code not finished | Incomplete value |
+| A phone number with the code of a country the field does not take | Country code not accepted |
 | A named format whose `check` fails | Its `message`, or Invalid value |
 | `plate` with no letter or no digit | Incomplete value |
 {: .nds-table .nds-responsive}

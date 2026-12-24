@@ -324,6 +324,7 @@
   "invalid_national_id": "Invalid national ID number",
   "invalid_iban": "Invalid IBAN",
   "invalid_vat": "Invalid VAT number",
+  "country_code": "Country code not accepted",
   "incomplete": "Incomplete value",
   "invalid": "Invalid value"
  },

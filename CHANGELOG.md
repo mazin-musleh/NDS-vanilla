@@ -85,8 +85,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Tables** — [Tables](https://ndsvanilla.dev/components/table.html) says to align a column to the end only when its amounts share one unit, and to center a column that mixes units.
 
 ### Migrating from v2.3.1
-- **Loader** — `NDS.init.destroy(null)` does nothing and returns `0`; before, it released every component on the page. To release the whole page, call `NDS.init.destroy()` with no argument.
 - Replace the runtime: copy `_site/assets/` over your assets folder.
+- **Formatted Input** — A phone field with a code now fails a full number of a country it does not take, such as `+44 7911 123456` in a `+966` field, with "Country code not accepted"; before, it sent the wrong number `+966447911123`. For such a number, `value` in `nds:phone:change` is the number as written, and `countryCode` is `null`. To take the country, add it to the field's country picker.
+- **Loader** — `NDS.init.destroy(null)` does nothing and returns `0`; before, it released every component on the page. To release the whole page, call `NDS.init.destroy()` with no argument.
 - **Sort** — If your code reads `orderedItems` on a table with sub-rows, it now gets the main rows only. A sub-row is the `tr.nds-sub` right after its row.
 
 ## [2.3.1] - 2026-12-12

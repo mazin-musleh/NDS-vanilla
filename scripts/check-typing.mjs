@@ -301,7 +301,7 @@ const PATTERNS = {
             message: 'Check the card number',
         }),
         ready: () => NDS.FormattedInput.addFormat('late-card', { format: '0000 0000 0000 0000' }),
-        validity: [['saudi', '+96', 'Incomplete value'], ['saudi', '0', 'Incomplete value'], ['saudi', '+966551234567', ''], ['card', '4111111111111111', ''], ['card', '4111111111111112', 'Check the card number'], ['card', '4111', 'Incomplete value'],
+        validity: [['saudi', '+96', 'Incomplete value'], ['saudi', '0', 'Incomplete value'], ['saudi', '+44791', 'Country code not accepted'], ['saudi', '+966551234567', ''], ['card', '4111111111111111', ''], ['card', '4111111111111112', 'Check the card number'], ['card', '4111', 'Incomplete value'],
             ['vat', '300000000000003', ''], ['vat', '300000000000004', 'Invalid VAT number'], ['vat', '200000000000003', 'Invalid VAT number'], ['vat', '3000', 'Incomplete value']],
         initial: { cardLate: '4111 1111 1111 1111', plateServedAr: 'أ ب ح ١٢٣٤', plateServedEn: 'ABJ 1234' },
         cases: [
@@ -395,7 +395,8 @@ const PATTERNS = {
             ['world', '', '{Paste:+971 50 123 4567}', '501234567'],
             // A full number typed key by key: the code stays until it is whole, then goes to the prefix.
             ['saudi', '', '+', '+|'], ['saudi', '', '+96', '+96|'], ['saudi', '', '+966', '|'], ['saudi', '', '009', '009|'],
-            ['saudi', '', '+96{Backspace}', '+9|'], ['saudi', '', '+4', '4|'], ['saudi', '', '+966551234567', '55 123 4567|'],
+            ['saudi', '', '+96{Backspace}', '+9|'], ['saudi', '', '+4', '+4|'], ['saudi', '', '{Paste:+44 7911 123456}', '+447911123456'], ['saudi', '', '0044 7911', '+447911|'], ['saudi', '+447911|', '{Backspace}', '+44791|'],
+            ['saudi', '|+44 55 123 4567', '{Delete}', '|44 551 2345'], ['saudi', '|55 123 4567', '{Paste:+447911123456}', '+447911123456'], ['world', '', '{Paste:+44 7911 123456}', '+447911123456'], ['world', '+44|', '{Backspace}{Backspace}966551234567', '55 123 4567|'], ['saudi', '', '+966551234567', '55 123 4567|'],
             ['saudi', '', '+966 0551234567', '55 123 4567|'], ['saudi', '', '00966551234567', '55 123 4567|'], ['saudi', '', '٠٠٩٦٦٥٥١٢٣٤٥٦٧', '55 123 4567|'],
             ['world', '', '+971501234567', '501234567|'], ['world', '', '00971501234567', '501234567|'],
             // Copied from Arabic text, inside invisible direction marks.
@@ -406,7 +407,7 @@ const PATTERNS = {
             ['ref', '|REF-123', '9', 'REF-9|123'], ['ref', '|REF-1234', '9', 'REF-|1234'], ['ref', 'R|EF-1234', '{Backspace}', 'R|EF-1234'], ['ref', '|REF-1234', '{Delete}', 'REF-234'],
             ['ref', '1', '{Backspace}{Backspace}', ''], ['ref', '[REF-1234]', '5', 'REF-5|'], ['ref', '', '{Paste:ref-1234}', 'REF-1234'],
             ['any', '[RE]F-1234', '{Delete}', 'REF-1234'], ['dial', '[+9]66 55 123', '{Delete}', '+966 55 123'], ['dial', '+[96]6 55 123', '{Delete}', '+966 55 123'],
-            ['world', '', '+97{Home}{ArrowRight}{Delete}', '|7'],
+            ['world', '', '+97{Home}{ArrowRight}{Delete}', '+|7'],
             ['mid', '12-REF|-34', '{Backspace}', '1|3-REF-4'], ['mid', '12-RE|F-3', '9', '12-REF-9|3'], ['mid', '12|-REF-34', '{Delete}', '12-REF-|4'],
             ['wide', 'AB - |', '{Backspace}', 'AB|'], ['wide', '', 'ab-', 'AB - |'], ['wide', '', 'ab1{Backspace}{Backspace}{Backspace}', 'A|'],
             // A whole IBAN typed over with no country, and one copied with its label.
@@ -557,7 +558,8 @@ async function run(page, job) {
     const [value, caret] = await page.evaluate((id) => { const input = document.getElementById(id); return [input.value, input.selectionStart]; }, id);
     if (job.limit) {
         // Each other character at most as often as the limit lists it: '//' allows two slashes.
-        const [most, others] = job.limit, digit = /[\d٠-٩۰-۹]/, count = (text, char) => text.split(char).length - 1;
+        // A phone also holds the whole number of a country it does not take ("+44 …"), with its error.
+        const [most, others] = job.pattern === 'group' && job.field === 'phone' && value.startsWith('+') ? [15, '+'] : job.limit, digit = /[\d٠-٩۰-۹]/, count = (text, char) => text.split(char).length - 1;
         const digits = [...value].filter((char) => digit.test(char)).length;
         const extra = [...new Set(value)].filter((char) => !digit.test(char) && count(value, char) > count(others, char));
         if (digits <= most && !extra.length) return null;

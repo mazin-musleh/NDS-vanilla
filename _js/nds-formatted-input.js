@@ -45,6 +45,7 @@
  *   - iban shows groups of four (letters only in the country; an SA one is 22 digits after it), and a phone with data-groups or a slot format shows its groups: input.value
  *     holds the spaces; a submit and new FormData(form) send the value without them. Inserts go
  *     through this file there, and a maxlength shorter than the format is removed: the format sets the most.
+ *   - A phone with a code fails a full number of a country it does not take ("Country code not accepted").
  *   - A phone with a code drops its leading 0 (not +39/+378/+379) and a typed or pasted
  *     "+966…" (another country its picker lists picks that country), and submits E.164
  *     ("+966551234567"); without one it keeps the number as typed, 0 included, up to 15 digits. The code joins in the formdata event only: input.value keeps the
@@ -74,6 +75,7 @@
         invalid_national_id: 'Invalid national ID number',
         invalid_iban:        'Invalid IBAN',
         invalid_vat:         'Invalid VAT number',
+        country_code:        'Country code not accepted',
         incomplete:          'Incomplete value',
         invalid:             'Invalid value',
     });
@@ -381,6 +383,13 @@
         return best;
     }
 
+    // A full number whose code the field does not take ("+44 …" in a +966 field): its digits, code first, else ''.
+    function getForeignDigits(input, text) {
+        var lead = text.match(FULL_LEAD);
+        if (!lead || !getPhoneSetup(input).code || isCodeStart(input, text) || readFullNumber(input, text)) return '';
+        return text.slice(lead[0].length).replace(/\D/g, '');
+    }
+
     // A full number from another listed country picks that country. Its nds:dropmenu:select must not
     // re-stamp the field with the value this stamp is replacing. Forms runs before Dropmenu at load: the
     // picker is built here, or the code this stamp strips would submit with the default country's.
@@ -396,6 +405,9 @@
     // The number a phone submits: its country code, then its digits ("+966551234567"). Without a code, the digits
     // alone and a null nationalNumber: a 0 typed there may or may not be a trunk prefix.
     function getPhoneNumber(input) {
+        // The number as written: the field's own code in front would make another number.
+        var foreign = getForeignDigits(input, input.value);
+        if (foreign) return { value: '+' + foreign, countryCode: null, nationalNumber: null };
         var digits = isCodeStart(input, input.value) ? '' : input.value.replace(/\D/g, ''), code = digits && getPhoneSetup(input).code;
         // A 0 a delete left in front stays in the field until the next key, and never goes after the code.
         if (code && keepZero.indexOf(code) < 0) digits = digits.replace(/^0+/, '');
@@ -448,6 +460,11 @@
         if (isCodeStart(input, text)) {
             var started = keepCharacters(text, caret, 0, /\d/), plus = text.indexOf('+');
             return { text: (plus < 0 ? '' : '+') + started.text, caret: started.caret + (plus >= 0 && plus < caret ? 1 : 0), code: code, groupFormat: null };
+        }
+        // A code the field does not take: the whole number stays, with its error. A delete can leave a 00, never a +.
+        if (code && (!opts.deleted || text.indexOf('+') >= 0) && getForeignDigits(input, text)) {
+            var lead = text.match(FULL_LEAD)[0].length, foreign = keepCharacters(text, caret, lead, /\d/);
+            return { text: '+' + foreign.text, caret: caret < lead ? 0 : foreign.caret + 1, code: code, groupFormat: null, foreign: true };
         }
         // What a delete leaves is no new number: its 00 is no lead, and its first 0 may wait for the digit before it.
         var full = code && !opts.deleted && readFullNumber(input, text);
@@ -524,7 +541,7 @@
             // The format sets the most characters: Safari's maxlength would stop the groups before the browser asks.
             if (format && input.maxLength >= 0 && input.maxLength < format.length) input.removeAttribute('maxlength');
             // With no format, a maxlength holds: a script write would skip it.
-            var most = input.maxLength >= 0 ? input.maxLength : Infinity;
+            var most = formatted.foreign ? 16 : input.maxLength >= 0 ? input.maxLength : Infinity;
             // A phone holds at most 15 digits, its country code included (E.164).
             if (phone && most === Infinity) most = 15 - (formatted.code ? formatted.code.length - 1 : 0);
             if (rule && rule.length < most) most = rule.length;
@@ -535,7 +552,7 @@
         // A full field takes no more, as with maxlength: the insert gives way, never what was after the caret.
         if (shown.overflows && opts.inserted) {
             // A full number pasted in front of the old one replaces it.
-            if (phone && formatted.code && caret === opts.inserted.length && readFullNumber(input, opts.inserted)) {
+            if (phone && formatted.code && caret === opts.inserted.length && (readFullNumber(input, opts.inserted) || getForeignDigits(input, opts.inserted))) {
                 return stampIdentifier(input, Object.assign({}, opts, { text: opts.inserted }));
             }
             // No format holds this many: a huge paste is not walked back one character at a time.
@@ -567,6 +584,7 @@
     function stampMessage(input, kind, shown, format, rule) {
         if (kind === 'plate') setOwnMessage(input, shown.value && !shown.complete ? strings.text('incomplete') : '');
         else if (kind === 'phone' && isCodeStart(input, shown.value)) setOwnMessage(input, strings.text('incomplete'));
+        else if (kind === 'phone' && getForeignDigits(input, shown.value)) setOwnMessage(input, strings.text('country_code'));
         else if (kind === 'phone' || kind === 'formatted') checkFilled(input, shown.value, format, kind === 'formatted' && getFormatRule(input));
         else {
             var clean = shown.value.replace(/\s/g, ''), iban = kind === 'iban';
@@ -644,8 +662,8 @@
                 if (e.isComposing || field.readOnly || !getKind(field)) return;
                 var data = e.data || (e.dataTransfer && e.dataTransfer.getData('text/plain'));
                 var start = field.selectionStart, end = field.selectionEnd, value = field.value, kind = getKind(field);
-                // A code still being typed ("+97") shows outside the groups.
-                var format = kind === 'plate' || (kind === 'phone' && isCodeStart(field, value)) ? null : getGroupFormat(field);
+                // A code still being typed ("+97"), or one the field does not take, shows outside the groups.
+                var format = kind === 'plate' || (kind === 'phone' && (isCodeStart(field, value) || getForeignDigits(field, value))) ? null : getGroupFormat(field);
                 // An identifier takes every insert here: the browser's maxlength would count a group's spaces,
                 // and a numeric field would block a paste with one.
                 if (data && /^insert/.test(e.inputType)) {
