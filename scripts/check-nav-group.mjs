@@ -1,7 +1,10 @@
 // Main Navigation, Side Menu, Drawer and Table of Contents: quick taps, stacked layers, and the state they share.
 //   node scripts/check-nav-group.mjs [baseUrl]    ENGINE=webkit for Safari · needs bundle exec jekyll serve
+//   ONLY=toc runs the cases whose name starts with it · BASE=<git ref> runs that ref's main bundle
+import { execFileSync } from 'node:child_process';
 import { launch } from './lib/browser.mjs';
 
+const oldMain = process.env.BASE && execFileSync('git', ['show', `${process.env.BASE}:assets/js/nds-main.min.js`], { maxBuffer: 1e8 });
 const BASE = (process.argv[2] || 'http://localhost:4002/NDS-vanilla').replace(/\/$/, '');
 const browser = await launch();
 let fails = 0;
@@ -12,21 +15,22 @@ const DESKTOP = { viewport: { width: 1280, height: 800 } };
 // Cases queue here and run a few at a time, each in its own page: more at once would stretch the timed taps.
 const AT_ONCE = 4;
 const cases = [];
-const run = (...args) => cases.push(args);
+const run = (...args) => { if (args[0].startsWith(process.env.ONLY || '')) cases.push(args); };
 
 // Runs FN in a fresh page with the helpers below on window, and closes it.
-async function runCase(name, device, fn, { path = '/components/accordion.html', html, test } = {}) {
+async function runCase(name, device, fn, { path = '/components/accordion.html', hash = '', html, test } = {}) {
     const context = await browser.newContext(device);
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => { if (!/ResizeObserver loop/.test(e.message)) errors.push(e.message); });
     await page.route('**/*.js*', (r) => (/nds-cookies/.test(r.request().url()) ? r.fulfill({ body: '', contentType: 'text/javascript' }) : r.continue()));
+    if (oldMain) await page.route('**/nds-main.min.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: oldMain }));
     if (html) await page.route(`${BASE}${path}`, async (route) => {
         const response = await route.fetch();
         await route.fulfill({ response, body: html(await response.text()) });
     });
     try {
-        await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+        await page.goto(`${BASE}${path}${hash}`, { waitUntil: 'load' });
         await page.waitForFunction(() => window.NDS?.MainNav && document.documentElement.hasAttribute('data-nds-loaded'));
         await page.waitForTimeout(1200);
         await page.evaluate(() => {
@@ -534,6 +538,150 @@ run('toc: data-toc-levels takes spaces or commas', DESKTOP, null, { test: async 
         });
     }, toc);
     ok('toc: data-toc-levels takes spaces or commas', result.join() === '2,2,2,3', result);
+} });
+
+// Adds a TOC and the headings it lists: `parts` is the article's HTML, `attrs` go on the TOC.
+const tocPage = (parts, { list = '', source = '#article' } = {}) => (page) => page.evaluate(([toc, parts, list, source]) => {
+    $('.nds-content').insertAdjacentHTML('afterbegin', toc + parts);
+    if (list) $('#toc .nds-drawer-list').innerHTML = list;
+    if (source) $('#toc').dataset.tocSource = source;
+    window.mark = () => $('#toc li[data-state~="active"] > a')?.getAttribute('href') || null;
+}, [toc, parts, list, source]);
+const heading = (id, height = 900) => `<h2 id="${id}">${id}</h2><p><a href="#in-${id}" id="in-${id}">in ${id}</a></p><div style="height:${height}px"></div>`;
+const article = (...ids) => `<div id="article">${ids.map((id) => heading(id)).join('')}</div>`;
+const link = (id) => `<li><a class="nds-btn" href="#${id}">${id}</a></li>`;
+
+run('toc: focus goes to the heading, and its tabindex goes with it', DESKTOP, null, { test: async (page) => {
+    await tocPage(article('x', 'y', 'z'))(page);
+    await page.evaluate(() => { NDS.Toc.create('#toc'); $('#toc a[href="#y"]').focus(); });
+    await page.keyboard.press('Enter');
+    const focused = await page.evaluate(() => document.activeElement.id);
+    // Safari's Tab skips links by default.
+    const result = { focused, ...await page.evaluate(async () => { $('#in-y').focus({ preventScroll: true }); await wait(900); return { tabindex: $('#y').hasAttribute('tabindex'), top: $('#y').getBoundingClientRect().top }; }) };
+    ok('toc: focus goes to the heading, and its tabindex goes with it', result.focused === 'y' && !result.tabindex && Math.abs(result.top - 112) < 3, result);
+} });
+run('toc: the mark waits on the clicked link', DESKTOP, null, { test: async (page) => {
+    await tocPage(article('a', 'b', 'c', 'd', 'e', 'f'))(page);
+    const result = await page.evaluate(async () => {
+        NDS.Toc.create('#toc'); await wait(300);
+        const seen = [];
+        const watch = async (ms) => { for (const end = performance.now() + ms; performance.now() < end;) { if (seen.at(-1) !== mark()) seen.push(mark()); await new Promise(requestAnimationFrame); } };
+        $('#toc a[href="#e"]').click(); await watch(1800);
+        const clicked = seen.splice(0);
+        // Two quick clicks end on the second; the reader's wheel ends the wait.
+        $('#toc a[href="#a"]').click(); $('#toc a[href="#c"]').click(); await watch(1800);
+        const twice = seen.splice(0);
+        $('#toc a[href="#f"]').click(); document.body.dispatchEvent(new WheelEvent('wheel', { bubbles: true })); await wait(1800);
+        window.scrollTo({ top: $('#b').getBoundingClientRect().top + scrollY - 60, behavior: 'instant' }); await wait(100);
+        return { clicked, twice, afterWheel: mark() };
+    });
+    ok('toc: the mark waits on the clicked link', result.clicked.join() === '#e' && result.twice.join() === '#c' && result.afterWheel === '#b', result);
+} });
+run('toc: an address with a generated id scrolls to its heading', DESKTOP, null, { hash: '#gamma-part',
+    html: (text) => text.replace(/<div class="nds-content[ "][^>]*>/, (m) => m + toc.replace('id="toc"', 'id="toc" data-toc-source="#article"') + `<div id="article">${['Alpha', 'Beta', 'Gamma'].map((t) => `<h2>${t} part</h2><div style="height:900px"></div>`).join('')}</div>`),
+    test: async (page) => {
+        const result = await page.evaluate(() => ({ top: document.getElementById('gamma-part')?.getBoundingClientRect().top, y: scrollY }));
+        ok('toc: an address with a generated id scrolls to its heading', result.y > 0 && Math.abs(result.top - 112) < 3, result);
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(500);
+        await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(2000);
+        const y = await page.evaluate(() => scrollY);
+        ok('toc: a reload at the top stays at the top', y === 0, y);
+        // After that reload: late headings on the same address stay put, a router's new address scrolls.
+        const late = await page.evaluate(async () => {
+            const show = async (text) => {
+                NDS.Toc.destroy('#toc');
+                document.querySelector('#article').innerHTML = `<h2>First</h2><div style="height:900px"></div><h2>${text}</h2><div style="height:900px"></div>`;
+                NDS.init.refresh(); await new Promise((r) => setTimeout(r, 500)); return scrollY;
+            };
+            const same = await show('Gamma part');
+            history.pushState(null, '', '#delta-part');
+            return { same, routed: await show('Delta part') };
+        });
+        ok('toc: after a reload, only a new address scrolls', late.same === 0 && late.routed > 0, late);
+    } });
+run('toc: a click brings an off-screen box in, a visible one stays put', PHONE, null, { test: async (page) => {
+    await tocPage(`<div style="height:1200px"></div><div id="article" style="height:300px;overflow:auto">${['x', 'y', 'z'].map((id) => heading(id, 400)).join('')}</div>`)(page);
+    const result = await page.evaluate(async () => {
+        NDS.Toc.create('#toc');
+        $('#toc a[href="#y"]').click(); await wait(1500);
+        const box = $('#article').getBoundingClientRect(), y = scrollY;
+        const shown = { boxTop: box.top, heading: $('#y').getBoundingClientRect().top - box.top };
+        $('#toc a[href="#x"]').click(); await wait(1200);
+        return { ...shown, moved: scrollY - y };
+    });
+    ok('toc: a click brings an off-screen box in, a visible one stays put', result.boxTop >= 60 && result.boxTop < 400 && Math.abs(result.heading - 40) < 3 && result.moved === 0, result);
+} });
+run('toc: under a base href, a link to a closed section stays on the page', DESKTOP, null, { test: async (page) => {
+    await tocPage(`<div id="article"><h2 id="x">x</h2><div hidden="until-found"><h2 id="y">y</h2></div><div style="height:900px"></div></div>`)(page);
+    await page.evaluate(() => { NDS.Toc.create('#toc'); const base = document.createElement('base'); base.href = '/NDS-vanilla/'; document.head.prepend(base); $('#toc a[href="#y"]').click(); });
+    await page.waitForTimeout(700);
+    // Closed again with the hash already there: the second click opens it too.
+    const again = await page.evaluate(async () => {
+        const panel = $('#y').parentElement, opened = !panel.hasAttribute('hidden');
+        panel.setAttribute('hidden', 'until-found'); $('#toc a[href="#y"]').click(); await wait(500);
+        return { supported: 'onbeforematch' in window, opened, twice: !panel.hasAttribute('hidden') };
+    });
+    ok('toc: under a base href, a link to a closed section stays on the page', page.url().endsWith('/components/accordion.html#y') && (!again.supported || (again.opened && again.twice)), { url: page.url(), ...again });
+} });
+run('toc: one bad setting does not stop the others', DESKTOP, null, { test: async (page) => {
+    await tocPage(article('x', 'y'), { source: '#1bad' })(page);
+    const result = await page.evaluate((toc) => {
+        $('.nds-content').insertAdjacentHTML('afterbegin', toc.replace('id="toc"', 'id="second" data-toc-source="#article" data-toc-levels="h2,.x"'));
+        try { NDS.Toc.init(); } catch (e) { return { error: e.message }; }
+        return { released: $('#toc').hasAttribute('data-nds-toc-initialized'), second: document.querySelectorAll('#second a').length };
+    }, toc);
+    ok('toc: one bad setting does not stop the others', result.released && result.second === 2, result);
+} });
+run('toc: a heading lands below the side menu top bar', PHONE, null, { test: async (page) => {
+    await tocPage(article('x', 'y', 'z'))(page);
+    const result = await page.evaluate(async () => {
+        setSidemenu(['A', 'B'], { menuClass: 'nds-top' });
+        NDS.Toc.create('#toc'); $('#toc a[href="#y"]').click(); await wait(1500);
+        return { bar: $('.nds-sidemenu-toggle').getBoundingClientRect().bottom, heading: $('#y').getBoundingClientRect().top, mark: mark() };
+    });
+    ok('toc: a heading lands below the side menu top bar', result.bar > 72 && result.heading >= result.bar && result.mark === '#y', result);
+} });
+run('toc: marks in the markup go, also on a link with no target', DESKTOP, null, { test: async (page) => {
+    const old = (id) => `<li data-state="active"><a class="nds-btn" data-state="active" aria-current="true" href="#${id}">${id}</a></li>`;
+    await tocPage(article('x', 'y'), { list: old('x') + link('y') + old('gone'), source: '' })(page);
+    const result = await page.evaluate(() => { NDS.Toc.create('#toc'); return document.querySelectorAll('#toc [data-state~="active"], #toc [aria-current]').length; });
+    ok('toc: marks in the markup go, also on a link with no target', result === 0, result);
+} });
+run('toc: its own title is not in the list', DESKTOP, null, { test: async (page) => {
+    await tocPage(article('x', 'y'), { source: '.nds-content' })(page);
+    const result = await page.evaluate(() => { $('#toc').insertAdjacentHTML('afterbegin', '<h2 class="nds-toc-title">Own title</h2>'); NDS.Toc.create('#toc'); return $('#toc .nds-drawer-list').textContent.includes('Own title'); });
+    ok('toc: its own title is not in the list', result === false, result);
+} });
+run('toc: a box still tracks after its first heading is removed', DESKTOP, null, { test: async (page) => {
+    await tocPage(`<div id="article" style="height:300px;overflow:auto">${['x', 'y', 'z'].map((id) => heading(id, 400)).join('')}</div>`)(page);
+    const result = await page.evaluate(async () => {
+        NDS.Toc.create('#toc'); await wait(300); $('#x').remove();
+        const box = $('#article'); box.scrollTop += $('#y').getBoundingClientRect().top - box.getBoundingClientRect().top; await wait(300);
+        return mark();
+    });
+    ok('toc: a box still tracks after its first heading is removed', result === '#y', result);
+} });
+run('toc: the first of two links to one heading keeps its mark', DESKTOP, null, { test: async (page) => {
+    await tocPage(article('x', 'y'), { list: link('x') + link('y') + link('y'), source: '' })(page);
+    const result = await page.evaluate(async () => { NDS.Toc.create('#toc'); const [, first] = document.querySelectorAll('#toc a'); first.click(); await wait(1800); return [...document.querySelectorAll('#toc a')].map((a) => has(a, 'active')); });
+    ok('toc: the first of two links to one heading keeps its mark', result.join() === 'false,true,false', result);
+} });
+run('toc: a wheel at the end of the page gives the mark back', DESKTOP, null, { test: async (page) => {
+    await tocPage(article('x', 'y'))(page);
+    const result = await page.evaluate(async () => {
+        document.body.insertAdjacentHTML('beforeend', '<h2 id="end">End</h2>'); $('#article').after($('#end'));
+        NDS.Toc.create('#toc'); window.scrollTo({ top: 0, behavior: 'instant' }); await wait(300);
+        const before = mark(); $('#toc a[href="#x"]').click();
+        document.body.dispatchEvent(new WheelEvent('wheel', { bubbles: true }));
+        window.scrollTo({ top: 0, behavior: 'instant' }); await wait(100);
+        return { before, after: mark() };
+    });
+    ok('toc: a wheel at the end of the page gives the mark back', result.after === result.before, result);
+} });
+run('toc: links in another order than the page still track', DESKTOP, null, { test: async (page) => {
+    await tocPage(article('x', 'y', 'z'), { list: link('z') + link('x') + link('y'), source: '' })(page);
+    const result = await page.evaluate(async () => { NDS.Toc.create('#toc'); $('#y').scrollIntoView({ behavior: 'instant' }); await wait(400); return mark(); });
+    ok('toc: links in another order than the page still track', result === '#y', result);
 } });
 
 await Promise.all(Array.from({ length: AT_ONCE }, async () => { while (cases.length) await runCase(...cases.shift()); }));

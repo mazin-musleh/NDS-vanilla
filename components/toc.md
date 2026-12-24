@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "21/12/2026 - 11:50 PM"
+last_edit: "24/12/2026 - 10:38 PM"
 ---
 
 <section id="toc-overview" class="nds-content-section nds-doc-overview">
@@ -151,12 +151,12 @@ You write the links. Nest a `<ul>` inside an `<li>` for each level.
 ### Auto-built List
 {: .nds-block-title}
 
-`data-toc-source` on `.nds-toc` names the container to read, as a CSS selector. At init, the script replaces the list with a link to each heading in it, nested by level. A heading that skips a level, such as an `h4` right after an `h2`, nests under the nearest heading above it, and an `h3` that comes before the first `h2` goes at the top of the list. `data-toc-levels` picks the levels, such as `h2` for a flat list. The script builds the list once. After the headings change, call `NDS.Toc.destroy(toc)`, then `NDS.Toc.create(toc)`. A heading with no `id` gets one made from its text, Arabic included, so its link works. Until the list fills in, it keeps the height of `--toc-skeleton-rows` links, so the content under it does not move. A TOC that finds no headings, at load or on a rebuild, stays empty, and `NDS.init.refresh()` builds it once the headings are in the page.
+`data-toc-source` on `.nds-toc` names the container to read, as a CSS selector. At init, the script replaces the list with a link to each heading in it, nested by level. A heading that skips a level, such as an `h4` right after an `h2`, nests under the nearest heading above it, and an `h3` that comes before the first `h2` goes at the top of the list. `data-toc-levels` picks the levels, such as `h2` for a flat list. The script builds the list once. After the headings change, call `NDS.Toc.destroy(toc)`, then `NDS.Toc.create(toc)`. A heading with no `id` gets one made from its text, Arabic included, so its link works, also when someone opens the shared address. The TOC's own title is never listed. Until the list fills in, it keeps the height of `--toc-skeleton-rows` links, so the content under it does not move. A TOC that finds no headings, at load or on a rebuild, stays empty, and `NDS.init.refresh()` builds it once the headings are in the page.
 
 ### Manual List
 {: .nds-block-title}
 
-Without `data-toc-source`, the script reads the links you write. Pick it for some sections only, for anchors that are not headings, or for a shorter label when a heading is too long for the column. Each link's `href` must match an id on the page, or the link is left out of the tracking.
+Without `data-toc-source`, the script reads the links you write. Pick it for some sections only, for anchors that are not headings, or for a shorter label when a heading is too long for the column. Each link's `href` must match an id on the page, or the link is left out of the tracking. The links can be in any order: the tracking follows the page.
 
 </div>
   </div>
@@ -217,7 +217,7 @@ Without `data-toc-source`, the script reads the links you write. Pick it for som
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Click-to-Scroll</span>
-              <p class="nds-card-description">A click scrolls the heading to just below the main navigation and updates the URL hash, with no new history entry. The scroll is instant when the reader asks for reduced motion.</p>
+              <p class="nds-card-description">A click scrolls the heading to just below the main navigation, moves the keyboard focus to it, and updates the URL hash, with no new history entry. The clicked link stays active until the scroll ends. The scroll is instant when the reader asks for reduced motion.</p>
             </div>
           </div>
         </li>
@@ -266,7 +266,7 @@ Without `data-toc-source`, the script reads the links you write. Pick it for som
 - Set `--toc-skeleton-rows` on `.nds-toc` to the number of links the page has. On a phone, the TOC sits above the article, so a wrong count moves the article when the list fills in.
 - Put the TOC in a sticky `.nds-sideinfo`, so it stays in view. The column is 300px wide for a TOC: `--nds-sideinfo-width` changes it.
 - Give the `<nav>` an `aria-label`, so screen reader users can tell it from the page's other navigation.
-- Let the script mark the active link. It sets `data-state="active"` from the scroll position, and clears any the markup carries at init.
+- Let the script mark the active link. It sets `data-state="active"` from the scroll position, and clears any the markup carries at init, with any `aria-current`.
 
 </div>
   </div>
@@ -297,7 +297,7 @@ Without `data-toc-source`, the script reads the links you write. Pick it for som
 | Attribute | Element | Effect |
 |---|---|---|
 | `data-toc-source` | `.nds-toc` | A CSS selector for the container whose headings build the list. It replaces the list you write |
-| `data-toc-levels` | `.nds-toc` | The heading levels to list, with commas or spaces between them. Default `h2,h3,h4` |
+| `data-toc-levels` | `.nds-toc` | The heading levels to list, `h1` to `h6`, with commas or spaces between them. Any other value is skipped. Default `h2,h3,h4` |
 | `data-state="loading"` | `.nds-toc` | The same as `nds-loading`, for a script that already sets states |
 | `data-state="active"` | `<li>` and its link | Set by the script on the link to the current section. It also writes `aria-current="true"` on that link, and removes it when the section changes |
 {: .nds-table .nds-responsive}
