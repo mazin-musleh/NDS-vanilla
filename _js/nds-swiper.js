@@ -47,7 +47,8 @@
  *                                                hidden with no autoplay.
  *                                                With .nds-progress its ring counts down the
  *                                                wait (the script writes --progress-duration)
- *                                                and stops whenever the row waits.
+ *                                                and stops whenever the row waits. A press on Play
+ *                                                starts the row under the pointer or focus still on it.
  *                                                In a hero it pauses the hero's videos too (nds-hero.js).
  *                                                A slide with a video waits for its whole clip,
  *                                                on the clip's clock: its ring waits while it loads
@@ -1009,13 +1010,16 @@
                 // Out of sight a playing video starts over (nds-hero.js), so its slide's wait does too.
                 if (entry.isIntersecting && this._autoplayHolds.has('view') && !this._autoplayHolds.has('pause') && this._isVideoSlide()) {
                     this._autoplayRemaining = this._getSlideWait();
-                    const ring = this._getAutoplayRing();
-                    if (ring) ring.currentTime = 0;
+                    this._setRingTime(0);
                 }
                 this._setAutoplayHold('view', !entry.isIntersecting);
             });
             if (this._pauseButton) this._addActivationListeners(this._pauseButton, () => {
-                if (this._autoplayHolds.has('pause')) this.play(); else this.pause();
+                if (!this._autoplayHolds.has('pause')) { this.pause(); return; }
+                // A press on Play means play now: the pointer or the focus still on the button must not
+                // hold the row, or Play looks broken. The next enter or focus holds it again.
+                ['hover', 'controls'].forEach(reason => this._autoplayHolds.delete(reason));
+                this.play();
             });
             this._syncPauseButton();
             // visibilitychange only reports a change, so a page opened in a background tab starts held.
@@ -1030,13 +1034,19 @@
             this._syncAutoplay();
         }
 
-        _getAutoplayRing() {
-            return this._pauseButton?.querySelector('.nds-progress-track')?.getAnimations()[0];
+        // The ring is a few CSS animations on one clock (_swiper.scss): move them together.
+        _setRingTime(time) {
+            this._pauseButton?.querySelector('.nds-progress-circle')?.getAnimations({ subtree: true })
+                .forEach(animation => { animation.currentTime = time; });
+        }
+
+        // CSS holds the ring, not animation.play(): that would rewind the parts that already ended.
+        _setRingHeld(isHeld) {
+            this._pauseButton?.style.setProperty('--_ring-play', isHeld ? 'paused' : 'running');
         }
 
         // A hold stops the wait where it is, so the timer and the ring stay together.
         _syncAutoplay() {
-            const ring = this._getAutoplayRing();
             // A video plays on under the pointer and on the row's buttons, so its slide's wait does too.
             // A touch still holds: a timed move would fight the swipe.
             // A video's slide waits on its clip, not the landing: its wait follows the video (_followVideo).
@@ -1049,10 +1059,10 @@
                     this._autoplayTimer = null;
                     this._autoplayRemaining -= Date.now() - this._autoplayStart;
                 }
-                ring?.pause();
+                this._setRingHeld(true);
                 return;
             }
-            ring?.play();
+            this._setRingHeld(false);
             if (this._autoplayTimer) return;
             this._autoplayStart = Date.now();
             this._autoplayTimer = setTimeout(() => {
@@ -1094,8 +1104,7 @@
             clearTimeout(this._autoplayTimer);
             this._autoplayTimer = null;
             this._autoplayRemaining = isLooped ? 0 : wait - at;
-            const ring = this._getAutoplayRing();
-            if (ring && !isLooped) ring.currentTime = at;
+            if (!isLooped) this._setRingTime(at);
             this._syncAutoplay();
         }
 
@@ -1113,8 +1122,7 @@
             // A video's slide starts where its video is: a paused one kept its frame, a playing one rewound.
             const at = this._getVideoTime(wait) || 0;
             this._autoplayRemaining = wait - at;
-            const ring = this._getAutoplayRing();
-            if (ring) ring.currentTime = at;
+            this._setRingTime(at);
             // The slide lands before its wait starts.
             clearTimeout(this._autoplaySettle);
             this._autoplaySettle = setTimeout(() => this._setAutoplayHold('settle', false), 500);
@@ -1149,8 +1157,7 @@
             // Play moves on at once, so the wait so far is dropped. A video's slide keeps it, as its video does.
             if (!this._isVideoSlide()) {
                 this._autoplayRemaining = this._getSlideWait();
-                const ring = this._getAutoplayRing();
-                if (ring) ring.currentTime = 0;
+                this._setRingTime(0);
             }
             this._syncPauseButton();
             if (!wasPaused) this._container.dispatchEvent(new CustomEvent('nds:swiper:pause', { bubbles: true, detail: {} }));
@@ -1351,6 +1358,7 @@
                 this._pauseButton.toggleAttribute('hidden', this._pauseHadHidden);
                 this._pauseButton.removeAttribute('aria-pressed');
                 this._pauseButton.style.removeProperty('--progress-duration');
+                this._pauseButton.style.removeProperty('--_ring-play');
             }
             if (this._autoplayHolds) {
                 clearTimeout(this._autoplayTimer);

@@ -121,6 +121,25 @@ try {
     check('the button starts it again', (await movesDuring(page)) >= 1);
     check('the button reads off again', (await button('pressed')) === 'false' && !(await button('state')));
     check('playing shows the pause icon', (await icon()) !== playIcon);
+    // Play pressed, the pointer left on the button: it goes on, and the next visit of the pointer holds it.
+    await page.click('#sw .nds-pause');
+    check('the button stops it under the pointer', (await movesDuring(page)) === 0);
+    await page.click('#sw .nds-pause');
+    await wait(800);
+    check('play goes on under the pointer', (await movesDuring(page)) >= 1);
+    await page.mouse.move(0, 0);
+    await page.hover('#sw .nds-swiper-wrapper');
+    check('the next hover holds it again', (await movesDuring(page)) === 0);
+    await page.mouse.move(0, 0);
+    // The same from the keyboard, the focus left on the button.
+    await page.focus('#before');
+    for (let i = 0; i < 12 && !(await page.evaluate(() => document.activeElement.matches('.nds-pause'))); i++) await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    check('Enter on the button stops it', (await button('pressed')) === 'true' && (await movesDuring(page)) === 0);
+    await page.keyboard.press('Enter');
+    await wait(800);
+    check('Enter again: play goes on with the focus on the button', (await button('pressed')) === 'false' && (await movesDuring(page)) >= 1);
+    await page.focus('#before');
     await page.locator('#sw').screenshot({ path: 'tmp/swiper-autoplay/playing.png' });
 
     // Methods
@@ -189,8 +208,8 @@ try {
 
     // The ring and the wait, on a slower row so the reads are clear of the moves.
     page = await open('data-swiper-autoplay="3000" data-swiper-loop');
-    const ring = () => page.$eval('#sw .nds-progress-track', (el) => {
-        const a = el.getAnimations()[0];
+    const ring = () => page.$eval('#sw .nds-pause', (el) => {
+        const a = el.querySelector('.nds-progress-circle').getAnimations({ subtree: true }).find((x) => x.animationName === 'swiper-ring-spin');
         return a ? { state: a.playState, time: a.currentTime, duration: a.effect.getTiming().duration } : null;
     });
     await wait(1000);
@@ -220,9 +239,18 @@ try {
     await wait(1000);
     r = await ring();
     check('a move with no hold restarts the ring', r.state === 'running' && r.time < 1000, JSON.stringify(r));
+    // Held past its half, where two of its three parts have ended: all go on from there, none starts over.
+    await wait(1200);
+    await page.hover('#sw .nds-swiper-wrapper');
+    const parts = () => page.$eval('#sw .nds-progress-circle', (el) => ({ times: el.getAnimations({ subtree: true }).map((x) => Math.round(x.currentTime)), open: getComputedStyle(el).borderLeftWidth, still: getComputedStyle(el, '::before').opacity }));
+    const pastHalf = await parts();
+    await page.mouse.move(0, 0);
+    await wait(150);
+    const resumed = await parts();
+    check('past its half, a held ring keeps its shape and goes on', pastHalf.times.length === 3 && pastHalf.open === '0px' && resumed.open === '0px' && resumed.still === '1', JSON.stringify([pastHalf, resumed]));
     // The ring waits on a new slide before it starts.
     const landed = await page.evaluate(() => new Promise((resolve) => {
-        const el = document.getElementById('sw'), a = () => el.querySelector('.nds-progress-track').getAnimations()[0];
+        const el = document.getElementById('sw'), a = () => el.querySelector('.nds-progress-circle').getAnimations({ subtree: true }).find((x) => x.animationName === 'swiper-ring-spin');
         el.addEventListener('nds:swiper:change', () => setTimeout(() => resolve({ state: a().playState, time: a().currentTime }), 250), { once: true });
         el.ndsSwiper.next();
     }));

@@ -175,10 +175,10 @@ const state = (page) => page.evaluate(() => {
     ok('autoplay: the video slide waits for its clip, others for the row wait', Math.abs(waits.onVideo - Math.max(5000, waits.clip)) < 2 && waits.other === 5000, JSON.stringify(waits));
     await page.waitForTimeout(1500); // let the ring run a little
     await page.mouse.move(640, 300); // over the hero; hover() on a selector can scroll the row to a copy
-    const ringAt = () => page.evaluate(() => Math.round(document.querySelector('.nds-hero .nds-pause .nds-progress-track').getAnimations()[0]?.currentTime || 0));
+    const ringAt = () => page.evaluate(() => Math.round(document.querySelector('.nds-hero .nds-pause .nds-progress-circle').getAnimations({ subtree: true }).find((x) => x.animationName === 'swiper-ring-spin')?.currentTime || 0));
     // Read in the click itself: the ring of a video's slide runs on under the pointer.
     await page.evaluate(() => document.querySelector('.nds-hero .nds-pause').addEventListener('click', () => {
-        window.__ring = Math.round(document.querySelector('.nds-hero .nds-pause .nds-progress-track').getAnimations()[0]?.currentTime || 0);
+        window.__ring = Math.round(document.querySelector('.nds-hero .nds-pause .nds-progress-circle').getAnimations({ subtree: true }).find((x) => x.animationName === 'swiper-ring-spin')?.currentTime || 0);
     }, { capture: true, once: true }));
     await page.click('.nds-hero .nds-pause');
     const beforePause = await page.evaluate(() => window.__ring);
@@ -299,7 +299,10 @@ const state = (page) => page.evaluate(() => {
     ok('slider: back on its slide, it plays again', !s.paused, JSON.stringify(s));
     await page.click('.nds-hero-video-toggle');
     s = await state(page);
-    const icon = await page.evaluate(() => getComputedStyle(document.querySelector('.nds-hero-video-toggle .nds-icon')).getPropertyValue('--nds-icon').includes('M18.8906'));
+    const icon = await page.evaluate(() => {
+        const read = (el, name) => getComputedStyle(el).getPropertyValue(name), play = read(document.documentElement, '--nds-icon-play');
+        return !!play && read(document.querySelector('.nds-hero-video-toggle .nds-icon'), '--nds-icon') === play;
+    });
     ok('slider: toggle pauses and shows the play icon', s.paused && s.pressed === 'true' && icon, `${s.paused} ${s.pressed} play icon ${icon}`);
     const findings = await page.evaluate(async () => { await NDS.init.audit(); return NDS.audit.run({ quiet: true }).filter(f => f.rule === 'hero-video').map(f => f.rule); });
     ok('slider: audit has no hero findings', !findings.length, findings.join(' '));

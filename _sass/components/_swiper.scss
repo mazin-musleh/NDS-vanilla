@@ -222,6 +222,80 @@ $section-breakout: ':where(.nds-content-wrapper, .nds-hero-section, .nds-content
     }
 }
 
+// The autoplay ring. It runs for as long as the row plays, and the button's own ring (a growing
+// SVG stroke) repaints on the main thread every frame. This one is drawn once and spun by the
+// compositor, from the same markup: a half ring turns behind a cut-out (the left border) that
+// shows its right side only; at the half mark the cut-out opens over a still right half.
+// To go back to the button's ring: delete this block and restore pause()/play() in _syncAutoplay().
+// ponytail: the arcs copy the button ring's size (r 10, stroke 2, scale 1.08); change both together.
+.nds-swiper .nds-pause.nds-progress:not(.nds-progress-static) .nds-progress-circle {
+    --_ring-time: var(--progress-duration, 4000ms);
+    // The moment the spinning tail reaches the start dot.
+    --_ring-half: calc(var(--_ring-time) * .484);
+
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 0 solid transparent;
+    border-left-width: calc(var(--_progress-size) / 2);
+    // The round start, then the full track.
+    background:
+        radial-gradient(circle closest-side at 50% 5%, var(--_progress-color) 82%, transparent 98%) border-box,
+        radial-gradient(closest-side, transparent calc(81% - .3px), var(--_progress-track-color) calc(81% + .3px) calc(99% - .3px), transparent calc(99% + .3px)) border-box;
+    // Forced colors would paint the two halves in the page color.
+    forced-color-adjust: none;
+    animation: swiper-ring-open 1ms var(--_ring-half) step-start forwards;
+    animation-play-state: var(--_ring-play, running);
+
+    @include ltr {
+        transform: scaleX(-1);
+    }
+
+    svg {
+        display: none;
+    }
+
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: var(--_progress-size);
+        height: var(--_progress-size);
+        background: var(--_progress-color);
+    }
+
+    &::before {
+        mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.2A10.8 10.8 0 1 1 11.812 22.798' fill='none' stroke='%23000' stroke-width='2.16'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+        opacity: 0;
+        animation: swiper-ring-still 1ms var(--_ring-half) step-start forwards;
+        animation-play-state: var(--_ring-play, running);
+    }
+
+    &::after {
+        mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.812 22.798A10.8 10.8 0 0 1 12 1.2' fill='none' stroke='%23000' stroke-width='2.16'/%3E%3Ccircle cx='12' cy='1.2' r='1.08'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+        animation: swiper-ring-spin var(--_ring-time) linear forwards;
+        animation-play-state: var(--_ring-play, running);
+
+        // The panel's reduce-motion mode cuts every pseudo-element's animation; this one tells time.
+        :root[data-a11y~="reduce-motion"] & {
+            animation-duration: var(--_ring-time) !important;
+        }
+    }
+}
+
+@keyframes swiper-ring-open {
+    to { border-left-width: 0; }
+}
+
+@keyframes swiper-ring-still {
+    to { opacity: 1; }
+}
+
+@keyframes swiper-ring-spin {
+    to { rotate: 360deg; }
+}
+
 // ==============================================
 // PAGINATION
 // ==============================================

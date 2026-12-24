@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "24/12/2026 - 03:59 PM"
+last_edit: "24/12/2026 - 11:38 PM"
 ---
 
 <section id="swiper-overview" class="nds-content-section nds-doc-overview">
@@ -291,7 +291,7 @@ A Per view choice has one row for each knob it changes: write them all in the sw
 ### Autoplay
 {: .nds-block-title}
 
-`data-swiper-autoplay` moves a looping row one page at a time by itself. Its value is the wait in milliseconds, 5000 if you leave it empty. It needs `data-swiper-loop`, or a spotlight, which always loops. With no loop the row does not move, so a swiper with too few slides to loop has no autoplay. The row waits while the pointer is on it, a finger touches it, keyboard focus is in it, the tab is hidden or it is off screen. A user who asks for reduced motion gets a paused row. The optional `nds-pause` button stops and starts the row, and its pause icon turns to play while the row is paused. With `nds-progress` its ring counts down to the next move and stops whenever the row waits. The wait then goes on from where it stopped. Each new slide gets the full wait, half a second after it moves in. Pause empties the ring, and play goes on to the next slide at once. A slide with a video waits for its whole clip, if that is longer than the wait. Its ring follows the video: it starts with the clip and waits while the video loads. Its video plays on under the pointer and while keyboard focus is on the row's buttons, so the ring goes on too. Focus in the slide still stops it. Off screen a playing video starts over, and so does its wait. A paused one keeps its place, and so does the ring. On a slide with a video, pause stops the ring where it is, and play stays on that slide: the video and the ring go on.
+`data-swiper-autoplay` moves a looping row one page at a time by itself. Its value is the wait in milliseconds, 5000 if you leave it empty. It needs `data-swiper-loop`, or a spotlight, which always loops. With no loop the row does not move, so a swiper with too few slides to loop has no autoplay. The row waits while the pointer is on it, a finger touches it, keyboard focus is in it, the tab is hidden or it is off screen. A user who asks for reduced motion gets a paused row. The optional `nds-pause` button stops and starts the row, and its pause icon turns to play while the row is paused. With `nds-progress` its ring counts down to the next move and stops whenever the row waits. The wait then goes on from where it stopped. Each new slide gets the full wait, half a second after it moves in. Pause empties the ring, and play goes on to the next slide at once. After a press on play, the row moves even with the pointer or the focus still on the button. It waits again the next time the pointer or the focus comes in. A slide with a video waits for its whole clip, if that is longer than the wait. Its ring follows the video: it starts with the clip and waits while the video loads. Its video plays on under the pointer and while keyboard focus is on the row's buttons, so the ring goes on too. Focus in the slide still stops it. Off screen a playing video starts over, and so does its wait. A paused one keeps its place, and so does the ring. On a slide with a video, pause stops the ring where it is, and play stays on that slide: the video and the ring go on.
 
 ### Middle Arrows
 {: .nds-block-title}
