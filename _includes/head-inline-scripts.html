@@ -2,10 +2,10 @@
     (function() {
         var saved; try { saved = localStorage.getItem('nds-theme'); } catch (e) {}
         if (saved) {
-            var root = document.documentElement;
-            var themes = ((root.getAttribute('data-theme') || '') + ' ' + saved).split(/\s+/)
-                .filter(function (theme, i, all) { return theme && all.indexOf(theme) === i; });
-            root.setAttribute('data-theme', themes.join(' '));
+            var root = document.documentElement, site = window.__NDS_THEME_SITE = root.getAttribute('data-theme') || '';
+            // A saved light beats a dark page. nds-theme.js tidies the rest of the list.
+            if (/\blight\b/.test(saved)) site = site.replace(/\bdark\b/, '');
+            root.setAttribute('data-theme', site + ' ' + saved);
         }
     })();
     (function () {

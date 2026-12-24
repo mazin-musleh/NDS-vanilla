@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.1.0"
 updated: "2.3.x"
-last_edit: "17/12/2026 - 09:07 AM"
+last_edit: "24/12/2026 - 12:32 PM"
 ---
 
 <section id="head-overview" class="nds-content-section nds-doc-overview">
@@ -84,10 +84,10 @@ Copy the head as one block. The JS Library tab holds the main script: put it jus
     (function() {
       var saved; try { saved = localStorage.getItem('nds-theme'); } catch (e) {}
       if (saved) {
-        var root = document.documentElement;
-        var themes = ((root.getAttribute('data-theme') || '') + ' ' + saved).split(/\s+/)
-          .filter(function (theme, i, all) { return theme && all.indexOf(theme) === i; });
-        root.setAttribute('data-theme', themes.join(' '));
+        var root = document.documentElement, site = window.__NDS_THEME_SITE = root.getAttribute('data-theme') || '';
+        // A saved light beats a dark page. nds-theme.js tidies the rest of the list.
+        if (/\blight\b/.test(saved)) site = site.replace(/\bdark\b/, '');
+        root.setAttribute('data-theme', site + ' ' + saved);
       }
     })();
     (function () {
@@ -306,7 +306,7 @@ The inline script runs once, at page load. The stylesheets it turns on and the `
 |---|---|---|
 | `data-nds-defer` | a `<link rel="preload" as="style">` | The inline script turns the preload into a stylesheet in place, so it keeps its order in `<head>` |
 | `data-nds-defer="main"` | the main CSS preload | The same, and it marks the main CSS. The loader waits for that sheet to apply before it shows the page, and finds the folder of the other NDS sheets from its URL |
-| `data-theme` | `<html>` | The inline script adds the theme saved under `nds-theme` in `localStorage` to it, before the first paint. The theme switcher writes that key |
+| `data-theme` | `<html>` | Before the first paint, the inline script writes the user's choice, saved under `nds-theme` in `localStorage`. The page's own words stay beside it until the script loads, but a saved light mode removes `dark` at once. The theme toggle and menu write that key |
 | `data-timezone` | `<html>` | Write it yourself: the site's timezone, as an IANA name such as `Asia/Riyadh`. Without it, NDS uses the visitor's timezone. See [Date](../components/date) |
 | `data-date-format` | `<html>` | Write it yourself: the site's date format, such as `DD/MM/YYYY`. Any element can carry its own for the content inside it. See [Date](../components/date) |
 | `data-nds-sidemenu-fold` | `<html>` | The inline script copies the side menu rail's fold, saved under `nds-sidemenu-collapsed` in `localStorage`, to it, so the first paint is already folded or open. The side menu removes it when it starts. Do not set it yourself. See [Side Menu](sidemenu) |

@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.1.0"
 updated: "2.3.x"
-last_edit: "20/11/2026 - 08:48 PM"
+last_edit: "24/12/2026 - 12:32 PM"
 ---
 
 <section id="themes-overview" class="nds-content-section nds-doc-overview">
@@ -98,7 +98,7 @@ The preview controls the real page: a click changes the look of this whole page,
 |---|---|---|---|---|
 | Structure | Button toggle (default) | — | — | The dark mode button. Put it in the [Top Bar](../ui-shell/topbar), so it is on every page |
 | Structure | Switch toggle | canon `#theme-switch` | — | Dark mode as a setting, on a settings page |
-| Structure | Theme menu | canon `#theme-menu` | — | A menu of themes. Each option names its theme in `data-theme-value`. The empty value is the DGA default |
+| Structure | Theme menu | canon `#theme-menu` | — | A menu of themes. Each option names its theme in `data-theme-value`. The empty value is the site's own look |
 {: #themes-variants-table .nds-table .nds-responsive}
 
 </div>
@@ -115,9 +115,9 @@ The preview controls the real page: a click changes the look of this whole page,
 ### Theme Menu
 {: .nds-block-title}
 
-NDS ships three themes: `crimson`, `corporate` (Cairo font) and `sunset` (Readex Pro font). A click on an option writes its `data-theme-value` into `data-theme` and keeps the `dark` word. A second click on the chosen option goes back to the DGA default.
+NDS ships three themes: `crimson`, `corporate` (Cairo font) and `sunset` (Readex Pro font). A click on an option writes its `data-theme-value` into `data-theme` and keeps the `dark` word. A second click on the chosen option goes back to the site's own look, as the empty option does. That is what the page has without a pick: the DGA palette, or the theme, palette or stylesheet you put on `<html>` and in the `<head>`.
 
-Each pick also writes `?theme=name` in the address bar. A page that opens with that link applies the option, if a menu on the page has it.
+Each pick also writes `?theme=name` in the address bar. A page that opens with that link applies the option, if a menu on the page has it. The Back button does not bring back an older theme: the latest pick stays.
 
 ### Custom Palette
 {: .nds-block-title}
@@ -146,7 +146,7 @@ A theme option with `data-seed-*` attributes applies a custom palette on click, 
 ### Stylesheet Themes
 {: .nds-block-title}
 
-A stylesheet theme is your own CSS file that sets the color tokens at `:root`. Load it with a `<link>` in the `<head>`, right after the critical CSS, so it applies before first paint.
+A stylesheet theme is your own CSS file that sets the color tokens at `:root`. Load it with a `<link>` in the `<head>`, right after the critical CSS, so it applies before first paint. If the page also has a theme menu, give the link `id="nds-theme-stylesheet"`: a pick then replaces your brand, and the empty option brings it back.
 
 <script type="text/html" id="theme-sheet-html" data-canon data-preview="none" data-js="theme-sheet-css">
 <link rel="stylesheet" href="assets/themes/my-brand.css">
@@ -429,7 +429,7 @@ On a section, `.nds-primary`, `.nds-gradient-primary` and `.nds-neutral` still w
 | `data-theme="dark oncolor primary"`, `"dark oncolor primary gradient"`, `"dark neutral"` | any element except `<html>` | The fill words paint the surface: deep primary, a primary gradient, or dark gray. They need `dark`, and they do not set the look. `gradient` needs `primary`. `data-theme="primary"` without `dark` paints a light primary tint |
 | `data-theme-toggle` | a button, or a `.nds-switch` | Makes it a dark mode toggle |
 | `aria-pressed` | a dark mode toggle | Write `false` in the markup. The script sets `true` in dark mode and `false` in light mode. It also swaps the moon and sun icons, and checks the switch in dark mode |
-| `data-theme-value` | a theme option: a button, or a `.nds-switch` | The theme name the option applies. Leave it empty for the DGA default |
+| `data-theme-value` | a theme option: a button, or a `.nds-switch` | The theme name the option applies. Leave it empty for the site's own look |
 | `aria-current` | a theme option | The script sets `true` on the chosen option and `false` on the others. It also checks the switch of the chosen option |
 | `data-seed-primary` | a theme option | Makes it a custom palette option, with this primary seed |
 | `data-seed-secondary`, `-tertiary`, `-tint`, `-font`, `-weight-regular`, `-weight-medium`, `-weight-semibold`, `-weight-bold` | a theme option with `data-seed-primary` | Set `--brand-secondary`, `--brand-tertiary`, `--neutral-tint`, `--nds-font-brand` and the four `--font-weight-*` values, in that order |
@@ -468,7 +468,7 @@ Set the `--brand-*` seeds and `--neutral-tint` on `<html>` with `data-palette`. 
 | `NDS.Theme.get()` | Returns `'dark'` or `'light'` |
 | `NDS.Theme.set(mode, el)` | Sets `'dark'` or `'light'`, keeps the theme name, and saves the choice. The reveal grows from the center of `el`, or from the center of the screen without it |
 | `NDS.Theme.toggle(el)` | Switches between dark and light, like `set()` |
-| `NDS.Theme.init()` | Syncs the toggles and the theme menu, and loads the saved theme. The loader calls it when the page has a toggle or a theme option. It runs once |
+| `NDS.Theme.init()` | Syncs the toggles and the theme menu, and loads the saved theme. The loader calls it when the page has a toggle or a theme option. A later call syncs a toggle or a menu you add after load |
 {: .nds-table .nds-responsive}
 
 There is no method to pick a theme. To set a palette from code, set the seeds and `data-palette` yourself. NDS does not save it.

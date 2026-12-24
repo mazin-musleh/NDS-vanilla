@@ -1,11 +1,12 @@
 /* NDS.Theme — public surface
  * Rides: (none — base component)
  * Methods:
- *   NDS.Theme.init()      sync the toggle UI, load an active stylesheet theme's assets, re-apply
- *                         a saved custom palette, wire the delegated clicks
+ *   NDS.Theme.init()      sync the toggles and the switcher, load an active stylesheet theme's
+ *                         assets, wire the delegated clicks
  *   NDS.Theme.get()       the mode: 'light' or 'dark'
  *   NDS.Theme.set(mode, el?)  set the mode and persist, keeping the theme token; the
- *                         reveal grows from el's center (screen center without it)
+ *                         reveal grows from el's center (screen center without it). get()
+ *                         and the saved choice follow at once, the colors with the reveal
  *   NDS.Theme.toggle(el?) flip light and dark, keeping the theme token
  * Events:
  *   (none)
@@ -13,7 +14,8 @@
  *   data-theme          on <html> — a TOKEN LIST: the mode token (dark; light is the
  *                       default and writes nothing) plus an optional theme token
  *   data-theme-toggle   on a mode toggle
- *   data-theme-value    on a switcher option — the theme token it applies
+ *   data-theme-value    on a switcher option — the theme token it applies; empty for the
+ *                       site's own look (its data-theme, palette or brand stylesheet)
  *   data-theme-css · data-theme-js   on an option, a stylesheet and/or a script to load
  *                       with the theme. Both optional, each loaded on its own
  *   data-seed-*         inline custom seeds on an option: primary, secondary, tertiary,
@@ -25,36 +27,31 @@
  *   ?theme=<token>      in the page URL — applies that switcher option on init as if
  *                       clicked (persisted), ?theme= returns to the default; every
  *                       switcher choice rewrites it (none for the default), so the
- *                       address bar is always a shareable link to the current look
+ *                       address bar is a shareable link. Back shows the latest choice instead
  * Gotchas:
  *   - Match the mode with [data-theme~="dark"], never [data-theme="dark"] — the attribute
  *     holds several tokens.
  *   - The saved theme is stamped BEFORE first paint by the inline FOUC script, so a
- *     predefined theme never flashes. A custom inline-seed palette is re-applied by
- *     init(), which is after first paint — that one can flash.
- *   - Two storage keys: nds-theme holds the whole data-theme string; nds-palette holds a
- *     custom inline-seed theme only.
+ *     predefined theme never flashes. A custom inline-seed palette comes back when this
+ *     file runs, which can be after first paint — that one can flash. The site's own palette
+ *     or brand stylesheet goes when a menu on the page lists the saved theme.
+ *   - Two storage keys: nds-theme holds what the user chose (a theme, light or dark, or
+ *     both; never a token the page or an event pack put there); nds-palette holds a custom
+ *     inline-seed theme only.
  */
-// NDS Theme — dark/light modes toggle + the theme SWITCHER (predefined seed tokens,
-// inline custom seeds, and stylesheet themes), with localStorage persistence.
-//
 // Lives in the MAIN bundle so it runs on every page the topbar renders on (the
-// switcher markup is global). data-theme is a token list — "dark crimson" —
-// carrying the mode token (dark; light = default, no token)
-// and an optional predefined-theme token, matched per-token by [data-theme~="…"].
+// switcher markup is global).
 //
-// Storage: nds-theme = the full data-theme string (mode + token); nds-palette = a
-// custom inline-seed theme only ({ seeds, value }). The pre-paint FOUC script
-// (head-inline-scripts.html) stamps data-theme before first paint; init() only syncs
-// UI, loads any active stylesheet theme's assets, re-applies a saved custom palette,
-// and wires delegation.
+// data-theme mixes three owners, and this file keeps them apart: the site (`site`, read
+// once at load), an event pack (a key of window.__NDS_THEME_HOOKS), and the user
+// (savedMode, savedTheme, palette). Only the user's part is saved.
 (() => {
     'use strict';
 
     const root = document.documentElement;
     // Key is duplicated in the pre-paint FOUC script (head-inline-scripts.html) —
     // a runtime override could only desync the two, so it's a plain const.
-    const STORAGE_KEY = 'nds-theme';            // full data-theme string ("dark crimson")
+    const STORAGE_KEY = 'nds-theme';            // the user's choice: "crimson dark", "light"
     const PALETTE_KEY = 'nds-palette';          // custom inline-seed theme only: { seeds, value }
     const TOGGLE_SELECTOR = '[data-theme-toggle]';
     const SWITCH_SELECTOR = '[data-theme-value]';
@@ -68,30 +65,69 @@
         'weight-semibold': '--font-weight-semibold', 'weight-bold': '--font-weight-bold',
     };
 
+    // ── The user's choice ───────────────────────────────────────────────────
+    let savedMode = '';     // 'light' or 'dark', '' until the user picks a mode
+    let savedTheme = '';    // the theme token the user picked, '' for the site's own look
+    let palette = null;     // the custom inline-seed theme the user picked
+    let pendingMode = null; // a mode the reveal has not drawn yet
+
+    const isMode = word => modes.includes(word);
+    const splitWords = value => (value || '').split(/\s+/).filter(Boolean);
+    const getHooks = () => window.__NDS_THEME_HOOKS || {};
+
+    // null when empty, undefined when storage is blocked.
+    function readStored(key) {
+        try { return localStorage.getItem(key); } catch (e) { return undefined; }
+    }
+    function readChoice() {
+        const words = splitWords(readStored(STORAGE_KEY));
+        savedMode = words.filter(isMode).pop() || '';
+        // Two names come from an older version, which saved the page's own and an event's too.
+        const names = words.filter(word => !isMode(word));
+        savedTheme = names.length === 1 ? names[0] : '';
+        palette = null;
+        try {
+            const stored = JSON.parse(readStored(PALETTE_KEY) || 'null');
+            if (stored && stored.seeds) palette = stored;
+        } catch (e) { /* not ours to read */ }
+    }
+    function saveChoice() {
+        const value = [savedTheme, savedMode].filter(Boolean).join(' ');
+        try {
+            // light is saved too: the page itself can be authored dark.
+            value ? localStorage.setItem(STORAGE_KEY, value) : localStorage.removeItem(STORAGE_KEY);
+            palette ? localStorage.setItem(PALETTE_KEY, JSON.stringify(palette)) : localStorage.removeItem(PALETTE_KEY);
+        } catch (e) { /* storage blocked — selection still applies */ }
+    }
+    function getChoiceValue() {
+        return palette ? palette.value || '' : savedTheme;
+    }
+
     // ── data-theme token plumbing ───────────────────────────────────────────
     function getCurrentTokens() {
-        return (root.getAttribute('data-theme') || '').split(/\s+/).filter(Boolean);
+        return splitWords(root.getAttribute('data-theme'));
     }
-    // Write the token list back AND persist the whole string (single source of truth).
-    function writeTheme(tokens) {
-        if (tokens.length) root.setAttribute('data-theme', tokens.join(' '));
-        else root.removeAttribute('data-theme');
-        try {
-            const value = root.getAttribute('data-theme');
-            if (value) localStorage.setItem(STORAGE_KEY, value); else localStorage.removeItem(STORAGE_KEY);
-        } catch (e) { /* storage blocked — selection still applies */ }
+    function writeTokens(tokens) {
+        const value = tokens.join(' ');
+        if (value === (root.getAttribute('data-theme') || '')) return;
+        if (value) root.setAttribute('data-theme', value); else root.removeAttribute('data-theme');
+    }
+    // Swap every theme token, keep the mode.
+    function setThemeTokens(names) {
+        writeTokens(names.concat(getCurrentTokens().filter(isMode)));
+    }
+    function setModeToken(mode) {
+        writeTokens(getCurrentTokens().filter(token => !isMode(token)).concat(mode === 'dark' ? 'dark' : []));
     }
 
     // ── Dark/light modes axis ────────────────────────────────────────────────
     function get() {
-        return getCurrentTokens().indexOf('dark') !== -1 ? 'dark' : 'light';
+        return pendingMode || (getCurrentTokens().includes('dark') ? 'dark' : 'light');
     }
-    function setThemeMode(theme) {
-        // Preserve the theme token; light is the default → no token.
-        const kept = getCurrentTokens().filter(token => modes.indexOf(token) === -1);
-        if (theme === 'dark') kept.push('dark');
-        writeTheme(kept);
-        setToggles(theme);
+    function setThemeMode(mode) {
+        pendingMode = null;
+        setModeToken(mode);
+        setToggles(mode);
         syncThemeColor();
     }
     // A <meta name="theme-color"> takes the color at the top of the page, so the phone's
@@ -109,6 +145,7 @@
     // Circular clip-path reveal (View Transitions) expanding from an origin element's
     // centre — shared by the dark toggle AND the theme switcher. Runs `apply` (the DOM
     // mutation) inside the transition; degrades to a plain call where unsupported.
+    let revealAnimation = null;
     function reveal(apply, el) {
         if (NDS.prefersReducedMotion || !document.startViewTransition) return apply();
 
@@ -121,17 +158,23 @@
         }
         const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
 
+        // Chrome 158 crashes the tab when a transition starts while the last one's animation runs.
+        if (revealAnimation) revealAnimation.cancel();
         const transition = document.startViewTransition(apply);
         // A skipped transition (hidden tab, a second click) rejects ready; apply still ran.
         transition.ready.then(() => {
-            root.animate(
+            revealAnimation = root.animate(
                 { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
                 { duration: 500, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' }
             );
         }, () => {});
     }
+    // The reveal draws a frame later, so the choice is recorded first: get() is right at
+    // once, and leaving the page mid-reveal does not lose it.
     function set(theme, el) {
-        reveal(() => setThemeMode(theme), el);
+        pendingMode = savedMode = theme === 'dark' ? 'dark' : 'light';
+        saveChoice();
+        reveal(() => { if (pendingMode) setThemeMode(pendingMode); }, el);
     }
     function toggle(el) {
         set(get() === 'dark' ? 'light' : 'dark', el);
@@ -153,26 +196,22 @@
     }
 
     // ── Theme SWITCHER axis (predefined token / inline custom / stylesheet) ──
-    // Every switcher value is a member of the theme-token group: swap one, preserve mode.
-    function getThemeNames() {
+    function findOption(value) {
         return Array.from(document.querySelectorAll(SWITCH_SELECTOR))
-            .map(el => el.getAttribute('data-theme-value')).filter(Boolean);
-    }
-    function findItem(value) {
-        return value ? document.querySelector('[data-theme-value="' + value + '"]') : null;
-    }
-    // Swap the theme token, preserving every other token (mode, …). Predefined themes
-    // match [data-theme~="<value>"]; a stylesheet theme's token is an inert marker that
-    // just records (+ persists) which sheet is active for reconcileSwitcher to re-inject.
-    function setThemeToken(name) {
-        const names = getThemeNames();
-        const tokens = getCurrentTokens().filter(token => names.indexOf(token) === -1);
-        if (name) tokens.push(name);
-        writeTheme(tokens);
+            .find(el => (el.getAttribute('data-theme-value') || '') === value);
     }
     function clearInline() {
         for (const key in seedProperties) root.style.removeProperty(seedProperties[key]);
         root.removeAttribute('data-palette');
+    }
+    // Reads the known seedProperties, not the given keys, so a tampered store can't set
+    // arbitrary custom properties on :root.
+    function showSeeds(seeds) {
+        for (const key in seedProperties) {
+            const value = seeds[seedProperties[key]];
+            if (value) root.style.setProperty(seedProperties[key], value);
+        }
+        root.setAttribute('data-palette', '');
     }
     // An event pack loaded by its own <script> tag inlines its CSS as a
     // [data-nds-event-style] block instead of taking the LINK_ID slot, so it has
@@ -192,23 +231,26 @@
         document.head.appendChild(link);
     }
     function removeStylesheet() {
-        dropInlineEventStyles();
         const link = document.getElementById(LINK_ID);
         if (link) link.remove();
+    }
+    function isSiteLink(link) {
+        return !!(link && site.link && link.getAttribute('href') === site.link.getAttribute('href'));
     }
     // Load a stylesheet theme's script once. NDS's own are self-contained event
     // PACKS: they register inject/teardown on window.__NDS_THEME_HOOKS[value], where
     // inject owns the styles + marker token + slide and teardown removes all three
-    // (idempotent — our setThemeToken calls overlap them harmlessly).
+    // (idempotent — our setThemeTokens calls overlap them harmlessly).
     // On load it self-activates when window.__NDS_THEME_ACTIVE matches (first-
     // activation race-guard) OR is undefined (standalone one-tag use on a page this
     // switcher never orchestrated — downstream sites drop the single script tag).
     function ensureThemeJs(value, src) {
-        if (!src) return;
         const id = 'nds-theme-js-' + value;
-        if (document.getElementById(id)) return;
+        // Its hooks are there when the page's own tag loaded the pack.
+        if (getHooks()[value] || document.getElementById(id)) return;
         const script = document.createElement('script');
         script.id = id; script.defer = true;
+        script.onerror = () => script.remove();   // the next pick tries again
         // Trusted Types can refuse another origin's script: the switcher must not stop on it.
         try { script.src = NDS.toTrustedScriptUrl(src); } catch (error) {
             console.warn(`NDS Theme: the theme script was refused (${src})`, error);
@@ -217,12 +259,8 @@
         document.head.appendChild(script);
     }
     function runHook(value, name) {
-        const hook = (window.__NDS_THEME_HOOKS || {})[value];
+        const hook = getHooks()[value];
         if (hook && typeof hook[name] === 'function') { try { hook[name](); } catch (e) { /* theme hook failed */ } }
-    }
-    function savePalette(palette) {
-        try { palette ? localStorage.setItem(PALETTE_KEY, JSON.stringify(palette)) : localStorage.removeItem(PALETTE_KEY); }
-        catch (e) { /* storage blocked */ }
     }
     function syncSwitcher(active) {
         currentValue = active;
@@ -236,51 +274,85 @@
         }
     }
 
-    let sheet = '';   // active stylesheet theme value ('' otherwise)
     let currentValue = '';  // the switcher value marked current, for a switcher mounted later
+    // Tear down the active stylesheet theme, unless it is the one being applied.
+    // window.__NDS_THEME_ACTIVE names it: a pack loaded by its own tag sets that too.
+    function leaveSheet(value) {
+        const active = window.__NDS_THEME_ACTIVE;
+        if (!active || active === value) return;
+        runHook(active, 'teardown');
+        window.__NDS_THEME_ACTIVE = '';
+    }
+    function isSheetOption(el) {
+        return !!(el && (el.getAttribute('data-theme-css') || el.getAttribute('data-theme-js')));
+    }
+    function showSheet(value, el) {
+        const css = el.getAttribute('data-theme-css'), pack = el.getAttribute('data-theme-js');
+        leaveSheet(value);
+        // A pack skips its own CSS while the slot is taken, so empty it — but not of the active pack's own link.
+        if (css) ensureStylesheet(css); else if (window.__NDS_THEME_ACTIVE !== value) removeStylesheet();
+        window.__NDS_THEME_ACTIVE = value;
+        if (pack) ensureThemeJs(value, pack);
+        runHook(value, 'inject');                       // re-activation; first activation self-injects on load
+    }
+    // The look the page came with: what the empty option means, and what a reload shows.
+    function showSiteLook() {
+        if (site.seeds) showSeeds(site.seeds);
+        setThemeTokens(site.themes);
+        const link = document.getElementById(LINK_ID);
+        if (!isSiteLink(link)) {
+            if (link) link.remove();
+            if (site.link) document.head.appendChild(site.link.cloneNode());
+        }
+        if (site.pack) {
+            window.__NDS_THEME_ACTIVE = site.pack;
+            runHook(site.pack, 'inject');
+        }
+    }
+    // Show the user's current choice; el is its option when the page has one.
+    function showChoice(el) {
+        const value = getChoiceValue();
+        const isSiteLook = !palette && !savedTheme && !isSheetOption(el);
+        const sheet = isSiteLook ? site.pack : value;
+        leaveSheet(sheet);
+        dropInlineEventStyles(sheet);
+        clearInline();
+        if (isSiteLook) showSiteLook();
+        else {
+            if (!isSheetOption(el)) removeStylesheet();
+            setThemeTokens(savedTheme ? [savedTheme] : []);
+            if (palette) showSeeds(palette.seeds);
+        }
+        // The empty option means the site's look, whose own token may have an option to mark.
+        reconcileSwitcher(value || isSheetOption(el) ? el : null);
+    }
     // Apply a clicked switcher item — inside the shared reveal so a theme change ripples
     // from the clicked item, exactly like the dark toggle. (Predefined/custom recolour
     // synchronously inside the transition; a stylesheet theme's CSS loads async, so it
     // pops in after the ripple — the reveal still plays.)
     function setSelection(el) {
         reveal(() => {
-            // Re-clicking the already-active theme toggles back to the DGA default.
+            // Re-clicking the already-active theme goes back to the site's own look.
             // syncSwitcher stamps aria-current="true" on the active item, so this is
             // type-agnostic (predefined / stylesheet / custom seed). The default item
             // itself carries no value/pack/seed, so it is never a toggle-off.
             const off = el.getAttribute('aria-current') === 'true'
                 && !!(el.getAttribute('data-theme-value') || el.getAttribute('data-theme-js') || el.getAttribute('data-seed-primary'));
             const value = off ? '' : (el.getAttribute('data-theme-value') || '');
-            const pack = off ? null : el.getAttribute('data-theme-js');
-            const css = off ? null : el.getAttribute('data-theme-css');
+            const isPalette = !off && !isSheetOption(el) && !!el.getAttribute('data-seed-primary');
 
-            // Leaving a stylesheet theme → tear it down first.
-            if (sheet && sheet !== value) { runHook(sheet, 'teardown'); window.__NDS_THEME_ACTIVE = ''; sheet = ''; }
-
-            if (pack || css) {
-                clearInline(); savePalette(null);
-                setThemeToken(value);                       // marker token (records + persists the active sheet; the pack's addToken no-ops after this)
-                window.__NDS_THEME_ACTIVE = value;
-                dropInlineEventStyles(value);               // the theme we are leaving may have injected its own CSS
-                if (css) ensureStylesheet(css);             // each asset the option declares, independently
-                if (pack) ensureThemeJs(value, pack);
-                runHook(value, 'inject');                   // re-activation; first activation self-injects on load
-                sheet = value;
-            } else if (!off && el.getAttribute('data-seed-primary')) {
-                removeStylesheet(); setThemeToken('');      // custom rides [data-palette], not a token
-                clearInline();
+            palette = null;
+            if (isPalette) {
                 const seeds = {};
                 for (const key in seedProperties) {
                     const seedValue = el.getAttribute('data-seed-' + key);
-                    if (seedValue) { root.style.setProperty(seedProperties[key], seedValue); seeds[seedProperties[key]] = seedValue; }
+                    if (seedValue) seeds[seedProperties[key]] = seedValue;
                 }
-                root.setAttribute('data-palette', '');
-                savePalette({ value: value, seeds: seeds });
-            } else {
-                removeStylesheet(); clearInline(); savePalette(null);
-                setThemeToken(value);                       // predefined seed theme, or '' for DGA
+                palette = { value: value, seeds: seeds };
             }
-            syncSwitcher(value);
+            savedTheme = isPalette ? '' : value;        // custom rides [data-palette], not a token
+            saveChoice();
+            showChoice(off ? null : el);
             syncUrl(value);
             syncThemeColor();
         }, el);
@@ -294,60 +366,87 @@
         NDS.writeUrlParams(params);
     }
 
-    // Reconcile switcher state at init (post-paint): the pre-paint stamp set data-theme,
-    // so here we load any active stylesheet theme's assets, re-apply a saved custom
-    // palette, and sync aria. A click landing in the pre-init gap no-ops, recovers next click.
-    function reconcileSwitcher() {
-        let palette = null;
-        try { const stored = localStorage.getItem(PALETTE_KEY); if (stored) palette = JSON.parse(stored); } catch (e) { /* ignore */ }
+    // Mark the current option and load what it declares. The user's pick comes first, then
+    // a token the page came with. A click landing in the pre-init gap no-ops, recovers next click.
+    function reconcileSwitcher(picked) {
+        if (palette) { syncSwitcher(palette.value || ''); return; }
 
-        if (palette && palette.seeds) {
-            // Custom inline seeds (not flash-free — re-applied here). Iterate the
-            // known seedProperties, not the stored keys, so a tampered store can't set
-            // arbitrary custom properties on :root.
-            for (const key in seedProperties) {
-                const value = palette.seeds[seedProperties[key]];
-                if (value) root.style.setProperty(seedProperties[key], value);
-            }
-            root.setAttribute('data-palette', '');
-            syncSwitcher(palette.value || '');
-            return;
+        const el = picked || [savedTheme].concat(getCurrentTokens()).filter(Boolean).map(findOption).find(Boolean);
+        const value = el ? el.getAttribute('data-theme-value') || '' : '';
+        // The user's pick replaces the site's own palette and brand stylesheet.
+        if (value && value === savedTheme) {
+            clearInline();
+            if (!isSheetOption(el) && isSiteLink(document.getElementById(LINK_ID))) removeStylesheet();
         }
+        if (isSheetOption(el)) showSheet(value, el);
+        syncSwitcher(value);
+    }
 
-        const active = getCurrentTokens().filter(token => getThemeNames().indexOf(token) !== -1)[0] || '';
-        const el = findItem(active);
-        const pack = el && el.getAttribute('data-theme-js');
-        const css = el && el.getAttribute('data-theme-css');
-        if (pack || css) {                                   // active token is a stylesheet theme → load what it declares
-            sheet = active; window.__NDS_THEME_ACTIVE = active;
-            if (css) ensureStylesheet(css);
-            if (pack) ensureThemeJs(active, pack);
-            runHook(active, 'inject');
+    // The site's own look, read before anything here changes it. The head script leaves the
+    // authored data-theme in __NDS_THEME_SITE when it adds the saved words.
+    // ponytail: an older head script leaves no such record, so an authored word that equals
+    // the saved one is taken for the user's; copy the new head to fix it.
+    function readSite() {
+        const saved = splitWords(readStored(STORAGE_KEY));
+        const words = window.__NDS_THEME_SITE === undefined
+            ? getCurrentTokens().filter(token => !saved.includes(token))
+            : splitWords(window.__NDS_THEME_SITE);
+        const link = document.getElementById(LINK_ID);
+        // A pack in the head may have filled the slot with its own nds-theme-<name>.min.css.
+        const isPackLink = !!link && link.href.includes('nds-theme-' + window.__NDS_THEME_ACTIVE + '.');
+        let seeds = null;
+        if (root.hasAttribute('data-palette')) {
+            seeds = {};
+            for (const key in seedProperties) seeds[seedProperties[key]] = root.style.getPropertyValue(seedProperties[key]);
         }
-        syncSwitcher(active);
+        return {
+            mode: words.includes('dark') ? 'dark' : 'light',
+            themes: words.filter(word => !isMode(word) && !getHooks()[word]),
+            link: link && !isPackLink ? link.cloneNode() : null,
+            pack: window.__NDS_THEME_ACTIVE || '',      // only the page's own tag can have set it this early
+            seeds,
+        };
+    }
+
+    // On every page, with or without a switcher: the saved palette, and the saved words in
+    // place of the authored ones, which the head script only adds them to.
+    const site = readSite();
+    readChoice();
+    if (readStored(STORAGE_KEY) || palette) {
+        const packs = getCurrentTokens().filter(token => getHooks()[token] && token !== savedTheme);
+        setThemeTokens(packs.concat(palette ? [] : savedTheme || site.themes));
+    }
+    if (savedMode) setModeToken(savedMode);
+    if (palette) {
+        clearInline();
+        if (isSiteLink(document.getElementById(LINK_ID))) removeStylesheet();
+        showSeeds(palette.seeds);
     }
 
     // Init: sync the toggles, the switcher and the bar color, then wire delegation. The
     // loader runs it on a toggle, a switcher or the theme-color meta, and mount()/refresh()
-    // run it again for a later view: the sync runs every time, the restore and the
-    // listeners once. First paint is owned by the pre-paint FOUC script.
-    let wired = false, reconciled = false;
+    // run it again for a later view: the sync runs every time, the restore until an option
+    // is current, the listeners once. First paint is owned by the pre-paint FOUC script.
+    let wired = false, paramRead = false;
     function init() {
         setToggles(get());
-        if (reconciled) syncSwitcher(currentValue);
-        else if (document.querySelector(SWITCH_SELECTOR)) {
-            reconciled = true;
-            reconcileSwitcher();
+        // With no option current yet, a switcher mounted now may hold the saved one.
+        if (currentValue) syncSwitcher(currentValue);
+        else if (document.querySelector(SWITCH_SELECTOR)) reconcileSwitcher();
+        if (!paramRead && document.querySelector(SWITCH_SELECTOR)) {
+            paramRead = true;
 
             // ?theme=<token> applies that switcher option as if clicked (and persists
             // it); ?theme= (empty) returns to the default. The URL keeps the param so
             // the link can be copied; while it is there a reload re-applies it. Lands
             // after first paint, so the saved theme shows for a frame first.
             const params = new URLSearchParams(location.search);
-            if (params.has('theme')) {
-                const want = params.get('theme');
-                const option = Array.from(document.querySelectorAll(SWITCH_SELECTOR))
-                    .find(el => (el.getAttribute('data-theme-value') || '') === want);
+            const [navigation] = performance.getEntriesByType('navigation');
+            // Back and Forward reopen an old address: a later choice wins, unless storage can't hold one.
+            if (params.has('theme') && navigation?.type === 'back_forward' && readStored(STORAGE_KEY) !== undefined) {
+                syncUrl(getChoiceValue());
+            } else if (params.has('theme')) {
+                const option = findOption(params.get('theme'));
                 if (option && option.getAttribute('aria-current') !== 'true') setSelection(option);
             }
         }
@@ -381,6 +480,18 @@
             const el = e.target.closest(TOGGLE_SELECTOR);
             if (!el) return;
             set(e.target.checked ? 'dark' : 'light', el);
+        });
+
+        // A page from the back/forward cache still shows what was chosen when it was left.
+        window.addEventListener('pageshow', (e) => {
+            if (!e.persisted || readStored(STORAGE_KEY) === undefined) return;
+            const before = JSON.stringify([savedTheme, palette]), modeBefore = savedMode;
+            readChoice();
+            if (JSON.stringify([savedTheme, palette]) !== before) {
+                showChoice(findOption(getChoiceValue()));
+                if (new URLSearchParams(location.search).has('theme')) syncUrl(getChoiceValue());
+            }
+            if (savedMode !== modeBefore) setThemeMode(savedMode || site.mode);
         });
     }
 

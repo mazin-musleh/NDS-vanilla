@@ -77,7 +77,7 @@
             refresh: () => NDS.MainNav?.init?.(),
         },
         {
-            // Deferred: the inline head script stamps the saved theme pre-paint; init only syncs the toggle UI.
+            // Deferred: the inline head script stamps the saved theme pre-paint; init syncs the toggles and the switcher.
             name: 'Theme',
             selector: '[data-theme-toggle], [data-theme-value], meta[name="theme-color"]',
         },
