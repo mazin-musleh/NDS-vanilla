@@ -1,6 +1,6 @@
 /* NDS.UserFeedback — public surface
- * Rides: nds-feedback (renders the success / error message) · nds-cookies (remembers a
- *        submission per page) · nds-form (validate when the widget sits in a form)
+ * Rides: nds-feedback (renders the success / error message) · nds-form (validate when the widget
+ *        sits in a form, clear the errors on Close)
  * Requires:
  *   .nds-user-feedback needs .nds-user-feedback-answer-btn .nds-btn[data-answer] — the details step never opens
  *   .nds-user-feedback needs .nds-user-feedback-submit-btn — nothing is sent
@@ -11,56 +11,32 @@
  *   NDS.UserFeedback.setStatus(el, status)  end a send a submit listener took over:
  *                                         'success' (default) or 'error'
  * Events:
- *   nds:user-feedback:submit  on the root, bubbles, cancelable — detail { form, data }
- *                             (data is the form's FormData). Fires after validation.
+ *   nds:user-feedback:submit  on the root, bubbles, cancelable — detail { form, data, answer }
+ *                             (data is a FormData of the <form> around the widget, or of the
+ *                             widget's own fields with no <form>; answer is the picked button's
+ *                             data-answer). Fires after validation.
  *                             Cancel it to send the data yourself, then call setStatus().
  * Hooks:
- *   action · method (the form's)                Submit posts the FormData there with
- *                                               NDS.request and shows success or error.
- *                                               No action: success at once, nothing sent
+ *   action · method (the form's)                Submit sends the FormData there with
+ *                                               NDS.request and shows success or error; a get puts
+ *                                               it in the address. No action, or an empty one:
+ *                                               success at once, nothing sent
  *   data-success-message · data-error-message   override the built-in localized text
  *   data-no-persist                             skip the cookie: never restore, never save
- *   data-answer                                 on each answer button, its value; the
- *                                               component copies the pick onto the root
+ *   data-answer                                 on each answer button, its value; Yes and No are
+ *                                               copied to the root as yes and no
+ *   name (on the answer buttons)                sends the answer under that name
  * Gotchas:
  *   - A page whose cookie says "submitted" renders straight to the success state and
  *     wires no handlers at all. Use data-no-persist in demos.
  *   - The cookie is essential/functional (`nds-feedback_<page path>`, 365 days) and needs
- *     no consent.
+ *     no consent. It is saved for the page the visitor sent from.
+ *   - The reasons for the other answer (.nds-why-yes / .nds-why-no) are not sent.
  *   - Submit validates the surrounding form first and stops when it fails.
  *   - An error keeps the form open with the message, so the visitor can send again.
  *     Only success is saved in the cookie.
- */
-/**
- * NDS User Feedback Component
- * Handles user feedback interaction flow using data attributes
- *
- * Dependencies:
- * - nds-feedback.js (NDS.Feedback API for displaying feedback messages)
- * - nds-cookies.js (for persisting feedback submission status)
- * - nds-form.js (required when the component lives inside a form; provides NDS.Form.validate)
- *
- * Default messages come from the `user-feedback` i18n pack.
- *
- * Cookie Persistence:
- * Saves feedback submission status to cookies (365 days) based on page path
- * Automatically restores and displays success status when user returns to the page
- *
- * Cookie Category: ESSENTIAL/FUNCTIONAL
- * Feedback cookies are classified as essential functional cookies and do NOT require user consent.
- * They are necessary for:
- * - Preventing duplicate feedback submissions
- * - Maintaining form state across page visits
- * - Improving user experience by showing submission status
- * - Storing only minimal, non-personal data (page path + "submitted" status)
- *
- * Cookie Format: nds-feedback_{encoded_page_path} = "submitted"
- * Example: nds-feedback_components_buttons-html = "submitted"
- *
- * Data Attributes:
- * - data-success-message: Custom success message (overrides language defaults)
- * - data-error-message: Custom error message (overrides language defaults)
- * - data-no-persist: Skip cookie persistence (no restore on return, no save on submit)
+ *   - Close during a send: a late error is dropped, a late success is saved and leaves a form
+ *     opened again alone.
  */
 
 NDS.UserFeedback = (() => {
@@ -75,103 +51,122 @@ NDS.UserFeedback = (() => {
     const finishers = new WeakMap();          // widget → finish(status), what setStatus() calls
     const abortControllers = new WeakMap();   // widget → AbortController of its listeners
 
-    // Helper function to generate cookie name for current page
-    function getFeedbackCookieName() {
-        const pagePath = window.location.pathname;
-        // Encode path to safe cookie name format
-        const encodedPath = pagePath.replace(/\//g, '_').replace(/\./g, '-');
-        return 'nds-feedback' + encodedPath;
-    }
+    const startValues = new WeakMap();        // field → its value when the form opened, which Close puts back
+    const pickedButtons = new WeakMap();      // widget → the answer button picked, kept over a destroy and create
+    const shownFor = new WeakMap();           // widget → the cookie name its success message belongs to
 
-    // Save feedback status to cookie
-    // NOTE: These are ESSENTIAL/FUNCTIONAL cookies - no consent check required
-    // They prevent duplicate submissions and maintain form state
-    function saveFeedbackStatus(status = 'submitted') {
-        const cookieName = getFeedbackCookieName();
-        NDS.cookie.set(cookieName, status, 365); // Save for 365 days
-    }
+    // A ; would end the cookie's name.
+    const getCookieName = () => 'nds-feedback' + window.location.pathname.replace(/\//g, '_').replace(/\./g, '-').replace(/;/g, '-');
 
-    // Get feedback status from cookie
-    function getFeedbackStatus() {
-        const cookieName = getFeedbackCookieName();
-        return NDS.cookie.get(cookieName);
+    const isBox = (field) => field.type === 'checkbox' || field.type === 'radio';
+    // For a field, or a select's options, that came after the form opened.
+    const getEmptyValue = (field) => {
+        if (isBox(field)) return false;
+        return field.tagName === 'SELECT' ? field.options[0]?.value ?? '' : field.defaultValue;
+    };
+    const getFieldValue = (field) => (isBox(field) ? field.checked : field.value);
+    // ponytail: a <select multiple> goes back to its first option only; store its options if one shows up here.
+    const findFields = (feedbackComponent) => feedbackComponent.querySelectorAll('input:not([type="hidden"], [type="submit"], [type="button"], [type="image"]), select, textarea');
+
+    // What a <form> would send, for a widget with none around it.
+    function buildFieldData(feedbackComponent) {
+        const data = new FormData();
+        feedbackComponent.querySelectorAll('input[name], select[name], textarea[name]').forEach(field => {
+            if (field.matches(':disabled') || (isBox(field) && !field.checked) || ['submit', 'button', 'image', 'reset'].includes(field.type)) return;
+            const values = field.type === 'file' ? field.files : field.tagName === 'SELECT' ? Array.from(field.selectedOptions, option => option.value) : [field.value];
+            for (const value of values) data.append(field.name, value);
+        });
+        return data;
     }
 
     // Initialize a single .nds-user-feedback element. Idempotent — bails if
     // the element already carries the initialized marker.
     function create(feedbackComponent) {
         feedbackComponent = NDS.resolveElement(feedbackComponent);
-        // Skip if already initialized
         if (!feedbackComponent || feedbackComponent.hasAttribute('data-nds-user-feedback-initialized')) return;
         // NDS.init.destroy(view) finds instances through an nds* backref on the element.
         feedbackComponent.ndsUserFeedback = { destroy: () => destroy(feedbackComponent) };
 
-        const answerButtons = feedbackComponent.querySelectorAll('.nds-user-feedback-answer-btn .nds-btn');
+        const answerButtons = Array.from(feedbackComponent.querySelectorAll('.nds-user-feedback-answer-btn .nds-btn'));
         const closeButton = feedbackComponent.querySelector('.nds-user-feedback-close');
         const submitButton = feedbackComponent.querySelector('.nds-user-feedback-submit-btn');
-
-        // Cache DOM elements
         const statusEl = feedbackComponent.querySelector('.nds-user-feedback-status');
         const detailsEl = feedbackComponent.querySelector('.nds-user-feedback-details');
         const submitEl = feedbackComponent.querySelector('.nds-user-feedback-submit');
+        const formParts = [closeButton, detailsEl, submitEl].filter(Boolean);
 
         // Opt out of cookie persistence with data-no-persist: never restore a saved
         // submission and never write one (used for demos/previews).
         const persist = !feedbackComponent.hasAttribute('data-no-persist');
 
-        // Check if user already submitted feedback for this page
-        const savedStatus = persist ? getFeedbackStatus() : null;
-        if (savedStatus === 'submitted') {
-            // User already submitted feedback, show success status
-            setStatus('success');
-            // Mark as initialized
-            feedbackComponent.setAttribute('data-nds-user-feedback-initialized', 'true');
+        const abortController = new AbortController();
+        const feedbackSignal = abortController.signal;
+        // The send that waits for its answer: the page it left from, and what happened since.
+        let sentFrom = null, isClosed = false, hadFocus = false;
+
+        feedbackComponent.setAttribute('data-nds-user-feedback-initialized', 'true');
+
+        // A widget an app keeps across a route change: the message was for the other page.
+        if (shownFor.has(feedbackComponent) && shownFor.get(feedbackComponent) !== getCookieName()) resetFeedback();
+
+        if (persist && NDS.cookie.get(getCookieName()) === 'submitted') {
+            showStatus('success', getCookieName());
             return; // Don't initialize interaction handlers
         }
 
+        // A keyboard user whose control was just hidden or disabled goes to target, not to the top of the page.
+        function restoreFocus(wasInside, target, options) {
+            const active = document.activeElement;
+            const isLost = !active || active === document.body
+                || (feedbackComponent.contains(active) && (active.disabled || !active.getClientRects().length));
+            if (wasInside && isLost && target) target.focus(options);
+        }
+
         // Show details section based on answer
-        function showDetails(answer) {
-            // Set data-state to details (UI state)
+        function showDetails(button) {
+            const wasInside = feedbackComponent.contains(document.activeElement);
+            const answer = button.getAttribute('data-answer');
+            pickedButtons.set(feedbackComponent, button);
+            // As it opens, so what the page filled in after create() counts. Not defaultValue: React writes the live value there.
+            if (!NDS.state.has(feedbackComponent, 'details')) findFields(feedbackComponent).forEach(field => {
+                if (field.tagName !== 'SELECT' || field.options.length) startValues.set(field, getFieldValue(field));
+            });
             NDS.state.set(feedbackComponent, 'details');
 
-            // Set data-answer attribute based on answer
-            if (answer === 'Yes') {
-                feedbackComponent.setAttribute('data-answer', 'yes');
-            } else if (answer === 'No') {
-                feedbackComponent.setAttribute('data-answer', 'no');
-            }
+            if (answer === 'Yes' || answer === 'No') feedbackComponent.setAttribute('data-answer', answer.toLowerCase());
+            else feedbackComponent.removeAttribute('data-answer');
 
-            // Remove hidden from elements that should be visible
-            if (closeButton) closeButton.removeAttribute('hidden');
-            if (detailsEl) detailsEl.removeAttribute('hidden');
-            if (submitEl) submitEl.removeAttribute('hidden');
+            formParts.forEach(part => part.removeAttribute('hidden'));
+            const controls = detailsEl ? Array.from(detailsEl.querySelectorAll(NDS.focusableSel)) : [];
+            restoreFocus(wasInside, controls.find(control => control.getClientRects().length));
+        }
+
+        function clearMessage() {
+            if (!statusEl) return;
+            NDS.Feedback.dismissAll(statusEl);
+            statusEl.setAttribute('hidden', '');
         }
 
         // Show status state with success/error using NDS.Feedback API
-        function setStatus(status = 'success') {
+        function showStatus(status, cookieName) {
             const ok = status === 'success';
             // An error keeps the form open, so the visitor can send it again.
             if (ok) NDS.state.set(feedbackComponent, 'status');
 
-            const successMessage = feedbackComponent.getAttribute('data-success-message') || strings.text('success');
-            const errorMessage = feedbackComponent.getAttribute('data-error-message') || strings.text('error');
-            const message = status === 'success' ? successMessage : errorMessage;
-
-            // Create feedback message using NDS.Feedback API
             if (statusEl) {
-                // Clear any existing feedback in status element
                 NDS.Feedback.dismissAll(statusEl);
-
-                // Create new feedback message
-                NDS.Feedback.create({
-                    message: message,
+                const key = ok ? 'success' : 'error';
+                const custom = feedbackComponent.getAttribute(`data-${key}-message`);
+                const messageEl = NDS.Feedback.create({
+                    message: custom || strings.text(key),
                     status: status,
                     target: statusEl,
                     position: 'append',
                     size: 'md',
                     style: '',
-                });
-
+                })?.querySelector('.nds-feedback-message');
+                // The built-in words follow a live language change.
+                if (!custom && messageEl) strings.set(messageEl, 'text', key);
                 statusEl.removeAttribute('hidden');
             } else {
                 // No .nds-user-feedback-status to show the message in: stamp the state only.
@@ -180,138 +175,152 @@ NDS.UserFeedback = (() => {
             }
             if (!ok) return;
 
-            if (closeButton) closeButton.setAttribute('hidden', '');
-            if (detailsEl) detailsEl.setAttribute('hidden', '');
-            if (submitEl) submitEl.setAttribute('hidden', '');
+            formParts.forEach(part => part.setAttribute('hidden', ''));
+            // The cookie holds no score: on a return visit the recap would say (0.0).
+            const score = feedbackComponent.querySelector('[data-rating-score]');
+            const recap = score && score.closest('.nds-user-feedback-recap');
+            if (recap) recap.hidden = !/[1-9١-٩]/.test(score.textContent);
 
-            // Save feedback status to cookie (unless persistence is opted out)
-            if (persist) saveFeedbackStatus('submitted');
+            shownFor.set(feedbackComponent, cookieName);
+            if (persist) NDS.cookie.set(cookieName, 'submitted', 365);
         }
 
         // The message the send ended with, then the widget back in view.
         function finish(status) {
-            setStatus(status);
+            const cookieName = sentFrom || getCookieName();
+            const wasInside = hadFocus || feedbackComponent.contains(document.activeElement);
+            const isLate = isClosed || feedbackSignal.aborted;
+            sentFrom = null;
+            isClosed = hadFocus = false;
+            // Closed or destroyed meanwhile: remember a success, but never touch a form opened again.
+            if (isLate && (status !== 'success' || feedbackSignal.aborted || NDS.state.has(feedbackComponent, 'details'))) {
+                if (status === 'success' && persist) NDS.cookie.set(cookieName, 'submitted', 365);
+                return;
+            }
+
+            showStatus(status, cookieName);
+            if (status !== 'success') restoreFocus(wasInside, submitButton);
+            else if (statusEl) {
+                statusEl.tabIndex = -1;
+                restoreFocus(wasInside, statusEl, { preventScroll: true });
+            }
             // Sticky-nav-aware scroll — no-op when the target is already
             // below the sticky nav, so short forms don't jump on submit.
-            NDS.scrollBelowNav(feedbackComponent.closest('section') || feedbackComponent, {
+            // Only the widget's own section: a tall one around it starts far above.
+            NDS.scrollBelowNav(feedbackComponent.closest('.nds-user-feedback-section') || feedbackComponent, {
                 offsetVar: '--userfeedback-scroll-offset',
                 offsetEl: feedbackComponent,
             });
         }
-        finishers.set(feedbackComponent, finish);
 
         // Rating variant: carry the picked score to the form field and the recap.
         // The stars are not a form control, so the hidden input is what posts.
-        function mirrorRating() {
-            const picked = feedbackComponent.querySelector('.nds-user-feedback-details .nds-rating');
-            if (!picked) return;
-
-            const value = picked.ndsRating ? picked.ndsRating.getValue() : Number(picked.dataset.rating) || 0;
-
+        function setRatingField(value) {
             const field = feedbackComponent.querySelector('[data-rating-value]');
-            if (field) NDS.setValue(field, value);
+            if (field && field.value !== String(value)) NDS.setValue(field, value);   // Rating wrote it already when they share a group
 
             const score = feedbackComponent.querySelector('[data-rating-score]');
             if (score) score.textContent = '(' + value.toFixed(1) + ')';
         }
 
+        // Scoped away from .nds-user-feedback-score, which holds the average.
+        function findPickedRating() { return feedbackComponent.querySelector('.nds-user-feedback-details .nds-rating'); }
+
         // Reset to initial state (overview)
         function resetFeedback() {
-            // Remove data attributes
+            if (sentFrom) isClosed = true;
+            pickedButtons.delete(feedbackComponent);
+            shownFor.delete(feedbackComponent);
             NDS.state.clear(feedbackComponent);
             NDS.status.clear(feedbackComponent);
             feedbackComponent.removeAttribute('data-answer');
+            clearMessage();
+            formParts.forEach(part => part.setAttribute('hidden', ''));
 
-            // Dismiss any feedback messages created by NDS.Feedback API
-            if (statusEl) {
-                NDS.Feedback.dismissAll(statusEl);
-            }
-
-            // Restore hidden attributes
-            if (statusEl) statusEl.setAttribute('hidden', '');
-            if (closeButton) closeButton.setAttribute('hidden', '');
-            if (detailsEl) detailsEl.setAttribute('hidden', '');
-            if (submitEl) submitEl.setAttribute('hidden', '');
-
-            // Reset checkboxes
-            // Reset checkboxes and radio buttons
-            feedbackComponent.querySelectorAll('input[type="checkbox"]:checked, input[type="radio"]:checked')
-                .forEach(box => NDS.setValue(box, false));
-
-            // Clear textarea
-            const textarea = feedbackComponent.querySelector('textarea');
-            if (textarea) NDS.setValue(textarea, '');
-
-            // Rating variant: send the picked stars back to zero along with the rest.
-            // Scoped away from .nds-user-feedback-score, which holds the average.
-            const picked = feedbackComponent.querySelector('.nds-user-feedback-details .nds-rating');
+            findFields(feedbackComponent).forEach(field => {
+                const start = startValues.has(field) ? startValues.get(field) : getEmptyValue(field);
+                if (getFieldValue(field) !== start) NDS.setValue(field, start);
+            });
+            const picked = findPickedRating();
             if (picked && picked.ndsRating) picked.ndsRating.clear();
-            const ratingField = feedbackComponent.querySelector('[data-rating-value]');
-            if (ratingField) NDS.setValue(ratingField, '0');
-            const recapScore = feedbackComponent.querySelector('[data-rating-score]');
-            if (recapScore) recapScore.textContent = '(0.0)';
+            setRatingField(0);
+
+            // After the values: each change checks its field again. Errors only: a hint status is the author's.
+            feedbackComponent.querySelectorAll(':is(.nds-form-container, .nds-form-group)[data-status~="error"]').forEach(field => NDS.Form.clearStatus(field));
         }
 
-        // Scope all listeners to an AbortController so a future destroy/re-init can detach atomically
-        const abortController = new AbortController();
+        // The reasons for the other answer sit out while the data is read, and keep their ticks for a switch back.
+        function buildData(form) {
+            const shown = 'nds-why-' + feedbackComponent.getAttribute('data-answer');
+            const skipped = Array.from(feedbackComponent.querySelectorAll(':is(.nds-why-yes, .nds-why-no) :is(input, select, textarea)'))
+                .filter(field => !field.disabled && !field.closest('.nds-why-yes, .nds-why-no').classList.contains(shown));
+            skipped.forEach(field => { field.disabled = true; });
+            const data = form ? new FormData(form) : buildFieldData(feedbackComponent);
+            skipped.forEach(field => { field.disabled = false; });
+
+            const pickedButton = pickedButtons.get(feedbackComponent);
+            if (pickedButton && pickedButton.name && !data.has(pickedButton.name)) data.append(pickedButton.name, pickedButton.value || pickedButton.getAttribute('data-answer'));
+            return data;
+        }
+
+        function sendData(action, method, data) {
+            // Only the status counts, so no reply is too large. A get carries its data in the address, as a native form's does.
+            if (method.toUpperCase() !== 'GET') return NDS.request(action, { method, body: data, json: false, maxBytes: Infinity });
+            const url = new URL(action, document.baseURI);
+            url.search = new URLSearchParams(Array.from(data, ([name, value]) => [name, typeof value === 'string' ? value : value.name]));
+            return NDS.request(url.href, { json: false, maxBytes: Infinity });
+        }
+
+        function handleSubmit(e) {
+            e.preventDefault();
+
+            // .nds-form can be a <div> inside one page-wide <form>: it scopes the checks, the <form> holds the data.
+            const form = feedbackComponent.closest('.nds-form') || feedbackComponent.closest('form');
+            const nativeForm = feedbackComponent.closest('form');
+            if (form && !NDS.Form.validate(form, { showMessages: true, focusFirst: true }).valid) return;
+
+            const picked = findPickedRating();
+            if (picked) setRatingField(picked.ndsRating ? picked.ndsRating.getValue() : Number(picked.dataset.rating) || 0);
+            clearMessage();
+
+            const data = buildData(nativeForm);
+            sentFrom = getCookieName();
+            isClosed = false;
+            hadFocus = feedbackComponent.contains(document.activeElement);
+            const pickedButton = pickedButtons.get(feedbackComponent);
+            // A listener that cancels the event sends the data itself, then calls setStatus().
+            const go = feedbackComponent.dispatchEvent(new CustomEvent('nds:user-feedback:submit', {
+                bubbles: true, cancelable: true,
+                detail: { form, data, answer: pickedButton ? pickedButton.getAttribute('data-answer') : feedbackComponent.getAttribute('data-answer') },
+            }));
+            if (!go) return;
+
+            const target = [form, nativeForm].find(el => el && el.getAttribute('action'));
+            if (!target) return finish('success');
+
+            NDS.state.add(submitButton, 'loading');
+            submitButton.disabled = true;
+            sendData(target.getAttribute('action'), target.getAttribute('method') || 'POST', data)
+                .then(() => 'success', () => 'error')
+                .then(status => {
+                    NDS.state.remove(submitButton, 'loading');
+                    submitButton.disabled = false;
+                    finish(status);
+                });
+        }
+
         abortControllers.set(feedbackComponent, abortController);
-        const feedbackSignal = abortController.signal;
+        finishers.set(feedbackComponent, finish);
 
-        // Add click handlers to answer buttons
-        answerButtons.forEach(button => {
-            button.addEventListener('click', function () {
-                const answer = this.getAttribute('data-answer');
-                showDetails(answer);
-            }, { signal: feedbackSignal });
-        });
-
-        // Add click handler to close button
+        answerButtons.forEach(button => button.addEventListener('click', () => showDetails(button), { signal: feedbackSignal }));
         if (closeButton) {
-            closeButton.addEventListener('click', function () {
+            closeButton.addEventListener('click', () => {
+                const wasInside = feedbackComponent.contains(document.activeElement);
                 resetFeedback();
+                restoreFocus(wasInside, answerButtons[0]);
             }, { signal: feedbackSignal });
         }
-
-        // Handle form submission to show success message
-        if (submitButton) {
-            submitButton.addEventListener('click', function (e) {
-                e.preventDefault();
-
-                // Find the parent form and validate. `NDS.Form.validate` is unconditionally
-                // attached when the Forms module loads, so no guard beyond the form lookup is needed.
-                const form = feedbackComponent.closest('.nds-form') || feedbackComponent.closest('form');
-                if (form) {
-                    const result = NDS.Form.validate(form, { showMessages: true, focusFirst: true });
-                    if (!result.valid) {
-                        return; // Don't show success if validation fails
-                    }
-                }
-
-                mirrorRating();
-
-                // A listener that cancels the event sends the data itself, then calls setStatus().
-                const data = form && form.tagName === 'FORM' ? new FormData(form) : new FormData();
-                const go = feedbackComponent.dispatchEvent(new CustomEvent('nds:user-feedback:submit', {
-                    bubbles: true, cancelable: true, detail: { form, data },
-                }));
-                if (!go) return;
-
-                const action = form && form.getAttribute('action');
-                if (!action) return finish('success');
-
-                NDS.state.add(submitButton, 'loading');
-                submitButton.disabled = true;
-                NDS.request(action, { method: form.getAttribute('method') || 'POST', body: data })
-                    .then(() => finish('success'), () => finish('error'))
-                    .finally(() => {
-                        NDS.state.remove(submitButton, 'loading');
-                        submitButton.disabled = false;
-                    });
-            }, { signal: feedbackSignal });
-        }
-
-        // Mark as initialized
-        feedbackComponent.setAttribute('data-nds-user-feedback-initialized', 'true');
+        if (submitButton) submitButton.addEventListener('click', handleSubmit, { signal: feedbackSignal });
     }
 
     function init() {
@@ -333,7 +342,7 @@ NDS.UserFeedback = (() => {
 
     // Ends a send that a nds:user-feedback:submit listener took over.
     function setStatus(feedbackComponent, status = 'success') {
-        finishers.get(feedbackComponent)?.(status);
+        finishers.get(NDS.resolveElement(feedbackComponent))?.(status);
     }
 
     return { init, create, destroy, setStatus };

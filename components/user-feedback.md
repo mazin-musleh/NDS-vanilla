@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "05/11/2026 - 12:02 PM"
+updated: "2.3.x"
+last_edit: "24/12/2026 - 11:30 AM"
 hideFeedback: true
 ---
 
@@ -46,10 +46,10 @@ Pick another component when:
           <!-- The script writes the success or error message here -->
           <span class="nds-user-feedback-status" hidden></span>
           <div class="nds-user-feedback-answer-btn">
-            <button type="button" class="nds-btn nds-primary nds-md" data-answer="Yes">
+            <button type="button" class="nds-btn nds-primary nds-md" name="useful" data-answer="Yes">
               <span class="nds-label">Yes</span>
             </button>
-            <button type="button" class="nds-btn nds-primary nds-md" data-answer="No">
+            <button type="button" class="nds-btn nds-primary nds-md" name="useful" data-answer="No">
               <span class="nds-label">No</span>
             </button>
           </div>
@@ -233,7 +233,7 @@ Pick another component when:
                 <button class="nds-rating-star" type="button" aria-label="4 stars"></button>
                 <button class="nds-rating-star" type="button" aria-label="5 stars"></button>
               </div>
-              <!-- Sends the score with the form. The script writes it on submit -->
+              <!-- Sends the score with the form. The script writes it on each pick -->
               <input type="hidden" name="rating" value="0" data-rating-value>
               <div class="nds-form-footer" data-feedback-target hidden></div>
             </fieldset>
@@ -306,19 +306,27 @@ Each structure is the whole page section, form included. Submit validates the fo
 
 ### Survey
 
-Yes or No opens the follow-up form with the reasons for that answer: `.nds-why-yes` or `.nds-why-no`. The other fields, such as the comment, show for both answers. Close clears every field and goes back to the question.
+Yes or No opens the follow-up form with the reasons for that answer: `.nds-why-yes` or `.nds-why-no`. The other fields, such as the comment, show for both answers. Submit sends only the reasons for the current answer. The answer itself goes out under the `name` of the answer buttons, such as `useful=Yes`.
+
+Close puts every field back to the value it had when the form opened, clears the errors and goes back to the question. A custom select keeps its choice, and an upload keeps its files.
 
 ### Rating
 
-The widget shows the average score and the review count. The button opens a star rating with a comment. The script writes the chosen score into the hidden `data-rating-value` input on each pick, so the form sends it. It also writes the score into the recap, which replaces the question.
+The widget shows the average score and the review count. The button opens a star rating with a comment. The script writes the chosen score into the hidden `data-rating-value` input on each pick, so the form sends it. On Submit it also writes the score into the recap, which replaces the question. On a return visit the score is not known, so the recap stays hidden.
 
 ### Submit
 
-After the checks pass, Submit sends the form data to the form's `action` with [NDS.request](../core/request). A spinner shows until the reply. A reply from 200 to 299 shows the success message. Any other reply, or no reply, shows the error message and keeps the form open, so the visitor can send it again. With no `action`, the success message shows at once. The built-in send posts `multipart/form-data` with no custom headers, and ignores the reply body. For JSON or a header, send the data yourself.
+After the checks pass, Submit sends the form data to the form's `action` with [NDS.request](../core/request). A spinner shows until the reply. A reply from 200 to 299 shows the success message. Any other reply, or no reply, shows the error message and keeps the form open, so the visitor can send it again. With no `action`, or an empty one, the success message shows at once and nothing is sent. The built-in send posts `multipart/form-data` with no custom headers, and ignores the reply body. With `method="get"`, the data goes in the address.
+
+When `.nds-form` is a `<div>` inside a page-wide `<form>`, Submit checks the fields in the `<div>` and sends the data of the whole `<form>` to its `action`.
+
+When the visitor closes the widget before the reply, a late error does not show. A late success is saved, and a form the visitor opened again stays open.
+
+For JSON or a header, send the data yourself.
 
 ### Your Own Request
 
-To send the data another way, listen for `nds:user-feedback:submit` and call `preventDefault()`. Send `e.detail.data`, then call `NDS.UserFeedback.setStatus()` with `'success'` or `'error'`. The messages work as they do for an `action`, but the spinner is yours to show. The example is in the API section.
+To send the data another way, listen for `nds:user-feedback:submit` and call `preventDefault()`. Send `e.detail.data`, then call `NDS.UserFeedback.setStatus()` with `'success'` or `'error'`. The messages work as they do for an `action`, but the spinner is yours to show. Disable the Submit button until your request ends, or a double click sends twice. The example is in the API section.
 
 `e.detail.data` holds each checked box as its own entry with the same name. For a JSON body, read a group with `data.getAll('why-yes')`: `Object.fromEntries()` keeps only the last box.
 
@@ -463,7 +471,8 @@ To send the data another way, listen for `nds:user-feedback:submit` and call `pr
 | Attribute | Element | Effect |
 |---|---|---|
 | `data-answer` | an answer button | `Yes` or `No`, with a capital letter, opens the matching reasons. Any other value, such as `rate`, opens the form with no reasons |
-| `data-answer` | `.nds-user-feedback` | Set by the script: `yes` or `no`. Close removes it |
+| `name` | an answer button | Sends the answer in the form data under this name |
+| `data-answer` | `.nds-user-feedback` | Set by the script: `yes` or `no`. Close, or an answer with another value, removes it |
 | `data-state` | `.nds-user-feedback` | Set by the script: `details` while the form is open, `status` after a success. `status` hides the question and the answer buttons. There is no value at the question step |
 | `data-success-message` | `.nds-user-feedback` | Replaces the success message, as plain text, in every language. The default is "Your feedback is submitted!" or «تم استلام ملاحظتك!» |
 | `data-error-message` | `.nds-user-feedback` | Replaces the error message, as plain text, in every language. The default is "An error occurred, please try again" or «حدث خطأ، يرجى المحاولة مرة أخرى» |
@@ -502,26 +511,30 @@ The `NDS.UserFeedback` script loads after the page shows. Until it loads, each c
 | `NDS.UserFeedback.init()` | Starts every `.nds-user-feedback` that is not started |
 | `NDS.UserFeedback.create(el)` | Starts one widget |
 | `NDS.UserFeedback.destroy(el)` | Removes the widget's listeners, so `create()` can start it again |
-| `NDS.UserFeedback.setStatus(el, status)` | Ends a send that your listener took over: `'success'` (default) or `'error'` |
+| `NDS.UserFeedback.setStatus(el, status)` | Ends a send that your listener took over: `'success'` (default) or `'error'`. `el` is the widget, its `id` or a selector |
 {: .nds-table .nds-responsive}
 
 | Event | Fired on | Detail |
 |---|---|---|
-| `nds:user-feedback:submit` | `.nds-user-feedback` (bubbles, cancelable) | `{ form, data }`. `data` is the form's `FormData`. It fires after the form passes its checks |
+| `nds:user-feedback:submit` | `.nds-user-feedback` (bubbles, cancelable) | `{ form, data, answer }`. `data` is the `FormData` of the `<form>` around the widget, or of the widget's own fields when there is none. `answer` is the `data-answer` of the picked button. It fires after the form passes its checks |
 {: .nds-table .nds-responsive}
 
 <script type="text/html" id="uf-js" data-canon data-lang="js">
 document.addEventListener('nds:user-feedback:submit', function (e) {
   e.preventDefault();
   var widget = e.target;
+  var submitButton = widget.querySelector('.nds-user-feedback-submit-btn');
+  submitButton.disabled = true;
   var csrfToken = document.querySelector('meta[name="csrf-token"]').content;
   NDS.request('/api/feedback', {
     method: 'POST',
     body: e.detail.data,
     headers: { 'X-CSRF-Token': csrfToken }
   }).then(function () {
+    submitButton.disabled = false;
     NDS.UserFeedback.setStatus(widget, 'success');
   }, function () {
+    submitButton.disabled = false;
     NDS.UserFeedback.setStatus(widget, 'error');
   });
 });
