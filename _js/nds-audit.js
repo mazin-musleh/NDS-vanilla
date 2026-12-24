@@ -424,7 +424,8 @@
         new Set(context.find('video.nds-hero-video').map(video => video.closest('.nds-hero-section'))).forEach(hero => {
             if (!hero) return;
             const toggle = hero.querySelector('.nds-hero-video-toggle');
-            const autoplayPause = hero.querySelector('.nds-swiper[data-swiper-autoplay] .nds-pause');
+            const autoplay = hero.querySelector('.nds-swiper[data-swiper-autoplay]');
+            const autoplayPause = autoplay && NDS.readFlag(autoplay, 'data-swiper-autoplay') && autoplay.querySelector('.nds-pause');
             if (!toggle && !autoplayPause) {
                 context.report(hero, 'a hero video with no pause button: the visitor cannot stop the motion.', 'Add a .nds-hero-video-toggle: in .nds-hero-controls with no slider, else in .nds-swiper-buttons, as the hero canon has it.');
             } else if (toggle && autoplayPause) {

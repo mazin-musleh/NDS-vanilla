@@ -31,7 +31,7 @@
  *                                                from them before any JS runs
  *   --peek                                       length of the next slide left showing
  *   --gap                                        gap between slides
- *   data-swiper-loop                             endless row: clones at both ends, a silent
+ *   data-swiper-loop                             endless row (false = off, as for autoplay): clones at both ends, a silent
  *                                                jump when the scroll rests on one. Needs
  *                                                more slides than the largest tier's count,
  *                                                else ignored. goTo() indices stay real
@@ -126,7 +126,8 @@
             if (e.altKey || e.ctrlKey || e.metaKey) return;
             // A field in a slide owns its caret keys.
             if (e.defaultPrevented || e.target.matches?.('input, textarea, select') || e.target.isContentEditable) return;
-            const instance = findOwner(document.activeElement);
+            // Home and End scroll the page unless the focus is in a swiper: a resting pointer is no reason to take them.
+            const instance = findOwner(document.activeElement, e.key === 'ArrowLeft' || e.key === 'ArrowRight');
             if (instance) instance._handleKeydown(e);
         });
     }
@@ -135,14 +136,14 @@
     // slide, and :hover matches every ancestor too, so taking the first Set hit
     // (= document order) would always hand the event to the outer deck. Same
     // ownership question the constructor answers.
-    function findOwner(active) {
+    function findOwner(active, takesHover) {
         for (let el = active && active.closest('.nds-swiper'); el;
              el = el.parentElement && el.parentElement.closest('.nds-swiper')) {
             if (activeSwipers.has(el.ndsSwiper)) return el.ndsSwiper;
         }
         // Nothing focused inside a swiper — fall back to the innermost hovered one,
         // but only when nothing else holds focus: a field elsewhere owns its arrows.
-        if (active && active !== document.body && active !== document.documentElement) return null;
+        if (!takesHover || (active && active !== document.body && active !== document.documentElement)) return null;
         let best = null;
         for (const swiper of activeSwipers) {
             if (swiper._container.matches(':hover') && (!best || best._container.contains(swiper._container))) best = swiper;
@@ -244,7 +245,7 @@
             // ponytail: per-tier loop (on at mobile, off at desktop) when a real deck asks.
             // A spotlight always loops; its peeks show one more slide at each end, so
             // it needs one more.
-            this._loop = (container.hasAttribute('data-swiper-loop') || this._spotlight) &&
+            this._loop = (NDS.readFlag(container, 'data-swiper-loop') || this._spotlight) &&
                 this._slides.length > Math.max(this._slidesMax, this._slidesMid, this._slidesMin) + (this._spotlight ? 1 : 0);
         }
 
@@ -299,7 +300,7 @@
             this._offDrawn = null;
             this.abortController = new AbortController();
             this._readKnobs();
-            this._isAutoplay = this._loop && this._container.hasAttribute('data-swiper-autoplay');
+            this._isAutoplay = this._loop && NDS.readFlag(this._container, 'data-swiper-autoplay');
             if (this._pauseButton) this._pauseButton.toggleAttribute('hidden', !this._isAutoplay);
             // An unencoded space in a srcset URL breaks the candidate. Before _setupLoop,
             // so the clones copy the repaired value.
@@ -394,9 +395,9 @@
                     // it, so clear the flag here as well.
                     if (this._loop) {
                         this._loopPending = false;
-                        this._jumpTo(this._headCount);
-                        this._detectCurrentSlide();
+                        this._jumpTo(this.currentIndex);
                     }
+                    if (this._loop || this._landsOnShow) this._detectCurrentSlide();
                 });
             }, { threshold: 0.01 });
         }
@@ -453,20 +454,20 @@
                 // offsetLeft, so a callback that fires before the slides have width
                 // computes a zero offset, scrolls nowhere, and still spends the
                 // landing. Wait for a real step.
-                const isMoving = this._aimIndex != null;
+                const isFirst = !this._stepSize;
                 this._detectCurrentSlide();
                 // A hero's [hidden] slides collapse the offsets until its reveal, which does the landing.
                 if (this._loopPending && this._measuredStep && !this._slides.some(slide => slide.hidden)) {
                     this._loopPending = false;
-                    this._jumpTo(this._headCount);
+                    this._jumpTo(this.currentIndex);
                     this._detectCurrentSlide();
                 }
                 this._syncPagination();
                 this._syncButtons();
                 this._syncBoundaryClasses();
                 this._syncSpotlight();
-                // A new width lands a move at once: its change event and autoplay wait still follow.
-                if (isMoving) this.syncState(); else this.lastIndex = this.currentIndex;
+                // The first measure is no move. A later one can change the slide: fewer pages, or a move landed at once.
+                if (isFirst) this.lastIndex = this.currentIndex; else this.syncState();
             };
             this._offResize = NDS.onElementResize(this.wrapper, remeasure);
             // A spotlight's content sets its slide's width, which can change while
@@ -482,12 +483,11 @@
 
             if (oldSlidesPerView !== this.slidesPerView) {
                 // The slides change width here, the wrapper maybe not again: no resize callback would land the row.
-                const isMoving = this._aimIndex != null;
                 this._detectCurrentSlide();
                 this._syncPagination();
                 this._syncButtons();
                 this._syncBoundaryClasses();
-                if (isMoving) this.syncState();
+                this.syncState();
             }
         }
 
@@ -558,11 +558,23 @@
 
         goToFull(index, { instant = NDS.prefersReducedMotion } = {}) {
             this._ensureInit();
+            // Hidden: nothing scrolls, so take the slide now and land on it when the row shows.
+            if (!this.wrapper.clientWidth) {
+                const target = this._loop ? this._headCount + this.toRealIndex(index) : Math.max(0, Math.min(index, this._maxIndex));
+                if (!this._slides[target]) return;
+                this._clearAim();
+                this._landsOnShow = true;
+                this.currentIndex = target;
+                this.syncState();
+                return;
+            }
+            // Shown or resized since: land first, or that landing would undo this move.
+            if (this._isLandingDue) this._detectCurrentSlide();
             // A move before the first resize callback lands the loop now; landing after
             // would cancel the move and strand _aim. No layout yet = leave it to remeasure.
             if (this._loopPending && this._slides[1].offsetLeft !== this._slides[0].offsetLeft) {
                 this._loopPending = false;
-                this._jumpTo(this._headCount);
+                this._jumpTo(this.currentIndex);
                 this._detectCurrentSlide();
             }
             if (this._loop) {
@@ -789,13 +801,17 @@
 
         _clearAim() { this._aim = this._aimIndex = null; }
 
+        get _sizeKey() { return `${this.wrapper.clientWidth}/${this.slidesPerView}`; }
+
+        // The row must go to currentIndex before its position means anything: moved while hidden, or a new size.
+        get _isLandingDue() { return !!this._landsOnShow || (!!this._stepSize && this._stepSize !== this._sizeKey); }
+
         _detectCurrentSlide() {
             // Measure actual step from DOM once (accounts for fractional widths + gap).
             // Again at a new width: a resize's own scrollend can beat the ResizeObserver that clears it.
             const width = this.wrapper.clientWidth;
             if (!width) { this._clearAim(); return; } // hidden: keep the slide
-            const sizeKey = `${width}/${this.slidesPerView}`;
-            const isResized = !!this._stepSize && this._stepSize !== sizeKey;
+            const isLandingDue = this._isLandingDue, sizeKey = this._sizeKey;
             if (this._slides.length > 1 && (!this._measuredStep || this._stepSize !== sizeKey)) {
                 this._measuredStep = Math.abs(this._slides[1].offsetLeft - this._slides[0].offsetLeft);
                 this._stepSize = sizeKey;
@@ -803,7 +819,10 @@
             // Until the loop lands, the row sits on the first slide: scroll anchoring moves it as the clones go in.
             if (this._loopPending) return;
             // Safari keeps the pixels, not the slide, at a new width: land on the slide again.
-            if (isResized) {
+            if (isLandingDue) {
+                // A hero's hidden slides have no offsets yet: its reveal lands the row.
+                if (this._slides.some(slide => slide.hidden)) return;
+                this._landsOnShow = false;
                 const index = Math.min(this._aimIndex ?? this.currentIndex, this._maxIndex);
                 this._clearAim();
                 this.currentIndex = index;
@@ -1240,10 +1259,9 @@
         // is marked, so the loop's silent jump onto a twin changes nothing visible.
         _syncSpotlight() {
             if (!this._spotlight) return;
-            // Before the loop lands, the index still points into the head clones.
             // While a move is under way the target stays open, so a jump over several
             // slides does not open each one it crosses (the loop clears _aim on arrival).
-            const open = this._loopPending ? 0 : this._loop && this._aim != null ? this._aimReal : this.realIndex;
+            const open = this._loop && this._aim != null ? this._aimReal : this.realIndex;
             // Runs on every scroll frame; the marks change only when the open slide does.
             if (open === this._open) return;
             this._open = open;

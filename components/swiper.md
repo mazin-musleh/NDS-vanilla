@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "24/12/2026 - 03:45 PM"
+last_edit: "24/12/2026 - 03:59 PM"
 ---
 
 <section id="swiper-overview" class="nds-content-section nds-doc-overview">
@@ -484,8 +484,8 @@ A Per view choice has one row for each knob it changes: write them all in the sw
 
 | Attribute | Element | Effect |
 |---|---|---|
-| `data-swiper-loop` | `.nds-swiper` | An endless row. See Loop under Behavior |
-| `data-swiper-autoplay` | `.nds-swiper` | The wait between moves in milliseconds, 5000 when empty. It needs a loop. See Autoplay under Behavior |
+| `data-swiper-loop` | `.nds-swiper` | An endless row. `false` turns it off. See Loop under Behavior |
+| `data-swiper-autoplay` | `.nds-swiper` | The wait between moves in milliseconds, 5000 when empty. `0` or `false` turns it off. It needs a loop. See Autoplay under Behavior |
 | `data-src`, `data-srcset` | `img`, `source` in a slide | The image source, loaded when the slide comes near the screen |
 | `hidden` | `.nds-swiper-navigation`, hero slides after the first | Hides them until the script shows them |
 | `aria-pressed` | `.nds-pause` | The script writes `true` when the row is paused by the button, `pause()` or reduced motion, and `false` on play |
@@ -547,7 +547,7 @@ A swiper far down the page sets up when its section is about to show, so the pag
 | `NDS.Swiper.create(el)` | Starts one swiper and returns its instance, or the instance it already has. Returns `null` when the swiper has no wrapper or no slides |
 | `NDS.Swiper.destroy(el)` | Stops one swiper and puts its markup back as written. `NDS.init.destroy()` calls it |
 | `instance.next()`, `instance.prev()` | Moves one page |
-| `instance.goTo(index, { instant })` | Moves to a slide, no further than the last page. A looping swiper has no last page, so it moves to any slide. `instant: true` moves at once |
+| `instance.goTo(index, { instant })` | Moves to a slide, no further than the last page. A looping swiper has no last page, so it moves to any slide. `instant: true` moves at once. In a hidden swiper, the slide is there when the swiper shows |
 | `instance.play()`, `instance.pause()` | Starts and stops an autoplay row, as the `nds-pause` button does. They do nothing on a row with no autoplay |
 | `instance.realIndex` | The current slide. Loop copies are not counted |
 | `instance.wrapper`, `instance.currentIndex`, `instance.lastIndex`, `instance.slidesPerView` | Read-only state. `currentIndex` counts loop copies |
@@ -559,7 +559,7 @@ A swiper far down the page sets up when its section is about to show, so the pag
 
 | Event | Fired on | Detail |
 |---|---|---|
-| `nds:swiper:change` | `.nds-swiper`, and bubbles | `index`: the slide at the start of the page, or the open slide in a spotlight. A move past several slides can fire on its way, and a loop can repeat an index |
+| `nds:swiper:change` | `.nds-swiper`, and bubbles | `index`: the slide at the start of the page, or the open slide in a spotlight. A resize that changes the slide fires it too. A move past several slides can fire on its way, and a loop can repeat an index |
 | `nds:swiper:pause` | `.nds-swiper`, and bubbles | None. Autoplay paused: by the `nds-pause` button, `pause()` or reduced motion |
 | `nds:swiper:play` | `.nds-swiper`, and bubbles | None. Autoplay plays again after a pause |
 {: .nds-table .nds-responsive}

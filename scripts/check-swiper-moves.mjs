@@ -74,6 +74,84 @@ const cases = {
         same('a turn back mid-move returns to the start of it', await slide(page), 6);
         await page.close();
     },
+    async flags() {
+        for (const [attrs, want] of [
+            ['data-swiper-loop="false" data-swiper-autoplay="400"', [0, true]],
+            ['data-swiper-loop data-swiper-autoplay="false"', [2, true]],
+            ['data-swiper-loop data-swiper-autoplay="0"', [2, true]],
+            ['data-swiper-loop="true" data-swiper-autoplay', [2, false]],
+        ]) {
+            const page = await open(fixture(attrs));
+            same(`${attrs}: copies, pause button hidden`, await page.evaluate(() => [document.querySelectorAll('#sw .nds-swiper-clone').length, document.querySelector('#sw .nds-pause').hidden]), want);
+            await page.close();
+        }
+    },
+    async pageKeys() {
+        const page = await open(`${fixture()}<div style="height:3000px"></div>`);
+        const top = () => page.evaluate(() => Math.round(scrollY));
+        await page.hover('#sw .nds-swiper-wrapper');
+        await page.keyboard.press('ArrowLeft'); await wait(900);
+        same('an arrow with the pointer on the row moves it', await slide(page), 1);
+        const before = await top();
+        await page.keyboard.press('End'); await wait(1200);
+        check('End with the pointer on the row scrolls the page', (await top()) > before + 500 && (await slide(page)) === 1, `${before} -> ${await top()}`);
+        await page.evaluate(() => document.getElementById('sw').focus());
+        await page.keyboard.press('End'); await wait(1200);
+        same('End with the focus in the swiper goes to the last page', await slide(page), 4);
+        await page.close();
+    },
+    async resizeEvent() {
+        const page = await open(fixture('', { slides: 6, style: '--max-slides: 3; --mid-slides: 2; --min-slides: 1' }));
+        await page.setViewportSize({ width: 400, height: 800 }); await wait(500);
+        await jump(page, 5);
+        await page.evaluate(() => { window.__seen = []; document.getElementById('sw').addEventListener('nds:swiper:change', (e) => window.__seen.push(e.detail.index)); });
+        await page.setViewportSize({ width: 390, height: 800 }); await wait(500);
+        same('a new width on the same slide sends no change', await page.evaluate(() => window.__seen), []);
+        await page.setViewportSize({ width: 1280, height: 800 }); await wait(900);
+        const seen = await page.evaluate(() => window.__seen);
+        same('a resize that changes the slide reports it', [seen.at(-1), await slide(page), await shown(page)], [3, 3, 3]);
+        await page.close();
+    },
+    async hiddenGoTo() {
+        for (const attrs of ['', 'data-swiper-loop', 'data-swiper-loop data-swiper-autoplay="60000"']) for (const isShownFirst of [false, true]) {
+            const page = await open(`<div id="box" ${isShownFirst ? '' : 'style="display:none"'}>${fixture(attrs, { slides: 6 })}</div>`);
+            const during = await page.evaluate(async () => {
+                const box = document.getElementById('box'), el = document.getElementById('sw'), seen = [];
+                box.style.display = 'none';
+                await new Promise((r) => setTimeout(r, 200));
+                el.addEventListener('nds:swiper:change', (e) => seen.push(e.detail.index));
+                el.ndsSwiper.goTo(3); el.ndsSwiper.next();
+                const at = el.ndsSwiper.realIndex;
+                box.style.display = '';
+                await new Promise((r) => setTimeout(r, 900));
+                return [at, seen.at(-1), [...el.querySelectorAll('.nds-bullet')].findIndex((b) => b.hasAttribute('aria-current'))];
+            });
+            same(`${attrs || 'plain'}, ${isShownFirst ? 'hidden later' : 'hidden at start'}: goTo(3) and next() hold when it shows`, [...during, await slide(page), await shown(page)], [4, 4, 4, 4, 4]);
+            await page.close();
+        }
+        // The gallery case: reset while closed, then open and go to a slide at once. And the same after a turn of the phone.
+        for (const attrs of ['', 'data-swiper-loop']) for (const width of [1280, 800]) {
+            const page = await open(`<div id="box">${fixture(attrs, { slides: 6 })}</div>`);
+            await jump(page, 2);
+            await page.evaluate(() => { document.getElementById('box').style.display = 'none'; document.getElementById('sw').ndsSwiper.goTo(0); });
+            if (width !== 1280) await page.setViewportSize({ width, height: 800 });
+            await wait(300);
+            await page.evaluate(() => { document.getElementById('box').style.display = ''; document.getElementById('sw').ndsSwiper.goTo(4, { instant: true }); });
+            await wait(700);
+            same(`${attrs || 'plain'}: shown${width === 1280 ? '' : ' at a new width'}, then goTo(4) at once`, [await slide(page), await shown(page)], [4, 4]);
+            await page.close();
+        }
+        const hero = await open(`<div id="box" style="display:none">${fixture().replace('nds-swiper"', 'nds-swiper nds-hero"').replace(/nds-swiper-slide"/g, (m, at, all) => (all.indexOf(m) === at ? m : `${m} hidden`))}</div>`);
+        await hero.evaluate(() => { document.getElementById('sw').ndsSwiper.goTo(2); document.getElementById('box').style.display = ''; });
+        await wait(1200);
+        same('hero with hidden slides: goTo(2) while hidden', [await slide(hero), await shown(hero)], [2, 2]);
+        await hero.close();
+        const page = await open(`<div id="box" style="display:none">${fixture().replace('nds-swiper"', 'nds-swiper nds-spotlight"')}</div>`);
+        await page.evaluate(() => { document.getElementById('sw').ndsSwiper.goTo(3); document.getElementById('box').style.display = ''; });
+        await wait(900);
+        same('spotlight: goTo(3) while hidden', [await slide(page), await page.$eval('#sw .nds-swiper-slide:not(.nds-swiper-clone)[data-state~="active"]', (el) => el.textContent.trim())], [3, 'Slide 3']);
+        await page.close();
+    },
     async seam() {
         // [slides, per view, clicks, dir]: the row is still short of its target when the next click wraps it.
         await Promise.all([[7, 3, 3, 1], [6, 3, 3, 1], [7, 3, 3, -1], [3, 1, 5, 1], [3, 1, 5, -1]].map(async ([slides, per, clicks, dir]) => {
