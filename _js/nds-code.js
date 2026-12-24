@@ -13,8 +13,8 @@
  * Hooks:
  *   (none — the language comes from a `lang-*` or `language-*` class on the <code>)
  * Gotchas:
- *   - It lexes HTML, CSS, JavaScript (including CSS and JS embedded in an HTML block) and
- *     Markdown. A language class it does not know renders as plain text.
+ *   - It lexes HTML, CSS, JavaScript (including CSS and JS embedded in an HTML block),
+ *     Markdown and agent prompts. A language class it does not know renders as plain text.
  *   - Only a block with NO language class at all is sniffed.
  *   - A block is highlighted once. Call highlight() after you change its content.
  *   - data-nds-code-highlighted marks a highlighted block. It stays through
@@ -40,11 +40,11 @@
  * for embedded <style>/<script> bodies.
  *
  * Languages: HTML, CSS, JavaScript (+ CSS/JS embedded inside an HTML block),
- * Markdown.
+ * Markdown, agent prompts.
  * Language is taken from a `lang-*`/`language-*` class when present; a class we
  * don't lex renders plain, and only a block with no lang class at all is sniffed.
  *
- * Rides the extras bundle, so this lands AFTER the page reveal. It must stay
+ * Rides its own injected chunk, so this lands AFTER the page reveal. It must stay
  * geometry-neutral: the line-number gutter is reserved by _code.scss with no JS
  * (see its `code` rule), and inline code is coloured entirely in CSS from its
  * authored lang class. All this adds is token colour and the line digits.
@@ -94,7 +94,8 @@
     function syncActionButtons() {
         document.querySelectorAll('.nds-code-action .nds-btn').forEach(function(button) {
             if (!button.querySelector('.nds-label')) {
-                button.classList.add('nds-icon-only', 'nds-md');
+                button.classList.add('nds-icon-only');
+                if (!button.matches('.nds-sm, .nds-lg')) button.classList.add('nds-md');
             }
         });
     }
@@ -138,6 +139,8 @@
         json: 'JSON', yaml: 'YAML', yml: 'YAML', md: 'Markdown', php: 'PHP', sql: 'SQL'
     };
 
+    const stampedTags = new WeakMap(); // tag -> the <code> it names
+
     // Name the block from the class the author wrote, so the label can't drift
     // from the highlighting — and so a language we don't lex (bash, json) still
     // labels correctly. Absolutely positioned in the block's top corner, so the
@@ -152,9 +155,10 @@
         // same box the action bar uses, so both land on one strip.
         const panel = codeElement.closest('.nds-tab-panel');
         const host = panel || wrapper;
-        // Re-init stamps once; an authored .nds-code-lang (e.g. inside a
-        // .nds-code-tags strip with extra badges) suppresses the stamp too.
-        if (host.querySelector('.nds-code-lang')) return;
+        // An authored .nds-code-lang (e.g. inside a .nds-code-tags strip with
+        // extra badges) suppresses the stamp; our own follows a language change.
+        const existing = host.querySelector('.nds-code-lang');
+        if (existing && stampedTags.get(existing) !== codeElement) return;
 
         // The authored class names it; with no class, the sniffed language does.
         const authored = /\blang(?:uage)?-([\w-]+)/.exec(codeElement.className);
@@ -163,12 +167,14 @@
 
         // The lang class rides along: it is how the tag knows whether the block
         // has a gutter to clear (see $prose-langs in _code.scss).
-        const tag = document.createElement('span');
+        const tag = existing || document.createElement('span');
         tag.className = 'nds-tag nds-gray nds-xs nds-code-lang lang-' + name;
         const text = document.createElement('span');
         text.className = 'nds-label';
         text.textContent = labelText;
-        tag.appendChild(text);
+        tag.replaceChildren(text);
+        if (existing) return;
+        stampedTags.set(tag, codeElement);
         host.insertBefore(tag, host.firstChild);
     }
 
@@ -178,6 +184,8 @@
     function highlight(codeElement) {
         codeElement.dataset.ndsCodeHighlighted = 'false';
         processCodeElement(codeElement);
+        // New text changes the scroll size, not the box, so no resize fires. A hidden block has no size to read.
+        if (codeElement.clientWidth) measureScrollStop(codeElement)();
     }
 
     // ==============================================
@@ -186,7 +194,9 @@
 
     // The authored corpus is entity-escaped (`&lt;…&gt;`), so textContent already
     // holds the decoded source with the author's indentation — no reparse needed.
-    // Strip one leading newline (the <code> tag sits on its own line).
+    // Strip one leading newline (the <code> tag sits on its own line), once: in a
+    // highlighted block it is a blank line of the code. CRLF is normalized because
+    // the innerHTML write turns a lone \r into a line of its own.
     //
     // ponytail: this strip (plus the trailing-blank pop in splitTokensIntoLines)
     // makes the highlighted block SHORTER than the pre-highlight paint — ~100px on
@@ -196,8 +206,8 @@
     // normalizing the authored whitespace (388 of 421 blocks open with a newline
     // and/or close on an indented line) so both strips become no-ops.
     function getSourceText(codeElement) {
-        const text = codeElement.textContent;
-        return text.charCodeAt(0) === 10 ? text.slice(1) : text;
+        const text = codeElement.textContent.replace(/\r\n?/g, '\n');
+        return text[0] === '\n' && !codeElement.querySelector('.nds-code-line') ? text.slice(1) : text;
     }
 
     // ==============================================
@@ -228,11 +238,12 @@
         const trimmed = source.trim();
         if (trimmed === '' || trimmed[0] === '<') return 'html';
         // JS first — an object/array literal would otherwise read as a CSS block.
-        if (/\b(?:function|const|let|var|import|export)\b|=>|console\.|document\.|window\./.test(trimmed)) {
+        // Not `var(--x)`, `@import` or `.export-btn`, which are CSS.
+        if (/(?:^|[^@\w.#-])(?:function|const|let|var(?!\()|import|export)\b(?!-)|=>|console\.|document\.|window\./.test(trimmed)) {
             return 'javascript';
         }
         // CSS — a `selector { … : … }` rule or a bare `prop: value;` declaration.
-        if (/[.#:\[\]\w-]+\s*\{[\s\S]*:/.test(trimmed) || /^[\w-]+\s*:\s*[^;{}]+;/.test(trimmed)) return 'css';
+        if (/[.#:\[\]\w-]\s*\{[\s\S]*:/.test(trimmed) || /^[\w-]+\s*:\s*[^;{}]+;/.test(trimmed)) return 'css';
         return 'html';
     }
 
@@ -282,8 +293,7 @@
     }
 
     // Split a flat token stream into per-line token arrays. Any token that spans a
-    // newline is broken at the '\n', so a syntax span never crosses a line — this
-    // is what removes the old "value can't span a newline" lexer constraint.
+    // newline is broken at the '\n', so a syntax span never crosses a line.
     function splitTokensIntoLines(tokens) {
         const lines = [[]];
         for (let i = 0; i < tokens.length; i++) {
@@ -327,6 +337,9 @@
     // Tags whose body is a foreign language. Lower-cased tag name -> sub-lexer key.
     const embeddedLanguages = { style: 'css', script: 'javascript' };
 
+    // A whole tag, quoted values included: they may hold a `>`.
+    const HTML_TAG = /<\/?[a-zA-Z][^'">]*(?:(?:"[^"]*"|'[^']*')[^'">]*)*>/y;
+
     function lexHtml(source) {
         const tokens = [];
         const sourceLength = source.length;
@@ -349,7 +362,8 @@
                 continue;
             }
 
-            const tagEnd = source.indexOf('>', open);
+            HTML_TAG.lastIndex = open;
+            const tagEnd = HTML_TAG.test(source) ? HTML_TAG.lastIndex - 1 : source.indexOf('>', open);
             if (tagEnd === -1) {
                 tokens.push({ type: null, value: source.slice(open) });
                 break;
@@ -471,7 +485,13 @@
             }
 
             if (blockStack[blockStack.length - 1] === 'decl') {
-                const j = scanCss(source, i, ':;{}');
+                let j = scanCss(source, i, ':;{}');
+                // A `{` before the next `;` or `}` makes it a nested rule: `&:hover {`, `@media (…: …) {`.
+                if (source.charAt(j) === ':' && !source.slice(i, j).trim().startsWith('--')) {
+                    const ruleEnd = scanCss(source, j, ';{}');
+                    // `#{$x}` and `{{ x }}` are template values, not blocks.
+                    if (/^[^#]\{(?!\{)/.test(source.slice(ruleEnd - 1, ruleEnd + 2))) j = ruleEnd;
+                }
                 const stopChar = source.charAt(j);
                 if (stopChar === ':') {
                     pushCssRun(tokens, source, i, j, 'property');
@@ -482,9 +502,10 @@
                     if (source.charAt(i) === ';') { tokens.push({ type: null, value: ';' }); i++; }
                 } else if (stopChar === '{') {
                     // Nested rule (CSS nesting) — the run before '{' is its selector.
+                    // A nested @media holds declarations too, so every nested block is 'decl'.
                     pushCssRun(tokens, source, i, j, 'selector');
                     tokens.push({ type: null, value: '{' });
-                    blockStack.push(CSS_GROUP_AT_RULE.test(source.slice(i, j).trim()) ? 'rules' : 'decl');
+                    blockStack.push('decl');
                     i = j + 1;
                 } else {
                     // ';' (stray), '}' (handled next loop), comment-open, or end.
@@ -524,6 +545,9 @@
         return tokens;
     }
 
+    // A string or a bare url(): the delimiters inside it are text.
+    const CSS_OPAQUE = /"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*'|url\([^)"'\n]*\)/iy;
+
     // Index of the next char in `stops`, the next comment-open, or end of source.
     function scanCss(source, from, stops) {
         const sourceLength = source.length;
@@ -531,7 +555,8 @@
         while (j < sourceLength) {
             const char = source.charAt(j);
             if (stops.indexOf(char) !== -1 || (char === '/' && source.charAt(j + 1) === '*')) break;
-            j++;
+            CSS_OPAQUE.lastIndex = j;
+            j = CSS_OPAQUE.test(source) ? CSS_OPAQUE.lastIndex : j + 1;
         }
         return j;
     }
@@ -599,7 +624,7 @@
     }
 
     // ==============================================
-    // REGEX LEXER (shared by JavaScript and Markdown)
+    // REGEX LEXER (shared by JavaScript, Markdown and prompts)
     // ==============================================
 
     // Scan a master regex left to right; each alternative is one capture group,
@@ -631,17 +656,20 @@
     // One master regex, scanned left to right. Alternatives are ordered by
     // priority (a keyword inside a string is swallowed by the string branch since
     // exec jumps past the whole match). Gaps between matches are plain text.
+    //
+    // NOT_A_MEMBER: a property named like a word token (`.catch`, `x.Promise`) stays
+    // plain; the last dot of a spread (`...new Set()`) does not count.
+    const NOT_A_MEMBER = '(?<!(?:^|[^.])\\.)';
     const JS_TOKEN_SRC =
         '(\\/\\/[^\\n]*)' +                                       // 1 line comment
         '|(\\/\\*[\\s\\S]*?\\*\\/)' +                             // 2 block comment
-        '|(`(?:\\\\.|[^`\\\\])*`)' +                              // 3 template literal
-        '|("(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\')' +     // 4 string
+        '|(`(?:\\\\[\\s\\S]|[^`\\\\])*`)' +                       // 3 template literal
+        // 4 string; it ends at the line, so a quote in a regex literal (/'/g) spoils one line at most
+        '|("(?:\\\\[\\s\\S]|[^"\\\\\\n])*"|\'(?:\\\\[\\s\\S]|[^\'\\\\\\n])*\')' +
         '|(\\b\\d+\\.?\\d*(?:[eE][+-]?\\d+)?\\b)' +               // 5 number
-        // (?<!\.) so a member property named like a word token (`.catch`,
-        // `.finally`, `x.Promise`) stays plain instead of coloring as the token.
-        '|(?<!\\.)\\b(const|let|var|function|if|else|for|while|return|break|continue|switch|case|default|try|catch|finally|throw|class|extends|import|export|await|async|new|typeof|instanceof|in|of|delete|void|this|super)\\b' + // 6 keyword
-        '|(?<!\\.)\\b(true|false|null|undefined|NaN|Infinity)\\b' + // 7 literal
-        '|(?<!\\.)\\b(console|window|document|Array|Object|String|Number|Boolean|Math|JSON|Date|Promise|Set|Map)\\b'; // 8 builtin
+        '|' + NOT_A_MEMBER + '\\b(const|let|var|function|if|else|for|while|return|break|continue|switch|case|default|try|catch|finally|throw|class|extends|import|export|await|async|new|typeof|instanceof|in|of|delete|void|this|super)\\b' + // 6 keyword
+        '|' + NOT_A_MEMBER + '\\b(true|false|null|undefined|NaN|Infinity)\\b' + // 7 literal
+        '|' + NOT_A_MEMBER + '\\b(console|window|document|Array|Object|String|Number|Boolean|Math|JSON|Date|Promise|Set|Map)\\b'; // 8 builtin
 
     // Built on first use, not at module eval: Safari < 16.4 rejects lookbehind,
     // and a throw here would end the bundle's script. There the guards drop and a
@@ -649,7 +677,7 @@
     let JS_TOKEN_PATTERN;
     const getJsTokenPattern = () => JS_TOKEN_PATTERN ||= (() => {
         try { return new RegExp(JS_TOKEN_SRC, 'g'); }
-        catch { return new RegExp(JS_TOKEN_SRC.replace(/\(\?<!\\\.\)/g, ''), 'g'); }
+        catch { return new RegExp(JS_TOKEN_SRC.split(NOT_A_MEMBER).join(''), 'g'); }
     })();
 
     const jsGroupTypes = [null, 'comment', 'comment', 'template', 'string', 'number', 'keyword', 'literal', 'builtin'];

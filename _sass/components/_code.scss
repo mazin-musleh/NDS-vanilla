@@ -126,7 +126,7 @@ $prose-langs: '.lang-markdown, .lang-md, .language-markdown, .language-md, .lang
     // Paints from server markup at its real height — the escaped content renders
     // as readable (unhighlighted) code text, and the page-level hide gate
     // (.nds-content-layout, _skeleton.scss) covers FOUC until the reveal.
-    // NDS.Code rides the extras bundle and lands AFTER the reveal, so the gutter
+    // NDS.Code rides its own chunk and lands AFTER the reveal, so the gutter
     // below is reserved here in CSS: the late highlight only adds colour and
     // digits, never geometry, so text can never shift under the reader.
     // Per-instance knob: a long block scrolls inside itself instead of pushing
@@ -314,6 +314,20 @@ $prose-langs: '.lang-markdown, .lang-md, .language-markdown, .language-md, .lang
   }
 }
 
+// Paper does not scroll: print the whole block, long lines wrapped.
+@include print-media {
+  .nds-code code {
+    max-height: none;
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    // Beats the prose rule that keeps a table row on one line.
+    .nds-code-table-row {
+      white-space: pre-wrap !important;
+    }
+  }
+}
 
 /* ========================================
    RESPONSIVE
