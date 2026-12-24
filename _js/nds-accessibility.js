@@ -117,9 +117,9 @@
         mode_motor_impaired_desc: 'Can help with motor disabilities or shaky hands',
         mode_colorblind: 'Easier red and green',
         mode_colorblind_desc: 'Can help with color blindness',
-        mode_dyslexia_friendly: 'Different letters, more space',
+        mode_dyslexia_friendly: 'Dyslexia font, more space',
         mode_dyslexia_friendly_desc: 'Some people with dyslexia prefer this',
-        mode_adhd_friendly: 'Focus on one part',
+        mode_adhd_friendly: 'Reading mask, no motion',
         mode_adhd_friendly_desc: 'Some people with ADHD may like this. Adds a reading mask, clear titles and no motion',
         visual_boost_contrast: 'Boost Contrast',
         visual_monochrome: 'Monochrome',
@@ -1313,7 +1313,7 @@
                                 <div class="nds-form-container nds-switch">
                                     <div class="nds-form-header">
                                         <label for="a11y-mode-dyslexia-friendly">
-                                            <span class="nds-label" data-i18n="accessibility.mode_dyslexia_friendly">Different letters, more space</span>
+                                            <span class="nds-label" data-i18n="accessibility.mode_dyslexia_friendly">Dyslexia font, more space</span>
                                             <span class="nds-info"  data-i18n="accessibility.mode_dyslexia_friendly_desc">Some people with dyslexia prefer this</span>
                                         </label>
                                     </div>
@@ -1328,7 +1328,7 @@
                                 <div class="nds-form-container nds-switch">
                                     <div class="nds-form-header">
                                         <label for="a11y-mode-adhd-friendly">
-                                            <span class="nds-label" data-i18n="accessibility.mode_adhd_friendly">Focus on one part</span>
+                                            <span class="nds-label" data-i18n="accessibility.mode_adhd_friendly">Reading mask, no motion</span>
                                             <span class="nds-info"  data-i18n="accessibility.mode_adhd_friendly_desc">Some people with ADHD may like this. Adds a reading mask, clear titles and no motion</span>
                                         </label>
                                     </div>

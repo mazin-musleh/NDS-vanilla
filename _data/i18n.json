@@ -195,7 +195,7 @@
   "section": "accessibility",
   "key": "mode_cognitive_disability",
   "en": "Clear titles, no motion",
-  "ar": "عناوين بارزة دون حركة"
+  "ar": "عناوين بارزة وإيقاف الحركة"
  },
  {
   "section": "accessibility",
@@ -230,8 +230,8 @@
  {
   "section": "accessibility",
   "key": "mode_dyslexia_friendly",
-  "en": "Different letters, more space",
-  "ar": "حروف مختلفة وتباعد أوسع"
+  "en": "Dyslexia font, more space",
+  "ar": "خط لعسر القراءة وتباعد أوسع"
  },
  {
   "section": "accessibility",
@@ -242,8 +242,8 @@
  {
   "section": "accessibility",
   "key": "mode_adhd_friendly",
-  "en": "Focus on one part",
-  "ar": "التركيز على جزء واحد"
+  "en": "Reading mask, no motion",
+  "ar": "قناع قراءة وإيقاف الحركة"
  },
  {
   "section": "accessibility",

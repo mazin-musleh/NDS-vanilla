@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.5"
 updated: "2.3.x"
-last_edit: "25/12/2026 - 02:12 AM"
+last_edit: "25/12/2026 - 02:49 AM"
 ---
 
 <section id="accessibility-overview" class="nds-content-section nds-doc-overview">
@@ -268,7 +268,7 @@ To change the panel, put your own copy in a `<template class="nds-panel-template
                   <div class="nds-form-container nds-switch">
                     <div class="nds-form-header">
                       <label for="a11y-mode-dyslexia-friendly">
-                        <span class="nds-label" data-i18n="accessibility.mode_dyslexia_friendly">Different letters, more space</span>
+                        <span class="nds-label" data-i18n="accessibility.mode_dyslexia_friendly">Dyslexia font, more space</span>
                         <span class="nds-info"  data-i18n="accessibility.mode_dyslexia_friendly_desc">Some people with dyslexia prefer this</span>
                       </label>
                     </div>
@@ -283,7 +283,7 @@ To change the panel, put your own copy in a `<template class="nds-panel-template
                   <div class="nds-form-container nds-switch">
                     <div class="nds-form-header">
                       <label for="a11y-mode-adhd-friendly">
-                        <span class="nds-label" data-i18n="accessibility.mode_adhd_friendly">Focus on one part</span>
+                        <span class="nds-label" data-i18n="accessibility.mode_adhd_friendly">Reading mask, no motion</span>
                         <span class="nds-info"  data-i18n="accessibility.mode_adhd_friendly_desc">Some people with ADHD may like this. Adds a reading mask, clear titles and no motion</span>
                       </label>
                     </div>
@@ -708,8 +708,8 @@ Pass the mode name to `toggleMode()`. A mode helps one visitor adjust the page. 
 | `cognitive-disability` | Clear titles, no motion | `highlight-titles`, `reduce-motion` |
 | `motor-impaired` | Bigger buttons | `motor-impaired` |
 | `colorblind` | Easier red and green | `cvd-deutan` |
-| `dyslexia-friendly` | Different letters, more space | `dyslexia`, `highlight-links`, line height 1.6, letter spacing 0.12em, word spacing 0.16em |
-| `adhd-friendly` | Focus on one part | `reduce-motion`, `highlight-titles`, `reading-mask` |
+| `dyslexia-friendly` | Dyslexia font, more space | `dyslexia`, `highlight-links`, line height 1.6, letter spacing 0.12em, word spacing 0.16em |
+| `adhd-friendly` | Reading mask, no motion | `reduce-motion`, `highlight-titles`, `reading-mask` |
 {: .nds-table .nds-responsive}
 
 ### Tokens on `<html>`
