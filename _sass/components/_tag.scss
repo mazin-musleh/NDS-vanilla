@@ -196,6 +196,7 @@
     height: var(--_tag-dot-size);
     border-radius: 50%;
     background-color: var(--_icon);
+    @include forced-ink;
     margin-inline-end: var(--spacing-md);
   }
 

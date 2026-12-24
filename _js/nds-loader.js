@@ -460,12 +460,12 @@
                     NDS.Accessibility.toggle(btn);
                 }, true);
                 // The setting turned on mid-visit. === true: a stub's isStarted is a truthy function.
-                matchMedia('(prefers-contrast: more)').addEventListener('change', (e) => {
+                matchMedia('(prefers-contrast: more) and (forced-colors: none)').addEventListener('change', (e) => {
                     if (e.matches && NDS.Accessibility.isStarted !== true) NDS.Accessibility.init();
                 });
             },
             eager: () => {
-                if (matchMedia('(prefers-contrast: more)').matches) return true;
+                if (matchMedia('(prefers-contrast: more) and (forced-colors: none)').matches) return true;
                 try { return !!localStorage.getItem('nds-a11y'); } catch (e) { return false; }
             },
             // A press may already have started it (and opened the panel) while this group waited:

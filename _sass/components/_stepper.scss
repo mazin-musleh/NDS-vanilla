@@ -142,14 +142,17 @@
         inset-inline-end: calc(var(--_stepper-gap) * -1);
         height: 2px;
         background-color: var(--_stepper-line-current);
+        @include forced-ink;
     }
 
     &[data-state~="completed"] .nds-stepper-base::after {
         background-color: var(--_stepper-line-completed);
+        @include forced-ink;
     }
 
     &[data-state~="upcoming"] .nds-stepper-base::after {
         background-color: var(--_stepper-line-upcoming);
+        @include forced-ink;
     }
 }
 
@@ -392,6 +395,7 @@
             height: calc(var(--stepper-size)/2);
             background: currentColor;
             mask: var(--nds-icon-checkmark) center / contain no-repeat;
+            @include forced-ink;
             opacity: var(--nds-icons-opacity, 1);
         }
     }
@@ -462,6 +466,8 @@
             background-color: var(--stepper-button-completed-hovered);
         }
 
+        &, &:hover { @include forced-ink; }
+
         &::before {
             background-color: var(--stepper-button-completed);
         }
@@ -469,6 +475,8 @@
         &:hover::before {
             background-color: var(--stepper-button-completed-hovered);
         }
+
+        &::before, &:hover::before { @include forced-ink; }
     }
 
     .nds-stepper-step[data-state~="current"] .nds-stepper-circle {
@@ -477,6 +485,8 @@
         &:hover {
             background-color: var(--stepper-button-current-hovered);
         }
+
+        &, &:hover { @include forced-ink; }
     }
 
     .nds-stepper-step[data-state~="upcoming"] .nds-stepper-circle {
@@ -507,6 +517,7 @@
     &.nds-dot .nds-stepper-circle {
         &, &:hover {
             background-color: var(--stepper-button-current);
+            @include forced-ink;
         }
     }
 }
@@ -610,6 +621,7 @@
             // In reverse, line color should come from the next DOM sibling's state
             &[data-state~="completed"]+ :not([data-state~="upcoming"]) .nds-stepper-base::after {
                 background-color: var(--_stepper-line-completed);
+                @include forced-ink;
             }
 
             // Reverse flips visuals: DOM-first step sits at the visual bottom, with

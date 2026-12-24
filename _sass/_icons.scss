@@ -144,6 +144,7 @@ i.nds-icon::before {
   // An unknown name falls back to a transparent mask: `none` would paint a solid square.
   mask: var(--nds-icon-forced, var(--nds-icon, linear-gradient(#0000 0 0))) center / contain no-repeat;
   opacity: var(--nds-icons-opacity);
+  @include forced-ink;
 }
 
 .nds-hgi-accessibility { --nds-icon: var(--nds-icon-accessibility); }

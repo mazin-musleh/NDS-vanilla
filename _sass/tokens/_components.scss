@@ -606,3 +606,16 @@
     --upload-background-dropbox-default: var(--colors-alpha-white-10);
     --upload-background-file-item: var(--colors-alpha-white-10);
 }
+
+// Contrast themes (Windows): the bars keep their own fill (btn-indicator), so it takes the theme's
+// selection color. A brand or high-contrast shade can match the theme's background.
+@media (forced-colors: active) {
+    :root,
+    [data-theme] {
+        --button-indicator-mark: Highlight !important;
+        --button-indicator-primary: Highlight !important;
+        --button-indicator-selected: Highlight !important;
+        --button-indicator-pressed: Highlight !important;
+        --button-indicator-default: GrayText !important;
+    }
+}

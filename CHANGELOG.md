@@ -33,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 - **Accordion** — Arrow keys step over disabled and hidden items, and browser shortcuts work on a heading. An item that a script opens in a closed tab no longer scrolls the page. In Firefox before 119, an open item closes.
 - **Accessibility** — Colorblind mode and the Deuteranopia filter move red and green apart; before, they showed the page as a colorblind visitor sees it. The text, spacing and highlight settings work on every page, and reach modals and panels. The device's more contrast setting turns on High Contrast at page load.
+- **Accessibility** — In a Windows contrast theme, icons, checkboxes, charts and selected items show again.
 - **Alert** — A button in an alert inside a form no longer sends the form. An alert closed from the keyboard gives focus back. Toasts at the same corner stack.
 - **Audit** — `.nds-form` on a layout element with no submit button is no longer reported. A `vat` field without `.nds-formatted` is. Your CSS for a name that is still right on some elements, such as `.nds-tag.nds-ghost`, is no longer reported as removed.
 - **Autocomplete** — A field used before its script loads shows suggestions. The menu no longer opens again after Escape, a pick or a clear.

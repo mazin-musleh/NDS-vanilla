@@ -220,7 +220,8 @@
     // (same way bundles do). state.excluded still wins.
     const osMediaQueries = {
         'reduce-motion': matchMedia('(prefers-reduced-motion: reduce)'),
-        'high-contrast': matchMedia('(prefers-contrast: more)'),
+        // A Windows contrast theme already sets every color: High Contrast on top would clash with it.
+        'high-contrast': matchMedia('(prefers-contrast: more) and (forced-colors: none)'),
     };
     function isSuppliedByOs(name) {
         return !!(osMediaQueries[name] && osMediaQueries[name].matches);

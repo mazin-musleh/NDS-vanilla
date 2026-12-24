@@ -198,6 +198,7 @@
             &[data-state~="selected"] {
                 background-color: var(--form-datecell-background-default);
                 color: var(--text-oncolor-primary);
+                @include forced-selected;
                 &:hover {
                     background-color: var(--form-datecell-background-hovered);
                 }

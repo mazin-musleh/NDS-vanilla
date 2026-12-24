@@ -105,6 +105,11 @@
             var(--slider-track-bg)   0 var(--slider-fill-start, 0%),
             var(--slider-track-fill) var(--slider-fill-start, 0%) var(--slider-fill-end, 100%),
             var(--slider-track-bg)   var(--slider-fill-end, 100%) 100%);
+        @media (forced-colors: active) {
+            --slider-track-bg: GrayText;
+            --slider-track-fill: Highlight;
+            forced-color-adjust: none; // the theme drops gradients
+        }
     }
 }
 

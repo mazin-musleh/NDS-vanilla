@@ -108,6 +108,12 @@
         --radio-tile-bg:     var(--controls-disabled);
         --radio-tile-border: var(--border-disabled);
     }
+
+    // Contrast themes erase the drawn tile: the browser's own control instead.
+    @media (forced-colors: active) {
+        appearance: auto;
+        &::after { content: none; }
+    }
 }
 
 // ==============================================

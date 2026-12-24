@@ -204,6 +204,27 @@ $rail-collapsed: ':is([data-sidemenu-collapsed]:not(html[data-nds-sidemenu-fold=
   }
 }
 
+// Contrast themes (Windows) replace every background color and drop gradients, which erases a
+// shape drawn by one. A system color stays. A host with its own text color sets --nds-forced-ink.
+@mixin forced-ink {
+  @media (forced-colors: active) {
+    background-color: var(--nds-forced-ink, CanvasText);
+  }
+}
+
+// The same for a selected look that is only a fill: the theme's own selection colors.
+@mixin forced-selected {
+  @media (forced-colors: active) {
+    &, &:hover, &:active {
+      --nds-forced-ink: HighlightText;
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    &:focus-visible { outline-color: HighlightText !important; } // over the focus ring, near black
+  }
+}
+
 @mixin print-media {
   @media print {
     @content;

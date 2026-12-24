@@ -116,6 +116,12 @@
         --_checkbox-mark: var(--background-primary);
         --_checkbox-mark-neutral: var(--colors-base-black);
     }
+
+    // Contrast themes erase the drawn tile: the browser's own control instead.
+    @media (forced-colors: active) {
+        appearance: auto;
+        &::before, &::after { content: none; }
+    }
 }
 
 // ==============================================

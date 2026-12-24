@@ -41,6 +41,7 @@ node scripts/check-mainnav-more.mjs            # main nav show-more: same widths
 node scripts/check-cookies.mjs                  # cookie panel and stored consent: head script, other tabs, focus, countdown, own panel, blocked cookies; ENGINE=webkit
 node scripts/check-loader-failures.mjs          # a bundle that fails, arrives late or answers with an HTML page, and initBudgetMs 0; ENGINE=webkit; JS=<dir> for other bundles
 node scripts/check-a11y.mjs [page.html …]       # axe (WCAG A/AA) + a Tab walk (visible stop, focus ring, no trap) on every built page, LTR and RTL; --dir, --no-keys, --width 360 (phone), --rules target-size, ENGINE=webkit
+node scripts/check-forced-colors.mjs [page.html …] # Windows contrast themes, light and dark: icons, dots, lines, checkbox, radio and selected buttons still show; after any new masked icon or fill-only part; SITE=<base url>
 node scripts/check-form-reset.mjs               # every form field's doc canon: a reset puts it back (value, message, chips, status), a cancelled one keeps the change; ENGINE=webkit, OLD_JS=<dir of old bundles> for an A/B
 node scripts/check-accordion-tabs.mjs           # Accordion and Tabs: keys, repeated calls, destroy(), missing panels, page and strip scrolling, and both plus Filter and Pagination as in Firefox before 119; ENGINE=webkit, OLD_JS=<dir of old bundles> for an A/B
 node scripts/check-alert.mjs                    # Alert: buttons in a form, focus after a close, a restored view, toast stacking and offset, a missing target; ENGINE=webkit, OLD_JS=<dir of old bundles> for an A/B

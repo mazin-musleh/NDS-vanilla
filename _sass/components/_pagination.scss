@@ -103,6 +103,7 @@
       &.nds-indicator:before {
         background-color: var(--button-background-primary-hovered);
         color: var(--button-background-primary-hovered);
+        @media (forced-colors: active) { background-color: Highlight; }
 
         // Light keeps its 700; dark and on color take the shared mark.
         @include dark {
@@ -132,6 +133,7 @@
 
   .nds-dropmenu-item {
     --btn-indicator-selected: var(--button-background-primary-default);
+    @media (forced-colors: active) { --btn-indicator-selected: Highlight; }
     justify-content: center;
     min-width: 40px;
     min-height: 40px;

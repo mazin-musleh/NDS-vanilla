@@ -71,6 +71,7 @@
     height: 6px;
     border-radius: 50%;
     background-color: var(--background-primary);
+    @include forced-ink;
 
     // A primary dot vanishes on a primary fill.
     @include oncolor {

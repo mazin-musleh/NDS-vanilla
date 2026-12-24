@@ -74,6 +74,7 @@
     --btn-bg-hover: var(--button-background-neutral-default);
     --btn-bg-active: var(--button-background-neutral-default);
     --btn-color: var(--text-oncolor-primary);
+    @include forced-selected;
   }
 
   // .nds-oncolor rides on the root, so the segments never match .nds-btn

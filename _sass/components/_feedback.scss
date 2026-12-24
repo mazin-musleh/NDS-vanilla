@@ -247,6 +247,8 @@
             color: var(--_feedback-color);
         }
 
+        > i::after { @include forced-ink; }
+
         .nds-icon {
             --nds-icon: var(--_feedback-icon-stroke);
         }

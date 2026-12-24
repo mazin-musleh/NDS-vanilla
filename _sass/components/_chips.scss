@@ -25,6 +25,7 @@
 
   &[data-state~="selected"] {
     --chip-bg: var(--chip-background-oncolor-selected);
+    @include forced-selected;
   }
 
   &:is(:focus-visible, [data-state~="focused"]) {
@@ -70,6 +71,7 @@
   line-height: var(--_chip-size);
   background-color: var(--_chip-bg);
   color: var(--_chip-text);
+  @media (forced-colors: active) { border: 1px solid; } // the theme erases the fill
 
   &.nds-rounded {
     border-radius: 999px;
@@ -152,6 +154,7 @@
     &[data-state~="selected"] {
       --chip-bg: var(--chip-background-primary-selected);
       --chip-text: var(--chip-text-primary-selected);
+      @include forced-selected;
     }
 
     &:is(:focus-visible, [data-state~="focused"]) {
@@ -178,6 +181,7 @@
     &[data-state~="selected"] {
       --chip-bg: var(--chip-background-neutral-selected);
       --chip-text: var(--chip-text-neutral-selected);
+      @include forced-selected;
     }
 
     &:is(:focus-visible, [data-state~="focused"]) {
