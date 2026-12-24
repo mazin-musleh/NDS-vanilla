@@ -3,17 +3,20 @@
  * Methods:
  *   NDS.Countdown.init()                wire every .nds-countdown not yet wired
  *   NDS.Countdown.setTarget(el, target)  a new target: ISO text, a Date, or seconds from now (number)
+ *   NDS.Countdown.destroy(el)           stop one; init() or NDS.init.mount() starts it again from its markup
  * Events:
  *   nds:countdown:tick   detail {remaining} — every second, from the element
- *   nds:countdown:warn   detail {remaining} — once, when remaining reaches data-countdown-warn
+ *   nds:countdown:warn   detail {remaining} — once, when remaining reaches data-countdown-warn; not at zero
  *   nds:countdown:end    detail {}          — once, at zero
  * Hooks:
  *   data-countdown          the target: YYYY-MM-DD[THH:mm[:ss]][offset]. No offset = the site timezone.
+ *                           A date alone is 00:00, the start of that day
  *                           Empty: shows its placeholders and waits for setTarget(), with no timer and no events
  *   data-countdown-seconds  a duration from wire time instead of a target
  *   data-countdown-warn     seconds; at or under it the root carries data-state="warning"
  *   data-countdown-now      the server's current time (ISO), on the root or any ancestor (<html> for the page),
- *                           so a wrong visitor clock cannot move a deadline
+ *                           so a visitor clock that is wrong at load cannot move a deadline. The time on <html>
+ *                           counts from the page's response, any other from when it is first read
  *   [data-unit="d|h|m|s"]   a unit: the script writes its .nds-countdown-value, or the unit itself when it has none.
  *                           The units written are the units shown; words and separators are the author's markup.
  *                           An empty .nds-countdown-label inside a unit gets the unit word in the element's language,
@@ -33,6 +36,7 @@
  *     decremented, so a throttled or hidden tab never drifts: it renders once on return.
  *   - The largest unit written absorbs what is above it (h m shows 2 days as 48 h), and a skipped
  *     unit in the middle carries into the next one written.
+ *   - A countdown off the page stops, and goes on when it is back (a kept view, a moved node).
  *   - data-countdown-seconds counts from wire time, so a reload restarts it. For a resumed timer
  *     the server renders the remainder, or the page calls setTarget(el, seconds).
  *   - With no dir of its own, the root gets dir="auto": digits and separators alone (05:12:09) read
@@ -50,9 +54,14 @@
     const DEFAULT_MARKUP = '<span data-unit="d" data-countdown-hide-zero><span class="nds-countdown-value">--</span> <span class="nds-countdown-label"></span> </span>'
         + '<span class="nds-countdown-value" data-unit="h">--</span>:<span class="nds-countdown-value" data-unit="m">--</span>:<span class="nds-countdown-value" data-unit="s">--</span>';
 
-    // Per-element runtime: { target (ms), offset, warn, warned, lang, order, units: [{ unit, box, value, label, hideZero }] }
-    const items = new Map();
-    const offsets = new WeakMap(); // server now − visitor now, fixed at wire time
+    // Per-element runtime: { target (ms), offset, warn, warned, ended, lang, order, units: [{ unit, box, value, label, hideZero }] }
+    const items = new Map();       // the ones that tick
+    const states = new WeakMap();  // every started one, also ended or off the page. Not the stamp: cloneNode copies that
+    // Server now − visitor now, by the server time as written: a value read again later is as old as its first read.
+    const offsets = new Map();
+    const pageNow = document.documentElement.getAttribute('data-countdown-now'); // as served: a later one is read when it is used
+    // When the page's response came, by the visitor's clock. Not timeOrigin: it can disagree with Date.now() after a sleep.
+    const pageResponse = Date.now() - performance.now() + (performance.getEntriesByType('navigation')[0]?.responseStart || 0);
     const endedSwap = new WeakMap(); // the content an ended message replaced, for setTarget() to put back
     let timer = null;
     let documentBound = false;
@@ -63,6 +72,7 @@
 
     // The elements the root names by id: data-countdown-hide ones go at zero, data-countdown-show ones come.
     function toggleLinked(el, ended) {
+        if (el.closest('.nds-swiper-clone')) return; // a loop's copy: the real slide's countdown decides
         for (const [attribute, hide] of [['data-countdown-hide', ended], ['data-countdown-show', !ended]]) {
             for (const id of NDS.splitList(el.getAttribute(attribute))) {
                 if (!id) continue;
@@ -71,6 +81,23 @@
                 else console.warn(`NDS Countdown: ${attribute} names no element with id "${id}"`, el);
             }
         }
+    }
+
+    // Only a change: a rewrite of the same text drops the visitor's selection.
+    const setText = (el, text) => { if (el.textContent !== String(text)) el.textContent = text; };
+
+    // The server clock an element counts by, from the nearest data-countdown-now.
+    function getOffset(el) {
+        const src = el.closest('[data-countdown-now]');
+        if (!src) return 0;
+        const text = src.getAttribute('data-countdown-now');
+        if (!offsets.has(text)) {
+            const serverNow = parseIso(text);
+            if (!Number.isFinite(serverNow)) console.warn('NDS Countdown: data-countdown-now is not a date', src);
+            // The page's own time was written for its response, not for this moment.
+            offsets.set(text, Number.isFinite(serverNow) ? serverNow - (text === pageNow ? pageResponse : Date.now()) : 0);
+        }
+        return offsets.get(text);
     }
 
     // The wall clock of `epoch` in `timeZone`, as if it were UTC.
@@ -96,6 +123,10 @@
         const [y, month, day] = [+match[1], +match[2], +match[3]];
         const [hour, minute, second] = [+match[4] || 0, +match[5] || 0, +match[6] || 0];
         const wall = Date.UTC(y, month - 1, day, hour, minute, second);
+        // Date.UTC rolls 31 February over to March. 24:00 is ISO for the end of the day.
+        const date = new Date(Date.UTC(y, month - 1, day));
+        const isTime = minute < 60 && second < 60 && (hour < 24 || (hour === 24 && !minute && !second));
+        if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day || !isTime) return NaN;
         // Not Date.parse: it rejects a date-only offset (Chrome) and +0300 (Safari).
         if (match[7]) return match[7] === 'Z' ? wall : wall - (match[8] === '-' ? -1 : 1) * (match[9] * 60 + +match[10]) * 6e4;
         const timeZone = NDS.Date.site.timeZone;
@@ -129,23 +160,11 @@
 
     function render(el, it) {
         const rem = getRemaining(it);
-        // The largest written unit takes everything above it; a skipped unit carries down.
-        const values = {};
-        let left = rem;
-        for (const unit of it.order) {
-            values[unit] = Math.floor(left / unitSeconds[unit]);
-            left -= values[unit] * unitSeconds[unit];
-        }
-        for (const x of it.units) {
-            const value = values[x.unit];
-            x.value.textContent = x.unit === 'd' ? value : pad(value);
-            if (x.label) x.label.textContent = getUnitWord(it.lang, x.unit, value);
-            if (x.hideZero) x.box.hidden = value === 0;
-        }
+        writeUnits(it, rem);
         fire(el, 'nds:countdown:tick', { remaining: rem });
         // A listener's setTarget() replaced this run and rendered itself: this one stops.
         if (items.get(el) !== it) return;
-        if (it.warn && !it.warned && rem <= it.warn) {
+        if (it.warn && !it.warned && rem > 0 && rem <= it.warn) {
             it.warned = true;
             NDS.state.add(el, 'warning');
             fire(el, 'nds:countdown:warn', { remaining: rem });
@@ -153,6 +172,7 @@
         }
         if (rem === 0) {
             items.delete(el);
+            it.ended = true;
             NDS.state.remove(el, 'warning');
             NDS.state.add(el, 'ended');
             // The ended message becomes the only content: units, words and separators all go at once.
@@ -163,6 +183,22 @@
             }
             toggleLinked(el, true);
             fire(el, 'nds:countdown:end');
+        }
+    }
+
+    function writeUnits(it, rem) {
+        // The largest written unit takes everything above it; a skipped unit carries down.
+        const values = {};
+        let left = rem;
+        for (const unit of it.order) {
+            values[unit] = Math.floor(left / unitSeconds[unit]);
+            left -= values[unit] * unitSeconds[unit];
+        }
+        for (const x of it.units) {
+            const value = values[x.unit];
+            setText(x.value, x.unit === 'd' ? value : pad(value));
+            if (x.label) setText(x.label, getUnitWord(it.lang, x.unit, value));
+            if (x.hideZero) x.box.hidden = value === 0;
         }
     }
 
@@ -189,22 +225,28 @@
         timer = null;
     }
 
+    // Puts back what the ended message replaced.
+    function restoreContent(el) {
+        const swap = endedSwap.get(el);
+        if (!swap) return;
+        el.replaceChildren(...swap.nodes);
+        swap.parent.insertBefore(swap.done, swap.next);
+        endedSwap.delete(el);
+    }
+
     function track(el, target) {
-        const offset = offsets.get(el) || 0;
+        const offset = getOffset(el);
         let epoch = typeof target === 'number' ? Date.now() + offset + target * 1000
             : target instanceof Date ? target.getTime() : parseIso(target);
         if (!Number.isFinite(epoch)) {
             console.warn('NDS Countdown: target is not a date or a number of seconds', el);
-            return false;
+            return;
         }
         // On a whole visitor second, like the timer: a late tick then never flips the rounding (15, 15).
         epoch = Math.round((epoch - offset) / 1000) * 1000 + offset;
-        const swap = endedSwap.get(el);
-        if (swap) {
-            el.replaceChildren(...swap.nodes);
-            swap.parent.insertBefore(swap.done, swap.next);
-            endedSwap.delete(el);
-        }
+        restoreContent(el);
+        // Here, so a setTarget() before init() holds: init() would start again from the markup.
+        el.setAttribute(WIRED_ATTRIBUTE, '');
         const lang = readLang(el);
         const units = [];
         el.querySelectorAll('[data-unit]').forEach((box) => {
@@ -218,7 +260,7 @@
                 label: auto ? label : null, hideZero: box.hasAttribute('data-countdown-hide-zero') });
         });
         const order = Object.keys(unitSeconds).filter((unit) => units.some((x) => x.unit === unit));
-        const it = { target: epoch, offset, warn: parseInt(el.getAttribute('data-countdown-warn'), 10) || 0, warned: false,
+        const it = { target: epoch, offset, warn: parseInt(el.getAttribute('data-countdown-warn'), 10) || 0, warned: false, ended: false,
             lang, order, units };
         // Only the largest unit can lose a digit (10 → 9 days): its value holds the width of its start.
         const top = order[0];
@@ -228,10 +270,10 @@
         }
         NDS.state.remove(el, 'ended', 'warning');
         toggleLinked(el, false);
+        states.set(el, it);
         items.set(el, it);
         render(el, it);
         if (items.has(el)) schedule();
-        return true;
     }
 
     function readLang(el) {
@@ -244,15 +286,8 @@
     }
 
     // What a countdown needs before its first run, from init() or from a setTarget() that came first:
-    // the server clock, the default units and the direction. Each step runs once.
+    // the default units and the direction. Each step runs once.
     function prepare(el) {
-        // Once: a waiter is re-wired by every init(), and the server time in the markup does not move.
-        const src = !offsets.has(el) && el.closest('[data-countdown-now]');
-        if (src) {
-            const serverNow = parseIso(src.getAttribute('data-countdown-now'));
-            if (Number.isFinite(serverNow)) offsets.set(el, serverNow - Date.now());
-            else console.warn('NDS Countdown: data-countdown-now is not a date', src);
-        }
         if (!el.querySelector('[data-unit]')) el.insertAdjacentHTML('afterbegin', NDS.toTrustedHtml(DEFAULT_MARKUP));
         // A time is left to right in every script. Without this, the sized largest unit (an inline box,
         // which bidi treats as a neutral) flips "02:03" to "03:02" on an Arabic page.
@@ -260,13 +295,34 @@
         el.querySelectorAll('.nds-countdown-ended:not([dir])').forEach((message) => { message.dir = 'auto'; });
     }
 
+    // A swiper loop copies a slide as it is: the copy counts to the live target of the real one, not to the markup's.
+    function getTwinState(el) {
+        const copy = el.closest('.nds-swiper-clone');
+        if (!copy) return null;
+        const real = copy.parentNode.querySelectorAll(':scope > .nds-swiper-slide:not(.nds-swiper-clone)')[copy.dataset.swiperClone];
+        return states.get(real?.querySelectorAll(SELECTOR)[[...copy.querySelectorAll(SELECTOR)].indexOf(el)]);
+    }
+
     function setupCountdown(el) {
-        if (el.hasAttribute(WIRED_ATTRIBUTE) || el.closest('code')) return;
+        const it = states.get(el);
+        if (it) {
+            // Back on the page after a tick dropped it. The language may have changed meanwhile.
+            if (items.has(el)) return;
+            syncLang(el, it);
+            if (it.ended) { writeUnits(it, 0); return; }
+            items.set(el, it);
+            render(el, it);
+            if (items.size) schedule();
+            return;
+        }
+        if (el.closest('code')) return;
         prepare(el);
+        const twin = getTwinState(el);
+        if (twin) { track(el, new Date(twin.target)); return; }
         const seconds = el.getAttribute('data-countdown-seconds');
         if (seconds === null && el.getAttribute('data-countdown') === '') return; // waits for setTarget()
-        // Stamped only on success, so init() retries a target filled in later.
-        if (track(el, seconds !== null ? parseInt(seconds, 10) : el.getAttribute('data-countdown'))) el.setAttribute(WIRED_ATTRIBUTE, '');
+        // Started only on success, so init() retries a target filled in later.
+        track(el, seconds !== null ? parseInt(seconds, 10) : el.getAttribute('data-countdown'));
     }
 
     // A page with no countdown at load never runs init(), so setTarget() binds this too.
@@ -275,11 +331,31 @@
         documentBound = true;
         document.addEventListener('visibilitychange', () => { document.hidden ? stopTimer() : tick(); });
         // A language change: each unit word in the new language, and the widths its forms reserve.
-        document.addEventListener('nds:language:change', () => items.forEach((it, el) => {
-            it.lang = readLang(el);
-            it.units.forEach((x) => { if (x.label) x.label.setAttribute('data-countdown-sizes', getWordForms(it.lang, x.unit)); });
-            render(el, it);
+        document.addEventListener('nds:language:change', () => document.querySelectorAll(SELECTOR).forEach((el) => {
+            const it = states.get(el);
+            if (!it) return;
+            syncLang(el, it);
+            if (items.has(el)) render(el, it); else writeUnits(it, getRemaining(it));
         }));
+        // One added later starts, and one that comes back goes on. One with no target yet may still be filling.
+        NDS.onDomAdd(SELECTOR, (elements) => elements.forEach((el) => {
+            if (states.has(el) || el.matches('[data-countdown], [data-countdown-seconds]')) setupCountdown(el);
+        }));
+    }
+
+    function syncLang(el, it) {
+        it.lang = readLang(el);
+        it.units.forEach((x) => { if (x.label) x.label.setAttribute('data-countdown-sizes', getWordForms(it.lang, x.unit)); });
+    }
+
+    function destroy(el) {
+        el = NDS.resolveElement(el);
+        if (!states.has(el)) return;
+        items.delete(el);
+        states.delete(el);
+        restoreContent(el);
+        NDS.state.remove(el, 'ended', 'warning');
+        el.removeAttribute(WIRED_ATTRIBUTE);
     }
 
     function init() {
@@ -289,6 +365,7 @@
 
     NDS.Countdown = {
         init,
+        destroy,
         setTarget(el, target) { el = NDS.resolveElement(el); if (el) { addDocumentListeners(); prepare(el); track(el, target); } }
     };
 })();

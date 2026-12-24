@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.3.x"
-last_edit: "20/11/2026 - 05:15 PM"
+last_edit: "24/12/2026 - 04:51 PM"
 ---
 
 <section id="countdown-overview" class="nds-content-section nds-doc-overview">
@@ -196,7 +196,7 @@ Pick another component when:
 ### Deadline
 {: .nds-block-title}
 
-`data-countdown` takes a date and time, such as `2027-12-31T23:59`. A value with no offset is read in the site timezone, the one `<html data-timezone>` sets. A value with an offset, such as `+03:00` or `Z`, is read as written. Either way, every visitor counts to the same moment, wherever they are.
+`data-countdown` takes a date and time, such as `2027-12-31T23:59`. A value with no offset is read in the site timezone, the one `<html data-timezone>` sets. A value with an offset, such as `+03:00` or `Z`, is read as written. Either way, every visitor counts to the same moment, wherever they are. A date alone means 00:00, the start of that day: for a deadline that closes at the end of 31 December, write `2027-12-31T23:59`.
 
 ### Duration
 {: .nds-block-title}
@@ -216,12 +216,12 @@ With `data-countdown-warn`, the root gets `data-state="warning"` when that many 
 ### Ended Message
 {: .nds-block-title}
 
-At zero, the root gets `data-state="ended"`. A `.nds-countdown-ended` element anywhere inside the root then becomes its only content: the units, your words and the separators leave the page. `set()` puts them back.
+At zero, the root gets `data-state="ended"`. A `.nds-countdown-ended` element anywhere inside the root then becomes its only content: the units, your words and the separators leave the page. `setTarget()` puts them back.
 
 ### Linked Elements
 {: .nds-block-title}
 
-`data-countdown-hide` on the root lists element ids, separated by spaces or commas. At zero, the script hides those elements, such as the actions row of an offer that ends with the deadline. `data-countdown-show` lists elements to show at zero instead, such as a closed message outside the countdown. The elements can be anywhere on the page. `set()` puts both back.
+`data-countdown-hide` on the root lists element ids, separated by spaces or commas. At zero, the script hides those elements, such as the actions row of an offer that ends with the deadline. `data-countdown-show` lists elements to show at zero instead, such as a closed message outside the countdown. The elements can be anywhere on the page. `setTarget()` puts both back.
 
 </div>
   </div>
@@ -243,7 +243,7 @@ At zero, the root gets `data-state="ended"`. A `.nds-countdown-ended` element an
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Auto-initialization</span>
-              <p class="nds-card-description">Every <code class="nds-inline-code lang-html">.nds-countdown</code> on the page starts at load, and any added later. No init call is needed.</p>
+              <p class="nds-card-description">Every <code class="nds-inline-code lang-html">.nds-countdown</code> on the page starts at load, and so does one added later. On a page that had none at load, call <code class="nds-inline-code">NDS.init.mount()</code> on the new content.</p>
             </div>
           </div>
         </li>
@@ -373,13 +373,13 @@ At zero, the root gets `data-state="ended"`. A `.nds-countdown-ended` element an
 |---|---|---|
 | `data-countdown` | `.nds-countdown` | The deadline: `YYYY-MM-DD`, with an optional `THH:mm` or `THH:mm:ss` and an optional offset. No offset means the site timezone. A value that is not a date logs a console warning. Empty, the countdown shows its placeholders and waits for `NDS.Countdown.setTarget()`: no timer and no events until then |
 | `data-countdown-seconds` | `.nds-countdown` | A duration in seconds, counted from the moment the countdown starts. It wins over `data-countdown` |
-| `data-countdown-warn` | `.nds-countdown` | Seconds left at which the script adds `warning` to `data-state` |
-| `data-countdown-now` | `.nds-countdown`, or any element around it, such as `<html>` | The server's current time, in the format of `data-countdown`. The script reads it once, when the countdown starts |
-| `data-countdown-hide` | `.nds-countdown` | Element ids, separated by spaces or commas. The script adds `hidden` to each at zero, and removes it when the countdown starts and on `set()`. An id with no element logs a console warning |
-| `data-countdown-show` | `.nds-countdown` | Element ids, separated by spaces or commas. The script removes `hidden` from each at zero, and adds it when the countdown starts and on `set()`. Write `hidden` on them yourself too, so they stay hidden before the script runs. An id with no element logs a console warning |
+| `data-countdown-warn` | `.nds-countdown` | Seconds left at which the script adds `warning` to `data-state`. A deadline that is already over gets no warning |
+| `data-countdown-now` | `.nds-countdown`, or any element around it, such as `<html>` | The server's current time, in the format of `data-countdown`. The script reads it once, when the countdown starts. A clock that the visitor changes while the page is open still moves the countdown. For a countdown that you add later, write it on `<html>` in the served page: there it counts from the page's response, and on any other element from the first time it is read |
+| `data-countdown-hide` | `.nds-countdown` | Element ids, separated by spaces or commas. The script adds `hidden` to each at zero, and removes it when the countdown starts and on `setTarget()`. An id with no element logs a console warning |
+| `data-countdown-show` | `.nds-countdown` | Element ids, separated by spaces or commas. The script removes `hidden` from each at zero, and adds it when the countdown starts and on `setTarget()`. Write `hidden` on them yourself too, so they stay hidden before the script runs. An id with no element logs a console warning |
 | `dir` | `.nds-countdown` | Fixes the direction, such as `dir="ltr"` to keep the number left of the word on an Arabic page. Without it, the script sets `dir="auto"`: digits and separators alone read left to right, and Arabic unit words read right to left. A CSS `direction` on the root works too |
-| `data-state="warning"` | `.nds-countdown` | The script adds it when the time left reaches `data-countdown-warn`. It removes it at zero and on `set()` |
-| `data-state="ended"` | `.nds-countdown` | The script adds it at zero. It removes it on `set()` |
+| `data-state="warning"` | `.nds-countdown` | The script adds it when the time left reaches `data-countdown-warn`. It removes it at zero and on `setTarget()` |
+| `data-state="ended"` | `.nds-countdown` | The script adds it at zero. It removes it on `setTarget()` |
 | `data-unit` | an element inside `.nds-countdown` | One unit: `d`, `h`, `m` or `s`. A root with no `[data-unit]` gets the default units from the script |
 | `data-countdown-hide-zero` | a `[data-unit]` element | The script adds `hidden` to the unit while its value is 0, and removes it when the value is above 0 |
 | `data-countdown-sizes` | an empty `.nds-countdown-label` | The script writes every form of the unit word into it, one per line, such as `seconds` and `second`. The CSS reserves the widest, so the label never resizes its card. Do not set it yourself |
@@ -416,6 +416,7 @@ The `NDS.Countdown` script loads after the page shows. Until it loads, each call
 |---|---|
 | `NDS.Countdown.init()` | Starts every `.nds-countdown` on the page that has not started yet. Runs at load |
 | `NDS.Countdown.setTarget(el, target)` | Starts the countdown again with a new target: a date string, a `Date`, or a number of seconds from now |
+| `NDS.Countdown.destroy(el)` | Stops one countdown. `NDS.init.destroy()` calls it, and `NDS.init.mount()` starts it again from its markup |
 {: .nds-table .nds-responsive}
 
 All events bubble.

@@ -404,6 +404,7 @@
             // Deferred: the authored placeholders paint first; the values fill in after the reveal.
             name: 'Countdown',
             selector: '.nds-countdown',
+            destroyEach: true,
         },
         {
             // Critical: a click in the deferred gap would bypass the single-submit cooldown.
