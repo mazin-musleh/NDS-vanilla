@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "22/12/2026 - 06:38 AM"
+last_edit: "24/12/2026 - 03:45 PM"
 ---
 
 <section id="swiper-overview" class="nds-content-section nds-doc-overview">
@@ -450,6 +450,7 @@ A Per view choice has one row for each knob it changes: write them all in the sw
 - With `nds-middle` on a hero, keep the slide text away from the sides, or center it. The arrows sit over the edges of the slide.
 - Give each arrow an `aria-label` that names its direction.
 - Always write `data-swiper-loop` with `data-swiper-autoplay`.
+- Do not use a loop on slides with form fields. The form sends the real slides only, not what the user enters in a copy.
 - WCAG asks for a way to stop content that moves by itself. Add the `nds-pause` button if your site must meet it.
 - Keep the autoplay wait at 5000 ms or more, so the user can read a slide before it moves.
 - Do not use autoplay on a row the user must read in order, such as steps or a form.
@@ -558,7 +559,7 @@ A swiper far down the page sets up when its section is about to show, so the pag
 
 | Event | Fired on | Detail |
 |---|---|---|
-| `nds:swiper:change` | `.nds-swiper`, and bubbles | `index`: the slide at the start of the page, or the open slide in a spotlight, after every move |
+| `nds:swiper:change` | `.nds-swiper`, and bubbles | `index`: the slide at the start of the page, or the open slide in a spotlight. A move past several slides can fire on its way, and a loop can repeat an index |
 | `nds:swiper:pause` | `.nds-swiper`, and bubbles | None. Autoplay paused: by the `nds-pause` button, `pause()` or reduced motion |
 | `nds:swiper:play` | `.nds-swiper`, and bubbles | None. Autoplay plays again after a pause |
 {: .nds-table .nds-responsive}

@@ -84,6 +84,7 @@ node scripts/check-sort-api.mjs                 # every documented NDS.Sort item
 node scripts/check-chart-data.mjs               # chart data edge cases: zeros, no values, text numbers, negatives, in every type
 node scripts/check-swiper-autoplay.mjs          # autoplay moves, waits and stops when it should
 node scripts/check-swiper-loop.mjs              # [/page.html] real touch flicks: a looping row never hits a hard edge; NO_SCROLLEND=1 (Safari)
+node scripts/check-swiper-moves.mjs             # clicks, keys, focus, form fields, resize, direction, srcset and destroy; ENGINE=webkit
 node scripts/check-topbar.mjs                   # top bar: the expander, Today, Clock and Weather; ENGINE=webkit
 node scripts/check-a11y-arm.mjs                 # the accessibility panel loads only when pressed or when saved settings exist, and the first press holds
 node scripts/editor-fixtures.mjs                # Editor: paste cases, shell guards and history

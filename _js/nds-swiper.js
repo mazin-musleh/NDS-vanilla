@@ -15,7 +15,8 @@
  *   instance.play() / .pause()      start and stop an autoplay row
  *   instance.destroy()
  * Events:
- *   nds:swiper:change (bubbles)     detail.index = the real slide now at rest, after every move
+ *   nds:swiper:change (bubbles)     detail.index = the current real slide. A move past several slides can
+ *                                   fire on its way, and a loop can repeat an index
  *   nds:swiper:pause (bubbles)      detail {} — autoplay paused (the pause button, pause(), reduced motion)
  *   nds:swiper:play (bubbles)       detail {} — autoplay plays again after a pause
  * Hooks (knobs set on the swiper container, inline or in a class; never inherited):
@@ -93,21 +94,17 @@
     // UTILITIES
     // ==============================================
 
+    // A comma ends a candidate only after a descriptor or before a space: a URL can hold one (w_300,h_200).
     function fixSrcsetSpaces(srcsetValue) {
         if (!srcsetValue) return srcsetValue;
 
-        return srcsetValue.split(',').map(candidate => {
-            const trimmed = candidate.trim();
-            const lastSpaceIndex = trimmed.lastIndexOf(' ');
-
-            if (lastSpaceIndex === -1) {
-                return trimmed.replace(/ /g, '%20');
-            }
-
-            const url = trimmed.substring(0, lastSpaceIndex);
-            const descriptor = trimmed.substring(lastSpaceIndex + 1);
-            return url.replace(/ /g, '%20') + ' ' + descriptor;
-        }).join(', ');
+        return srcsetValue.replace(/[\t\n\f\r]+/g, ' ')
+            .replace(/( [\d.]+[wxh]) *,|, /g, (match, descriptor = '') => descriptor + '\n')
+            .split('\n').map(candidate => candidate.trim()).filter(Boolean)
+            .map(candidate => {
+                const [, url, descriptor = ''] = candidate.match(/^(.*?)((?: +[\d.]+[wxh])*)$/);
+                return url.replace(/ /g, '%20') + descriptor.replace(/ +/g, ' ');
+            }).join(', ');
     }
 
     // ==============================================
@@ -169,6 +166,8 @@
         const trigger = () => resizeSwipers.forEach(instance => instance._handleResize());
         mediaQueryDesktop.addEventListener('change', trigger);
         mediaQueryTablet.addEventListener('change', trigger);
+        // A direction change flips the sign of scrollLeft, and Safari does not move the row for it.
+        NDS.onAttributeChange('html', ['dir'], () => resizeSwipers.forEach(instance => instance.goToFull(instance.currentIndex, { instant: true })));
     }
 
     // ==============================================
@@ -203,6 +202,7 @@
             this._navHadHidden = !!(this._navigation && this._navigation.hasAttribute('hidden'));
             this._prevHadDisabled = !!this._prevButton?.disabled;
             this._nextHadDisabled = !!this._nextButton?.disabled;
+            this._pauseHadHidden = !!this._pauseButton?.hidden;
 
             if (!this.wrapper || this._slides.length === 0) {
                 console.warn('NDS Swiper: No wrapper or slides found');
@@ -330,7 +330,7 @@
 
             // Gate observers — only register when they have work to do.
             const lazySlides = this._slides.filter(slide =>
-                slide.querySelector('img[data-src], img[data-srcset]')
+                slide.querySelector('img[data-src], img[data-srcset], source[data-srcset]')
             );
             if (lazySlides.length) this._setupLazyLoading(lazySlides);
             // _setupVisibilityObserver only does meaningful work for heroes that have
@@ -453,6 +453,7 @@
                 // offsetLeft, so a callback that fires before the slides have width
                 // computes a zero offset, scrolls nowhere, and still spends the
                 // landing. Wait for a real step.
+                const isMoving = this._aimIndex != null;
                 this._detectCurrentSlide();
                 // A hero's [hidden] slides collapse the offsets until its reveal, which does the landing.
                 if (this._loopPending && this._measuredStep && !this._slides.some(slide => slide.hidden)) {
@@ -464,7 +465,8 @@
                 this._syncButtons();
                 this._syncBoundaryClasses();
                 this._syncSpotlight();
-                this.lastIndex = this.currentIndex;
+                // A new width lands a move at once: its change event and autoplay wait still follow.
+                if (isMoving) this.syncState(); else this.lastIndex = this.currentIndex;
             };
             this._offResize = NDS.onElementResize(this.wrapper, remeasure);
             // A spotlight's content sets its slide's width, which can change while
@@ -479,8 +481,13 @@
             this._syncSlidesPerView();
 
             if (oldSlidesPerView !== this.slidesPerView) {
+                // The slides change width here, the wrapper maybe not again: no resize callback would land the row.
+                const isMoving = this._aimIndex != null;
+                this._detectCurrentSlide();
+                this._syncPagination();
                 this._syncButtons();
                 this._syncBoundaryClasses();
+                if (isMoving) this.syncState();
             }
         }
 
@@ -501,13 +508,7 @@
                 e.preventDefault();
                 action(e);
             }, { signal });
-            btn.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    action(e);
-                }
-            }, { signal });
-            // A tap, or a click with no pointer behind it (detail 0): .click(), voice control, a screen reader.
+            // A tap, or a click with no pointer behind it (detail 0): Enter, Space, .click(), voice control, a screen reader.
             btn.addEventListener('click', (e) => { if (e.detail === 0 || !isMousePress) action(e); }, { signal });
         }
 
@@ -523,8 +524,9 @@
         // Always a full view. A loop whose count is not a multiple of the slides
         // per view drifts off the page grid by the remainder on every wrap; the
         // bullets absorb that (_syncPagination), the movement never does.
-        prev() { this._ensureInit(); this.goToFull(this.currentIndex - this.slidesPerView); }
-        next() { this._ensureInit(); this.goToFull(this.currentIndex + this.slidesPerView); }
+        // From the slide a move under way goes to, so quick clicks add up.
+        prev() { this._ensureInit(); this.goToFull((this._aimIndex ?? this.currentIndex) - this.slidesPerView); }
+        next() { this._ensureInit(); this.goToFull((this._aimIndex ?? this.currentIndex) + this.slidesPerView); }
 
         // Full-list index of a real slide, in the cycle the row sits in NOW. Between
         // a rapid click and the settle jump the row rests on a clone, and _headCount +
@@ -569,8 +571,10 @@
                 // settle jump): a target past the start or on the last page first
                 // shifts one real cycle the other way, silently.
                 const realCount = this._realCount;
-                if (index < 0) { if (this._shiftCycle(1)) { this.currentIndex += realCount; index += realCount; } }
-                else if (index >= this._maxIndex) { if (this._shiftCycle(-1)) { this.currentIndex -= realCount; index -= realCount; } }
+                // A quick click finds the row short of its target, with no room to shift: finish that move first.
+                const shift = dir => this._shiftCycle(dir) || (this._aimIndex != null && (this._jumpTo(this._aimIndex), this._shiftCycle(dir)));
+                if (index < 0) { if (shift(1)) { this.currentIndex += realCount; index += realCount; } }
+                else if (index >= this._maxIndex) { if (shift(-1)) { this.currentIndex -= realCount; index -= realCount; } }
             }
             const clampedIndex = Math.max(0, Math.min(index, this._maxIndex));
             const targetSlide = this._slides[clampedIndex];
@@ -586,9 +590,10 @@
                 : this._getOffset(targetSlide);
 
             const left = NDS.isRtl ? -offset : offset;
-            // Where a smooth move rests; the loop's settle waits for it (_setupLoop).
+            // Where a smooth move rests; the settle waits for it (_setupScrollSync).
             // Already there = no scroll and no scrollend to clear it.
             this._aim = instant || Math.abs(Math.abs(this.wrapper.scrollLeft) - offset) <= 2 ? null : offset;
+            this._aimIndex = this._aim === null ? null : clampedIndex;
             // The spotlight opens the target at the click, not as the row crosses halfway.
             this._aimReal = this.toRealIndex(clampedIndex);
             this._syncSpotlight();
@@ -620,6 +625,11 @@
                 // A duplicated id would steal anchors and label-for from the real slide.
                 clone.removeAttribute('id');
                 clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+                // A copied field would send its value again and take the choice of its radio group.
+                clone.querySelectorAll('input:not([type="submit"], [type="image"]), select, textarea').forEach(field => {
+                    field.removeAttribute('name');
+                    field.setAttribute('form', '');
+                });
                 // A copied video would load and play twice; the one video moves between twins (_carryVideos).
                 clone.querySelectorAll('video').forEach(video => video.remove());
                 return clone;
@@ -643,31 +653,8 @@
             this.currentIndex = count;
             this._loopPending = true; // the ResizeObserver's first callback lands the jump
 
-            // A rest inside a clone zone jumps to the real twin — same content, so
-            // nothing visibly moves. scrollend where it exists; elsewhere a rest is
-            // 150 ms without a scroll event.
             const { signal } = this.abortController;
-            // The instant cycle shift mid-move fires its own scrollend while the smooth
-            // move still runs — and a real window can hold that move still for two frames
-            // before it starts, so "stopped moving" is no test. Settle only once the row
-            // reaches the move's own target; the move's end fires another scrollend.
-            let isPanning = false, hasShifted = false;
-            const settle = () => {
-                // Under a finger nothing rests: this is the pan's re-anchor firing its own scrollend.
-                if (isPanning) return;
-                if (this._aim != null) {
-                    if (Math.abs(Math.abs(this.wrapper.scrollLeft) - this._aim) > 2) return;
-                    this._aim = null;
-                }
-                this._settleLoop();
-            };
-            if ('onscrollend' in this.wrapper) this.wrapper.addEventListener('scrollend', settle, { signal });
-            // No scrollend: the debounced settle can land after destroy().
-            else this.wrapper.addEventListener('scroll', NDS.debounce(() => { if (!signal.aborted) settle(); }, 150), { passive: true, signal });
-            // A wheel or a touch cancels the move, so its target no longer holds the settle.
-            this.wrapper.addEventListener('wheel', () => { this._aim = null; }, { passive: true, signal });
-            // So does Tab, which scrolls to the focused slide. A mouse press scrolls nothing: the move goes on.
-            this.wrapper.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) this._aim = null; }, { signal });
+            let hasShifted = false;
 
             // A run of swipes never rests (a real phone passed seven before one scrollend),
             // so the row re-anchors mid-swipe: on its first scroll once the browser has taken
@@ -676,13 +663,13 @@
             // Touch only: a mouse press is a click, and an arrow move it lands on keeps its target.
             this.wrapper.addEventListener('pointerdown', (e) => {
                 if (e.pointerType === 'mouse') return;
-                this._aim = null; isPanning = false; hasShifted = false;
+                this._isPanning = false; hasShifted = false;
             }, { passive: true, signal });
             // A mouse or pen cancel (a native drag) has no touchend to clear the flag.
-            this.wrapper.addEventListener('pointercancel', (e) => { if (e.pointerType === 'touch') isPanning = true; }, { signal });
-            ['touchend', 'touchcancel'].forEach(type => this.wrapper.addEventListener(type, () => { isPanning = false; }, { passive: true, signal }));
+            this.wrapper.addEventListener('pointercancel', (e) => { if (e.pointerType === 'touch') this._isPanning = true; }, { signal });
+            ['touchend', 'touchcancel'].forEach(type => this.wrapper.addEventListener(type, () => { this._isPanning = false; }, { passive: true, signal }));
             this.wrapper.addEventListener('scroll', NDS.throttleToFrame(() => {
-                if (signal.aborted || !isPanning || hasShifted || this._loopPending || !this._measuredStep) return;
+                if (signal.aborted || !this._isPanning || hasShifted || this._loopPending || !this._measuredStep) return;
                 hasShifted = true;
                 // The slide the settle would read: an unrounded edge position shifted onto the other zone.
                 this._detectCurrentSlide();
@@ -712,7 +699,7 @@
         _shiftCycle(dir) {
             const realCount = this._realCount;
             const landing = this._getPosition() + dir * realCount;
-            if (landing < 0 || landing > this._maxIndex) return false;
+            if (landing < -0.01 || landing > this._maxIndex + 0.01) return false; // a rest is a fraction of a pixel off its slot
             const cycle = Math.abs(this._slides[this._headCount + realCount].offsetLeft - this._slides[this._headCount].offsetLeft);
             this._runInstant(() => { this.wrapper.scrollLeft += NDS.isRtl ? -dir * cycle : dir * cycle; });
             return true;
@@ -764,6 +751,24 @@
                 this.syncState();
             }), { passive: true, signal });
 
+            // The instant cycle shift mid-move fires its own scrollend while the smooth
+            // move still runs — and a real window can hold that move still for two frames
+            // before it starts, so "stopped moving" is no test. Settle only once the row
+            // reaches the move's own target; the move's end fires another scrollend.
+            this._addRestListener(() => {
+                // Under a finger nothing rests: this is the pan's re-anchor firing its own scrollend.
+                if (this._isPanning) return;
+                if (this._loop && this._aim != null && Math.abs(Math.abs(wrapper.scrollLeft) - this._aim) > 2) return;
+                this._clearAim();
+                // A rest inside a clone zone jumps to the real twin — same content, so nothing visibly moves.
+                if (this._loop) this._settleLoop();
+            });
+            // A wheel or a touch cancels the move, so its target no longer holds the settle.
+            wrapper.addEventListener('wheel', () => this._clearAim(), { passive: true, signal });
+            wrapper.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') this._clearAim(); }, { passive: true, signal });
+            // So does Tab, which scrolls to the focused slide. A mouse press scrolls nothing: the move goes on.
+            wrapper.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) this._clearAim(); }, { signal });
+
             // The gutter mask cuts cards short of the screen edge; CSS lifts it while the row moves.
             if (this._isHero || this._spotlight || !this._container.closest(':where(.nds-content-wrapper, .nds-hero-section, .nds-content-section) > .nds-breakout')) return;
             const clearMoving = () => wrapper.removeAttribute('data-swiper-moving');
@@ -771,22 +776,40 @@
             wrapper.addEventListener('scroll', () => {
                 if (!wrapper.hasAttribute('data-swiper-moving') && !this._loopPending && wrapper.scrollLeft !== this._instantLeft) wrapper.setAttribute('data-swiper-moving', '');
             }, { passive: true, signal });
-            if ('onscrollend' in wrapper) wrapper.addEventListener('scrollend', clearMoving, { signal });
-            else wrapper.addEventListener('scroll', NDS.debounce(() => { if (!signal.aborted) clearMoving(); }, 150), { passive: true, signal });
+            this._addRestListener(clearMoving);
         }
 
-        _detectCurrentSlide() {
-            if (this._slides.length === 0) return;
+        // scrollend where it exists; elsewhere a rest is 150 ms without a scroll event.
+        _addRestListener(fn) {
+            const { signal } = this.abortController;
+            if ('onscrollend' in this.wrapper) this.wrapper.addEventListener('scrollend', fn, { signal });
+            // The debounced call can land after destroy().
+            else this.wrapper.addEventListener('scroll', NDS.debounce(() => { if (!signal.aborted) fn(); }, 150), { passive: true, signal });
+        }
 
+        _clearAim() { this._aim = this._aimIndex = null; }
+
+        _detectCurrentSlide() {
             // Measure actual step from DOM once (accounts for fractional widths + gap).
             // Again at a new width: a resize's own scrollend can beat the ResizeObserver that clears it.
             const width = this.wrapper.clientWidth;
-            if (this._slides.length > 1 && (!this._measuredStep || this._stepWidth !== width)) {
+            if (!width) { this._clearAim(); return; } // hidden: keep the slide
+            const sizeKey = `${width}/${this.slidesPerView}`;
+            const isResized = !!this._stepSize && this._stepSize !== sizeKey;
+            if (this._slides.length > 1 && (!this._measuredStep || this._stepSize !== sizeKey)) {
                 this._measuredStep = Math.abs(this._slides[1].offsetLeft - this._slides[0].offsetLeft);
-                this._stepWidth = width;
+                this._stepSize = sizeKey;
             }
             // Until the loop lands, the row sits on the first slide: scroll anchoring moves it as the clones go in.
             if (this._loopPending) return;
+            // Safari keeps the pixels, not the slide, at a new width: land on the slide again.
+            if (isResized) {
+                const index = Math.min(this._aimIndex ?? this.currentIndex, this._maxIndex);
+                this._clearAim();
+                this.currentIndex = index;
+                this._jumpTo(index);
+                return;
+            }
 
             this.currentIndex = Math.max(0, Math.min(Math.round(this._getPosition()), this._maxIndex));
         }
@@ -816,6 +839,7 @@
 
             const hidden = pageCount <= 1;
             const display = hidden ? 'none' : '';
+            this._keepFocus(this._pagination);
             this._pagination.style.display = display;
             this._pagination.replaceChildren();
             if (this._prevButton) this._prevButton.style.display = display;
@@ -890,7 +914,17 @@
             if (!btn?.disabled) this[dir]();
         }
 
+        // A media player seeks and a box that scrolls sideways scrolls with these keys.
+        _ownsArrows(target) {
+            if (target.closest('video, audio')) return true;
+            for (let el = target; el && el !== this.wrapper && el !== this._container; el = el.parentElement) {
+                if (el.scrollWidth > el.clientWidth && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+            }
+            return false;
+        }
+
         _handleKeydown(e) {
+            if (this._container.contains(e.target) && this._ownsArrows(e.target)) return;
             const rtl = NDS.isRtl;
             switch (e.key) {
                 case 'ArrowLeft':
@@ -1014,6 +1048,12 @@
             return this._loopVideos?.find(({ real }) => real === this.realIndex)?.video;
         }
 
+        // The clip's length in ms: 0 before it is known, and for a live stream, which has none.
+        _getClipLength() {
+            const duration = this._getSlideVideo()?.duration;
+            return Number.isFinite(duration) ? Math.round(duration * 1000) : 0;
+        }
+
         _isVideoSlide() {
             return !!this._getSlideVideo();
         }
@@ -1021,8 +1061,7 @@
         // Where a video's slide is in its wait: its clip's time. A clip shorter than the row's wait loops
         // inside it, so that wait stays on the clock (null).
         _getVideoTime(wait) {
-            const video = this._getSlideVideo();
-            return video && video.duration * 1000 >= wait ? video.currentTime * 1000 : null;
+            return this._getClipLength() >= wait ? this._getSlideVideo().currentTime * 1000 : null;
         }
 
         // The wait restarts from where the clip is, so a late or stalled video keeps the ring on its timeline.
@@ -1043,8 +1082,7 @@
 
         // A video's slide waits for its whole clip, never less than the row's wait. Sets the ring's time too.
         _getSlideWait() {
-            const video = this._getSlideVideo();
-            const wait = Math.max(this._autoplayDelay, Math.round((video?.duration || 0) * 1000));
+            const wait = Math.max(this._autoplayDelay, this._getClipLength());
             this._pauseButton?.style.setProperty('--progress-duration', `${wait}ms`);
             return wait;
         }
@@ -1222,16 +1260,25 @@
         }
 
         _syncButtons() {
-            if (this._prevButton) this._prevButton.disabled = !this._loop && this.currentIndex <= 0;
-            if (this._nextButton) this._nextButton.disabled = !this._loop && this.currentIndex >= this._maxIndex;
+            const setDisabled = (btn, isDisabled) => {
+                if (!btn) return;
+                if (isDisabled) this._keepFocus(btn);
+                btn.disabled = isDisabled;
+            };
+            setDisabled(this._prevButton, !this._loop && this.currentIndex <= 0);
+            setDisabled(this._nextButton, !this._loop && this.currentIndex >= this._maxIndex);
+        }
+
+        // A part about to go away hands its focus to the swiper, where the arrow keys work on.
+        _keepFocus(part) {
+            if (part.contains(document.activeElement)) this._container.focus({ preventScroll: true });
         }
 
         _syncBoundaryClasses() {
-            const tokens = [];
             // A loop has no ends.
-            if (!this._loop && this.currentIndex <= 0) tokens.push('at-start');
-            if (!this._loop && this.currentIndex >= this._maxIndex) tokens.push('at-end');
-            NDS.state.set(this._container, ...tokens);
+            const sync = (token, isOn) => NDS.state[isOn ? 'add' : 'remove'](this._container, token);
+            sync('at-start', !this._loop && this.currentIndex <= 0);
+            sync('at-end', !this._loop && this.currentIndex >= this._maxIndex);
         }
 
         // ==============================================
@@ -1254,6 +1301,7 @@
         // subsequent call to a setup method that reads `this.abortController.signal` will
         // throw. Re-initialize via `NDS.Swiper.create(el)` (constructs a fresh instance).
         destroy() {
+            if (this._container.ndsSwiper !== this) return; // a second call must not strip a newer instance
             if (this._offDrawn) { this._offDrawn(); this._offDrawn = null; }
             this._container.removeAttribute('data-nds-swiper-initialized');
             if (this._ownsTabindex) this._container.removeAttribute('tabindex');
@@ -1272,7 +1320,7 @@
             this._container.removeAttribute('data-swiper-peek');
             this._container.removeAttribute('data-swiper-preset');
             this._container.removeAttribute('data-swiper-single');
-            NDS.state.clear(this._container); // at-start/at-end are a documented consumer hook
+            NDS.state.remove(this._container, 'at-start', 'at-end'); // a documented consumer hook
             ['--total', '--slides'].forEach(property => this._container.style.removeProperty(property));
             if (this._spotlight) this._slides.forEach(slide => NDS.state.remove(slide, 'active', 'after'));
             this.wrapper.style.removeProperty('overflow');
@@ -1282,7 +1330,7 @@
             if (this._prevButton) { this._prevButton.style.removeProperty('display'); this._prevButton.disabled = this._prevHadDisabled; }
             if (this._nextButton) { this._nextButton.style.removeProperty('display'); this._nextButton.disabled = this._nextHadDisabled; }
             if (this._pauseButton) {
-                this._pauseButton.removeAttribute('hidden');
+                this._pauseButton.toggleAttribute('hidden', this._pauseHadHidden);
                 this._pauseButton.removeAttribute('aria-pressed');
                 this._pauseButton.style.removeProperty('--progress-duration');
             }

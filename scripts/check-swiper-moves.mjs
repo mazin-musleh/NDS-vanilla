@@ -1,0 +1,257 @@
+// Moves, keys, focus, copies, sources and teardown of a swiper, on mounted fixtures. Fails on any miss.
+//   node scripts/check-swiper-moves.mjs [baseUrl]      ENGINE=webkit runs it as Safari
+// Needs the dev server up. One line per case; exit 1 on a miss.
+import { ENGINE, launch } from './lib/browser.mjs';
+
+const BASE = (process.argv[2] || 'http://localhost:4002/NDS-vanilla').replace(/\/$/, '');
+const ONE = '--max-slides: 1; --mid-slides: 1; --min-slides: 1';
+const PAUSE = '<button type="button" class="nds-btn nds-pause" hidden aria-label="Pause"></button>';
+const fixture = (attrs = '', { slides = 5, style = ONE, body = () => '' } = {}) => `
+<div id="sw" class="nds-swiper" ${attrs} style="${style}">
+  <div class="nds-swiper-wrapper">
+    ${Array.from({ length: slides }, (_, i) => `<div class="nds-swiper-slide"><div class="nds-card" style="height:120px">Slide ${i}${body(i)}</div></div>`).join('')}
+  </div>
+  <div class="nds-swiper-navigation" hidden>
+    <div class="nds-swiper-buttons">
+      <button type="button" class="nds-btn nds-icon-only nds-md nds-prev" aria-label="Previous slide"></button>
+      <button type="button" class="nds-btn nds-icon-only nds-md nds-next" aria-label="Next slide"></button>${PAUSE}
+    </div>
+    <div class="nds-swiper-pagination"></div>
+  </div>
+</div>`;
+
+const browser = await launch();
+let failed = 0;
+const check = (name, ok, detail = '') => {
+    if (!ok) failed++;
+    console.log(`${ok ? 'pass' : 'FAIL'}  ${name}${detail !== '' ? `  (${detail})` : ''}`);
+};
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const same = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), JSON.stringify(got));
+
+async function open(html) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await page.goto(`${BASE}/playground.html`, { waitUntil: 'load' });
+    await page.evaluate(() => NDS.init.ready);
+    await page.evaluate((html) => {
+        const host = document.createElement('div');
+        host.innerHTML = html;
+        document.querySelector('main, body').prepend(host);
+        NDS.init.mount(host);
+    }, html);
+    await page.waitForSelector('#sw[data-nds-swiper-initialized]', { state: 'attached' });
+    await page.evaluate(() => document.getElementById('sw').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.mouse.move(0, 0);
+    await wait(400);
+    return page;
+}
+const slide = (page) => page.evaluate(() => document.getElementById('sw').ndsSwiper.realIndex);
+const jump = async (page, i) => { await page.evaluate((i) => document.getElementById('sw').ndsSwiper.goTo(i, { instant: true }), i); await wait(300); };
+// The slide the user sees at the start of the row, not the one the script reports.
+const shown = (page) => page.evaluate(() => {
+    const row = document.querySelector('#sw .nds-swiper-wrapper'), view = row.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl';
+    const gap = (el) => { const r = el.getBoundingClientRect(); return Math.abs(rtl ? r.right - view.right : r.left - view.left); };
+    return Number([...row.children].sort((a, b) => gap(a) - gap(b))[0].textContent.match(/Slide (\d+)/)[1]);
+});
+
+const cases = {
+    async clicks() {
+        for (const attrs of ['', 'data-swiper-loop']) for (const gap of [80, 200]) {
+            const page = await open(fixture(attrs, { slides: 8 }));
+            const box = await page.locator('#sw .nds-next').boundingBox();
+            await page.mouse.move(box.x + 5, box.y + 5);
+            for (let i = 0; i < 4; i++) { await page.mouse.down(); await page.mouse.up(); await wait(gap); }
+            await wait(1800);
+            same(`${attrs || 'plain'}: 4 clicks ${gap} ms apart move 4 slides`, [await slide(page), await shown(page)], [4, 4]);
+            await page.close();
+        }
+        const page = await open(fixture('', { slides: 9, style: '--max-slides: 3; --mid-slides: 3; --min-slides: 3' }));
+        await page.evaluate(() => { const s = document.getElementById('sw').ndsSwiper; s.next(); setTimeout(() => s.next(), 150); });
+        await wait(1800);
+        same('two quick pages stay on the page grid', await slide(page), 6);
+        await page.evaluate(() => { const s = document.getElementById('sw').ndsSwiper; s.prev(); setTimeout(() => s.next(), 100); });
+        await wait(1800);
+        same('a turn back mid-move returns to the start of it', await slide(page), 6);
+        await page.close();
+    },
+    async seam() {
+        // [slides, per view, clicks, dir]: the row is still short of its target when the next click wraps it.
+        await Promise.all([[7, 3, 3, 1], [6, 3, 3, 1], [7, 3, 3, -1], [3, 1, 5, 1], [3, 1, 5, -1]].map(async ([slides, per, clicks, dir]) => {
+            const page = await open(fixture('data-swiper-loop', { slides, style: `--max-slides: ${per}; --mid-slides: ${per}; --min-slides: ${per}` }));
+            for (let i = 0; i < clicks; i++) { await page.evaluate((d) => document.getElementById('sw').ndsSwiper[d > 0 ? 'next' : 'prev'](), dir); await wait(80); }
+            await wait(1800);
+            const want = ((dir * per * clicks) % slides + slides) % slides;
+            same(`loop of ${slides}, ${per} per view: ${clicks} quick ${dir > 0 ? 'next' : 'prev'} wrap in full pages`, [await slide(page), await shown(page)], [want, want]);
+            await page.close();
+        }));
+    },
+    async midMove() {
+        const page = await open(fixture('data-swiper-loop', { slides: 5 }));
+        const got = await page.evaluate(async () => {
+            const el = document.getElementById('sw'), seen = [];
+            el.addEventListener('nds:swiper:change', (e) => seen.push(e.detail.index));
+            el.ndsSwiper.next();
+            el.style.width = '600px';
+            await new Promise((r) => setTimeout(r, 900));
+            return [el.ndsSwiper.realIndex, seen.at(-1)];
+        });
+        same('a resize during a move lands it and still reports it', got, [1, 1]);
+        await page.evaluate(async () => {
+            const el = document.getElementById('sw');
+            el.ndsSwiper.goTo(4);
+            el.style.display = 'none';
+            await new Promise((r) => setTimeout(r, 300));
+            el.style.display = '';
+        });
+        await wait(900);
+        const at = await slide(page);
+        await page.evaluate(() => document.getElementById('sw').ndsSwiper.next());
+        await wait(1200);
+        same('hidden during a move, next goes on from the slide on screen', await slide(page), (at + 1) % 5);
+        await page.close();
+    },
+    async interrupted() {
+        const page = await open(fixture('', { slides: 8 }));
+        await page.evaluate(() => {
+            const s = document.getElementById('sw').ndsSwiper;
+            s.goTo(6);
+            setTimeout(() => { s.wrapper.dispatchEvent(new WheelEvent('wheel')); s.wrapper.scrollTo({ left: s.wrapper.scrollLeft, behavior: 'instant' }); }, 60);
+        });
+        await wait(900);
+        const at = await slide(page);
+        await page.evaluate(() => document.getElementById('sw').ndsSwiper.next());
+        await wait(1200);
+        same('after a stopped move, next goes on from the slide on screen', await slide(page) - at, 1);
+        await page.close();
+    },
+    async keys() {
+        // Two silent seconds, so the players have something to seek in.
+        const wav = Buffer.alloc(44 + 16000, 128);
+        wav.write('RIFF', 0); wav.writeUInt32LE(36 + 16000, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
+        wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(8000, 28); wav.writeUInt16LE(1, 32); wav.writeUInt16LE(8, 34); wav.write('data', 36); wav.writeUInt32LE(16000, 40);
+        const src = `data:audio/wav;base64,${wav.toString('base64')}`;
+        const wide = `<video controls width="200" src="${src}"></video><audio controls src="${src}"></audio><div class="box" tabindex="0" style="overflow:auto;width:80px"><div style="width:500px">wide</div></div><a href="#x">link</a>`;
+        const page = await open(fixture('', { body: () => wide }));
+        for (const [selector, want] of [['video', 0], ['audio', 0], ['.box', 0], ['a', 1]]) {
+            await jump(page, 0);
+            await page.focus(`#sw ${selector}`);
+            await page.evaluate(() => addEventListener('keydown', (e) => { window.__taken = e.defaultPrevented; }, { once: true }));
+            await page.keyboard.press('ArrowLeft');
+            await wait(900);
+            // WebKit's player here does not seek on an arrow, so the browser scrolls the row: only the swiper's part counts.
+            if (ENGINE === 'webkit' && selector !== '.box' && !want) { same(`the swiper leaves the arrow to ${selector}`, await page.evaluate(() => window.__taken), false); continue; }
+            same(`arrow on ${selector} ${want ? 'moves the row' : 'stays with it'}`, await slide(page), want);
+        }
+        await page.close();
+    },
+    async focus() {
+        const page = await open(fixture('', { slides: 3 }));
+        const active = () => page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
+        await page.focus('#sw .nds-next');
+        await page.keyboard.press('Enter'); await wait(900);
+        same('Enter moves one slide', await slide(page), 1);
+        await page.keyboard.press('Space'); await wait(900);
+        same('Space moves one slide', await slide(page), 2);
+        same('focus stays in the swiper at the end', await active(), 'sw');
+        await page.keyboard.press('ArrowRight'); await wait(900);
+        same('and the arrow keys still work', await slide(page), 1);
+        await page.close();
+    },
+    async form() {
+        const body = (i) => `<input type="radio" name="pick" value="${i}" ${i ? '' : 'checked'}><input name="text" value="v${i}" required>`;
+        const page = await open(`<form id="form">${fixture('data-swiper-loop', { slides: 3, body })}</form>`);
+        same('a loop in a form sends each field once and keeps the choice', await page.evaluate(() => {
+            document.querySelectorAll('.nds-swiper-clone [required]').forEach((el) => { el.value = ''; });
+            const form = document.getElementById('form');
+            return [[...new FormData(form)].map((x) => x.join('=')).join('&'), form.checkValidity()];
+        }), ['pick=0&text=v0&text=v1&text=v2', true]);
+        await page.close();
+    },
+    async direction() {
+        for (const attrs of ['', 'data-swiper-loop']) {
+            const page = await open(fixture(attrs, { slides: 6 }));
+            await jump(page, 3);
+            await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
+            await wait(900);
+            same(`${attrs || 'plain'}: a direction change keeps the slide`, [await slide(page), await shown(page)], [3, 3]);
+            await page.close();
+        }
+    },
+    async resize() {
+        for (const attrs of ['', 'data-swiper-loop']) {
+            const page = await open(fixture(attrs, { slides: 9, style: '--max-slides: 3; --mid-slides: 2; --min-slides: 1' }));
+            await jump(page, 6);
+            const seen = [];
+            for (const width of [800, 400, 1280]) {
+                await page.setViewportSize({ width, height: 800 });
+                await wait(700);
+                seen.push(await slide(page), await shown(page));
+            }
+            same(`${attrs || 'plain'}: a new width keeps the slide`, seen, [6, 6, 6, 6, 6, 6]);
+            await page.close();
+        }
+    },
+    async hidden() {
+        const page = await open(`<div id="box">${fixture('data-swiper-loop')}</div>`);
+        await jump(page, 2);
+        await page.evaluate(() => { document.getElementById('box').style.display = 'none'; });
+        await wait(300);
+        const during = await slide(page);
+        await page.evaluate(() => { document.getElementById('box').style.display = ''; });
+        await wait(600);
+        same('hidden and shown again keeps the slide', [during, await slide(page), await shown(page)], [2, 2, 2]);
+        await page.close();
+    },
+    async sources() {
+        const list = ['https://a.test/w_300,h_200/a.jpg 1x,https://a.test/b.jpg 2x', 'a.jpg  300w,\n   b c.jpg 600w', 'a.jpg, b.jpg 2x', 'data:image/gif;base64,R0lG 1x'];
+        const page = await open(fixture('', { slides: 5, body: (i) => (list[i] ? `<img class="set" srcset="${list[i]}" alt="">` : '<picture><source data-srcset="late.webp"><img src="data:," alt=""></picture>') }));
+        same('srcset: a comma in a URL, double spaces and unencoded spaces', await page.$$eval('#sw .set', (els) => els.map((el) => el.getAttribute('srcset'))),
+            ['https://a.test/w_300,h_200/a.jpg 1x, https://a.test/b.jpg 2x', 'a.jpg 300w, b%20c.jpg 600w', 'a.jpg, b.jpg 2x', 'data:image/gif;base64,R0lG 1x']);
+        await page.close();
+        const lazy = await open(fixture('', { slides: 3, body: () => '<picture><source data-srcset="late.webp"><img src="data:," alt=""></picture>' }));
+        await wait(300);
+        check('a lazy <source> beside a plain <img> loads', await lazy.$eval('#sw source', (el) => el.getAttribute('srcset') === 'late.webp'));
+        await lazy.close();
+    },
+    async live() {
+        const page = await open(fixture('data-swiper-loop data-swiper-autoplay="3000"', { slides: 4, body: (i) => (i === 1 ? '<video muted></video>' : '') }));
+        await page.evaluate(() => {
+            const video = document.querySelector('#sw video');
+            Object.defineProperty(video, 'duration', { get: () => Infinity });
+            document.getElementById('sw').ndsSwiper.goTo(1);
+        });
+        await wait(1800);
+        const ring = await page.$eval('#sw .nds-pause', (el) => el.style.getPropertyValue('--progress-duration'));
+        same('a live video keeps the wait of the row', [await slide(page), ring], [1, '3000ms']);
+        await page.close();
+    },
+    async teardown() {
+        for (const attrs of ['', 'data-swiper-loop data-swiper-autoplay="60000"']) {
+            const page = await open(fixture(`data-state="mine" ${attrs}`));
+            same(`${attrs ? 'autoplay' : 'plain'}: destroy puts the markup back`, await page.evaluate(() => {
+                const el = document.getElementById('sw'), state = el.dataset.state;
+                NDS.Swiper.destroy(el);
+                return [state, el.dataset.state, el.querySelector('.nds-pause').hidden, el.querySelectorAll('.nds-swiper-clone, .nds-bullet').length];
+            }), [attrs ? 'mine' : 'mine at-start', 'mine', true, 0]);
+            await page.close();
+        }
+        const page = await open(fixture());
+        check('a second destroy() leaves the new instance alone', await page.evaluate(() => {
+            const el = document.getElementById('sw'), old = el.ndsSwiper;
+            old.destroy();
+            const next = NDS.Swiper.create(el);
+            old.destroy();
+            return el.ndsSwiper === next && el.hasAttribute('data-nds-swiper-initialized') && el.querySelectorAll('.nds-bullet').length === 5;
+        }));
+        await page.close();
+    },
+};
+
+try {
+    // Side by side: each case has its own pages.
+    await Promise.all(Object.entries(cases).map(([name, run]) => run().catch((e) => check(`${name} ran`, false, e.message.split('\n')[0]))));
+} finally {
+    await browser.close();
+}
+console.log(failed ? `${failed} failed` : 'all passed');
+process.exit(failed ? 1 : 0);
