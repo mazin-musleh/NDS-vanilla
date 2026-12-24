@@ -4,8 +4,8 @@
 // User-controlled modes layered on the semantic token system. Each mode
 // is a `data-a11y~="<name>"` token on <html>; modes compose. Visual
 // filters apply directly to :root. Cosmetic mods (text, highlights,
-// motor) scope through `$page` so the panel/FAB/cookie/mask stay
-// untouched. No pre-paint guard: init() applies saved modes once the
+// motor) scope through `$page` so the FAB/cookie/mask stay
+// untouched. The accessibility panel takes them too: its reader is the visitor who needs them. No pre-paint guard: init() applies saved modes once the
 // bundle loads.
 
 // ----------------------------------------------
@@ -23,7 +23,7 @@
 
 // The page's landmarks at any depth: a framework may wrap them in its root <div>. Modals and
 // panels may sit outside them; :where() keeps every rule at the landmarks' weight.
-$page: 'body :is(header, main, footer, :where(.nds-modal, .nds-panel:not(.nds-accessibility-panel, .nds-cookies)))';
+$page: 'body :is(header, main, footer, :where(.nds-modal, .nds-panel:not(.nds-cookies)))';
 
 @function _cvd($name, $matrix) {
     @return url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='#{$name}' x='-.5' y='-.5' width='2' height='2' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='matrix' values='#{$matrix}'/%3E%3C/filter%3E%3C/svg%3E##{$name}");
@@ -499,6 +499,24 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50, 4: 2);
     }
 }
 
+// Wider letters alone run the words together and slow reading (Galliussi 2020), so the words widen
+// too, until the visitor sets Word Spacing.
+:root[data-a11y~="has-letter-spacing"]:not([data-a11y~="has-word-spacing"]) #{$page} {
+    &, :is(p, li, ul, ol, dl, dt, dd, blockquote) {
+        word-spacing: calc(var(--user-letter-spacing) * 2);
+    }
+}
+
+// The panel's text is labels and buttons, which the rules above leave out: a browser resets both
+// spacings on a button.
+.nds-accessibility-panel .nds-btn {
+    letter-spacing: inherit;
+    word-spacing: inherit;
+}
+:root[data-a11y~="has-line-height"] .nds-accessibility-panel :is(.nds-info, .nds-grid .nds-label) {
+    line-height: var(--user-line-height);
+}
+
 // ----------------------------------------------
 // Text alignment — logical `start` / `end` so RTL and LTR both read
 // naturally. !important wins over per-element text-align in content.
@@ -519,6 +537,8 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50, 4: 2);
         outline: 2px solid var(--border-warning);
         outline-offset: 2px;
     }
+    // Stacked headers would draw their outlines over each other.
+    &.nds-accordion-header { outline-offset: -2px; }
     background-color: var(--background-warning-faint);
     color: var(--text-warning) !important;
     padding-inline: var(--spacing-xs);
@@ -676,8 +696,28 @@ $step-scales: (1: 1.15, 2: 1.30, 3: 1.50, 4: 2);
 // ----------------------------------------------
 :root[data-a11y~="motor-impaired"] #{$page}
     :is(.nds-btn, button, [role="button"], a.nds-btn, input[type="button"], input[type="submit"]) {
-    min-block-size: 48px;
+    min-block-size: max(48px, var(--_btn-height-min, 0px)); // never below the button's own
     min-inline-size: 48px;
+}
+
+// The reading mask's toolbar sits outside the landmarks. The size, not a minimum: its icons grow too.
+:root[data-a11y~="motor-impaired"] .nds-a11y-mask-controls .nds-btn {
+    --_btn-size-base: 48px;
+}
+
+// A Swiper dot is a small mark: it keeps its size, and an invisible box around it takes the press.
+:root[data-a11y~="motor-impaired"] #{$page} button.nds-bullet {
+    min-block-size: 0;
+    min-inline-size: 0;
+    position: relative;
+    margin-inline: calc((32px - var(--_bullet-size) - var(--spacing-lg)) / 2);
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset-block: calc((var(--_bullet-size) - 48px) / 2);
+        inset-inline: calc((var(--_bullet-size) - 32px) / 2);
+    }
 }
 
 // Links that stand alone. A link in a sentence keeps the line height (WCAG 2.5.8's inline exception).

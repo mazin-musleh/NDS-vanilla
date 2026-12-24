@@ -14,6 +14,7 @@
  *   data-theme          on <html> — a TOKEN LIST: the mode token (dark; light is the
  *                       default and writes nothing) plus an optional theme token
  *   data-theme-toggle   on a mode toggle
+ *   data-theme-label    in a toggle, dark or light: the words shown while a press gives that mode
  *   data-theme-value    on a switcher option — the theme token it applies; empty for the
  *                       site's own look (its data-theme, palette or brand stylesheet)
  *   data-theme-css · data-theme-js   on an option, a stylesheet and/or a script to load
@@ -186,7 +187,8 @@
             const el = elements[i];
             const checkbox = el.querySelector('.nds-switch-input');
             if (checkbox) checkbox.checked = isDark;
-            NDS.aria.pressed(el, isDark);
+            // A name that changes says the state by itself: "Light mode, pressed" would say the opposite.
+            if (!el.querySelector('[data-theme-label]')) NDS.aria.pressed(el, isDark);
             const icon = el.querySelector('.nds-icon');
             if (icon) {
                 icon.classList.toggle('nds-hgi-sun-03', isDark);

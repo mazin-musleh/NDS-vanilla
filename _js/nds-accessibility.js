@@ -83,6 +83,8 @@
         panel_label: 'Accessibility settings',
         close_panel: 'Close accessibility panel',
         toggle_theme: 'Toggle theme',
+        dark_mode: 'Dark mode',
+        light_mode: 'Light mode',
         scroll_panel: 'Scroll panel',
         section_modes: 'Quick Settings',
         section_readable: 'Text and Reading',
@@ -100,7 +102,7 @@
         line_height: 'Line Height',
         letter_spacing: 'Letter Spacing',
         word_spacing: 'Word Spacing',
-        strong_focus: 'Focus Outline',
+        strong_focus: 'Keyboard Outline',
         sign_language: 'Sign language',
         statement: 'Accessibility statement',
         report: 'Report an accessibility problem',
@@ -124,9 +126,9 @@
         visual_high_contrast: 'High Contrast',
         visual_high_saturation: 'Stronger Colors',
         visual_low_saturation: 'Softer Colors',
-        visual_cvd_deutan: 'Deuteranopia',
-        visual_cvd_protan: 'Protanopia',
-        visual_cvd_tritan: 'Tritanopia',
+        visual_cvd_deutan: 'Green Color Blindness',
+        visual_cvd_protan: 'Red Color Blindness',
+        visual_cvd_tritan: 'Blue Color Blindness',
         on: 'on',
         off: 'off',
         set: 'set to',
@@ -160,6 +162,7 @@
         '0.16em':  'small',  '0.32em':  'medium',  '0.48em':  'large',
     };
 
+    const PLAY_PRESS_MS = 1000;     // a video that starts this soon after a press was asked for
     const RESET_DONE_MS = 2000;     // post-reset success flash
     const READY_MAX_MS = 3000;      // longest wait for the panel's CSS and bundles
 
@@ -285,7 +288,7 @@
     const MASK_BAND_STEP = 20;
     const MASK_KEY_NUDGE = 20;
     const MASK_KEY_PAGE = 100;
-    const MASK_TOOLBAR_H = 56;       // reading-mask toolbar height (fixed 4-button bar)
+    const MASK_TOOLBAR_H = 58;       // reading-mask toolbar height (fixed 4-button bar), at its 48px buttons
 
     function load() {
         try {
@@ -407,7 +410,7 @@
         && !media.closest('.nds-hero-section')?.ndsHero;
 
     // WCAG 2.2.2 Pause, Stop, Hide. Pauses what plays now and what starts by itself later. A press
-    // (user activation) plays it: the visitor asked. We don't auto-resume on toggle-off
+    // on the page just before plays it: the visitor asked. We don't auto-resume on toggle-off
     // (motion-sensitive users own resume).
     function setMotionPause(active) {
         if (active === !!motionAbortController) return;
@@ -416,12 +419,19 @@
         document.querySelectorAll('video, audio').forEach(media => {
             if (!media.paused && isAmbient(media)) media.pause();
         });
+        // Not navigator.userActivation: the press that turned this mode on counts there for 5 seconds.
+        const options = { capture: true, signal: motionAbortController.signal };
+        let pressedAt = -Infinity;
+        const notePress = (e) => {
+            if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+            if (!panel?.contains(e.target)) pressedAt = e.timeStamp;
+        };
+        document.addEventListener('pointerdown', notePress, options);
+        document.addEventListener('keydown', notePress, options);
         // play does not bubble: capture.
-        // ponytail: a browser without userActivation (Firefox < 120) pauses only autoplay media.
         document.addEventListener('play', (e) => {
-            const pressed = navigator.userActivation ? navigator.userActivation.isActive : !e.target.autoplay;
-            if (!pressed && isAmbient(e.target)) e.target.pause();
-        }, { capture: true, signal: motionAbortController.signal });
+            if (e.timeStamp - pressedAt > PLAY_PRESS_MS && isAmbient(e.target)) e.target.pause();
+        }, options);
     }
 
     // Reading mask — telescope-style: fixed at saved Y, only moves on
@@ -510,7 +520,8 @@
             const sizeButtons = [['size-down', MASK_BAND_MIN], ['size-up', MASK_BAND_MAX]]
                 .map(([action, limit]) => ({ btn: maskControlsEl.querySelector(`[data-action="${action}"]`), limit }));
 
-            const render = () => {
+            let isToolbarBelow = true;
+            const render = ({ keepSide = false } = {}) => {
                 const vh = window.innerHeight;
                 const band = state.settings['mask-band'] || 60;
                 sizeButtons.forEach(({ btn, limit }) => NDS.aria.disabled(btn, band === limit));
@@ -534,7 +545,8 @@
                 // (= toolbarGap), so the flip-above branch subtracts 2× to
                 // keep the gap symmetric without a hardcoded toolbar height.
                 const fitsBelow = bandBottom + toolbarH + toolbarGap <= vh;
-                maskControlsEl.style.transform = fitsBelow
+                if (!keepSide || !fitsBelow) isToolbarBelow = fitsBelow;
+                maskControlsEl.style.transform = isToolbarBelow
                     ? `translate3d(-50%, ${bandBottom}px, 0)`
                     : `translate3d(-50%, calc(${bandTop - 2 * toolbarGap}px - 100%), 0)`;
             };
@@ -576,9 +588,12 @@
                         ? Math.min(MASK_BAND_MAX, current + MASK_BAND_STEP)
                         : Math.max(MASK_BAND_MIN, current - MASK_BAND_STEP);
                     if (next === current) return;
+                    // The edge beside the toolbar stays, so its buttons hold still under the pointer.
+                    // With no room left on the other side, render() moves the band and the toolbar with it.
+                    currentY += isToolbarBelow ? current - next : next - current;
                     state.settings['mask-band'] = next;
-                    save();
-                    render();
+                    render({ keepSide: true });
+                    persistY();
                 } else if (action === 'close') {
                     toggleMode('reading-mask');
                 }
@@ -1186,12 +1201,12 @@
 
                 <!-- Display — quick toggle -->
                 <div class="nds-accessibility-quick">
-                    <button class="nds-btn nds-subtle nds-icon-only nds-theme-toggle-wrap"
+                    <button class="nds-btn nds-subtle nds-theme-toggle-wrap"
                             data-theme-toggle
-                            type="button"
-                            aria-label="Toggle theme"
-                            data-i18n-aria-label="accessibility.toggle_theme">
+                            type="button">
                         <i class="nds-icon nds-hgi-moon-02" aria-hidden="true"></i>
+                        <span class="nds-label" data-theme-label="dark" data-i18n="accessibility.dark_mode">Dark mode</span>
+                        <span class="nds-label" data-theme-label="light" data-i18n="accessibility.light_mode">Light mode</span>
                     </button>
                     <a class="nds-btn nds-subtle" data-accessibility-link="sign-language" hidden>
                         <i class="hgi hgi-stroke hgi-sign-language-c" aria-hidden="true"></i>
@@ -1358,43 +1373,6 @@
                                     <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
                                 </button>
 
-                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="dyslexia" aria-pressed="false">
-                                    <i class="hgi hgi-stroke hgi-glasses" aria-hidden="true"></i>
-                                    <span class="nds-label" data-i18n="accessibility.dyslexia">Dyslexia Font</span>
-                                </button>
-
-                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="highlight-titles" aria-pressed="false">
-                                    <i class="nds-icon nds-hgi-highlighter" aria-hidden="true"></i>
-                                    <span class="nds-label" data-i18n="accessibility.highlight_titles">Highlight Titles</span>
-                                </button>
-
-                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="highlight-links" aria-pressed="false">
-                                    <i class="hgi hgi-stroke hgi-link-04" aria-hidden="true"></i>
-                                    <span class="nds-label" data-i18n="accessibility.highlight_links">Highlight Links</span>
-                                </button>
-
-                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="strong-focus" aria-pressed="false">
-                                    <i class="hgi hgi-stroke hgi-center-focus" aria-hidden="true"></i>
-                                    <span class="nds-label" data-i18n="accessibility.strong_focus">Focus Outline</span>
-                                </button>
-
-                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="reading-mask" aria-pressed="false">
-                                    <i class="hgi hgi-stroke hgi-distribute-vertical-center" aria-hidden="true"></i>
-                                    <span class="nds-label" data-i18n="accessibility.reading_mask">Reading Mask</span>
-                                </button>
-
-                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="reduce-motion" aria-pressed="false">
-                                    <i class="hgi hgi-stroke hgi-pause" aria-hidden="true"></i>
-                                    <span class="nds-label" data-i18n="accessibility.pause_motion">Pause Motion</span>
-                                </button>
-
-                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="text-align" data-a11y-cycle="default,start,end" aria-pressed="false">
-                                    <i class="hgi hgi-stroke hgi-text-align-left" aria-hidden="true"></i>
-                                    <span class="nds-label" data-i18n="accessibility.text_align">Text Alignment</span>
-                                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
-                                    <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
-                                </button>
-
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="line-height" data-a11y-cycle="normal,1.6,1.8,2.0" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-paragraph-spacing" aria-hidden="true"></i>
                                     <span class="nds-label" data-i18n="accessibility.line_height">Line Height</span>
@@ -1414,6 +1392,43 @@
                                     <span class="nds-label" data-i18n="accessibility.word_spacing">Word Spacing</span>
                                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                                     <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
+                                </button>
+
+                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="text-align" data-a11y-cycle="default,start,end" aria-pressed="false">
+                                    <i class="hgi hgi-stroke hgi-text-align-left" aria-hidden="true"></i>
+                                    <span class="nds-label" data-i18n="accessibility.text_align">Text Alignment</span>
+                                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
+                                    <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
+                                </button>
+
+                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="dyslexia" aria-pressed="false">
+                                    <i class="hgi hgi-stroke hgi-glasses" aria-hidden="true"></i>
+                                    <span class="nds-label" data-i18n="accessibility.dyslexia">Dyslexia Font</span>
+                                </button>
+
+                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="highlight-titles" aria-pressed="false">
+                                    <i class="nds-icon nds-hgi-highlighter" aria-hidden="true"></i>
+                                    <span class="nds-label" data-i18n="accessibility.highlight_titles">Highlight Titles</span>
+                                </button>
+
+                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="highlight-links" aria-pressed="false">
+                                    <i class="hgi hgi-stroke hgi-link-04" aria-hidden="true"></i>
+                                    <span class="nds-label" data-i18n="accessibility.highlight_links">Highlight Links</span>
+                                </button>
+
+                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="strong-focus" aria-pressed="false">
+                                    <i class="hgi hgi-stroke hgi-center-focus" aria-hidden="true"></i>
+                                    <span class="nds-label" data-i18n="accessibility.strong_focus">Keyboard Outline</span>
+                                </button>
+
+                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="reading-mask" aria-pressed="false">
+                                    <i class="hgi hgi-stroke hgi-distribute-vertical-center" aria-hidden="true"></i>
+                                    <span class="nds-label" data-i18n="accessibility.reading_mask">Reading Mask</span>
+                                </button>
+
+                                <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="reduce-motion" aria-pressed="false">
+                                    <i class="hgi hgi-stroke hgi-pause" aria-hidden="true"></i>
+                                    <span class="nds-label" data-i18n="accessibility.pause_motion">Pause Motion</span>
                                 </button>
 
                             </div>
@@ -1464,21 +1479,21 @@
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-deutan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
-                                    <span class="nds-label" data-i18n="accessibility.visual_cvd_deutan">Deuteranopia</span>
+                                    <span class="nds-label" data-i18n="accessibility.visual_cvd_deutan">Green Color Blindness</span>
                                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                                     <span class="nds-accessibility-tile-value" data-a11y-value>off</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-protan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
-                                    <span class="nds-label" data-i18n="accessibility.visual_cvd_protan">Protanopia</span>
+                                    <span class="nds-label" data-i18n="accessibility.visual_cvd_protan">Red Color Blindness</span>
                                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                                     <span class="nds-accessibility-tile-value" data-a11y-value>off</span>
                                 </button>
 
                                 <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-tritan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                                     <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
-                                    <span class="nds-label" data-i18n="accessibility.visual_cvd_tritan">Tritanopia</span>
+                                    <span class="nds-label" data-i18n="accessibility.visual_cvd_tritan">Blue Color Blindness</span>
                                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                                     <span class="nds-accessibility-tile-value" data-a11y-value>off</span>
                                 </button>

@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.5"
 updated: "2.3.x"
-last_edit: "25/12/2026 - 12:51 AM"
+last_edit: "25/12/2026 - 01:42 AM"
 ---
 
 <section id="accessibility-overview" class="nds-content-section nds-doc-overview">
@@ -151,12 +151,12 @@ To change the panel, put your own copy in a `<template class="nds-panel-template
 
           <!-- Display — quick toggle -->
           <div class="nds-accessibility-quick">
-            <button class="nds-btn nds-subtle nds-icon-only nds-theme-toggle-wrap"
+            <button class="nds-btn nds-subtle nds-theme-toggle-wrap"
                 data-theme-toggle
-                type="button"
-                aria-label="Toggle theme"
-                data-i18n-aria-label="accessibility.toggle_theme">
+                type="button">
               <i class="nds-icon nds-hgi-moon-02" aria-hidden="true"></i>
+              <span class="nds-label" data-theme-label="dark" data-i18n="accessibility.dark_mode">Dark mode</span>
+              <span class="nds-label" data-theme-label="light" data-i18n="accessibility.light_mode">Light mode</span>
             </button>
             <a class="nds-btn nds-subtle" data-accessibility-link="sign-language" hidden>
               <i class="hgi hgi-stroke hgi-sign-language-c" aria-hidden="true"></i>
@@ -323,43 +323,6 @@ To change the panel, put your own copy in a `<template class="nds-panel-template
                     <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
                   </button>
 
-                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="dyslexia" aria-pressed="false">
-                    <i class="hgi hgi-stroke hgi-glasses" aria-hidden="true"></i>
-                    <span class="nds-label" data-i18n="accessibility.dyslexia">Dyslexia Font</span>
-                  </button>
-
-                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="highlight-titles" aria-pressed="false">
-                    <i class="nds-icon nds-hgi-highlighter" aria-hidden="true"></i>
-                    <span class="nds-label" data-i18n="accessibility.highlight_titles">Highlight Titles</span>
-                  </button>
-
-                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="highlight-links" aria-pressed="false">
-                    <i class="hgi hgi-stroke hgi-link-04" aria-hidden="true"></i>
-                    <span class="nds-label" data-i18n="accessibility.highlight_links">Highlight Links</span>
-                  </button>
-
-                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="strong-focus" aria-pressed="false">
-                    <i class="hgi hgi-stroke hgi-center-focus" aria-hidden="true"></i>
-                    <span class="nds-label" data-i18n="accessibility.strong_focus">Focus Outline</span>
-                  </button>
-
-                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="reading-mask" aria-pressed="false">
-                    <i class="hgi hgi-stroke hgi-distribute-vertical-center" aria-hidden="true"></i>
-                    <span class="nds-label" data-i18n="accessibility.reading_mask">Reading Mask</span>
-                  </button>
-
-                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="reduce-motion" aria-pressed="false">
-                    <i class="hgi hgi-stroke hgi-pause" aria-hidden="true"></i>
-                    <span class="nds-label" data-i18n="accessibility.pause_motion">Pause Motion</span>
-                  </button>
-
-                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="text-align" data-a11y-cycle="default,start,end" aria-pressed="false">
-                    <i class="hgi hgi-stroke hgi-text-align-left" aria-hidden="true"></i>
-                    <span class="nds-label" data-i18n="accessibility.text_align">Text Alignment</span>
-                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
-                    <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
-                  </button>
-
                   <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="line-height" data-a11y-cycle="normal,1.6,1.8,2.0" aria-pressed="false">
                     <i class="hgi hgi-stroke hgi-paragraph-spacing" aria-hidden="true"></i>
                     <span class="nds-label" data-i18n="accessibility.line_height">Line Height</span>
@@ -379,6 +342,43 @@ To change the panel, put your own copy in a `<template class="nds-panel-template
                     <span class="nds-label" data-i18n="accessibility.word_spacing">Word Spacing</span>
                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                     <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
+                  </button>
+
+                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-setting="text-align" data-a11y-cycle="default,start,end" aria-pressed="false">
+                    <i class="hgi hgi-stroke hgi-text-align-left" aria-hidden="true"></i>
+                    <span class="nds-label" data-i18n="accessibility.text_align">Text Alignment</span>
+                    <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
+                    <span class="nds-accessibility-tile-value" data-a11y-value>Default</span>
+                  </button>
+
+                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="dyslexia" aria-pressed="false">
+                    <i class="hgi hgi-stroke hgi-glasses" aria-hidden="true"></i>
+                    <span class="nds-label" data-i18n="accessibility.dyslexia">Dyslexia Font</span>
+                  </button>
+
+                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="highlight-titles" aria-pressed="false">
+                    <i class="nds-icon nds-hgi-highlighter" aria-hidden="true"></i>
+                    <span class="nds-label" data-i18n="accessibility.highlight_titles">Highlight Titles</span>
+                  </button>
+
+                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="highlight-links" aria-pressed="false">
+                    <i class="hgi hgi-stroke hgi-link-04" aria-hidden="true"></i>
+                    <span class="nds-label" data-i18n="accessibility.highlight_links">Highlight Links</span>
+                  </button>
+
+                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="strong-focus" aria-pressed="false">
+                    <i class="hgi hgi-stroke hgi-center-focus" aria-hidden="true"></i>
+                    <span class="nds-label" data-i18n="accessibility.strong_focus">Keyboard Outline</span>
+                  </button>
+
+                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="reading-mask" aria-pressed="false">
+                    <i class="hgi hgi-stroke hgi-distribute-vertical-center" aria-hidden="true"></i>
+                    <span class="nds-label" data-i18n="accessibility.reading_mask">Reading Mask</span>
+                  </button>
+
+                  <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-mode="reduce-motion" aria-pressed="false">
+                    <i class="hgi hgi-stroke hgi-pause" aria-hidden="true"></i>
+                    <span class="nds-label" data-i18n="accessibility.pause_motion">Pause Motion</span>
                   </button>
 
                 </div>
@@ -429,21 +429,21 @@ To change the panel, put your own copy in a `<template class="nds-panel-template
 
                   <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-deutan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                     <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
-                    <span class="nds-label" data-i18n="accessibility.visual_cvd_deutan">Deuteranopia</span>
+                    <span class="nds-label" data-i18n="accessibility.visual_cvd_deutan">Green Color Blindness</span>
                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                     <span class="nds-accessibility-tile-value" data-a11y-value>off</span>
                   </button>
 
                   <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-protan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                     <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
-                    <span class="nds-label" data-i18n="accessibility.visual_cvd_protan">Protanopia</span>
+                    <span class="nds-label" data-i18n="accessibility.visual_cvd_protan">Red Color Blindness</span>
                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                     <span class="nds-accessibility-tile-value" data-a11y-value>off</span>
                   </button>
 
                   <button type="button" class="nds-btn nds-secondary-outline nds-indicator" data-a11y-visual="cvd-tritan" data-a11y-cycle="0,1,2,3" aria-pressed="false">
                     <i class="hgi hgi-stroke hgi-colors" aria-hidden="true"></i>
-                    <span class="nds-label" data-i18n="accessibility.visual_cvd_tritan">Tritanopia</span>
+                    <span class="nds-label" data-i18n="accessibility.visual_cvd_tritan">Blue Color Blindness</span>
                     <span class="nds-accessibility-tile-bars" data-a11y-bars aria-hidden="true"></span>
                     <span class="nds-accessibility-tile-value" data-a11y-value>off</span>
                   </button>
@@ -533,7 +533,7 @@ The panel reads its English from the script and its Arabic from the `accessibili
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Eleven Reading Tiles</span>
-              <p class="nds-card-description">Font size, dyslexia font, title and link highlights, focus outline, reading mask, motion pause, text alignment, line height, letter spacing and word spacing. A tile with levels shows a bar for each one, and the current level in words.</p>
+              <p class="nds-card-description">Font size, dyslexia font, title and link highlights, keyboard outline, reading mask, motion pause, text alignment, line height, letter spacing and word spacing. A tile with levels shows a bar for each one, and the current level in words.</p>
             </div>
           </div>
         </li>
@@ -634,7 +634,7 @@ The panel reads its English from the script and its Arabic from the `accessibili
 - Do not build your own switches for these modes. They would conflict with the saved settings. Link to the panel, or call `NDS.Accessibility.toggleMode()`.
 - Write your own `--typo-*` tokens as `calc(value * var(--user-font-scale, 1))`, so Font Sizing scales them too.
 - Check your own colors with High Contrast on, in light and dark mode. High Contrast swaps the semantic color tokens, so a color that does not use them stays the same.
-- Do not use the Deuteranopia, Protanopia or Tritanopia filter to check your design. Each one moves apart the colors its visitor confuses, and does not show what they see. For that, use the vision deficiency emulation in Chrome DevTools.
+- Do not use a color blindness filter to check your design. Each one moves apart the colors its visitor confuses, and does not show what they see. For that, use the vision deficiency emulation in Chrome DevTools.
 
 </div>
   </div>
@@ -653,7 +653,7 @@ The panel reads its English from the script and its Arabic from the `accessibili
 | Class | Element | Effect |
 |---|---|---|
 | `nds-accessibility-toggle` | the FAB | Names the FAB for your own CSS. NDS gives it no styles, and `nds-fab` docks it |
-| `nds-accessibility-panel` | the panel `<dialog>` | Sets the panel's own text sizes: Font Sizing makes them up to 1.3 times larger, and the dyslexia font does not change them. On a screen up to 480px high, the panel covers the main nav and scrolls as one. Pair it with `nds-panel` |
+| `nds-accessibility-panel` | the panel `<dialog>` | Sets the panel's own text sizes: Font Sizing enlarges them as it does the page's. On a screen up to 480px high, the panel covers the main nav and scrolls as one. Pair it with `nds-panel` |
 | `nds-panel-template` | a `<template>` | Holds your own panel. See [Panels](../components/panel) |
 | `nds-accessibility-modes` | the accordion in the panel | Sets the padding of the mode switches |
 | `nds-accessibility-quick` | a row in the panel body | The row of quick buttons, such as the theme button |
@@ -670,6 +670,7 @@ The panel reads its English from the script and its Arabic from the `accessibili
 | `data-accessibility-toggle` | the FAB, or any button outside the panel | The first press loads the script and builds the panel. Pair it with `data-panel-toggle` |
 | `data-accessibility-statement`, `data-accessibility-report`, `data-accessibility-sign-language` | the same button | The address of your accessibility statement, your report page or email, and your sign language page. See Help Links |
 | `data-accessibility-link` | a link in the panel | `statement`, `report` or `sign-language`. The script writes the address in it, and hides it when there is none |
+| `data-theme-label` | the two label spans in the theme button | `dark` or `light`: the words shown while a press gives that mode |
 | `data-panel-toggle` | the same button | `="nds-accessibility-panel"`. Opens and closes the built panel and sets `aria-expanded`. The script adds `aria-controls` once it builds the panel, so the markup leaves it out. See [Panels](../components/panel) |
 | `data-panel-side` | every `data-accessibility-toggle` button | The edge the panel slides from: `end` (default), `start`, `left` or `right`. `start` and `end` flip with the text direction. The script copies it from the first button pressed onto the panel it builds |
 | `data-fab-side` | the FAB | The FAB's edge: `start`, `end`, `left`, `right` or `bottom`. `auto` docks on the FAB's `data-panel-side`. See [FAB](../components/fab) |
@@ -734,24 +735,24 @@ CSS reads these tokens with `[data-a11y~="…"]`. A mode writes the tokens of th
 | `monochrome` | Monochrome | `filter: grayscale(1)` on the page |
 | `high-saturation` | Stronger Colors | `filter: saturate(2)` on the page |
 | `low-saturation` | Softer Colors. The `epilepsy-safe` mode | `filter: saturate(0.5)` on the page |
-| `cvd-deutan` | Deuteranopia. The `colorblind` mode | Moves red and green apart for a visitor with deuteranopia. Greys stay the same |
-| `cvd-protan` | Protanopia | Moves red and green apart for a visitor with protanopia. Greys stay the same |
-| `cvd-tritan` | Tritanopia | Moves blue and green, and yellow and pink, apart for a visitor with tritanopia. Greys stay the same |
+| `cvd-deutan` | Green Color Blindness. The `colorblind` mode | Moves red and green apart for a visitor with deuteranopia. Greys stay the same |
+| `cvd-protan` | Red Color Blindness | Moves red and green apart for a visitor with protanopia. Greys stay the same |
+| `cvd-tritan` | Blue Color Blindness | Moves blue and green, and yellow and pink, apart for a visitor with tritanopia. Greys stay the same |
 | `cvd-level-1`, `cvd-level-3` | The strength of a color blindness filter | Low or high strength. With neither, the strength is medium |
 | `dyslexia` | Dyslexia Font. The `dyslexia-friendly` mode | Changes the font to OpenDyslexic for Latin text and Maqroo for Arabic text, and sets body text to weight 500 |
 | `highlight-titles` | Highlight Titles. The `cognitive-disability` and `adhd-friendly` modes | Outlines every heading in the warning colors |
 | `highlight-links` | Highlight Links. The `dyslexia-friendly` mode | Gives every link a dashed outline, and underlines text links. The focused link shows the focus ring instead |
 | `reading-mask` | Reading Mask. The `adhd-friendly` mode | Shows the reading mask at `z-index: 850`. A layer below that is dimmed with the page |
-| `motor-impaired` | The `motor-impaired` mode | Makes every button at least 48 × 48px, and gives a height of 48px to links that stand alone: breadcrumb, footer, tag and alert links. A checkbox and a radio grow to 24px. A link in a sentence does not change |
-| `strong-focus` | Focus Outline | Draws a thick outline in two tones around the focused element |
+| `motor-impaired` | The `motor-impaired` mode | Makes every button at least 48 × 48px, and gives a height of 48px to links that stand alone: breadcrumb, footer, tag and alert links. A checkbox and a radio grow to 24px. A Swiper dot keeps its size and takes presses in a box of 32 × 48px. A link in a sentence does not change |
+| `strong-focus` | Keyboard Outline | Draws a thick outline in two tones around the focused element |
 | `font-step-1`, `font-step-2`, `font-step-3`, `font-step-4` | Font Sizing. The `visually-impaired` mode sets step 2 | Sets `--user-font-scale` to 1.15, 1.30, 1.50 or 2. The `--typo-display-*` tokens stop at 1.50 |
 | `text-align-start`, `text-align-end`, `text-align-justify` | Text Alignment. The panel offers `start` and `end`: justified text is harder to read | Aligns paragraphs and list items |
-| `has-line-height`, `has-letter-spacing`, `has-word-spacing` | Line Height, Letter Spacing and Word Spacing. The `dyslexia-friendly` mode sets 1.6, 0.12em and 0.16em, with no letter spacing on a page whose script joins its letters, such as Arabic | Applies the matching `--user-*` value to paragraphs, lists and quotes |
+| `has-line-height`, `has-letter-spacing`, `has-word-spacing` | Line Height, Letter Spacing and Word Spacing. The `dyslexia-friendly` mode sets 1.6, 0.12em and 0.16em, with no letter spacing on a page whose script joins its letters, such as Arabic | Applies the matching `--user-*` value to paragraphs, lists and quotes. With letter spacing and no word spacing, words widen by twice the letter spacing |
 {: .nds-table .nds-responsive}
 
 While a color filter is on, NDS uses a stronger shade for its links, status colors, code, and primary and danger buttons, so the filter does not make them pale. A color of your own does not change: check it with each filter on.
 
-The text and highlight rules reach the page's `header`, `main` and `footer`, and every modal and panel. The accessibility panel, the cookie panel and the FAB keep their look.
+The text and highlight rules reach the page's `header`, `main` and `footer`, and every modal and panel, the accessibility panel too. The cookie panel and the FAB keep their look.
 
 ### Reading Mask Keyboard
 {: .nds-block-title}
@@ -764,7 +765,7 @@ The text and highlight rules reach the page's `header`, `main` and `footer`, and
 | `Escape` | Turns the reading mask off, when the panel is closed. If focus was in the mask toolbar, it goes back where it was before |
 {: .nds-table .nds-responsive}
 
-The toolbar's size buttons change the band's height in 40px steps, from 40px to 320px.
+The toolbar's size buttons change the band's height in 40px steps, from 40px to 320px. The edge beside the toolbar stays in place, so the buttons do not move while there is room on the other side.
 
 ### JavaScript
 {: .nds-block-title}

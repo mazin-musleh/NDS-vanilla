@@ -25,6 +25,18 @@
  },
  {
   "section": "accessibility",
+  "key": "dark_mode",
+  "en": "Dark mode",
+  "ar": "الوضع الداكن"
+ },
+ {
+  "section": "accessibility",
+  "key": "light_mode",
+  "en": "Light mode",
+  "ar": "الوضع الفاتح"
+ },
+ {
+  "section": "accessibility",
   "key": "scroll_panel",
   "en": "Scroll panel",
   "ar": "تمرير اللوحة"
@@ -128,8 +140,8 @@
  {
   "section": "accessibility",
   "key": "strong_focus",
-  "en": "Focus Outline",
-  "ar": "إطار التركيز"
+  "en": "Keyboard Outline",
+  "ar": "إطار لوحة المفاتيح"
  },
  {
   "section": "accessibility",
@@ -272,19 +284,19 @@
  {
   "section": "accessibility",
   "key": "visual_cvd_deutan",
-  "en": "Deuteranopia",
+  "en": "Green Color Blindness",
   "ar": "عمى اللون الأخضر"
  },
  {
   "section": "accessibility",
   "key": "visual_cvd_protan",
-  "en": "Protanopia",
+  "en": "Red Color Blindness",
   "ar": "عمى اللون الأحمر"
  },
  {
   "section": "accessibility",
   "key": "visual_cvd_tritan",
-  "en": "Tritanopia",
+  "en": "Blue Color Blindness",
   "ar": "عمى اللون الأزرق"
  },
  {

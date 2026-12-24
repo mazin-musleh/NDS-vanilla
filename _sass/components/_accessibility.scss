@@ -7,29 +7,22 @@
 @use '../mixins' as *;
 
 // ----------------------------------------------
-// Panel-private design tokens. The text follows Font Sizing up to 1.3: a
-// visitor who needs large text must read the panel too, and past that the
-// tiles run out of width. Font-family is pinned panel-locally to
-// the brand typeface (--nds-font-brand): dyslexia mode redefines
-// --nds-font-family at :root, so the panel re-pins it to break that chain
-// while still following the active brand font.
+// Panel-private design tokens. The text follows Font Sizing: a visitor who
+// needs large text must read the panel too.
 // ----------------------------------------------
 .nds-accessibility-panel {
-    --_a11y-scale: min(var(--user-font-scale, 1), 1.3);
+    --_a11y-scale: var(--user-font-scale, 1);
     --a11y-text-FS: calc(14px * var(--_a11y-scale));
     --a11y-text-LH: calc(20px * var(--_a11y-scale));
     --a11y-section-FS: calc(16px * var(--_a11y-scale));
     --a11y-section-LH: calc(24px * var(--_a11y-scale));
-    --a11y-title-FS: calc(18px * var(--_a11y-scale)); // --typo-text-lg
-    --a11y-title-LH: calc(28px * var(--_a11y-scale));
+    --a11y-title-FS: calc(18px * min(var(--_a11y-scale), 1.5)); // --typo-text-lg, with the display text's limit
+    --a11y-title-LH: calc(28px * min(var(--_a11y-scale), 1.5));
     --a11y-icon-FS: 24px;
-    --a11y-font-family: var(--nds-font-brand);
 
     --a11y-btn-size: 40px;
     --a11y-btn-size-md: 32px;
     --a11y-btn-size-sm: 24px;
-
-    --nds-font-family: var(--a11y-font-family);
 
     font-size: var(--a11y-text-FS);
     line-height: var(--a11y-text-LH);
@@ -85,10 +78,22 @@
 // ----------------------------------------------
 // Header
 // ----------------------------------------------
-// Same size as .nds-panel-title, with the panel's limit on the scaling.
+// Same size as .nds-panel-title.
 .nds-accessibility-panel .nds-panel-title {
     font-size: var(--a11y-title-FS);
     line-height: var(--a11y-title-LH);
+    overflow-wrap: anywhere; // one long word at 200%
+}
+
+// The switch text fills its row, so Text Alignment has an edge to align to.
+.nds-accessibility-panel .nds-switch-group > .nds-form-container.nds-switch {
+    width: 100%;
+}
+.nds-accessibility-panel .nds-switch .nds-form-header,
+.nds-accessibility-panel .nds-switch .nds-form-header > label {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
 }
 
 // Theme + language quick toggles, top of the scrollable body.
@@ -96,6 +101,16 @@
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-xs);
+}
+
+// The theme button names the mode a press gives.
+.nds-accessibility-quick [data-theme-label="light"] {
+    display: none;
+
+    @include dark { display: revert; }
+}
+.nds-accessibility-quick [data-theme-label="dark"] {
+    @include dark { display: none; }
 }
 
 // ----------------------------------------------
@@ -134,14 +149,13 @@
     --gap: var(--spacing-md);
 }
 
-// Larger text no longer fits three tiles in a row.
+// Larger text no longer fits three tiles in a row, and at 200% not two.
 :root[data-a11y*="font-step-"] .nds-accessibility-panel .nds-grid {
     --max-col: 2;
 }
-
-// Motor Impaired reaches the page only: the panel's own buttons take the same 48px.
-:root[data-a11y~="motor-impaired"] .nds-accessibility-panel {
-    --a11y-btn-size: 48px;
+:root[data-a11y~="font-step-4"] .nds-accessibility-panel .nds-grid {
+    --max-col: 1;
+    --min-col: 1;
 }
 
 // A short screen, or a page zoomed in: the fixed header and footer left 24px for the settings.
@@ -171,7 +185,15 @@
     align-items: center;
     justify-content: center;
     --btn-width: 100%;
-    --btn-height-min: calc(116px * var(--_a11y-scale)); // icon, label, bars and value, clear of the indicator
+    --btn-height: auto; // a label may take two lines
+    --btn-height-min: calc(116px * min(var(--_a11y-scale), 1.3)); // icon, label, bars and value, clear of the indicator
+    --btn-padding: var(--spacing-xs);
+    padding-block: var(--spacing-md);
+    white-space: normal;
+
+    .nds-label {
+        text-align: center;
+    }
     --btn-radius: var(--radius-md);
 
     >i {

@@ -500,6 +500,18 @@ const settle = async (page) => {
     await page.evaluate(() => NDS.Accessibility.open());
     await page.waitForFunction(() => document.querySelector('[data-accessibility-panel]')?.matches('[data-state~="open"]:not([data-state~="opening"])'));
 
+    // The theme button names the mode a press gives, and its icon follows.
+    const theme = panel.locator('[data-theme-toggle]');
+    const names = [];
+    for (let i = 0; i < 3; i++) {
+        names.push(await theme.evaluate((el) => [el.innerText.trim(), !!el.querySelector('.nds-hgi-sun-03'), el.hasAttribute('aria-pressed')].join(' ')));
+        await theme.click();
+        await page.waitForTimeout(900);
+    }
+    await theme.click();
+    await page.waitForTimeout(900);
+    note(names.join() === 'Dark mode false false,Light mode true false,Dark mode false false', 'the theme button names the mode a press gives', names.join(', '));
+
     await panel.locator('#a11y-mode-motor-impaired').press('Space');
     await page.waitForTimeout(200);   // NDS.announce writes after a short delay
     const motor = await panel.evaluate((el) => ({ said: el.querySelector('[data-a11y-status]').textContent, close: el.querySelector('[data-panel-close]').offsetHeight }));
@@ -516,8 +528,40 @@ const settle = async (page) => {
         if (i < 3) await tile.evaluate((el) => el.click());
     }
     const size = await tile.evaluate((el) => parseFloat(getComputedStyle(el.querySelector('.nds-label')).fontSize));
-    note(size > 18, 'Font Sizing enlarges the panel\'s own text', `${size}px`);
+    note(size >= 21, 'Font Sizing enlarges the panel\'s own text', `${size}px`);
     note(new Set(tops).size === 1, 'the pressed tile stays in place as the text grows', tops.join(', '));
+
+    // Each setting changes the panel's own words too.
+    const dead = await page.evaluate(async () => {
+        const api = NDS.Accessibility;
+        const root = document.querySelector('[data-accessibility-panel]');
+        const look = () => [...root.querySelectorAll('h2, h3, .nds-info, .nds-grid .nds-label, a')].map((el) => { const c = getComputedStyle(el); return [c.fontFamily, c.fontSize, c.lineHeight, c.letterSpacing, c.wordSpacing, c.textAlign, c.outlineStyle].join(); }).join(' ');
+        const settings = {
+            'font-step': () => api.cycleSetting('font-step', [0, 1]), 'text-align': () => api.cycleSetting('text-align', ['default', 'end']),
+            'line-height': () => api.cycleSetting('line-height', ['normal', '1.8']), 'letter-spacing': () => api.cycleSetting('letter-spacing', ['0', '0.08em']),
+            'word-spacing': () => api.cycleSetting('word-spacing', ['0', '0.32em']),
+            ...Object.fromEntries(['dyslexia', 'highlight-titles', 'highlight-links'].map((mode) => [mode, () => api.toggleMode(mode)])),
+        };
+        const saved = localStorage.getItem('nds-a11y');
+        const none = [];
+        for (const name in settings) {
+            api.reset();
+            await new Promise((r) => setTimeout(r, 60));
+            const before = look();
+            settings[name]();
+            await new Promise((r) => setTimeout(r, 60));
+            if (look() === before) none.push(name);
+        }
+        api.reset();
+        api.cycleSetting('letter-spacing', ['0', '0.08em']);
+        const p = document.querySelector('main p');
+        const words = parseFloat(getComputedStyle(p).wordSpacing) / parseFloat(getComputedStyle(p).fontSize);
+        api.reset();
+        api.toggleMode('motor-impaired');   // the Reset check below needs something to clear
+        return { none, words: words.toFixed(2), had: !!saved };
+    });
+    note(dead.none.length === 0, 'every reading setting changes the panel too', dead.none.join(', '));
+    note(dead.words === '0.16', 'wider letters widen the words too', `${dead.words}em`);
 
     // Reset: no time limit, a Tab away cancels, two presses reset.
     const reset = panel.locator('[data-accessibility-action="reset"]');
@@ -621,35 +665,53 @@ const settle = async (page) => {
     }
     note(closings.every((c) => c.focus === 't-link' && c.said), 'closing the mask gives focus back and says so', JSON.stringify(closings));
 
+    // Resized, the mask keeps the edge beside its toolbar: below the band, then above it near the screen's end.
+    const still = [];
+    for (const key of ['', 'End']) {
+        await page.evaluate(() => { NDS.Accessibility.reset(); NDS.Accessibility.toggleMode('reading-mask'); });
+        await page.waitForTimeout(150);
+        if (key) await page.locator('.nds-a11y-mask-controls [data-action="grab"]').press(key);
+        const read = () => page.evaluate(() => [document.querySelector('.nds-a11y-mask-controls').getBoundingClientRect().top, document.querySelector('.nds-a11y-mask-bottom').getBoundingClientRect().top - document.querySelector('.nds-a11y-mask-top').getBoundingClientRect().bottom].map(Math.round));
+        const steps = [await read()];
+        for (const action of ['size-down', 'size-down', 'size-up', 'size-up']) { await page.locator(`.nds-a11y-mask-controls [data-action="${action}"]`).click(); steps.push(await read()); }
+        if (!key) for (let i = 0; i < 2; i++) { await page.locator('.nds-a11y-mask-controls [data-action="size-up"]').click(); steps.push(await read()); }
+        still.push(steps);
+    }
+    await page.evaluate(() => NDS.Accessibility.reset());
+    note(still.every((steps) => new Set(steps.map(([top]) => top)).size === 1 && new Set(steps.map(([, height]) => height)).size > 2), 'the mask toolbar holds still while the band is resized', JSON.stringify(still));
+
     // Media: real streams, so play and pause are the browser's own.
-    const media = await page.evaluate(async () => {
-        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const before = await page.evaluate(async () => {
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
         setInterval(() => context.fillRect(0, 0, Math.random() * 99, 99), 40);
-        window.tVideo = (autoplay) => {
-            const video = Object.assign(document.createElement('video'), { muted: true, autoplay, playsInline: true, srcObject: canvas.captureStream(20) });
+        window.tVideo = (id, autoplay) => {
+            const video = Object.assign(document.createElement('video'), { id, muted: true, autoplay, playsInline: true, srcObject: canvas.captureStream(20) });
             document.querySelector('main').prepend(video);
             return video;
         };
-        await wait(5500);   // the key presses above no longer count as a press
-        const scripted = tVideo(false);
-        scripted.play().catch(() => {});
-        await wait(500);
-        const before = !scripted.paused;
-        NDS.Accessibility.toggleMode('reduce-motion');
-        const late = tVideo(true);
-        await wait(1200);
-        const button = Object.assign(document.createElement('button'), { id: 't-play', textContent: 'Play' });
-        button.onclick = () => late.play();
-        late.id = 't-late';
+        tVideo('t-scripted', false).play().catch(() => {});
+        NDS.Accessibility.open();
+        await new Promise((r) => setTimeout(r, 1200));
+        document.querySelectorAll('[data-accessibility-panel] .nds-accordion-btn')[1].click();
+        await new Promise((r) => setTimeout(r, 700));
+        return !document.getElementById('t-scripted').paused;
+    });
+    // A real press on the tile: the browser counts it as the visitor's for 5 seconds, and a video starts within them.
+    await page.locator('[data-accessibility-panel] [data-a11y-mode="reduce-motion"]').click();
+    const media = await page.evaluate(async () => {
+        const late = tVideo('t-late', true);
+        await new Promise((r) => setTimeout(r, 1200));
+        const button = Object.assign(document.createElement('button'), { id: 't-play', textContent: 'Play', onclick: () => late.play() });
         document.querySelector('main').prepend(button);
-        return { before, scripted: scripted.paused, late: late.paused };
+        NDS.Accessibility.close();
+        await new Promise((r) => setTimeout(r, 600));
+        return { scripted: document.getElementById('t-scripted').paused, late: late.paused };
     });
     await page.click('#t-play');
     await page.waitForTimeout(500);
     const pressed = await page.evaluate(() => !document.getElementById('t-late').paused);
-    note(media.before && media.scripted && media.late && pressed, 'Pause Motion stops media that starts by itself, and a press plays it', JSON.stringify({ ...media, pressed }));
+    note(before && media.scripted && media.late && pressed, 'Pause Motion stops media that starts by itself, and a press plays it', JSON.stringify({ before, ...media, pressed }));
 
     // The thick outline, on a link, a button and a field; text at 200% never scrolls the page sideways.
     await page.evaluate(() => {
@@ -663,7 +725,7 @@ const settle = async (page) => {
         await page.focus('#' + id);
         rings.push(await page.evaluate(() => { const el = document.activeElement; return [el, el.closest('.nds-form-control')].some((e) => e && getComputedStyle(e).outlineStyle === 'solid' && parseFloat(getComputedStyle(e).outlineWidth) >= 4); }));
     }
-    note(rings.every(Boolean), 'Focus Outline draws a thick ring on a link, a button and a field', rings.join(', '));
+    note(rings.every(Boolean), 'Keyboard Outline draws a thick ring on a link, a button and a field', rings.join(', '));
     const wide = [];
     for (const width of [1280, 360]) {
         await page.setViewportSize({ width, height: 800 });
@@ -698,10 +760,44 @@ const settle = async (page) => {
     });
     note(cut.cut === 0, 'at 200% the hero grows with its text', `${cut.cut} cut`);
     note(cut.isWhole, 'at 200% a phone shows the whole site name');
+    // Motor Impaired: a Swiper dot stays a dot, and the box around it takes the press.
+    const dot = await home.evaluate(async () => {
+        NDS.Accessibility.toggleMode('motor-impaired');
+        await new Promise((r) => setTimeout(r, 300));
+        const [first, second] = [...document.querySelectorAll('.nds-hero-section .nds-bullet')];
+        first.scrollIntoView({ block: 'center' });
+        const [a, b] = [first, second].map((el) => el.getBoundingClientRect());
+        const y = a.y + a.height / 2;
+        const isHit = [-22, 22].every((off) => document.elementFromPoint(a.x + a.width / 2, y + off) === first);
+        NDS.Accessibility.toggleMode('motor-impaired');
+        return { size: a.width, pitch: Math.abs(b.x - a.x), isHit };
+    });
+    note(dot.size <= 16 && dot.pitch >= 32 && dot.isHit, 'Motor Impaired keeps a Swiper dot small and its press area large', JSON.stringify(dot));
+    await home.goto(URL.replace('foundations/tokens.html', 'components/accordion.html'), { waitUntil: 'networkidle' });
+    const over = await home.evaluate(async () => {
+        await NDS.loadBundle('accessibility');   // the saved 200% applies
+        await new Promise((r) => setTimeout(r, 600));
+        const heads = [...document.querySelectorAll('main .nds-accordion-btn')].filter((el) => el.checkVisibility());
+        return { heads: heads.length, over: heads.filter((el) => el.querySelector('.nds-accordion-title').offsetHeight > el.offsetHeight).length };
+    });
+    note(over.heads > 0 && over.over === 0, 'at 200% an accordion header holds its whole title', JSON.stringify(over));
     note(cut.labels > 0 && cut.twice === 0, 'the text scale reaches a button once', `${cut.twice} of ${cut.labels} off`);
     await home.close();
     note(wide.every(([scale, over]) => scale === 2 && over <= 0), 'text at 200% keeps the page in its width', JSON.stringify(wide));
     await page.setViewportSize({ width: 1280, height: 800 });
+
+    // The mask's own buttons grow too, and an icon-only button keeps its shape with large text.
+    const mask = await page.evaluate(async () => {
+        NDS.Accessibility.reset();
+        NDS.Accessibility.toggleMode('reading-mask');
+        NDS.Accessibility.toggleMode('motor-impaired');
+        NDS.Accessibility.cycleSetting('font-step', [0, 4]);
+        await new Promise((r) => setTimeout(r, 300));
+        const sizes = [...document.querySelectorAll('.nds-a11y-mask-controls button:not([data-action="grab"]), .nds-fab.nds-circle')].filter((el) => el.checkVisibility()).map((el) => [el.offsetWidth, el.offsetHeight]);
+        NDS.Accessibility.reset();
+        return sizes;
+    });
+    note(mask.length > 3 && mask.every(([w, h]) => w >= 48 && w === h), 'Motor Impaired enlarges the reading mask\'s buttons, and round buttons stay round', JSON.stringify(mask));
 
     const small = await page.evaluate(() => {
         NDS.Accessibility.toggleMode('motor-impaired');
