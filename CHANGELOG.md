@@ -87,6 +87,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Migrating from v2.3.1
 - Replace the runtime: copy `_site/assets/` over your assets folder.
 - **Formatted Input** — A phone field with a code now fails a full number of a country it does not take, such as `+44 7911 123456` in a `+966` field, with "Country code not accepted"; before, it sent the wrong number `+966447911123`. For such a number, `value` in `nds:phone:change` is the number as written, and `countryCode` is `null`. To take the country, add it to the field's country picker.
+- **Formatted Input** — A Saudi IBAN that does not have 24 characters always fails, in an `iban` field and in `NDS.FormattedInput.isIban()`; before, about 1 in 100 with a missing character passed.
 - **Loader** — `NDS.init.destroy(null)` does nothing and returns `0`; before, it released every component on the page. To release the whole page, call `NDS.init.destroy()` with no argument.
 - **Sort** — If your code reads `orderedItems` on a table with sub-rows, it now gets the main rows only. A sub-row is the `tr.nds-sub` right after its row.
 

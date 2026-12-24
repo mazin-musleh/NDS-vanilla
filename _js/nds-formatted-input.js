@@ -172,9 +172,12 @@
         return 'SA';
     }
 
-    // IBAN: country + check digits, then mod-97 of the rearranged, letters-to-numbers string === 1.
+    // IBAN: country + check digits, then mod-97 of the rearranged, letters-to-numbers string === 1. A country in
+    // IBAN_FORMATS has one length: about 1 short value in 100 passes mod-97 alone.
     function isIban(value) {
         if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(value)) return false;
+        var fixed = IBAN_FORMATS[value.slice(0, 2)];
+        if (fixed && value.length !== fixed.replace(/ /g, '').length) return false;
         var digits = (value.slice(4) + value.slice(0, 4)).replace(/[A-Z]/g, function (char) { return char.charCodeAt(0) - 55; });
         var remainder = 0;
         for (var i = 0; i < digits.length; i++) remainder = (remainder * 10 + +digits[i]) % 97;

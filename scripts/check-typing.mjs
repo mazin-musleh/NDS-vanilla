@@ -301,7 +301,9 @@ const PATTERNS = {
             message: 'Check the card number',
         }),
         ready: () => NDS.FormattedInput.addFormat('late-card', { format: '0000 0000 0000 0000' }),
-        validity: [['saudi', '+96', 'Incomplete value'], ['saudi', '0', 'Incomplete value'], ['saudi', '+44791', 'Country code not accepted'], ['saudi', '+966551234567', ''], ['card', '4111111111111111', ''], ['card', '4111111111111112', 'Check the card number'], ['card', '4111', 'Incomplete value'],
+        validity: [['saudi', '+96', 'Incomplete value'], ['saudi', '0', 'Incomplete value'], ['saudi', '+44791', 'Country code not accepted'],
+            // Its check digits are right, but a character is missing.
+            ['iban', 'SA538000000060801016751', 'Invalid IBAN'], ['iban', 'SA0380000000608010167519', ''], ['iban', 'GB29NWBK60161331926819', ''], ['saudi', '+966551234567', ''], ['card', '4111111111111111', ''], ['card', '4111111111111112', 'Check the card number'], ['card', '4111', 'Incomplete value'],
             ['vat', '300000000000003', ''], ['vat', '300000000000004', 'Invalid VAT number'], ['vat', '200000000000003', 'Invalid VAT number'], ['vat', '3000', 'Incomplete value']],
         initial: { cardLate: '4111 1111 1111 1111', plateServedAr: 'أ ب ح ١٢٣٤', plateServedEn: 'ABJ 1234' },
         cases: [
