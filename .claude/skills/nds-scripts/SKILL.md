@@ -79,6 +79,7 @@ node scripts/check-init-destroy.mjs             # NDS.init.destroy(container) re
 node scripts/check-refresh.mjs                  # NDS.init.refresh(container) reaches each live component once and leaves server-driven lists alone
 node scripts/check-mount-timing.mjs             # a view mounted before, during or after the bundles load still starts
 node scripts/check-frameworks.mjs               # mount, events, teardown and swaps in real React, Vue, Svelte, Angular, htmx and Turbo
+node scripts/check-leaks.mjs [--only=x] [--fast] [--vue]  # memory: a React or Vue app opens, uses and closes each component's canons; no old view, instance, node or listener may stay (~2 min)
 node scripts/check-set-value.mjs                # NDS.setValue reaches forms and framework bindings, and each picker fires input + change
 node scripts/check-dropmenu-placement.mjs       # an open menu lands inside the viewport, whatever container it sits in
 node scripts/check-time-picker.mjs              # Time Picker: format, typing, the value field, lazy panel, min/max
