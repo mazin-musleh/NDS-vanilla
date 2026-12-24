@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "01/11/2026 - 05:15 PM"
+last_edit: "24/12/2026 - 01:14 PM"
 ---
 
 <section id="expandable-overview" class="nds-content-section nds-doc-overview">
@@ -123,7 +123,7 @@ Max Height goes on `.nds-expandable-content`, and Fade on `.nds-expandable`, eac
 ### Group
 {: #expandable-group-behavior}
 
-Put `nds-expand-all` on the parent of several expandable boxes. Show More on one box then opens every box in the group, and Show Less closes them all. Only the boxes in the group itself follow: an expandable box inside a box's content opens and closes by itself.
+Put `nds-expand-all` on the parent of several expandable boxes. Show More on one box then opens every box in the group, and Show Less closes them all. A box whose content fits does not change. Only the boxes in the group itself follow: an expandable box inside a box's content opens and closes by itself.
 
 </div>
   </div>
@@ -191,6 +191,32 @@ Put `nds-expand-all` on the parent of several expandable boxes. Show More on one
         <li class="nds-card">
           <div class="nds-card-header">
             <div class="nds-card-featured-icon">
+              <span class="nds-featured-icon nds-subtle"><i class="hgi hgi-stroke hgi-link-01" aria-hidden="true"></i></span>
+            </div>
+          </div>
+          <div class="nds-card-content">
+            <div class="nds-card-text">
+              <span class="nds-card-title">Links to Hidden Text</span>
+              <p class="nds-card-description">The box opens when a link, the Tab key or a search in the page reaches its hidden part.</p>
+            </div>
+          </div>
+        </li>
+        <li class="nds-card">
+          <div class="nds-card-header">
+            <div class="nds-card-featured-icon">
+              <span class="nds-featured-icon nds-subtle"><i class="hgi hgi-stroke hgi-printer" aria-hidden="true"></i></span>
+            </div>
+          </div>
+          <div class="nds-card-content">
+            <div class="nds-card-text">
+              <span class="nds-card-title">Print</span>
+              <p class="nds-card-description">The printed page has the whole text, without the button.</p>
+            </div>
+          </div>
+        </li>
+        <li class="nds-card">
+          <div class="nds-card-header">
+            <div class="nds-card-featured-icon">
               <span class="nds-featured-icon nds-subtle"><i class="hgi hgi-stroke hgi-translate" aria-hidden="true"></i></span>
             </div>
           </div>
@@ -210,7 +236,7 @@ Put `nds-expand-all` on the parent of several expandable boxes. Show More on one
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Hidden Panels</span>
-              <p class="nds-card-description">A box in a hidden panel stays limited until the panel shows. Tabs measures it again when its panel opens.</p>
+              <p class="nds-card-description">A box in a hidden panel stays limited until the panel shows. The script measures it then.</p>
             </div>
           </div>
         </li>
@@ -260,8 +286,9 @@ Put `nds-expand-all` on the parent of several expandable boxes. Show More on one
 
 | Attribute | Element | Effect |
 |---|---|---|
+| `data-nds-expandable-content` | `.nds-expandable-content` | The script writes `closed` or `open` while the content is taller than the max height, and CSS styles the content by it. Do not write it |
 | `data-state~="expandable"` | `.nds-expandable` | The script sets it when the content is taller than the max height, and removes it when the content fits. `destroy()` removes it. CSS adds the fade and places the button while it is set |
-| `data-state~="expanded"` | `.nds-expandable` | The script sets it when the box opens, and removes it when the box closes or the content fits. `destroy()` removes it |
+| `data-state~="expanded"` | `.nds-expandable` | The script sets it when the box opens, and removes it when the box closes or the content fits. Write it in the markup to start with an open box. `destroy()` removes it |
 {: .nds-table .nds-responsive}
 
 ### CSS Custom Properties
@@ -269,7 +296,7 @@ Put `nds-expand-all` on the parent of several expandable boxes. Show More on one
 
 | Property | Default | Controls |
 |---|---|---|
-| `--max-height` | `300px` | The height of the content while it is limited. Set it on `.nds-expandable-content` or on a parent, in px only. After you change it, call `refresh()` |
+| `--max-height` | `300px` | The height of the content while it is limited. Set it on `.nds-expandable-content` or on a parent, in px only. A media query can change it. After a script changes it, call `refresh()` |
 | `--mask-fade-percentage` | `35%` | The length of the fade, as a share of the max height. The fade ends above the button. Set it on `.nds-expandable` |
 {: .nds-table .nds-responsive}
 
@@ -286,21 +313,21 @@ The instance is on the box as `el.ndsExpandable`. It is there once the component
 | `NDS.Expandable.refresh()` | Measures every box again. Call it after you change `--max-height` |
 | `NDS.Expandable.create(el)` | Starts one box and returns its instance. Returns the running one when the box already has one, and `null` when it has no `.nds-expandable-content` |
 | `NDS.Expandable.destroy(el)` | The same as `instance.destroy()` |
-| `instance.expand()` | Opens the box. Does nothing on an open box |
+| `instance.expand()` | Opens the box. Does nothing on an open box, or when the content fits |
 | `instance.collapse()` | Closes the box. Does nothing on a closed box |
 | `instance.toggle()` | Opens a closed box and closes an open one |
 | `instance.refresh()` | Reads `--max-height` and measures the box again |
 | `instance.getState()` | Returns `isExpanded`, `hasButton` (the script built the button, shown or hidden), `maxHeight` (px) and `actualHeight` (the full content height in px) |
-| `instance.destroy()` | Removes the button, the states and the size watch |
+| `instance.destroy()` | Removes the button, the states, the size watch and all that the script wrote on the box |
 {: .nds-table .nds-responsive}
 
 | Event | Fired on | Detail |
 |---|---|---|
 | `nds:expandable:expanded` | `.nds-expandable`, after it opens | `container`, `content`, `button`, `isExpanded` |
-| `nds:expandable:collapsed` | `.nds-expandable`, after it closes | `container`, `content`, `button`, `isExpanded` |
+| `nds:expandable:collapsed` | `.nds-expandable`, after it closes, also when its content shrinks and fits | `container`, `content`, `button`, `isExpanded` |
 {: .nds-table .nds-responsive}
 
-Both events bubble. In a group, each box fires its own event.
+Both events bubble. In a group, each box that opens or closes fires its own event. `button` is `null` when you call `expand()` right after `create()`: the script builds the button after it measures the content.
 
 <script type="text/html" id="expandable-api-js" data-canon data-lang="js">
 var box = document.querySelector('#policy-summary');

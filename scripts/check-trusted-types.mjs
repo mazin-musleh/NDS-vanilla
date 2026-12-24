@@ -89,7 +89,7 @@ async function use(page) {
                 document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
             }
         };
-        await press('.nds-dropmenu-trigger, .nds-accordion-btn, [data-sub-toggle], .nds-expandable-btn, .nds-select .nds-form-control', 14);
+        await press('.nds-dropmenu-trigger, .nds-accordion-btn, [data-sub-toggle], .nds-expand-btn, .nds-select .nds-form-control', 14);
         for (const input of [...root.querySelectorAll('.tt-live input:not([type=hidden]):not([type=file]), .tt-live textarea')].filter(isShown).slice(0, 16)) {
             input.focus();
             if (/^(text|search|tel|email|url|password|)$/.test(input.type) && !input.readOnly) {

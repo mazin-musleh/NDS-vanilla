@@ -1,6 +1,6 @@
 /* NDS.Tabs — public surface
  * Rides: nds-scroll-more (overflow detection, edge mask and the show-more button on the
- *        tab list) · nds-expandable (heights are rechecked when a panel becomes visible)
+ *        tab list)
  * Requires:
  *   .nds-tabs needs one .nds-tab-panel per .nds-tab:not(.nds-show-more) — a tab without its panel switches nothing
  * Methods:

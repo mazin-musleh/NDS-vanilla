@@ -129,7 +129,7 @@
   &>.nds-expandable-clip {
     overflow: hidden;
   }
-  .nds-expandable-content {
+  .nds-expandable-content[data-nds-expandable-content="closed"] {
     // Clear by the button's top (40px, nds-md), so no line peeks out under it.
     mask-image: linear-gradient(180deg, black calc(100% - var(--mask-fade-percentage) - 40px), transparent calc(100% - 40px));
   }
@@ -138,13 +138,9 @@
     bottom: 0;
     inset-inline-end: 0;
   }
-  &[data-state~="expanded"] {
-    .nds-expandable-content {
-      max-height: 100%;
-      padding-bottom: var(--spacing-4xl);
-      mask-image: none;
-      -webkit-mask-image: none;
-    }
+  .nds-expandable-content[data-nds-expandable-content="open"] {
+    max-height: 100%;
+    padding-bottom: var(--spacing-5xl);   // the button's height (nds-md)
   }
 }
 
@@ -253,6 +249,16 @@
   .nds-fab-dock,
   .nds-cookies,
   .nds-user-feedback-section {
+    display: none !important;
+  }
+
+  // Paper has no Show More: print the whole text.
+  .nds-expandable .nds-expandable-content {
+    max-height: none !important;
+    mask-image: none !important;
+  }
+
+  .nds-expand-btn {
     display: none !important;
   }
 

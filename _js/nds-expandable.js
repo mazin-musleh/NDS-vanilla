@@ -7,12 +7,14 @@
  *   NDS.Expandable.create(container)    instance one container — null when the markup is
  *                                       incomplete; the live one if started
  *   NDS.Expandable.destroy(container)   undo create()
- *   instance.expand() / .collapse() / .toggle()   a no-op when already in that state
+ *   instance.expand() / .collapse() / .toggle()   a no-op when already in that state, or when
+ *                                       the content fits
  *   instance.refresh()                  re-measure this one
  *   instance.getState()                 {isExpanded, hasButton, maxHeight, actualHeight}
  *   instance.destroy()
  * Events (bubble from the .nds-expandable):
- *   nds:expandable:expanded    detail {container, content, button, isExpanded}
+ *   nds:expandable:expanded    detail {container, content, button, isExpanded}; button is null
+ *                              before the first measure
  *   nds:expandable:collapsed   detail {container, content, button, isExpanded}
  * Hooks:
  *   (none — markup only: .nds-expandable wrapping .nds-expandable-content. Put
@@ -20,7 +22,9 @@
  * Gotchas:
  *   - The Show More / Show Less button is BUILT by the component. Do not author one.
  *   - --max-height on the content sets the clamp (default 300px). px only: it is parsed
- *     with parseInt. It is cached, so changing it at runtime needs a refresh().
+ *     with parseInt. A script that changes it calls refresh().
+ *   - A closed box whose content scrolls (a hash link, Tab, find-in-page reached the hidden
+ *     part) opens.
  *   - A container that is not rendered measures 0 and is left clamped until it becomes
  *     visible; its size watcher re-measures it then (a tab panel shown, a section opened).
  *   - The instance lives on the root as el.ndsExpandable.
@@ -49,16 +53,16 @@
             // A wrapper between container and content gets named, so _utilities.scss can clip
             // it without a bare `> *:has()` subject (which taxes every data-state write).
             const holder = this._contentElement?.parentElement;
-            if (holder && holder !== expandableContainer) holder.classList.add('nds-expandable-clip');
+            this._clip = holder && holder !== expandableContainer ? holder : null;
+            this._clip?.classList.add('nds-expandable-clip');
             this._expandButton = null;
-            this._isExpanded = false;
+            this._isExpanded = NDS.state.has(expandableContainer, 'expanded');
 
             if (!this._contentElement) {
                 console.warn('NDS Expandable: No .nds-expandable-content element found in expandable container');
                 return;
             }
 
-            this._valid = true;
             // Registered here, not in the sweep, so every construction path —
             // sweep, init() and programmatic create() — is reachable and stamped.
             expandableContainer.ndsExpandable = this;
@@ -67,6 +71,7 @@
         }
 
         init() {
+            this.abortController = new AbortController();
             // _checkContentHeight (scrollHeight + getComputedStyle) runs from the
             // ResizeObserver's first delivery in _addEventListeners — a free
             // post-layout read. Calling it here would force a reflow during the
@@ -86,6 +91,7 @@
             // Get the max height from CSS custom property or use default
             const maxHeight = this._getMaxHeight();
             const actualHeight = this._contentElement.scrollHeight;
+            const isScrolled = this._contentElement.scrollTop > 0;
 
             // Always add button first
             this._addExpandButton();
@@ -96,7 +102,11 @@
                 this._expandButton.style.display = '';
                 // Reset inline style to let CSS handle max-height
                 this._contentElement.style.maxHeight = '';
+                this._syncButton();
+                // A hash in the address scrolls the content before this script runs.
+                if (isScrolled) this._openIfScrolled();
             } else {
+                const wasExpanded = this._isExpanded;
                 NDS.state.remove(this._expandableContainer, 'expandable', 'expanded');
                 this._expandButton.style.display = 'none';
                 this._isExpanded = false; // Reset expanded state
@@ -104,28 +114,40 @@
                 this._syncButton();
                 // Remove max-height constraint when content fits
                 this._contentElement.style.maxHeight = 'none';
+                if (wasExpanded) this._dispatchEvent('nds:expandable:collapsed');
             }
+        }
+
+        // The browser scrolls the clipped content to a link or a hash in its hidden part, and
+        // the wheel cannot scroll it back. Open the box, and move the page by as much instead.
+        _openIfScrolled() {
+            // The outer box first: closed, it leaves the page no room to scroll.
+            this._expandableContainer.parentElement?.closest('.nds-expandable')?.ndsExpandable?._openIfScrolled();
+            const offset = this._contentElement.scrollTop;
+            if (this._isExpanded || !offset || !NDS.state.has(this._expandableContainer, 'expandable')) return;
+            this.expand();
+            let scroller = this._expandableContainer.parentElement;
+            while (scroller && scroller !== document.body && !(scroller.scrollHeight > scroller.clientHeight && /auto|scroll/.test(getComputedStyle(scroller).overflowY))) scroller = scroller.parentElement;
+            (!scroller || scroller === document.body ? document.scrollingElement : scroller).scrollBy({ top: offset, behavior: 'instant' });
         }
 
         _getMaxHeight() {
-            // Cached for resize checks; refresh() clears it
-            if (this._cachedMaxHeight === undefined) {
-                const computedStyle = getComputedStyle(this._contentElement);
-                const maxHeightValue = computedStyle.getPropertyValue('--max-height') || '300px';
-                this._cachedMaxHeight = parseInt(maxHeightValue);
-            }
-            return this._cachedMaxHeight;
+            // Read each time: a media query can change it.
+            return parseInt(getComputedStyle(this._contentElement).getPropertyValue('--max-height') || '300px');
         }
 
         _addExpandButton() {
-            // Don't add button if it already exists
-            if (this._expandButton) return;
+            if (this._expandButton) {
+                // A framework re-render can drop it.
+                if (!this._expandButton.isConnected) this._expandableContainer.appendChild(this._expandButton);
+                return;
+            }
 
             // Create the expand button
             this._expandButton = document.createElement('button');
+            this._expandButton.type = 'button';     // Enter in a form's field would press it, not the form's submit
             this._expandButton.className = 'nds-btn nds-subtle nds-expand-btn nds-menu-btn nds-md';
             this._expandButton.innerHTML = NDS.toTrustedHtml('<span class="nds-label"></span>');
-            this._syncButton();
 
             // Add button to the parent container (not the content element)
             this._expandableContainer.appendChild(this._expandButton);
@@ -134,12 +156,18 @@
             this._expandButton.addEventListener('click', (e) => {
                 e.preventDefault();
                 this.toggle();
+                // Closing pulls the button up with the content's end: keep the reader at it.
+                const { top, bottom } = this._expandButton.getBoundingClientRect();
+                if (!this._isExpanded && (top < 0 || bottom > innerHeight)) this._expandButton.scrollIntoView({ block: 'center', behavior: 'instant' });
             });
         }
 
         // From the state, not a fixed label: an expand() before the first measure built the button still reads Show less.
         _syncButton() {
             if (!this._expandButton) return;
+            // CSS keys on the content's own mark, so a box never styles the one nested in it.
+            if (NDS.state.has(this._expandableContainer, 'expandable')) this._contentElement.dataset.ndsExpandableContent = this._isExpanded ? 'open' : 'closed';
+            else delete this._contentElement.dataset.ndsExpandableContent;
             NDS.aria.expanded(this._expandButton, this._isExpanded);
             strings.set(this._expandButton.querySelector('.nds-label'), 'text', this._isExpanded ? 'show_less' : 'show_more');
         }
@@ -153,7 +181,9 @@
         }
 
         expand(syncSiblings = true) {
-            if (this._isExpanded) return;
+            // Measured (the button is built) and it fits: there is nothing to open.
+            const fits = this._expandButton && !NDS.state.has(this._expandableContainer, 'expandable');
+            if (this._isExpanded || fits) return;
             this._isExpanded = true;
 
             // Add expanded state to container
@@ -209,6 +239,9 @@
         }
 
         _addEventListeners() {
+            // Debounced: a smooth scroll must reach its target first.
+            this._debouncedOpen = NDS.debounce(() => this._openIfScrolled(), 100);
+            this._contentElement.addEventListener('scroll', this._debouncedOpen, { signal: this.abortController.signal });
             // The RO's first delivery runs the initial _checkContentHeight — it
             // fires once _contentElement has a real box, post-layout, so the
             // scrollHeight/getComputedStyle reads are free. Later deliveries are
@@ -240,11 +273,8 @@
         }
 
         refresh() {
-            // Force recheck of content height (useful when element becomes visible)
-            this._cachedMaxHeight = undefined;
             this._checkContentHeight();
         }
-
 
         getState() {
             return {
@@ -256,6 +286,7 @@
         }
 
         destroy() {
+            this.abortController.abort();
             // Clean up shared ResizeObserver
             if (this._offResize) {
                 this._offResize();
@@ -263,12 +294,17 @@
             }
             // A pending check would rebuild the button on a destroyed instance.
             this._debouncedCheck?.cancel();
+            this._debouncedOpen?.cancel();
 
             // Remove button if it exists
             if (this._expandButton) {
                 this._expandButton.remove();
                 this._expandButton = null;
             }
+
+            this._contentElement.style.maxHeight = '';
+            delete this._contentElement.dataset.ndsExpandableContent;
+            this._clip?.classList.remove('nds-expandable-clip');
 
             // Remove states
             NDS.state.remove(this._expandableContainer, 'expanded', 'expandable');
@@ -297,11 +333,7 @@
         // Keyed on the instance, not the sweep's stamp, so create()-built
         // containers are rechecked too.
         const expandableContainers = document.querySelectorAll('.nds-expandable');
-        expandableContainers.forEach(container => {
-            if (container.ndsExpandable && container.ndsExpandable.refresh) {
-                container.ndsExpandable.refresh();
-            }
-        });
+        expandableContainers.forEach(container => container.ndsExpandable?.refresh());
     }
 
     // Assigned at module eval so the loader's lazy stub resolves.
@@ -311,9 +343,9 @@
         create: (container) => {
             container = NDS.resolveElement(container);
             if (!container) return null;
-            if (container.ndsExpandable) return container.ndsExpandable;
-            const instance = new NdsExpandable(container);
-            return instance._valid ? instance : null;
+            // The constructor sets the back-ref only on complete markup.
+            if (!container.ndsExpandable) new NdsExpandable(container);
+            return container.ndsExpandable || null;
         },
         destroy: (container) => NDS.resolveElement(container)?.ndsExpandable?.destroy(),
     };
@@ -354,7 +386,7 @@
  *     console.log('Content collapsed:', e.detail);
  * });
  *
- * // Reinitialize after dynamic content changes
+ * // Start the boxes you added to the page
  * NDS.Expandable.init();
  *
  * // CSS Custom Properties:
