@@ -113,18 +113,19 @@
         const content = wrapperSetups.get(wrapper)?.content || wrapper.querySelector(config.selectors.content);
         if (!content) return;
         const axis = detectAxis(content, getSpareRoom(wrapper, content));
+        // resizes: the write shows or hides the button and the end padding.
         if (!axis) return wrapper.hasAttribute('data-axis') ? Object.assign(() => {
             wrapper.removeAttribute('data-axis');
             syncScrollStop(content, false);
             removeState(wrapper, config.overflow.hasMore, config.overflow.atStart, config.overflow.atEnd);
-        }, { clears: true }) : undefined;
+        }, { resizes: true }) : undefined;
         const position = getScrollPosition(content, axis), maxScroll = getMaxScroll(content, axis);
-        return () => {
+        return Object.assign(() => {
             wrapper.setAttribute('data-axis', axis);
             syncScrollStop(content, true);
             addState(wrapper, config.overflow.hasMore);
             syncEdges(wrapper, position, maxScroll);
-        };
+        }, { resizes: wrapper.getAttribute('data-axis') !== axis });
     }
 
     function checkOverflow(wrapper) {
@@ -226,12 +227,15 @@
         // initial callback runs the first measure, so init stays free of
         // forced layout and hidden (display:none) instances measure on reveal.
         // Watch the wrapper: the button and padding measure() stamps shrink the content, a self-resize (RO loop error).
-        // Clearing them shrinks a wrapper its content sizes, so that write lands next frame, re-checked.
-        setup.offResize = NDS.onElementResize(wrapper, () => {
+        // They also resize a wrapper its content sizes, such as a panel's body, so a visible wrapper gets or loses
+        // them next frame, re-checked. One that just showed gets them now: it must not paint without its button.
+        setup.offResize = NDS.onElementResize(wrapper, (entry) => {
+            const wasShown = setup.isShown, hadAxis = wrapper.hasAttribute('data-axis');
             setup.isMeasured = true;
+            setup.isShown = entry.contentRect.width > 0;
             const write = measure(wrapper);
-            if (!write?.clears) return write;
-            requestAnimationFrame(() => { if (wrapperSetups.get(wrapper)?.offResize) checkOverflow(wrapper); });
+            if (!write?.resizes || (!wasShown && !hadAxis)) return write;
+            recheck();
         });
         // NDS.init.destroy(view) finds instances through an nds* backref on the element.
         wrapper.ndsScrollMore = { destroy: () => destroy(wrapper) };
