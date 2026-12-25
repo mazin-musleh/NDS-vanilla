@@ -19,6 +19,8 @@ columns:
     links:
       - label: "NDS IQ"
         url: "/guides/integration-quality"
+      - label: "Accessibility Guide"
+        url: "/guides/accessibility"
       - label: "Migration"
         url: "/guides/migration"
       - label: "Changelog"

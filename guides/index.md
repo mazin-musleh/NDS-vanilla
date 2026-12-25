@@ -73,6 +73,32 @@ sidemenu_mode: false
                     <div class="nds-card-header">
                         <div class="nds-card-featured-icon">
                             <span class="nds-featured-icon nds-circle">
+                                <i class="hgi hgi-stroke hgi-accessibility"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="nds-card-content">
+                        <div class="nds-card-text">
+                            <span class="nds-card-title">Accessibility Guide</span>
+                            <p class="nds-card-description">Why accessibility matters on government sites, and how the Platforms Code Template applies it.</p>
+                        </div>
+                        <div class="nds-card-tags">
+                            <span class="nds-tag nds-blue"><span class="nds-label">Accessibility Tool</span></span>
+                            <span class="nds-tag nds-gray"><span class="nds-label">Standards</span></span>
+                            <span class="nds-tag nds-gray"><span class="nds-label">Government Sites</span></span>
+                        </div>
+                    </div>
+                    <div class="nds-card-actions">
+                        <a href="{{ 'guides/accessibility' | relative_url }}" class="nds-btn nds-primary">
+                            <span class="nds-label">Read Guide</span>
+                        </a>
+                    </div>
+                </li>
+
+                <li class="nds-card">
+                    <div class="nds-card-header">
+                        <div class="nds-card-featured-icon">
+                            <span class="nds-featured-icon nds-circle">
                                 <i class="hgi hgi-stroke hgi-git-compare"></i>
                             </span>
                         </div>

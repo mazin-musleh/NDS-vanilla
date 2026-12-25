@@ -79,6 +79,32 @@ permalink: /ar/guides/
                     <div class="nds-card-header">
                         <div class="nds-card-featured-icon">
                             <span class="nds-featured-icon nds-circle">
+                                <i class="hgi hgi-stroke hgi-accessibility"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="nds-card-content">
+                        <div class="nds-card-text">
+                            <span class="nds-card-title">إمكانية الوصول</span>
+                            <p class="nds-card-description">معنى إمكانية الوصول وأهميتها في المواقع الحكومية، وما يقدمه قالب كود المنصات لدعمها.</p>
+                        </div>
+                        <div class="nds-card-tags">
+                            <span class="nds-tag nds-blue"><span class="nds-label">أداة الوصول</span></span>
+                            <span class="nds-tag nds-gray"><span class="nds-label">المعايير</span></span>
+                            <span class="nds-tag nds-gray"><span class="nds-label">المواقع الحكومية</span></span>
+                        </div>
+                    </div>
+                    <div class="nds-card-actions">
+                        <a href="{{ 'ar/guides/accessibility/' | relative_url }}" class="nds-btn nds-primary">
+                            <span class="nds-label">اقرأ الدليل</span>
+                        </a>
+                    </div>
+                </li>
+
+                <li class="nds-card">
+                    <div class="nds-card-header">
+                        <div class="nds-card-featured-icon">
+                            <span class="nds-featured-icon nds-circle">
                                 <i class="hgi hgi-stroke hgi-git-compare"></i>
                             </span>
                         </div>
