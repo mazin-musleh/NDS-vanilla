@@ -5,7 +5,7 @@ last_edit: "25/12/2026 - 06:32 PM"
 lang: ar
 direction: rtl
 breadcrumb_root_url: /ar/
-mainnav: mainnav-ar
+mainnav: docs-ar
 footer: docs-ar
 siteTitle: "NDS-vanilla - قالب كود المنصات"
 brandSlogan: قالب كود المنصات

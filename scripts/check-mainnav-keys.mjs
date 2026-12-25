@@ -24,7 +24,7 @@ const expanded = (page) => page.evaluate((sel) => document.querySelector(sel).ge
 
 // Keyboard: Enter opens a menu, Escape closes it and gives focus back to the trigger.
 {
-    const page = await open('components/button.html');
+    const page = await open('templates/content-template.html');
     await page.focus(TRIGGER);
     check(await page.evaluate((sel) => document.activeElement === document.querySelector(sel), TRIGGER), 'keyboard: a menu trigger takes focus');
     await page.keyboard.press('Enter');
@@ -58,7 +58,7 @@ const expanded = (page) => page.evaluate((sel) => document.querySelector(sel).ge
 {
     let done = false;
     for (const width of [1100, 1000, 960]) {
-        const page = await open('components/button.html', width);
+        const page = await open('templates/content-template.html', width);
         const r = await page.evaluate(async () => {
             const btn = document.querySelector('.nds-main-nav .nds-show-more > .nds-nav-link');
             const list = document.querySelector('.nds-main-nav .nds-nav-primary');

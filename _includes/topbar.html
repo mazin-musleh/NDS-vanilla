@@ -3,7 +3,7 @@
         <img class="nds-flag" src="{{ 'assets/icon/SAflag.min.svg' | relative_url }}" width="20" height="14"
             loading="lazy" alt="Saudi Arabia flag" data-i18n-alt="digital-stamp.flag">
         {%- comment %} Docs pages only: the docs site is not a government website; pages consumers start from keep the real stamp {%- endcomment %}
-        {%- if page.path contains 'templates/' or page.path contains 'examples/' %}
+        {%- if page.footer != 'docs' and page.footer != 'docs-ar' and page.path contains 'templates/' or page.path contains 'examples/' %}
         <span class="nds-digital-stamp-lg-text nds-truncate" data-i18n="digital-stamp.tab">A government website registered with the Digital Government Authority.</span>
         <span class="nds-digital-stamp-sm-text nds-truncate" data-i18n="digital-stamp.tab_short">Government website registered with DGA</span>
         {%- else %}
@@ -79,7 +79,7 @@
             <div class="nds-digital-stamp-register">
                 <img src="{{ 'assets/img/dga-logo-icon.svg' | relative_url }}" width="21" height="31" alt="Digital Government Authority" data-i18n-alt="digital-stamp.dga" loading="lazy">
                 <div>
-                    {%- if page.path contains 'templates/' or page.path contains 'examples/' %}
+                    {%- if page.footer != 'docs' and page.footer != 'docs-ar' and page.path contains 'templates/' or page.path contains 'examples/' %}
                     <span class="nds-digital-stamp-register-text" data-i18n="digital-stamp.register">Registered on Digital Government Authority:</span>
                     {%- else %}
                     <span class="nds-digital-stamp-register-text">{% if page.lang == 'ar' %}رقم تسجيل تجريبي:{% else %}Demo registration number:{% endif %}</span>

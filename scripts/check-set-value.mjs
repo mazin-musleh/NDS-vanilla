@@ -602,7 +602,7 @@ for (const ver of VUE) {
 
 // ---- USER FEEDBACK RESET --------------------------------------------------
 {
-    const page = await open('components/form.html');
+    const page = await open('templates/content-template.html');
     const uf = page.locator('.nds-user-feedback').first();
     await uf.scrollIntoViewIfNeeded();
     await uf.locator('[data-answer="Yes"]').click();

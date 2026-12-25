@@ -6,7 +6,7 @@ hero_description: "أدلة عملية لبناء المواقع والخدما�
 lang: ar
 direction: rtl
 breadcrumb_root_url: /ar/
-mainnav: mainnav-ar
+mainnav: docs-ar
 footer: docs-ar
 siteTitle: "NDS-vanilla - قالب كود المنصات"
 brandSlogan: قالب كود المنصات

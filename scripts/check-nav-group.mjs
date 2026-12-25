@@ -18,7 +18,7 @@ const cases = [];
 const run = (...args) => { if (args[0].startsWith(process.env.ONLY || '')) cases.push(args); };
 
 // Runs FN in a fresh page with the helpers below on window, and closes it.
-async function runCase(name, device, fn, { path = '/components/accordion.html', hash = '', html, test } = {}) {
+async function runCase(name, device, fn, { path = name.startsWith('nav') ? '/templates/content-template.html' : '/components/accordion.html', hash = '', html, test } = {}) {
     const context = await browser.newContext(device);
     const page = await context.newPage();
     const errors = [];
@@ -400,7 +400,7 @@ for (const menuClass of ['', 'nds-top']) {
 run('sidemenu: the main drawer closes it, and a same-page link then scrolls', PHONE, async () => {
     const { toggle } = setSidemenu(['A', 'B']);
     $('main').insertAdjacentHTML('beforeend', '<h2 id="far">Far</h2><div style="height:900px"></div>');
-    nav.menus[0].insertAdjacentHTML('beforebegin', '<li class="nds-nav-item"><a class="nds-nav-link" id="jump" href="#far">Far</a></li>');
+    $('.nds-nav-primary').insertAdjacentHTML('afterbegin', '<li class="nds-nav-item"><a class="nds-nav-link" id="jump" href="#far">Far</a></li>');
     await wait(300);
     toggle.click(); await wait(900);
     const open = has(toggle, 'open');

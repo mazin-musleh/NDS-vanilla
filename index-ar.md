@@ -4,7 +4,7 @@ layout: home
 lang: ar
 direction: rtl
 breadcrumb_root_url: /ar/
-mainnav: mainnav-ar
+mainnav: docs-ar
 footer: docs-ar
 siteTitle: "NDS-vanilla - قالب كود المنصات"
 brandSlogan: قالب كود المنصات
@@ -145,7 +145,7 @@ bundle_sizes:
     <div class="nds-section-wrapper">
         <div class="nds-section-head">
             <div class="nds-section-action nds-wrap">
-                <a href="{{ '/templates/' | relative_url }}" class="nds-btn nds-secondary-outline">
+                <a href="{{ '/ar/templates/' | relative_url }}" class="nds-btn nds-secondary-outline">
                     <span class="nds-label">عرض الكل</span>
                 </a>
             </div>

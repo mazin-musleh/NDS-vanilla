@@ -2,7 +2,7 @@
 layout: page
 title: Articles
 hero_title: Articles
-hero_description: Topics that matter to anyone who builds a government site or service.
+hero_description: "Articles about the design and development of government sites and services."
 lang: en
 direction: ltr
 sidemenu_mode: false

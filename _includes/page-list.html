@@ -1,0 +1,114 @@
+{%- comment %} The browse list of a page folder, templates or examples: search, filters and paging. Shared by both index pages and their Arabic twins (params: folder, title, description after the count, search_id, placeholder, action). {%- endcomment %}
+{%- assign _folder = include.folder | prepend: "/" | append: "/" %}
+{%- assign entries = site.data.catalog | where_exp: "e", "e.url contains _folder" %}
+{%- assign new_entries = entries | where: "new", true %}
+        <div class="nds-section-head">
+            <h2 class="nds-section-title">{{ include.title }}</h2>
+            <p class="nds-section-description">{{ entries | size }} {{ include.description }}</p>
+        </div>
+        <div class="nds-section-body">
+            <div class="nds-toolbar">
+                <div class="nds-form-container nds-search-box" data-filter-target="{{ include.folder }}_list">
+                    <div class="nds-search-content">
+                        <div class="nds-form-control">
+                            <i class="nds-icon nds-hgi-search-01" aria-hidden="true"></i>
+                            <input id="{{ include.search_id }}" type="text" class="nds-search-input" name="search" autocomplete="off"
+                                placeholder="{{ include.placeholder }}">
+                            <div class="nds-form-action">
+                                <button class="nds-btn nds-subtle nds-clear nds-icon-only" hidden aria-label="Clear search" data-i18n-aria-label="form.clear_search"><i class="nds-icon nds-hgi-cancel-01" aria-hidden="true"></i></button>
+                            </div>
+                        </div>
+                        <button class="nds-btn nds-primary nds-search-btn" type="button">
+                            <i class="nds-icon nds-hgi-search-01" aria-hidden="true"></i>
+                            <span class="nds-label" data-hidden="sm sr" data-i18n="filter.search">Search</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="nds-dropmenu nds-filter" data-filter-target="{{ include.folder }}_list">
+                    <button class="nds-btn nds-neutral nds-menu-btn nds-filter-btn nds-dropmenu-trigger">
+                        <i class="nds-icon nds-hgi-filter"></i>
+                        <span class="nds-label" data-hidden="sm sr" data-i18n="filter.filter">Filter</span>
+                    </button>
+                    <div class="nds-dropmenu-menu" hidden>
+                        <div class="nds-dropmenu-scroll">
+                            {%- if new_entries.size > 0 %}
+                            <div data-filter="status" data-filter-legend="{% if page.lang == 'ar' %}الحالة{% else %}Status{% endif %}" data-filter-type="checkbox"
+                                data-no-auto-close></div>
+                            <hr class="nds-divider">
+                            {%- endif %}
+                            <div data-filter="category" data-filter-legend="{% if page.lang == 'ar' %}الفئة{% else %}Category{% endif %}" data-filter-type="checkbox"
+                                data-no-auto-close></div>
+                            <hr class="nds-divider">
+                            <div data-filter="feature" data-filter-legend="{% if page.lang == 'ar' %}المزايا{% else %}Features{% endif %}" data-filter-type="checkbox"
+                                data-no-auto-close></div>
+                        </div>
+                        <div class="nds-dropmenu-footer">
+                            <hr class="nds-divider">
+                            <div class="nds-dropmenu-action">
+                                <button class="nds-btn nds-secondary nds-dropmenu-item" type="button"
+                                    data-filter-action="clear" data-no-auto-close>
+                                    <span class="nds-label" data-i18n="filter.reset">Reset</span>
+                                </button>
+                                <button class="nds-btn nds-primary nds-dropmenu-item" type="button"
+                                    data-filter-action="apply">
+                                    <span class="nds-label" data-i18n="filter.apply">Apply</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nds-filter-applied" data-filter-target="{{ include.folder }}_list" hidden>
+                    <span class="nds-label" data-i18n="filter.applied_filters">Applied Filters:</span>
+                    <div class="nds-chips"></div>
+                </div>
+            </div>
+            <ul id="{{ include.folder }}_list" class="nds-list nds-paged-content nds-grid nds-stroke"
+                style="--per-page: 6; --max-col: 3; --mid-col: 2; --min-col: 1;">
+
+                {%- if page.lang == 'ar' %}{%- assign _L = site.data.ar.labels %}{%- else %}{%- assign _L = nil %}{%- endif %}
+                {% for item in entries %}
+                {%- if _L %}{%- assign _arc = site.data.ar.catalog | where: 'url', item.url | first %}{%- else %}{%- assign _arc = nil %}{%- endif %}
+                <li class="nds-page-item nds-card">
+                    <div class="nds-card-header">
+                        <div class="nds-card-featured-icon">
+                            <span class="nds-featured-icon nds-circle">
+                                {{ item.icon }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="nds-card-content">
+                        <div class="nds-card-text">
+                            {%- if item.new %}
+                            <div class="nds-card-corner">
+                                <span class="nds-tag" data-status="info">
+                                    <span class="nds-label" data-filter="status">{% if page.lang == 'ar' %}جديد{% else %}New{% endif %}</span>
+                                </span>
+                            </div>
+                            {%- endif %}
+                            <span class="nds-card-title">{{ _arc.title | default: item.title }}</span>
+                            <p class="nds-card-description{% if include.folder == 'examples' %} nds-truncate" style="--truncate: 2;{% endif %}">{{ _arc.description | default: item.description }}</p>
+                        </div>
+                        <div class="nds-card-tags">
+                            <span class="nds-tag nds-blue">
+                                <span class="nds-label" data-filter="category">{{ _L[item.category] | default: item.category }}</span>
+                            </span>
+                            {% for tag in item.tags %}
+                            <span class="nds-tag nds-gray">
+                                <span class="nds-label" data-filter="feature">{{ tag }}</span>
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% if item.url %}
+                    <div class="nds-card-actions">
+                        <a href="{{ item.url | remove: '.html' | relative_url }}" class="nds-btn nds-primary">
+                            <span class="nds-label">{{ include.action }}</span>
+                        </a>
+                    </div>
+                    {% endif %}
+                </li>
+                {% endfor %}
+
+            </ul>
+            <nav class="nds-pagination" data-auto-pagination="{{ include.folder }}_list" aria-label="Pagination" data-i18n-aria-label="pagination.pagination"></nav>
+        </div>

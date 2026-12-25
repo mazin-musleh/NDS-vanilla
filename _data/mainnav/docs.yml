@@ -1,0 +1,36 @@
+# Docs site main nav (mainnav.html picks it on docs pages); templates and examples keep mainnav.yml.
+
+primary_nav:
+  - label: "Home"
+    url: "/"
+    exact: true # every address starts with this one, so only the page itself is current
+
+  - label: "Guides"
+    url: "/guides/"
+
+  - label: "Components"
+    url: "/components/"
+    # Folders with no item of their own: their pages mark this one as current
+    sections: ["foundations", "layout", "ui-shell", "utilities", "core"]
+
+  - label: "Templates"
+    url: "/templates/"
+
+  - label: "Examples"
+    url: "/examples/"
+
+  - label: "Articles"
+    url: "/articles/"
+
+actions_nav:
+  - label: "Search"
+    icon: "nds-hgi-search-01"
+    button_style: "nds-nav-link nds-btn nds-subtle nds-indicator"
+    custom_class: "nds-icon-only nds-search nds-pinned"
+    template: "mainnav-search.html"
+    type: "dropdown"
+
+  - label: "English"
+    icon: "nds-hgi-translation"
+    custom_class: "nds-icon-only lang"
+    data_attr: "data-lang-toggle"

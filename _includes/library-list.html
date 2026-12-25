@@ -1,4 +1,4 @@
-{%- comment %} The library browse list: every catalog entry outside templates, examples and events, with search, a Type (shelf) filter, and paging. Shared by index.md and components/index.md (params: title, description). The shelf is the first folder of the entry's url; a doc page's breadcrumb links here as ?shelf=<label>. {%- endcomment %}
+{%- comment %} The library browse list: every catalog entry outside templates, examples and events, with search, a Type (shelf) filter, and paging. Shared by index.md, components/index.md and their Arabic twins (params: title, description). The shelf is the first folder of the entry's url; a doc page's breadcrumb links here as ?shelf=<label>. {%- endcomment %}
 {%- assign library = site.data.catalog | where_exp: "e", "e.url contains '/foundations/' or e.url contains '/layout/' or e.url contains '/ui-shell/' or e.url contains '/components/' or e.url contains '/utilities/' or e.url contains '/core/' or e.url contains '/guides/'" | sort_natural: "title" %}
         <div class="nds-section-head">
             <h2 class="nds-section-title">{{ include.title }}</h2>
@@ -35,13 +35,13 @@
                     </button>
                     <div class="nds-dropmenu-menu" hidden>
                         <div class="nds-dropmenu-scroll">
-                            <div data-filter="shelf" data-filter-legend="Type" data-filter-type="checkbox"
+                            <div data-filter="shelf" data-filter-legend="{% if page.lang == 'ar' %}النوع{% else %}Type{% endif %}" data-filter-type="checkbox"
                                 data-no-auto-close></div>
                             <hr class="nds-divider">
-                            <div data-filter="tech" data-filter-legend="Technology" data-filter-type="checkbox"
+                            <div data-filter="tech" data-filter-legend="{% if page.lang == 'ar' %}التقنية{% else %}Technology{% endif %}" data-filter-type="checkbox"
                                 data-no-auto-close></div>
                             <hr class="nds-divider">
-                            <div data-filter="since" data-filter-legend="Added in" data-filter-type="checkbox"
+                            <div data-filter="since" data-filter-legend="{% if page.lang == 'ar' %}أضيف في{% else %}Added in{% endif %}" data-filter-type="checkbox"
                                 data-filter-accordion data-no-auto-close></div>
                         </div>
                         <div class="nds-dropmenu-footer">

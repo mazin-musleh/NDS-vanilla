@@ -1,6 +1,10 @@
 <nav class="nds-main-nav nds-content-wrapper" id="nds-main-nav" aria-label="Primary navigation" data-i18n-aria-label="main-nav.primary_navigation">
     <div class="nds-nav-container">
         {%- assign nav_data_file = page.mainnav | default: site.mainnav | default: "mainnav" %}
+        {%- comment %} Docs pages get real links; pages consumers start from keep the placeholder nav {%- endcomment %}
+        {%- unless page.mainnav or page.path contains 'templates/' or page.path contains 'examples/' %}
+        {%- assign nav_data_file = "docs" %}
+        {%- endunless %}
         {%- assign nav_data = site.data.mainnav[nav_data_file] %}
         {%- assign brand_logo = nav_data.brandLogo | default: site.brandLogo %}
         {%- assign brand_width = nav_data.headerBrandW | default: site.headerBrandW %}
@@ -56,7 +60,16 @@
                         </div>
                         {%- endif %}
                         {%- else %}
-                        <a href="{%- if item.url contains '#' and item.url | slice: 0 == '#' %}{{ item.url }}{%- else %}{{ item.url | relative_url }}{%- endif %}" class="nds-nav-link nds-btn nds-subtle nds-indicator">
+                        {%- comment %} The item's own page is "page"; a page inside its section, or a folder in `sections`, is "true". {%- endcomment %}
+                        {%- assign nav_current = nil %}
+                        {%- assign nav_url_size = item.url | size %}
+                        {%- assign nav_page_start = page.url | slice: 0, nav_url_size %}
+                        {%- assign nav_folder = page.url | split: '/' %}
+                        {%- if page.url == item.url %}{%- assign nav_current = 'page' %}
+                        {%- elsif item.exact %}
+                        {%- elsif nav_page_start == item.url or item.sections contains nav_folder[1] %}{%- assign nav_current = 'true' %}
+                        {%- endif %}
+                        <a href="{%- if item.url contains '#' and item.url | slice: 0 == '#' %}{{ item.url }}{%- else %}{{ item.url | relative_url }}{%- endif %}" class="nds-nav-link nds-btn nds-subtle nds-indicator"{% if nav_current %} data-state="current" aria-current="{{ nav_current }}"{% endif %}>
                             <span class="nds-label">{{ item.label }}</span>
                         </a>
                         {%- endif %}

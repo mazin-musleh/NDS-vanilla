@@ -10,7 +10,7 @@ const same = (name, got, want) => { const ok = got === want; if (!ok) failed++; 
 async function open(viewport, { dir = 'ltr', extra = 0 } = {}) {
     const page = await (await browser.newContext({ viewport, hasTouch: viewport.width < 900, isMobile: viewport.width < 900 })).newPage();
     await page.route('**/nds-cookies.min.js*', (r) => r.fulfill({ body: '', contentType: 'text/javascript' }));
-    await page.goto(`${BASE}/index.html`, { waitUntil: 'load' });
+    await page.goto(`${BASE}/templates/content-template.html`, { waitUntil: 'load' });
     await page.evaluate(() => NDS.init.ready);
     await page.evaluate(async ([dir, extra]) => {
         document.documentElement.dir = dir;

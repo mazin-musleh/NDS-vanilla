@@ -8,7 +8,7 @@ direction: rtl
 breadcrumb_root_url: /ar/
 siteTitle: "NDS-vanilla - قالب كود المنصات"
 brandSlogan: قالب كود المنصات
-mainnav: mainnav-ar
+mainnav: docs-ar
 footer: docs-ar
 permalink: /ar/guides/integration-quality/
 hero_title: NDS IQ

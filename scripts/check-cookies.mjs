@@ -59,7 +59,7 @@ const cases = {
     // Opened before the 6 seconds are up: the notice stays away, then comes once the page is free.
     async waits() {
         await Promise.all([
-            ['a menu', () => document.querySelector('.nds-nav-primary .nds-has-menu > .nds-nav-link').click(), () => NDS.MainNav.closeMenus()],
+            ['a menu', () => document.querySelector('.nds-main-nav .nds-has-menu > .nds-nav-link').click(), () => NDS.MainNav.closeMenus()],
             ['a modal', async () => {
                 const modal = document.createElement('dialog');
                 modal.id = 'wm'; modal.className = 'nds-modal'; modal.innerHTML = '<button type="button" class="nds-btn nds-modal-close">x</button>';

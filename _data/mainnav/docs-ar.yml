@@ -1,0 +1,34 @@
+# Arabic copy of docs.yml. Keep keys in sync.
+
+primary_nav:
+  - label: "الرئيسية"
+    url: "/ar/"
+    exact: true
+
+  - label: "الأدلة"
+    url: "/ar/guides/"
+
+  - label: "المكونات"
+    url: "/ar/components/"
+
+  - label: "القوالب"
+    url: "/ar/templates/"
+
+  - label: "الأمثلة"
+    url: "/ar/examples/"
+
+  - label: "المقالات"
+    url: "/ar/articles/"
+
+actions_nav:
+  - label: "بحث"
+    icon: "nds-hgi-search-01"
+    button_style: "nds-nav-link nds-btn nds-subtle nds-indicator"
+    custom_class: "nds-icon-only nds-search nds-pinned"
+    template: "mainnav-search.html"
+    type: "dropdown"
+
+  - label: "English"
+    icon: "nds-hgi-translation"
+    custom_class: "nds-icon-only lang"
+    data_attr: "data-lang-toggle"

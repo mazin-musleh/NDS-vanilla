@@ -1,7 +1,7 @@
 ---
 layout: page
-title: Library
-hero_title: Library
+title: Component Library
+hero_title: Component Library
 hero_description: Everything NDS ships, from design tokens to the JavaScript API, in plain HTML, CSS, and JavaScript.
 lang: en
 direction: ltr
