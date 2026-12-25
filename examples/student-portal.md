@@ -11,7 +11,7 @@ content_class: nds-stripe
 sidemenu_mode: false
 hide_share_page: true
 hideFeedback: true
-last_edit: "22/12/2026 - 07:23 AM"
+last_edit: "25/12/2026 - 06:14 PM"
 ---
 
 <!-- Layout rules:
@@ -354,7 +354,7 @@ last_edit: "22/12/2026 - 07:23 AM"
                                 <tr>
                                     <td>Exam absence excuse</td>
                                     <td>REQ-2026-0412</td>
-                                    <td>12/10/2026</td>
+                                    <td>11/10/2026</td>
                                     <td data-align="center">
                                         <span class="nds-tag" data-status="warning">
                                             <span class="nds-label">In review</span>
@@ -431,7 +431,7 @@ last_edit: "22/12/2026 - 07:23 AM"
     <div class="nds-section-wrapper">
         <div class="nds-section-head">
             <h2 class="nds-section-title">Coming Up</h2>
-            <p class="nds-section-description">Your exams and the key dates of the first term, 2026–2027.</p>
+            <p class="nds-section-description">Your exams and the key dates of this term.</p>
         </div>
         <div class="nds-section-body">
             <div class="nds-grid" style="--max-track: 2fr 1fr; --mid-track: 1fr;">
@@ -650,7 +650,7 @@ last_edit: "22/12/2026 - 07:23 AM"
                                 </a>
                             </div>
                             <span class="nds-card-title">Key dates</span>
-                            <p class="nds-card-description">First term, 1448 AH. Course withdrawal is open until 22 Oct.</p>
+                            <p class="nds-card-description">Course withdrawal is open until 22 Oct.</p>
                         </div>
                     </div>
                     <div class="nds-card-content">
@@ -1312,7 +1312,7 @@ last_edit: "22/12/2026 - 07:23 AM"
     <div class="nds-card-header">
         <div class="nds-card-text">
             <span class="nds-card-title" id="fees-modal-title">Fees and payments</span>
-            <p class="nds-card-description">First term 2026–2027. Pay the balance before 1 Nov 2026 to keep your registration.</p>
+            <p class="nds-card-description">Pay the balance before 1 Nov 2026 to keep your registration.</p>
         </div>
         <button type="button" class="nds-close nds-modal-close nds-btn nds-subtle nds-icon-only" aria-label="Close" data-i18n-aria-label="modal.close">
             <i class="nds-icon nds-hgi-cancel-01" aria-hidden="true"></i>
@@ -1505,6 +1505,50 @@ last_edit: "22/12/2026 - 07:23 AM"
         </a>
     </div>
 </dialog>
+
+<!-- Demo only: moves the sample dates to the current week, so the exams and the key dates never pass.
+     Delete in production: your server writes the real dates. It runs before NDS starts, so every component reads the moved dates. -->
+<script>
+  (function () {
+    var DAY = 864e5;
+    var WRITTEN_WEEK = Date.UTC(2026, 9, 11); // the Sunday of the week the samples were written for
+    var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var now = new Date();
+    // Whole weeks, so each date keeps its weekday.
+    var shift = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay()) - WRITTEN_WEEK;
+    if (!shift) return;
+    var moved = function (year, month, day) { return new Date(Date.UTC(year, month, day) + shift); };
+    var iso = function (value) { return moved(+value.slice(0, 4), +value.slice(5, 7) - 1, +value.slice(8, 10)).toISOString().slice(0, 10) + value.slice(10); };
+    var short = function (date) { return date.getUTCDate() + ' ' + MONTHS[date.getUTCMonth()]; };
+    var hijri = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+    document.querySelectorAll('[data-countdown]').forEach(function (el) { el.dataset.countdown = iso(el.dataset.countdown); });
+    document.querySelectorAll('.nds-date-tile[datetime]').forEach(function (tile) {
+      tile.setAttribute('datetime', iso(tile.getAttribute('datetime')));
+      tile.textContent = ''; // NDS writes the parts of an empty tile
+      var moon = tile.parentElement.querySelector('.hgi-moon-02');
+      if (!moon) return;
+      var parts = {};
+      hijri.formatToParts(new Date(tile.getAttribute('datetime'))).forEach(function (part) { parts[part.type] = part.value; });
+      moon.nextSibling.textContent = parts.day + ' ' + parts.month + ' ' + parts.year + ' AH';
+    });
+
+    // Dates in the text: "13 – 17 Dec 2026", "1 Nov 2026", "22 Oct" and "05/10/2026".
+    var DATES = new RegExp('(?:(\\d{1,2}) – )?\\b(\\d{1,2}) (' + MONTHS.join('|') + ')\\b(?: (\\d{4}))?|\\b(\\d{2})/(\\d{2})/(\\d{4})\\b', 'g');
+    var walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      var node = walker.currentNode;
+      if (node.parentElement.closest('script, .nds-last-edit')) continue;
+      var text = node.data.replace(DATES, function (all, from, day, month, year, d, m, y) {
+        if (d) return moved(+y, m - 1, +d).toISOString().slice(0, 10).split('-').reverse().join('/');
+        var index = MONTHS.indexOf(month), end = moved(+(year || 2026), index, +day), start = from && moved(+(year || 2026), index, +from);
+        var range = !start ? '' : (start.getUTCMonth() === end.getUTCMonth() ? start.getUTCDate() : short(start)) + ' – ';
+        return range + short(end) + (year ? ' ' + end.getUTCFullYear() : '');
+      });
+      if (text !== node.data) node.data = text;
+    }
+  })();
+</script>
 
 <script>
   function initPage() {

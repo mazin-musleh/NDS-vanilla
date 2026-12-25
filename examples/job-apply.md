@@ -10,7 +10,7 @@ breadcrumb:
 lang: en
 direction: ltr
 sidemenu_mode: false
-last_edit: "03/11/2026 - 08:12 PM"
+last_edit: "25/12/2026 - 06:14 PM"
 ---
 
 <!-- Layout rules: one job post, with its application on the same page.
@@ -445,9 +445,9 @@ last_edit: "03/11/2026 - 08:12 PM"
                             <span class="nds-label">Closes</span>
                         </dt>
                         <!-- At zero, the sentence says so, and data-countdown-hide removes the way to apply -->
-                        <dd><span class="nds-countdown" data-countdown="2026-11-15T23:59" data-countdown-hide="job-apply-link apply">
-                            In <span class="nds-countdown-value" data-unit="d">--</span> days and <span class="nds-countdown-value" data-unit="h">--</span> hours, on 15 November 2026.
-                            <span class="nds-countdown-ended">Applications closed on 15 November 2026.</span>
+                        <dd><span class="nds-countdown" data-countdown="2027-12-31T23:59" data-countdown-hide="job-apply-link apply">
+                            In <span class="nds-countdown-value" data-unit="d">--</span> days and <span class="nds-countdown-value" data-unit="h">--</span> hours, on <span class="job-deadline">31 December 2027</span>.
+                            <span class="nds-countdown-ended">Applications closed on <span class="job-deadline">31 December 2027</span>.</span>
                         </span></dd>
                     </div>
                 </dl>
@@ -460,6 +460,18 @@ last_edit: "03/11/2026 - 08:12 PM"
         </aside>
     </div>
 </section>
+
+<!-- Demo only: keeps the deadline 30 days ahead, so the job never shows as closed.
+     Delete in production: your server writes the real date. It runs before NDS starts, so the countdown reads the new date. -->
+<script>
+  (function () {
+    var day = new Date();
+    day.setDate(day.getDate() + 30);
+    var two = function (n) { return String(n).padStart(2, '0'); };
+    document.querySelector('[data-countdown-hide~="job-apply-link"]').dataset.countdown = day.getFullYear() + '-' + two(day.getMonth() + 1) + '-' + two(day.getDate()) + 'T23:59';
+    document.querySelectorAll('.job-deadline').forEach(function (el) { el.textContent = day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); });
+  })();
+</script>
 
 <script>
   function initPage() {
