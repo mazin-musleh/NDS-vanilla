@@ -399,4 +399,10 @@
     --icon-info-ring: color-mix(in srgb, var(--colors-blue-200) 30%, transparent);
     --icon-warning-ring: color-mix(in srgb, var(--colors-yellow-200) 30%, transparent);
     --icon-error-ring: color-mix(in srgb, var(--colors-red-200) 30%, transparent);
+    @supports not (color: color-mix(in srgb, red, red)) {
+        --icon-success-ring: var(--colors-alpha-white-20);
+        --icon-info-ring: var(--colors-alpha-white-20);
+        --icon-warning-ring: var(--colors-alpha-white-20);
+        --icon-error-ring: var(--colors-alpha-white-20);
+    }
 }

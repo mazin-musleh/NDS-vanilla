@@ -16,22 +16,44 @@
 // mobile < 600, tablet 600–959, desktop 960–1279, wide >= 1280. The map and the
 // mixins below both derive from these three, so CSS and JS agree at every edge.
 //
-// Every edge is written as `< N` against the next tier's `>= N`, never `max-width:
-// N - 1`. A tier that ends at 959px stops matching at 959.01, and the next does not
-// start until 960 — so a viewport of 959.2 (ordinary under browser zoom or Windows
-// DPI scaling) matched NEITHER tier and fell through to the base rules. `<` and
-// `>=` on the same number are exact complements: no gap, and no overlap either.
+// A tier ends 0.02px under the next, never `N - 1`: a viewport of 959.2 (browser zoom,
+// Windows DPI scaling) would match neither tier. Not `width < N`: Safari before 16.4 and
+// Chrome before 104 drop the whole block.
 $bp-tablet: 600px;
 $bp-desktop: 960px;
 $bp-wide: 1280px;
+$bp-edge: 0.02px;
 
 // Viewport breakpoints — range-based (exclusive ranges for alignment utilities)
 $breakpoints-range: (
-  sm: '(width < #{$bp-tablet})',
-  md: '(#{$bp-tablet} <= width < #{$bp-desktop})',
-  lg: '(#{$bp-desktop} <= width < #{$bp-wide})',
-  xl: '(width >= #{$bp-wide})'
+  sm: '(max-width: #{$bp-tablet - $bp-edge})',
+  md: '(min-width: #{$bp-tablet}) and (max-width: #{$bp-desktop - $bp-edge})',
+  lg: '(min-width: #{$bp-desktop}) and (max-width: #{$bp-wide - $bp-edge})',
+  xl: '(min-width: #{$bp-wide})'
 );
+
+// ==============================================
+// OLDER BROWSER MIXINS
+// ==============================================
+
+// Chrome before 120 knows masks by the -webkit- name only: without it, an icon is a solid square.
+@mixin mask($value...) {
+  -webkit-mask: $value;
+  mask: $value;
+}
+
+@mixin mask-image($value...) {
+  -webkit-mask-image: $value;
+  mask-image: $value;
+}
+
+// A plain value for browsers before 2023. @supports, not an earlier declaration: with a var()
+// inside, an unknown color-mix() still wins the cascade and then resolves to nothing.
+@mixin no-color-mix {
+  @supports not (color: color-mix(in srgb, red, red)) {
+    @content;
+  }
+}
 
 // ==============================================
 // RESPONSIVE MIXINS
@@ -45,13 +67,13 @@ $breakpoints-range: (
 
 @mixin tablet($break: null) {
   @if $break =='min' {
-    @media (width >= $bp-tablet) {
+    @media (min-width: $bp-tablet) {
       @content;
     }
   }
 
   @else if $break =='max' {
-    @media (width < $bp-desktop) {
+    @media (max-width: $bp-desktop - $bp-edge) {
       @content;
     }
   }
@@ -65,13 +87,13 @@ $breakpoints-range: (
 
 @mixin desktop($break: null) {
   @if $break =='min' {
-    @media (width >= $bp-desktop) {
+    @media (min-width: $bp-desktop) {
       @content;
     }
   }
 
   @else if $break =='max' {
-    @media (width < $bp-wide) {
+    @media (max-width: $bp-wide - $bp-edge) {
       @content;
     }
   }
@@ -780,6 +802,9 @@ $rail-collapsed: ':is([data-sidemenu-collapsed]:not(html[data-nds-sidemenu-fold=
   overflow: hidden;
   // Opaque from the first step of overlay: under a photo at 1 - N, that is the photo covered by N.
   background-color: color-mix(in srgb, var(--image-overlay-color, var(--background-image-overlay)) calc(min(var(--_overlay) * 1000, 1) * 100%), transparent);
+  @include no-color-mix {
+    background: linear-gradient(var(--image-overlay-color, var(--background-image-overlay)) 0 0) 0 0 / calc(min(var(--_overlay) * 1000, 1) * 100%) 100% no-repeat;
+  }
 
   img {
     max-width: 100%;

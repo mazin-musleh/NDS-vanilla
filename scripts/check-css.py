@@ -270,6 +270,16 @@ def main():
     for name in list_step_drift(read(main_css)) if os.path.exists(main_css) else ():
         problems.append(('list-step', 'nds-main.min.css', name, 'a List step a nested list keeps from its outer list: add it to card-md'))
 
+    # The 2022 browser floor (guides/get-started.md): both fail silently in an older browser.
+    for path in glob.glob(os.path.join(ROOT, '_site', 'assets', 'css', '*.min.css')):
+        name, css = os.path.basename(path), read(path)
+        for query in sorted(set(re.findall(r'@media[^{]*\bwidth\s*[<>][^{]*|@media[^{]*[<>]=?\s*width[^{]*', css))):
+            problems.append(('media-range', name, query, 'Safari before 16.4 drops the whole block; use min-width / max-width'))
+        for body in re.findall(r'\{([^{}]*)\}', css):
+            for prop in re.findall(r'(?:^|;)\s*(mask(?:-image)?)\s*:', body):
+                if f'-webkit-{prop}:' not in body:
+                    problems.append(('mask', name, body[:80], f'{prop} with no -webkit-{prop}: Chrome before 120 paints a solid box; use @include {prop}()'))
+
     js_only, outside = set_outside_css()
     for name, sites in sorted(used.items()):
         if name not in declared and name not in outside:

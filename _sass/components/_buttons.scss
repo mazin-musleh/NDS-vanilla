@@ -676,11 +676,11 @@ $btn-disabled: ':is(:disabled, [data-state~="disabled"], [aria-disabled="true"])
       bottom: calc(var(--_btn-size) / 10);
       background: linear-gradient(to left, var(--_btn-level-line));
       // Each part: a round start, a round end, and the straight run between them.
-      mask:
-        radial-gradient(circle at var(--_btn-level-end) 50%, #000 var(--_btn-level-end), #0000 0) left / var(--_btn-level-step) 100% repeat-x,
+      @include mask(radial-gradient(circle at var(--_btn-level-end) 50%, #000 var(--_btn-level-end), #0000 0) left / var(--_btn-level-step) 100% repeat-x,
         radial-gradient(circle at calc(100% - 3px - var(--_btn-level-end)) 50%, #000 var(--_btn-level-end), #0000 0) left / var(--_btn-level-step) 100% repeat-x,
-        linear-gradient(to right, #0000 var(--_btn-level-end), #000 0 calc(100% - 3px - var(--_btn-level-end)), #0000 0) left / var(--_btn-level-step) 100% repeat-x;
+        linear-gradient(to right, #0000 var(--_btn-level-end), #000 0 calc(100% - 3px - var(--_btn-level-end)), #0000 0) left / var(--_btn-level-step) 100% repeat-x);
       border-radius: 0;
+      @include no-color-mix { --_btn-level-line: currentColor var(--_btn-lit), #0000 var(--_btn-lit); }
       // The bar keeps its own colors in a contrast theme (btn-indicator): take the button's.
       @media (forced-colors: active) { color: ButtonText; }
 
@@ -702,7 +702,7 @@ $btn-disabled: ':is(:disabled, [data-state~="disabled"], [aria-disabled="true"])
       width: var(--_btn-icon-size);
       height: var(--_btn-icon-size);
       background: currentColor;
-      mask: var(--nds-icon-more-horizontal) center / contain no-repeat;
+      @include mask(var(--nds-icon-more-horizontal) center / contain no-repeat);
       opacity: var(--nds-icons-opacity);
       @include forced-ink;
     }
@@ -725,7 +725,7 @@ $btn-disabled: ':is(:disabled, [data-state~="disabled"], [aria-disabled="true"])
     height: var(--_btn-after-size, var(--_btn-icon-size));
     flex-shrink: 0; // a squeezed button cuts its label, not the arrow
     background: currentColor;
-    mask: var(--nds-icon-arrow-left-01) center / contain no-repeat;
+    @include mask(var(--nds-icon-arrow-left-01) center / contain no-repeat);
     opacity: var(--nds-icons-opacity);
     rotate: -90deg;
     transition: transform 0.1s ease;

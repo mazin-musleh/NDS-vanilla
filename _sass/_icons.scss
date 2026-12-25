@@ -142,7 +142,7 @@ i.nds-icon::before {
   // --nds-icon-forced: a host (a status button) swaps every mask icon below it
   // without a descendant rule in the shared data-status invalidation set (PERF-06).
   // An unknown name falls back to a transparent mask: `none` would paint a solid square.
-  mask: var(--nds-icon-forced, var(--nds-icon, linear-gradient(#0000 0 0))) center / contain no-repeat;
+  @include mask(var(--nds-icon-forced, var(--nds-icon, linear-gradient(#0000 0 0))) center / contain no-repeat);
   opacity: var(--nds-icons-opacity);
   @include forced-ink;
 }

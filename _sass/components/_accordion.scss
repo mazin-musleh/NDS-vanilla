@@ -262,7 +262,7 @@
         // would reveal the icon's shape); font glyphs die via the transparent
         // color from skeleton-fill.
         .nds-accordion-btn :is(.nds-icon, i) {
-            mask: none;
+            @include mask(none);
             border-radius: var(--nds-skeleton-radius);
             @include skeleton-fill;
         }
@@ -270,7 +270,7 @@
         // The chevron is the button's ::after — skeleton-fill's fit-content
         // would collapse the empty pseudo, so it gets the fill alone.
         .nds-accordion-btn::after {
-            mask: none;
+            @include mask(none);
             background: var(--nds-skeleton-fill);
             border-radius: var(--nds-skeleton-radius);
             opacity: 1;

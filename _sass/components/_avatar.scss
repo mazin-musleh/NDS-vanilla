@@ -53,7 +53,7 @@
     &::after {
       inset: 25%;
       background-color: currentColor; // the avatar's resolved color: --avatar-color can be cycle-invalid in a card
-      mask: var(--nds-icon-avatar) center / contain no-repeat;
+      @include mask(var(--nds-icon-avatar) center / contain no-repeat);
       @include forced-ink;
     }
   }

@@ -130,11 +130,9 @@ $section-breakout: ':where(.nds-content-wrapper, .nds-hero-section, .nds-content
     #{$section-breakout} .nds-swiper:not(.nds-hero, .nds-spotlight) > & {
         --_clip: calc(max(0px, var(--swiper-padding) - var(--swiper-gap)) + var(--_b));
         $mask: rgb(0 0 0 / var(--_swiper-fade-start, 1)) 0 var(--_clip), #000 var(--_clip) calc(100% - var(--_clip)), rgb(0 0 0 / var(--_swiper-fade-end, 1)) calc(100% - var(--_clip));
-        -webkit-mask-image: linear-gradient(to left, $mask);
-        mask-image: linear-gradient(to left, $mask);
+        @include mask-image(linear-gradient(to left, $mask));
         @include ltr {
-            -webkit-mask-image: linear-gradient(to right, $mask);
-            mask-image: linear-gradient(to right, $mask);
+            @include mask-image(linear-gradient(to right, $mask));
         }
     }
     // From init on: the load's peek and edge flips would each run a paint-thread fade.
@@ -266,14 +264,14 @@ $section-breakout: ':where(.nds-content-wrapper, .nds-hero-section, .nds-content
     }
 
     &::before {
-        mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.2A10.8 10.8 0 1 1 11.812 22.798' fill='none' stroke='%23000' stroke-width='2.16'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+        @include mask(url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.2A10.8 10.8 0 1 1 11.812 22.798' fill='none' stroke='%23000' stroke-width='2.16'/%3E%3C/svg%3E") center / 100% 100% no-repeat);
         opacity: 0;
         animation: swiper-ring-still 1ms var(--_ring-half) step-start forwards;
         animation-play-state: var(--_ring-play, running);
     }
 
     &::after {
-        mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.812 22.798A10.8 10.8 0 0 1 12 1.2' fill='none' stroke='%23000' stroke-width='2.16'/%3E%3Ccircle cx='12' cy='1.2' r='1.08'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+        @include mask(url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.812 22.798A10.8 10.8 0 0 1 12 1.2' fill='none' stroke='%23000' stroke-width='2.16'/%3E%3Ccircle cx='12' cy='1.2' r='1.08'/%3E%3C/svg%3E") center / 100% 100% no-repeat);
         animation: swiper-ring-spin var(--_ring-time) linear forwards;
         animation-play-state: var(--_ring-play, running);
 

@@ -75,7 +75,7 @@
         background: linear-gradient(currentColor 0 0) center / 1em 1em no-repeat;
         vertical-align: middle;
         margin-inline-start: var(--spacing-xs);
-        mask: var(--_link-icon) center / contain no-repeat;
+        @include mask(var(--_link-icon) center / contain no-repeat);
         opacity: var(--nds-icons-opacity, 1);
         @include forced-ink;
     }

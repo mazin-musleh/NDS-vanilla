@@ -48,7 +48,7 @@
     min-width: 24px;
     height: 1em;
     background: var(--icon-separator);
-    mask: var(--nds-icon-arrow-left-01) center / contain no-repeat;
+    @include mask(var(--nds-icon-arrow-left-01) center / contain no-repeat);
     opacity: var(--nds-icons-opacity, 1);
     @include forced-ink;
 }

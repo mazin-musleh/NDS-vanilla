@@ -138,20 +138,19 @@
 
 // Vertical: single gradient, 4 stops, edges collapse at 0.
 .nds-scroll-more[data-axis="vertical"][data-state~="has-more"] > .nds-scroll-more-content {
-    mask-image: linear-gradient(to bottom,
+    @include mask-image(linear-gradient(to bottom,
         transparent 0%,
         black var(--_fade-start),
         black calc(100% - var(--_fade-end)),
-        transparent 100%);
+        transparent 100%));
 }
 
 // Horizontal: two gradients intersected; direction vars handle RTL/LTR in one rule.
 .nds-scroll-more[data-axis="horizontal"][data-state~="has-more"] > .nds-scroll-more-content {
     mask-composite: intersect;
     -webkit-mask-composite: source-in;
-    mask-image:
-        linear-gradient(to var(--_dir-start), transparent 0%, black var(--_fade-start)),
-        linear-gradient(to var(--_dir-end),   transparent 0%, black var(--_fade-end));
+    @include mask-image(linear-gradient(to var(--_dir-start), transparent 0%, black var(--_fade-start)),
+        linear-gradient(to var(--_dir-end),   transparent 0%, black var(--_fade-end)));
 }
 
 // Collapse the relevant edge at scroll boundaries.

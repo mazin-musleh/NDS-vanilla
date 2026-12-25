@@ -64,6 +64,7 @@ Otherwise it is a knob: declare it on the component, `--_x: var(--x, default)`. 
 - States: `default/hovered/pressed/selected/focused/disabled` (token `pressed` feeds the `-active` knob — established precedent).
 - NO color names, NO shade numbers in semantic names; one name per meaning (no synonyms); no rename-only layers.
 - Element widths are meaning-named knobs/tokens (`--nds-sidemenu-width`), never scale rungs; breakpoints stay literals (CSS forbids `var()` in `@media`).
+- Browsers from 2022 must work: write `min-width`/`max-width` in `@media`, never `width >= N`; masks with `@include mask()` or `mask-image()`; and give a `color-mix()` whose loss shows a plain value in `@include no-color-mix`. `check-css.py` fails on the first two.
 - One-off alphas: `color-mix(in srgb, var(--token) N%, transparent)` at point of use — alpha ramp families never grow.
 
 **Family rules:** families ship complete or not at all — all four status hues, FS/LH pairs, the states the component implements. A member is justified by its family; a whole family with no consumers and no design mandate gets removed. Every public token appears in a doc reference table; token removals/renames land in the release Migration section.

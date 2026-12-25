@@ -93,7 +93,7 @@
     const minimalBreakpoint = parseInt(getComputedStyle(document.documentElement)
         .getPropertyValue('--nds-minimal-nav-bp')) || MINIMAL_NAV_BREAKPOINT_FALLBACK;
     // Exclusive edge, as tablet(max) in CSS: at exactly the breakpoint the nav is the desktop one.
-    const minimalMediaQuery = window.matchMedia(`(width < ${minimalBreakpoint}px)`);
+    const minimalMediaQuery = window.matchMedia(`(max-width: ${minimalBreakpoint - 0.02}px)`);
 
     // Scroll behavior for every JS-driven nav scroll. 'auto' defers to the element's
     // scroll-behavior: the bar carries this value inline (set at setup, re-read before each

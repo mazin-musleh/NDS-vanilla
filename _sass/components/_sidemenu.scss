@@ -250,7 +250,7 @@
                 width: calc(var(--_btn-icon-size) - 4px);
                 height: calc(var(--_btn-icon-size) - 4px);
                 background: currentColor;
-                mask: var(--nds-icon-arrow-left-01) center / contain no-repeat;
+                @include mask(var(--nds-icon-arrow-left-01) center / contain no-repeat);
                 @include forced-ink;
                 opacity: var(--nds-icons-opacity);
                 rotate: -90deg;

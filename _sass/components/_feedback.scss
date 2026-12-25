@@ -232,7 +232,7 @@
         position: absolute;
         inset: 0;
         background: var(--_feedback-symbol-color);
-        mask: var(--_feedback-icon-symbol) center / contain no-repeat;
+        @include mask(var(--_feedback-icon-symbol) center / contain no-repeat);
         opacity: var(--nds-icons-opacity, 1);
     }
 

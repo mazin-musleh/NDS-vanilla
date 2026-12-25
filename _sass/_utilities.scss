@@ -30,7 +30,7 @@
     width: var(--_number-icon-size);
     height: var(--_number-icon-size);
     background: currentColor;
-    mask: var(--nds-icon-riyal) no-repeat center / contain;
+    @include mask(var(--nds-icon-riyal) no-repeat center / contain);
     opacity: var(--nds-icons-opacity, 1);
     @include forced-ink;
   }
@@ -132,7 +132,7 @@
   }
   .nds-expandable-content[data-nds-expandable-content="closed"] {
     // Clear by the button's top (40px, nds-md), so no line peeks out under it.
-    mask-image: linear-gradient(180deg, black calc(100% - var(--mask-fade-percentage) - 40px), transparent calc(100% - 40px));
+    @include mask-image(linear-gradient(180deg, black calc(100% - var(--mask-fade-percentage) - 40px), transparent calc(100% - 40px)));
   }
   .nds-expand-btn {
     position: absolute;
@@ -256,6 +256,7 @@
   // Paper has no Show More: print the whole text.
   .nds-expandable .nds-expandable-content {
     max-height: none !important;
+    -webkit-mask-image: none !important;
     mask-image: none !important;
   }
 

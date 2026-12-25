@@ -38,7 +38,7 @@
 
   &.nds-zoom-badge::after {
     background: white;
-    mask: var(--nds-icon-zoom-in-area) center / 24px no-repeat;
+    @include mask(var(--nds-icon-zoom-in-area) center / 24px no-repeat);
     opacity: var(--nds-icons-opacity, 1);
   }
 
@@ -134,6 +134,10 @@
   --btn-bg-hover: color-mix(in srgb, var(--colors-base-white) 25%, var(--colors-base-black));
   --btn-bg-active: color-mix(in srgb, var(--colors-base-white) 40%, var(--colors-base-black));
   --btn-bg-disabled: rgba(0, 0, 0, 0.7);
+  @include no-color-mix {
+    --btn-bg-hover: #404040;
+    --btn-bg-active: #666;
+  }
 }
 
 // Navigation controls (prev/next): one on each side of the zoom chip, clear of the middle of the image.

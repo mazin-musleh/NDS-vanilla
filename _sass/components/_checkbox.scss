@@ -49,7 +49,7 @@
     // GLYPH — masked icon. Paints through the mask alpha.
     &::after {
         background: var(--checkbox-glyph-bg, var(--_checkbox-surface, var(--background-default)));
-        mask: center / 80% no-repeat;
+        @include mask(center / 80% no-repeat);
         z-index: 2;
     }
 
@@ -66,7 +66,7 @@
         }
         &::after {
             --checkbox-glyph-bg: var(--_checkbox-ro-glyph, var(--_checkbox-mark, var(--icon-oncolor)));
-            mask-image: var(--nds-icon-checkmark);
+            @include mask-image(var(--nds-icon-checkmark));
         }
 
         &:not(:disabled) {
@@ -75,7 +75,7 @@
         }
     }
 
-    &:indeterminate::after { mask-image: var(--nds-icon-dash); }
+    &:indeterminate::after { @include mask-image(var(--nds-icon-dash)); }
 
     // Unchecked hover / pressed
     &:not(:checked, :indeterminate, :disabled) {

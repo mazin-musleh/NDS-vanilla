@@ -106,6 +106,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Verify** — A chart under an open dialog is no longer reported as blank.
 - **Voice Input** — Text typed while the mic is open stays. The mic stays open when only the window loses focus, and closes when focus leaves its button or the page is hidden. The words respect the field's length limit. The field's own error comes back after a mic message.
 - **Hero** — Lighthouse no longer reports the hero images as having no width and height.
+- **Browser support** — Pages adapt to the screen size again in Safari before 16.4 and Chrome before 104. Icons, the hero tint and hover colors show in browsers from 2022. The queries in `NDS.breakpoints` now use `min-width` and `max-width`.
 
 ### Documentation
 - **Card** — [Card](https://ndsvanilla.dev/components/card.html) says to show statistic cards in fours, and how to set the grid for three.
