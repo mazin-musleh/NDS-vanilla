@@ -7,8 +7,8 @@ breadcrumb: [["UI Shell", "/components/?shelf=UI%20Shell"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "01/11/2026 - 08:07 PM"
+updated: "2.3.x"
+last_edit: "25/12/2026 - 10:21 PM"
 ---
 
 <section id="digital-stamp-overview" class="nds-content-section nds-doc-overview">

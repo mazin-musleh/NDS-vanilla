@@ -19,7 +19,7 @@
 
     // DGA's wording, in English; the assets/i18n/{lang}.json pack overrides it. The markup carries
     // the same words as markers: this is their baseline.
-    NDS.i18n.getStrings('digital-stamp', {
+    const strings = NDS.i18n.getStrings('digital-stamp', {
         tab: 'A government website registered with the Digital Government Authority.',
         tab_short: 'Government website registered with DGA',
         verify: 'How you know?',
@@ -56,8 +56,8 @@
     }
 
     // The address card follows the site's domain. The canon marks the gov.sa words; on another
-    // domain the script points those markers at its words, and core writes them. A word the page
-    // wrote itself has no marker, so it stays.
+    // domain the script writes its own words and markers. A word the page wrote itself has no
+    // marker, so it stays.
     function pickDomain(panel) {
         // 'edu.sa', '.edu.sa' and 'edu' all name the edu card; '.sa' and 'sa' the sa one.
         let domain = (panel.getAttribute('data-digital-stamp-domain') || getHostDomain()).replace(/^\./, '');
@@ -68,7 +68,9 @@
         }
         if (domain === 'gov') return;
         panel.querySelectorAll('[data-i18n^="digital-stamp.gov_"]').forEach(el => {
-            el.setAttribute('data-i18n', el.getAttribute('data-i18n').replace('.gov_', '.' + domain + '_'));
+            if (el.firstElementChild) return;   // the page's own content: set() would erase it
+            // set(), not the marker alone: core may not be watching markers yet, or at all.
+            strings.set(el, 'text', el.getAttribute('data-i18n').replace('digital-stamp.gov_', domain + '_'));
         });
     }
 

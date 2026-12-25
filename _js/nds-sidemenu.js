@@ -153,7 +153,7 @@
     }
 
     // The top bar scrolls away under the sticky main nav. While part of it shows, it pushes the
-    // sticky list down that far, so the list's height leaves it out.
+    // sticky list down that far, so the list's height leaves it out. An open expander adds its height.
     function setupTopOffset(sidemenu, signal) {
         const getBars = () => [document.querySelector('.nds-topbar'), document.querySelector('.nds-main-nav')];
         if (!getBars().every(Boolean)) return;
@@ -161,7 +161,8 @@
         const syncOffset = () => {
             const [topbar, mainNav] = getBars(); // read each time: a route change can swap the header
             if (!mainNav) return;
-            if (offset === 0 && window.scrollY >= (topbar?.offsetHeight ?? 0)) return;
+            const expander = document.querySelector('.nds-topbar-expander:not([hidden])');
+            if (offset === 0 && window.scrollY >= (topbar?.offsetHeight ?? 0) + (expander?.offsetHeight ?? 0)) return;
             const next = Math.max(0, Math.round(NDS.getStickyHeaderBottom() - mainNav.offsetHeight));
             if (next === offset) return;
             offset = next;
@@ -169,6 +170,15 @@
         };
         requestAnimationFrame(syncOffset);
         window.addEventListener('scroll', NDS.throttleToFrame(syncOffset), { passive: true, signal });
+        // opened fires as the slide starts: read once it settles.
+        document.addEventListener('nds:topbar:opened', (e) => {
+            const cancel = NDS.onTransitionEnd(e.detail.expander, () => {
+                signal.removeEventListener('abort', cancel);
+                syncOffset();
+            }, { fallbackMs: NDS.transitionSpeed() + 150 });   // the slide starts two frames after the event
+            signal.addEventListener('abort', cancel);
+        }, { signal });
+        document.addEventListener('nds:topbar:closed', syncOffset, { signal });
         signal.addEventListener('abort', () => sidemenu.style.removeProperty('--_sidemenu-top-offset'));
     }
 

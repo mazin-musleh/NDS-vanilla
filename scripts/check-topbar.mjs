@@ -2,7 +2,7 @@
 // Weather's requests are answered here, so the run needs no network.
 //
 //   node scripts/check-topbar.mjs [baseUrl]      ENGINE=webkit for Safari
-import { launch, log } from './lib/browser.mjs';
+import { launch, log, ENGINE } from './lib/browser.mjs';
 
 const BASE = (process.argv.find((a) => a.startsWith('http')) || 'http://localhost:4002/NDS-vanilla').replace(/\/$/, '');
 const browser = await launch();
@@ -118,6 +118,101 @@ const settle = (page) => page.waitForTimeout(600);
     await settle(page);
     check(await clickOpen('nds-digital-stamp'), 'api from a click: open() opens with none open');
     await page.context().close();
+}
+
+// The strip beside other parts: a page button that toggles it, a panel or modal opened from inside it,
+// and the side menu's list, which gives up the strip's height while it is open.
+{
+    const page = await open('components/button.html');
+    const isOpen = () => page.evaluate(() => NDS.Topbar.isOpen('nds-digital-stamp'));
+    const show = async () => { await page.evaluate(() => NDS.Topbar.open('nds-digital-stamp')); await settle(page); };
+    const readList = () => page.evaluate(() => {
+        const box = document.querySelector('.nds-sidemenu .nds-drawer-list').getBoundingClientRect();
+        return { bottom: Math.round(box.bottom), height: Math.round(box.height) };
+    });
+    const before = await readList();
+    await show();
+    const during = await readList();
+    check(Math.abs(during.bottom - before.bottom) <= 1, `side menu: the strip shortens the list, not pushes its end down (${before.bottom} → ${during.bottom})`);
+    await page.evaluate(() => NDS.Topbar.close('nds-digital-stamp'));
+    await settle(page);
+    const after = await readList();
+    check(after.height === before.height, `side menu: the list takes its height back (${before.height} → ${after.height})`);
+
+    await page.evaluate(() => {
+        const add = (id, parent) => {
+            const btn = Object.assign(document.createElement('button'), { type: 'button', id, className: 'nds-btn', textContent: id });
+            document.querySelector(parent).prepend(btn);
+            return btn;
+        };
+        add('own-toggle', '.nds-topbar-info').addEventListener('click', () => NDS.Topbar.toggle('nds-digital-stamp'));
+        const strip = '#nds-digital-stamp .nds-topbar-expander-content';
+        add('to-panel', strip).setAttribute('data-panel-toggle', 'check-panel');
+        add('to-modal', strip).setAttribute('data-modal-target', 'check-modal');
+        document.body.insertAdjacentHTML('beforeend', `
+            <dialog class="nds-panel" id="check-panel" data-panel-side="end" aria-label="Check"><div class="nds-panel-content"><p>Panel text</p></div></dialog>
+            <dialog class="nds-modal" id="check-modal" aria-label="Check"><div class="nds-card"><div class="nds-card-content"><p>Modal text</p></div></div></dialog>`);
+        return NDS.init.mount(document.body);
+    });
+    const seen = [];
+    for (let i = 0; i < 3; i++) {
+        await page.click('#own-toggle');
+        await settle(page);
+        seen.push(await isOpen());
+    }
+    check(seen.join() === 'true,false,true', `own button: toggle() opens, closes, opens (${seen.join()})`);
+
+    // A label's click clicks its checkbox too: the second click must not undo the first one's close.
+    await page.evaluate(() => {
+        document.querySelector('.nds-topbar-info').insertAdjacentHTML('afterbegin', '<label id="own-label">Strip <input type="checkbox"></label>');
+        document.querySelector('#own-label input').addEventListener('change', () => NDS.Topbar.toggle('nds-digital-stamp'));
+    });
+    if (!await isOpen()) await show();
+    await page.click('#own-label', { position: { x: 3, y: 5 } });
+    await settle(page);
+    check(!await isOpen(), 'own checkbox: a click on its label closes the strip');
+
+    const isShown = (id) => page.evaluate((i) => document.getElementById(i).open, id);
+    for (const kind of ['panel', 'modal']) {
+        if (!await isOpen()) await show();
+        await page.click(`#to-${kind}`);
+        await settle(page);
+        check(await isShown(`check-${kind}`) && await isOpen(), `${kind}: opens from the strip, which stays open`);
+        await page.click(`#check-${kind} p`);
+        await settle(page);
+        check(await isOpen(), `${kind}: a click inside it keeps the strip`);
+        if (!await isOpen()) await show();
+        await page.keyboard.press('Escape');
+        await settle(page);
+        check(!await isShown(`check-${kind}`) && await isOpen(), `${kind}: Escape closes it, not the strip`);
+        // Safari never focuses a clicked button, so its Modal has no opener to go back to.
+        if (ENGINE !== 'webkit' || kind === 'panel') check(await page.evaluate((id) => document.activeElement?.id === id, `to-${kind}`), `${kind}: focus is back on its button`);
+    }
+    await page.keyboard.press('Escape');
+    await settle(page);
+    check(!await isOpen(), 'strip: the next Escape closes it');
+    await page.context().close();
+}
+
+// The stamp's address card on a school site, started by hand before its pack or with no core start.
+for (const mode of ['slow pack', 'data-no-init-all']) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    const isSlow = mode === 'slow pack';
+    await page.route((url) => url.pathname.endsWith('home-template.html'), async (route) => {
+        const response = await route.fetch();
+        const html = (await response.text()).replace('id="nds-digital-stamp"', 'id="nds-digital-stamp" data-digital-stamp-domain="edu.sa"')
+            .replace(/<html[^>]*>/, isSlow ? '<html lang="ar" dir="rtl">' : '<html lang="en" dir="ltr" data-no-init-all>');
+        route.fulfill({ response, body: html });
+    });
+    await page.route((url) => url.pathname.endsWith('/i18n/ar.json'), async (route) => { await new Promise((r) => setTimeout(r, 1200)); route.continue(); });
+    await page.goto(`${BASE}/templates/home-template.html`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.NDS?.DigitalStamp);
+    await page.evaluate(() => NDS.DigitalStamp.init());
+    await page.waitForTimeout(isSlow ? 2500 : 500);
+    const words = await page.evaluate(() => [...document.querySelectorAll('#nds-digital-stamp [data-i18n^="digital-stamp.edu_"]')].map((el) => el.textContent.trim()));
+    check(words.length === 3 && words[1].includes('edu.sa') && !words.join().includes('gov.sa') && /[ء-ي]/.test(words[0]) === isSlow, `stamp on edu.sa, ${mode}: ${words[1]}, "${words[0]}"`);
+    await ctx.close();
 }
 
 // Today and Clock: written on a desktop, skipped where data-hidden hides them, written once shown.

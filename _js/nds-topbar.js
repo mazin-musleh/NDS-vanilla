@@ -19,7 +19,8 @@
  *   - One expander open at a time. Opening another while one is open queues it: the open one
  *     slides closed first, then the new one slides open. The last one asked for wins.
  *   - A click outside the open expander and its toggles closes it, which is also what closes it
- *     when the nav opens: the two need no cross-component call.
+ *     when the nav opens: the two need no cross-component call. A click in a panel or a modal over
+ *     the page is not outside.
  *   - A click during the close slide re-opens it rather than doing nothing.
  *   - Closing with focus inside moves focus to its toggle.
  *   - The listeners are delegated: once init() ran, an expander or toggle added later needs none.
@@ -42,6 +43,8 @@
     const findClosing = () => [...document.querySelectorAll(EXPANDER)].find((el) => hasState(el, 'closing'));
     // The expander waiting for the open one to finish its close slide.
     let queued = null;
+    // The expander this click just closed or took off the queue: the button's own toggle() must not re-open it.
+    let clickClosed = null;
 
     // "open" stays set through the close slide (with "closing"), so a closing expander is not open.
     function isOpenExpander(expander) {
@@ -102,6 +105,7 @@
 
     function toggle(idOrEl) {
         const expander = resolveExpander(idOrEl);
+        if (expander && expander === clickClosed) return;
         if (expander) isOpenExpander(expander) || expander === queued ? close(expander) : open(expander);
     }
 
@@ -114,13 +118,23 @@
         const btn = e.target.closest?.('[data-topbar-toggle]');
         const target = btn && document.getElementById(btn.getAttribute('aria-controls'));
         if (target) return toggle(target);
+        // A panel or a modal in front, often opened from the expander: its clicks are not outside.
+        if (NDS.dialog.getTop() || e.target.closest?.('.nds-panel')) return;
         const expander = findOpen();
-        if (expander && !expander.contains(e.target)) close(expander);
+        const isOutside = expander && !expander.contains(e.target);
+        const closed = isOutside ? expander : queued;
+        // Never cleared here: a label's click clicks its input too, and that one closes nothing.
+        if (closed) {
+            clickClosed = closed;
+            // A task, not a microtask: that would run before the button's own handler.
+            setTimeout(() => { clickClosed = null; });
+        }
+        if (isOutside) close(expander);
         queued = null;
     }
 
     function handleKeydown(e) {
-        // defaultPrevented: a Modal's own Escape closed it, and the expander behind it stays open.
+        // defaultPrevented: a Modal's or a Panel's own Escape closed it, and the expander behind it stays open.
         if (e.key !== 'Escape' || e.defaultPrevented) return;
         queued = null;
         const expander = findOpen();
@@ -133,7 +147,8 @@
         initDone = true;
         // Capture: the outside-click close runs before a button's own NDS.Topbar.open(), not after it.
         document.addEventListener('click', handleClick, true);
-        document.addEventListener('keydown', handleKeydown);
+        // Window: a panel adds its document listener when it opens, after this one, and must answer first.
+        window.addEventListener('keydown', handleKeydown);
     }
 
     NDS.Topbar = { init, open, close, toggle, isOpen };
