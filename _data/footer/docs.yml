@@ -41,6 +41,10 @@ columns:
         url: "https://github.com/mazin-musleh/NDS-vanilla/issues/new/choose"
         class: "nds-external"
         target: "_blank"
+      - label: "Platforms Code Icons"
+        url: "https://icons.ndsvanilla.dev/"
+        class: "nds-external"
+        target: "_blank"
 
   - heading: "DGA"
     links:
@@ -58,3 +62,14 @@ columns:
       - url: "https://www.linkedin.com/in/mazin-musleh/"
         icon: "nds-hgi-linkedin-02"
         label: "Follow Me on LinkedIn"
+
+# The underlined row above the copyright
+bottom:
+  links:
+    # At the release that ships /articles/, add Accessibility (/articles/accessibility) first: this file goes live before the release does.
+    - label: "Questions and Ideas"
+      url: "https://github.com/mazin-musleh/NDS-vanilla/discussions"
+    - label: "Security"
+      url: "https://github.com/mazin-musleh/NDS-vanilla/blob/main/SECURITY.md"
+    - label: "Code of Conduct"
+      url: "https://github.com/mazin-musleh/NDS-vanilla/blob/main/CODE_OF_CONDUCT.md"

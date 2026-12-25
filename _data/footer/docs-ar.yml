@@ -42,6 +42,10 @@ columns:
         url: "https://github.com/mazin-musleh/NDS-vanilla/issues/new/choose"
         class: "nds-external"
         target: "_blank"
+      - label: "أيقونات كود المنصات"
+        url: "https://icons.ndsvanilla.dev/ar/"
+        class: "nds-external"
+        target: "_blank"
 
   - heading: "هيئة الحكومة الرقمية"
     links:
@@ -59,3 +63,15 @@ columns:
       - url: "https://www.linkedin.com/in/mazin-musleh/"
         icon: "nds-hgi-linkedin-02"
         label: "تابعني على LinkedIn"
+
+# The underlined row above the copyright
+bottom:
+  links:
+    - label: "إمكانية الوصول"
+      url: "/ar/articles/accessibility/"
+    - label: "الأسئلة والأفكار"
+      url: "https://github.com/mazin-musleh/NDS-vanilla/discussions"
+    - label: "الأمان"
+      url: "https://github.com/mazin-musleh/NDS-vanilla/blob/main/SECURITY.md"
+    - label: "قواعد السلوك"
+      url: "https://github.com/mazin-musleh/NDS-vanilla/blob/main/CODE_OF_CONDUCT.md"

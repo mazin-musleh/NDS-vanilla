@@ -82,6 +82,7 @@ jobs:
         robots.txt
         sitemap.xml
         index.md
+        privacy.md
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
