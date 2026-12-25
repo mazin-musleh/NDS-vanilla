@@ -7,8 +7,8 @@ breadcrumb: [["Utilities", "/components/?shelf=Utilities"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "02/11/2026 - 03:47 PM"
+updated: "2.3.x"
+last_edit: "26/12/2026 - 12:08 AM"
 ---
 
 <section id="copy-overview" class="nds-content-section nds-doc-overview">
@@ -109,7 +109,7 @@ Label Swap and Announcement go on the copy button. Label Swap needs a `.nds-labe
 ### From Element
 {: #copy-from-element}
 
-`data-copy-target` holds a CSS selector. At each click, the script copies the text of the first element that matches, without spaces at the start and end. Use it for a value that changes after the page loads, or a value that is already on the page.
+`data-copy-target` holds a CSS selector. At each click, the script copies the text of the first element that matches, without spaces at the start and end. For a form field, it copies what the field holds: the typed text, or the text of the selected options. Use it for a value that changes after the page loads, or a value that is already on the page.
 
 ### Label Swap
 {: #copy-label-swap}
@@ -242,11 +242,11 @@ The script reads these attributes on `.nds-copy` and on the elements that match 
 | Attribute | Element | Effect |
 |---|---|---|
 | `data-copy` | `.nds-copy` | The text to copy. The script reads it first. An empty value copies nothing |
-| `data-copy-target` | `.nds-copy` | A CSS selector. The script copies the text of the first match. It reads it only when `data-copy` is absent |
+| `data-copy-target` | `.nds-copy` | A CSS selector. The script copies the text of the first match, or what a form field holds. It reads it only when `data-copy` is absent |
 | `data-copy-label` | `.nds-copy` with a `.nds-label` | The label text while the checkmark shows. With no value: "Copied" in the page's language |
 | `data-copy-announce` | `.nds-copy` | The text the live region announces after the copy. Default: `data-copy-label`, then "Copied" («تم النسخ» on an Arabic page) |
 | `data-status="success"` | `.nds-copy` | The script sets it after a copy, and removes it after `duration`. While it is set, `.nds-copy` and `.nds-btn` show the success color, and `.nds-copy` takes no clicks |
-| `aria-disabled="true"` | `.nds-copy` | The script sets and removes it with `data-status` |
+| `aria-disabled="true"` | `.nds-copy` | A click copies nothing. The script also sets it with `data-status`, and then gives back what the page had |
 {: .nds-table .nds-responsive}
 
 ### JavaScript

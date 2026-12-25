@@ -18,7 +18,7 @@
  *   - The built-in targets are identified by CLASS: .nds-share-x, .nds-share-linkedin,
  *     .nds-share-whatsapp, .nds-share-copy, .nds-share-device. A class wins over data-share-href.
  *   - .nds-share-device opens the device's share sheet. Write it `hidden`: init() shows it
- *     only where the browser has navigator.share.
+ *     only where the browser has navigator.share. One added later needs init() again.
  *   - X, LinkedIn, WhatsApp and data-share-href open a 600×400 popup window; a mailto: or
  *     tel: pattern opens in the same tab, so no empty window stays behind.
  *   - init() stamps .nds-share-menu on each share dropmenu's menu.
@@ -26,7 +26,8 @@
 (function () {
     'use strict';
 
-    const POPUP_FEATURES = 'width=600,height=400';
+    // noopener: the page in the popup must not steer this one. Size alone does not cut that link.
+    const POPUP_FEATURES = 'width=600,height=400,noopener';
 
     function openPopup(url) {
         window.open(url, '_blank', POPUP_FEATURES);
@@ -54,13 +55,15 @@
         return NDS.toSafeUrl(wrapper.getAttribute('data-share-url')) || window.location.href;
     }
 
-    async function copyLink(url, button) {
+    async function copyLink(url, button, wrapper) {
         const ok = await NDS.Copy.writeText(url);
-        if (!ok || !button) return;
-        const wrapper = button.closest('.nds-share');
+        if (!ok) return;
+        // A menu closed and opened again during the flash is a new visit: it stays open.
+        let isReopened = false;
+        if (wrapper.ndsDropmenu) wrapper.addEventListener('nds:dropmenu:opened', () => { isReopened = true; }, { once: true });
         NDS.Copy.flash(button, {
             onRestore: () => {
-                if (wrapper && wrapper.ndsDropmenu) wrapper.ndsDropmenu.close();
+                if (!isReopened) wrapper.ndsDropmenu?.close();
             }
         });
     }
@@ -74,14 +77,16 @@
         if (button.classList.contains('nds-share-x')) shareOnX(url, title);
         else if (button.classList.contains('nds-share-linkedin')) shareOnLinkedIn(url);
         else if (button.classList.contains('nds-share-whatsapp')) shareOnWhatsApp(url, title);
-        else if (button.classList.contains('nds-share-copy')) copyLink(url, button);
+        else if (button.classList.contains('nds-share-copy')) copyLink(url, button, wrapper);
         else if (button.classList.contains('nds-share-device')) shareOnDevice(url, title);
         else shareOnHref(button.getAttribute('data-share-href'), url, title);
     }
 
     function shareOnDevice(url, title) {
+        // The sheet takes web links only: a mail or phone link goes as text.
+        const data = /^https?:/.test(url) ? { url, title } : { text: url, title };
         // A closed sheet rejects: nothing to show
-        navigator.share({ url, title }).catch(() => {});
+        navigator.share(data).catch(() => {});
     }
 
     function shareOnHref(template, url, title) {

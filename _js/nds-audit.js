@@ -635,7 +635,10 @@
     const selectorRefs = new Set(['data-copy-target', 'data-export-target']);
     const isResolved = (attribute, value) => {
         if (idRefs.has(attribute)) return !!document.getElementById(value) || isInTemplate(value);
-        if (selectorRefs.has(attribute)) { try { return !!document.querySelector(value); } catch { return false; } }
+        // Copy reads a value that is no selector, such as "#2026-ref", as an id.
+        if (selectorRefs.has(attribute)) {
+            try { return !!document.querySelector(value); } catch { return attribute === 'data-copy-target' && !!document.getElementById(value.replace(/^#/, '')); }
+        }
         if (attribute === 'data-voice-target') return [...document.querySelectorAll(`#${CSS.escape(value)}, [name="${CSS.escape(value)}"], [data-name="${CSS.escape(value)}"]`)].some(el => el.matches('input:not([type="hidden"]), textarea') || el.localName.includes('-'));
         return !!NDS.resolveElement(value) || isInTemplate(value.replace(/^#/, ''));
     };

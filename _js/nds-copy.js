@@ -16,7 +16,7 @@
  *   (none)
  * Hooks (on the button):
  *   data-copy           the literal text to copy
- *   data-copy-target    a selector — copies that element's textContent instead
+ *   data-copy-target    a selector — copies that element's text instead; a form field gives what it holds
  *   data-copy-label     label swap during the flash (needs a .nds-label inside); empty = "Copied" in the page language
  *   data-copy-announce  what is announced; falls back to data-copy-label, then "Copied" / "تم النسخ"
  * Gotchas:
@@ -25,7 +25,9 @@
  *   - Outside a secure context it falls back to a hidden textarea and execCommand, so a
  *     plain-HTTP dev address still copies.
  *   - flash() holds data-status="success" and aria-disabled for 2 seconds by default, then
- *     restores the icon and label and calls onRestore. A call during a flash is ignored.
+ *     restores the icon, the label and the page's own two attributes, and calls onRestore. A call
+ *     during a flash is ignored.
+ *   - A click on an aria-disabled button copies nothing; copyFrom() still does.
  */
 (function () {
     'use strict';
@@ -93,29 +95,52 @@
 
         // Label swap
         let labelEl = null;
-        let originalLabel = null;
+        let originalNodes = null;
         if (labelText) {
             labelEl = button.querySelector('.nds-label');
             if (labelEl) {
-                originalLabel = labelEl.textContent;
+                originalNodes = [...labelEl.childNodes];
                 labelEl.textContent = labelText;
             }
         }
 
+        const originalStatus = NDS.status.get(button);
+        const originalDisabled = button.getAttribute('aria-disabled');
         NDS.status.set(button, 'success');
         button.setAttribute('aria-disabled', 'true');
         NDS.announce(messageText);
 
         setTimeout(() => {
-            NDS.status.clear(button);
-            button.removeAttribute('aria-disabled');
+            if (originalStatus) NDS.status.set(button, originalStatus);
+            else NDS.status.clear(button);
+            if (originalDisabled === null) button.removeAttribute('aria-disabled');
+            else button.setAttribute('aria-disabled', originalDisabled);
             if (icon) {
                 if (originalIconClass == null) icon.removeAttribute('class');
                 else icon.setAttribute('class', originalIconClass);
             }
-            if (labelEl && originalLabel != null) labelEl.textContent = originalLabel;
+            // The page wrote a new label meanwhile: that one stays.
+            if (labelEl && labelEl.textContent === labelText) {
+                labelEl.replaceChildren(...originalNodes);
+                NDS.i18n.translate(labelEl);   // a language switch during the flash skipped it
+            }
             if (typeof opts.onRestore === 'function') opts.onRestore();
         }, duration);
+    }
+
+    function findTarget(selector) {
+        try {
+            return document.querySelector(selector);
+        } catch (_) {
+            // An id that starts with a digit (#2026-ref) is no valid selector.
+            return document.getElementById(selector.replace(/^#/, ''));
+        }
+    }
+
+    // A field's textContent is empty or the markup's first value, never what the user typed.
+    function readText(el) {
+        if (el.matches('select')) return [...el.selectedOptions].map(option => option.text).join(', ');
+        return (el.matches('input, textarea') ? el.value : el.textContent).trim();
     }
 
     function resolveText(button) {
@@ -127,18 +152,19 @@
 
         const targetSelector = button.getAttribute('data-copy-target');
         if (targetSelector) {
-            const target = document.querySelector(targetSelector);
-            if (target) return target.textContent.trim();
+            const target = findTarget(targetSelector);
+            if (target) return readText(target);
         }
 
         const codeWrap = button.closest('.nds-code');
         if (codeWrap) {
             // Tabbed code blocks hold one <code> per panel. Copy the button's own
             // panel, else the active (visible) panel, else the block's only code —
-            // never blindly the first panel.
+            // never blindly the first panel, nor a panel the whole block sits in.
             const ownPanel = button.closest('.nds-tab-panel');
-            const codeBlock = (ownPanel && ownPanel.querySelector('code'))
-                || codeWrap.querySelector('.nds-tab-panel:not([hidden]) code')
+            const openPanel = [...codeWrap.querySelectorAll('.nds-tab-panel')].find(panel => !panel.hidden);
+            const codeBlock = (ownPanel && codeWrap.contains(ownPanel) && ownPanel.querySelector('code'))
+                || (openPanel && openPanel.querySelector('code'))
                 || codeWrap.querySelector('code');
             if (codeBlock) return codeBlock.textContent;
         }
@@ -165,7 +191,8 @@
 
         document.addEventListener('click', (e) => {
             const btn = e.target.closest(clickSelector);
-            if (btn) copyFrom(btn, opts);
+            // Enter and Space click a disabled look too; a flash holds aria-disabled as well.
+            if (btn && btn.getAttribute('aria-disabled') !== 'true') copyFrom(btn, opts);
         }, { signal: abortController.signal });
     }
 

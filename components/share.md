@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "05/11/2026 - 12:40 AM"
+updated: "2.3.x"
+last_edit: "26/12/2026 - 12:08 AM"
 ---
 
 <section id="share-overview" class="nds-content-section nds-doc-overview">
@@ -393,7 +393,7 @@ Custom Link is two rows of one choice: write both attributes on `.nds-share`. Ic
 | `data-share-href` | a button in `.nds-share` | The share link of a custom target. The script replaces `{url}` and `{title}` with the encoded values. A scheme other than `http`, `https`, `mailto` or `tel` does nothing. An `nds-share-*` class on the same button wins |
 | `data-copy-label` | `.nds-share-copy` | The label text while the checkmark shows. With no value: "Copied" in the page's language. Read by [Copy](../utilities/copy) |
 | `data-copy-announce` | `.nds-share-copy` | The text the live region announces after the copy. Default: `data-copy-label`, then "Copied" («تم النسخ» on an Arabic page). Read by Copy |
-| `data-no-auto-close` | `.nds-share-copy` in a menu | Read by Dropmenu: a click on the item leaves the menu open. Share closes the menu when the checkmark ends |
+| `data-no-auto-close` | `.nds-share-copy` in a menu | Read by Dropmenu: a click on the item leaves the menu open. Share closes the menu when the checkmark ends, unless the user closed it and opened it again |
 | `data-status="success"` | `.nds-share-copy` | Copy sets it after a copy, and removes it after 2 seconds. While it is set, the button shows the success color |
 | `aria-disabled="true"` | `.nds-share-copy` | Copy sets and removes it with `data-status` |
 {: .nds-table .nds-responsive}
@@ -408,7 +408,7 @@ The `NDS.Share` script loads after the page shows. Until it loads, each call loa
 | `NDS.Share.init()` | Adds `.nds-share-menu` to every share menu and listens for clicks on the share buttons. The loader calls it. A second call replaces the listener |
 {: .nds-table .nds-responsive}
 
-Share fires no events. After you add a share menu to the page, call `init()` again, so the new menu gets `.nds-share-menu`. New buttons need no call.
+Share fires no events. After you add a share menu to the page, call `init()` again, so the new menu gets `.nds-share-menu`. A new `.nds-share-device` button needs the call too, or it stays hidden. Other new buttons need no call.
 
 <script type="text/html" id="share-api-js" data-canon data-lang="js">
 var card = document.querySelector('#news-card-12');
