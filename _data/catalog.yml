@@ -1294,7 +1294,7 @@
   tags: ["CSS", "JS"]
   url: "/events/national-day-96.html"
 
-- title: "Foundation Day"
+- title: "Founding Day"
   description: "Re-skin the whole site for Saudi Founding Day with one script tag: the heritage brown palette and a configurable bilingual hero slide, in both light and dark mode."
   use_when: "Re-skin a site for Saudi Founding Day (22 February): the heritage brown palette and a bilingual hero slide, from one script tag."
   icon: '<i class="hgi hgi-stroke hgi-flag-02"></i>'

@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Clock
-hero_title: Clock - Platforms Code Template
+hero_title: Clock
 hero_description: The current time, in the site's timezone, that changes on the minute.
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en

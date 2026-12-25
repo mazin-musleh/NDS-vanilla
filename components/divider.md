@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Divider
-hero_title: Divider - Platforms Code Template
+hero_title: Divider
 hero_description: A line that separates content, horizontal or vertical, with an optional label between two lines
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en

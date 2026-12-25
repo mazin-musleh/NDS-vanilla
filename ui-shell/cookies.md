@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Cookies
-hero_title: Cookies - Platforms Code Template
+hero_title: Cookies
 hero_description: A consent panel that asks the visitor which cookies to allow, stores the choice by category and sends it to your analytics setup
 breadcrumb: [["UI Shell", "/components/?shelf=UI%20Shell"]]
 lang: en

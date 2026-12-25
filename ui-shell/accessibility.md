@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Accessibility Tools
-hero_title: Accessibility Tools - Platforms Code Template
+hero_title: Accessibility Tools
 hero_description: A site-wide panel where visitors turn on accessibility modes, adjust text and pick a color filter, with every choice kept across pages
 breadcrumb: [["UI Shell", "/components/?shelf=UI%20Shell"]]
 lang: en

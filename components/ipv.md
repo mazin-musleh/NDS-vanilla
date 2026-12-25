@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Image Popup Viewer
-hero_title: Image Popup Viewer - Platforms Code Template
+hero_title: Image Popup Viewer
 hero_description: The image popup viewer opens a thumbnail full screen, with zoom, pan and gallery navigation
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
@@ -53,7 +53,7 @@ Pick another component when:
     <div class="nds-ipv-image-card nds-image">
       <img src="../docs-assets/events/foundation_day/Hero_thumb.webp" data-ipv-full="../docs-assets/events/foundation_day/Hero_bg.webp" alt="A man in traditional dress among old stone walls" class="nds-ipv-thumbnail">
     </div>
-    <div class="nds-ipv-image-title">Foundation Day</div>
+    <div class="nds-ipv-image-title">Founding Day</div>
   </div>
 </div>
 </script>

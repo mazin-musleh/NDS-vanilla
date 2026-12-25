@@ -27,7 +27,7 @@
       js: docs-assets/events/national_day_96/nds-theme-national-day-96.min.js
 
     - value: foundation-day
-      label: Foundation Day
+      label: Founding Day
       stylesheet: true
       # Self-contained event folder under docs-assets/ — the docs site ships the event
       # skins, a consumer copying assets/ doesn't have to host them.

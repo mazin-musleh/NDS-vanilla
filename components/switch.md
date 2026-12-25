@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Switch
-hero_title: Switch - Platforms Code Template
+hero_title: Switch
 hero_description: A switch turns one setting on or off, and the change applies at once
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en

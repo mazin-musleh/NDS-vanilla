@@ -122,7 +122,13 @@
                         {%- if item.data_attr == 'data-lang-toggle' %}
                             {%- comment %} A page with an Arabic twin (foo.md ↔ foo-ar.md) links to it instead of flipping in place. {%- endcomment %}
                             {%- if page.path contains '-ar.md' %}{%- assign twin_path = page.path | replace: '-ar.md', '.md' %}{%- else %}{%- assign twin_path = page.path | replace: '.md', '-ar.md' %}{%- endif %}
+                            {%- if twin_path != page.path %}{%- assign lang_twin = site.pages | where: 'path', twin_path | first %}{%- endif %}
+                            {%- comment %} A docs page with no twin opens its section's Arabic list, or the Arabic home. {%- endcomment %}
+                            {%- if lang_twin == nil and nav_data_file == 'docs' %}
+                            {%- assign twin_path = page.path | split: '/' | first | append: '/index-ar.md' %}
                             {%- assign lang_twin = site.pages | where: 'path', twin_path | first %}
+                            {%- unless lang_twin %}{%- assign lang_twin = site.pages | where: 'path', 'index-ar.md' | first %}{%- endunless %}
+                            {%- endif %}
                         {%- endif %}
                         {%- if lang_twin %}
                         {%- if lang_twin.lang == 'ar' %}{%- assign twin_label = 'العربية' %}{%- else %}{%- assign twin_label = 'English' %}{%- endif %}

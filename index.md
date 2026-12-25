@@ -41,7 +41,7 @@ bundle_sizes:
                             <span class="nds-alert-title">Disclaimer</span>
                             <p class="nds-alert-description">This is an independent community implementation of the National Design System (<bdi lang="ar">كود المنصات | نظام التصميم الموحد</bdi>), not affiliated
                                 with, endorsed by, or maintained by the Digital Government Authority (DGA) or the Government
-                                of Saudi Arabia.</p>
+                                of Saudi Arabia. The government logos and the digital stamp appear on this site only to show the design.</p>
                         </div>
                     </div>
                 </div>
@@ -144,7 +144,7 @@ bundle_sizes:
                 </a>
             </div>
             <h2 class="nds-section-title">DGA Page Templates</h2>
-            <p class="nds-section-brief">DGA-compliant page templates, delivered as working code.</p>
+            <p class="nds-section-brief">Page templates built to the DGA specifications, delivered as working code.</p>
             <p class="nds-section-description">Built around DGA design tokens, typography, spacing, and interaction patterns, these templates provide practical starting points for common government service screens. Use them as-is or customize them to fit your project.</p>
         </div>
     </div>
@@ -497,7 +497,7 @@ bundle_sizes:
                         </div>
                         <div class="nds-card-content">
                             <div class="nds-card-text">
-                                <span class="nds-card-title">Web Vitals Compliant</span>
+                                <span class="nds-card-title">Web Vitals</span>
                                 <p class="nds-card-description">A Google PageSpeed score of 100, with LCP, CLS, and INP passing in the measured test. Performance is tested on desktop and mobile, over fast and slow connections.</p>
                             </div>
                         </div>

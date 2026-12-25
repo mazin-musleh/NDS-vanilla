@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Date Picker** — The calendar is at least 430px wide, up from 350px, so the Arabic weekday names no longer run together over a narrow field. It still never grows past the page gutters on a phone.
 - **Date Picker** — `year`, `month`, `daysInMonth` and `startOffset` in what `CalendarConfig.*.generateCalendarData()` returns are deprecated and go in v3. Use `firstDay` and `lastDay`.
 - **Drawer** — When the current page changes during a search, the submenus above it stay open after the box is cleared, and the other matches stay open while it is not.
+- **Event themes** — The Foundation Day pack is now called Founding Day, the official English name. Its files and theme value keep their names.
 - **Filter, Pagination and Selection** — Less repeated work on each change in long lists.
 - **Performance** — Pages answer a tap faster on phones, most of all long pages with a toolbar, such as a home page with a paged list.
 - **Swiper** — The countdown ring on the pause button uses far less of a phone's processor and battery. It looks the same.

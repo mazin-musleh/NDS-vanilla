@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Tooltip
-hero_title: Tooltip - Platforms Code Template
+hero_title: Tooltip
 hero_description: A tooltip is a small balloon of help text that opens beside a term, a field or a button
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en

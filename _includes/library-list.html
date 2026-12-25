@@ -73,7 +73,7 @@
                 {%- assign _shelf = comp.url | split: "/" %}
                 {%- assign _shelf = _shelf[1] %}
                 {%- if _shelf == "ui-shell" %}{% assign _shelf = "UI Shell" %}{% else %}{% assign _shelf = _shelf | capitalize %}{% endif %}
-                <li class="nds-page-item nds-card nds-sm">
+                <li class="nds-page-item nds-card nds-sm"{% if site.data.search[comp.url] %} data-search-value="{{ site.data.search[comp.url] }}"{% endif %}>
                     <div class="nds-card-content">
                         <div class="nds-card-text">
                             <span class="nds-card-title">{{ comp.title }}</span>

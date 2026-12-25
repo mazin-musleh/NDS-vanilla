@@ -85,7 +85,7 @@
         image: pick('image', 'Hero_bg.webp'),
         cta: ctaUrl ? {
             url: ctaUrl,
-            label: { ar: pick('ctaLabelAr', 'منصة يوم التأسيس'), en: pick('ctaLabelEn', 'Foundation Day Platform') },
+            label: { ar: pick('ctaLabelAr', 'منصة يوم التأسيس'), en: pick('ctaLabelEn', 'Founding Day Platform') },
             icon: pick('ctaIcon', 'founding-icon.svg'),
         } : null,
     };

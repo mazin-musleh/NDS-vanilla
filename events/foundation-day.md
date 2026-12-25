@@ -1,7 +1,7 @@
 ---
 layout: page
-title: Foundation Day Theme
-hero_title: Foundation Day Theme - Platforms Code Template
+title: Founding Day Theme
+hero_title: Founding Day Theme
 hero_description: A ready-made event theme for Saudi Founding Day. One script tag re-skins the site with the heritage brown palette and adds a bilingual hero slide. Delete the tag to restore the default.
 breadcrumb: [["Events", "/events"]]
 lang: en
@@ -30,7 +30,7 @@ last_edit: "03/11/2026 - 01:17 PM"
                 <div class="nds-alert-content">
                     <div class="nds-alert-text">
                         <span class="nds-alert-title">Preview it live</span>
-                        <p class="nds-alert-description">Pick <strong>Foundation Day</strong> from the theme switcher in the top bar: the site re-skins and the event slide appears. Switch back to undo.</p>
+                        <p class="nds-alert-description">Pick <strong>Founding Day</strong> from the theme switcher in the top bar: the site re-skins and the event slide appears. Switch back to undo.</p>
                     </div>
                 </div>
             </div>
@@ -93,7 +93,7 @@ last_edit: "03/11/2026 - 01:17 PM"
         data-image="https://cdn.example.sa/img/founding-hero-2026.webp"
         data-cta-url="https://www.foundingday.sa/"
         data-cta-label-ar="منصة يوم التأسيس"
-        data-cta-label-en="Foundation Day Platform"
+        data-cta-label-en="Founding Day Platform"
         data-cta-icon="founding-icon.svg"&gt;&lt;/script&gt;
                                         </code>
                                     </div>
@@ -200,7 +200,7 @@ last_edit: "03/11/2026 - 01:17 PM"
                         <tr><td><code class="nds-inline-code lang-html">data-description-ar</code> / <code class="nds-inline-code lang-html">data-description-en</code></td><td>تأسيس نعتز به، ومستقبل نصنعه / A founding we cherish, a future we shape</td><td>Slide description. Empty value hides it.</td></tr>
                         <tr><td><code class="nds-inline-code lang-html">data-image</code></td><td><code class="nds-inline-code lang-html">Hero_bg.webp</code></td><td>Background photo. Empty value uses the brown background variant.</td></tr>
                         <tr><td><code class="nds-inline-code lang-html">data-cta-url</code></td><td><code class="nds-inline-code lang-html">https://www.foundingday.sa/</code></td><td>Button link. Empty removes the button; non-https is rejected.</td></tr>
-                        <tr><td><code class="nds-inline-code lang-html">data-cta-label-ar</code> / <code class="nds-inline-code lang-html">data-cta-label-en</code></td><td>منصة يوم التأسيس / Foundation Day Platform</td><td>Button label per language.</td></tr>
+                        <tr><td><code class="nds-inline-code lang-html">data-cta-label-ar</code> / <code class="nds-inline-code lang-html">data-cta-label-en</code></td><td>منصة يوم التأسيس / Founding Day Platform</td><td>Button label per language.</td></tr>
                         <tr><td><code class="nds-inline-code lang-html">data-cta-icon</code></td><td><code class="nds-inline-code lang-html">founding-icon.svg</code></td><td>Button icon. Empty omits it.</td></tr>
                     </tbody>
                 </table>

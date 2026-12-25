@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Empty
-hero_title: Empty - Platforms Code Template
+hero_title: Empty
 hero_description: Empty shows an icon and a short message in a container that has no items
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en

@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Image
-hero_title: Image - Platforms Code Template
+hero_title: Image
 hero_description: A photo cropped to fill a set shape, with a focal point and an optional overlay
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
@@ -46,7 +46,7 @@ Pick another component when:
   <div class="nds-ipv-image-card nds-image nds-zoom-badge">
     <img src="../docs-assets/events/foundation_day/Hero_thumb.webp" data-ipv-full="../docs-assets/events/foundation_day/Hero_bg.webp" alt="A man in traditional dress outside an old stone house" class="nds-ipv-thumbnail">
   </div>
-  <div class="nds-ipv-image-title">Foundation Day</div>
+  <div class="nds-ipv-image-title">Founding Day</div>
 </div>
 </script>
 <script type="text/html" id="image-figure" data-canon>
@@ -54,7 +54,7 @@ Pick another component when:
   <div class="nds-image">
     <img src="../docs-assets/events/foundation_day/Hero_bg.webp" alt="A man in traditional dress outside an old stone house">
   </div>
-  <figcaption>Foundation Day falls on 22 February each year.</figcaption>
+  <figcaption>Founding Day falls on 22 February each year.</figcaption>
 </figure>
 </script>
     </div>

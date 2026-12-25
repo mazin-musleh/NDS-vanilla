@@ -57,7 +57,7 @@ Quick links:
 | **Page templates** | 16 DGA page templates, such as Life Journeys, service, FAQ, contact, search, and KPIs. |
 | **Examples** | 16 full pages, such as a student portal, an admin console, and appointment booking. |
 | **Theming** | Light and dark mode, OKLCH-seed palettes, and predefined or stylesheet themes. |
-| **Event themes** | Seasonal skins for Foundation Day, Hajj, and National Day. One script tag applies each one. |
+| **Event themes** | Seasonal skins for Founding Day, Hajj, and National Day. One script tag applies each one. |
 
 The docs show a live demo and copy-ready markup for each part. The docs site is in English, and its home page and guides are also in Arabic.
 

@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Icons
-hero_title: Icons - Platforms Code Template
+hero_title: Icons
 hero_description: "Outline icons from the HugeIcons library, as a font with the full library for page content and a smaller built-in set for interface controls."
 breadcrumb: [["Foundations", "/components/?shelf=Foundations"]]
 lang: en

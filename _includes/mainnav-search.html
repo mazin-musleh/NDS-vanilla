@@ -1,12 +1,12 @@
-{%- comment %} A docs page searches the Library, which reads `search`; a placeholder nav opens the search template, which reads `q`. {%- endcomment %}
-{%- assign search_action = '/templates/search-template.html' %}{%- assign search_name = 'q' %}
-{%- if nav_data_file contains 'docs' %}{%- assign search_action = '/components/' %}{%- if page.lang == 'ar' %}{%- assign search_action = '/ar/components/' %}{%- endif %}{%- assign search_name = 'search' %}{%- endif %}
+{%- comment %} A docs page opens the site search; a placeholder nav opens the search template. {%- endcomment %}
+{%- assign search_action = '/templates/search-template.html' %}
+{%- if nav_data_file contains 'docs' %}{%- assign search_action = '/search.html' %}{%- if page.lang == 'ar' %}{%- assign search_action = '/ar/search/' %}{%- endif %}{%- endif %}
 <div class="nds-content-wrapper">
     <form class="nds-form-container nds-search-box" role="search" method="get" action="{{ search_action | relative_url }}">
         <div class="nds-search-content">
             <div class="nds-form-control">
                 <i class="nds-icon nds-hgi-search-01" aria-hidden="true"></i>
-                <input id="main-search" type="text" class="nds-search-input" name="{{ search_name }}" placeholder="{% if page.lang == 'ar' %}ابحث...{% else %}Search...{% endif %}">
+                <input id="main-search" type="text" class="nds-search-input" name="q" placeholder="{% if page.lang == 'ar' %}ابحث...{% else %}Search...{% endif %}">
                 <div class="nds-form-action">
                     <button type="button" class="nds-btn nds-subtle nds-clear nds-icon-only" hidden aria-label="Clear search" data-i18n-aria-label="form.clear_search">
                         <i class="nds-icon nds-hgi-cancel-01" aria-hidden="true"></i>

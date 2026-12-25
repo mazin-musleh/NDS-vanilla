@@ -115,7 +115,7 @@
                     {%- capture _iq_instr %}{% include NDS-IQ.md %}{% endcapture %}
                     {%- assign _iq_parts = _iq_instr | split: 'instructions v' %}
                     {%- assign _iq_v = _iq_parts[1] | split: ')' | first %}
-                    <a href="{{ 'guides/integration-quality' | relative_url }}" class="nds-tag nds-xs nds-oncolor nds-tooltip nds-term"
+                    <a href="{% if page.lang == 'ar' %}{{ 'ar/guides/integration-quality/' | relative_url }}{% else %}{{ 'guides/integration-quality' | relative_url }}{% endif %}" class="nds-tag nds-xs nds-oncolor nds-tooltip nds-term"
                         data-tooltip-message="{{ site.nds_iq.description }}"
                         data-tooltip-hover="500">
                         <span class="nds-label">{{ site.nds_iq.title }} v{{ _iq_v }}</span>

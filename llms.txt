@@ -51,7 +51,7 @@ Important notes:
 
 ## Page templates
 
-DGA-compliant full-page templates — copy, populate with your content, and publish.
+Full-page templates built to the DGA specifications. Copy one, then add your content.
 {%- assign templates = site.data.catalog | where_exp: "e", "e.url contains '/templates/'" %}
 {%- for t in templates %}
 - [{{ t.title }}]({{ t.url | absolute_url }}){% if t.description and t.description != "" %}: {{ t.description }}{% endif %}{% if t.use_when and t.use_when != "" %} **Use when:** {{ t.use_when }}{% endif %}

@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Button
-hero_title: Button - Platforms Code Template
+hero_title: Button
 hero_description: A button runs an action, such as save, submit or open a menu
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en

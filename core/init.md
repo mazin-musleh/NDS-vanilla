@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Init
-hero_title: Init - Platforms Code Template
+hero_title: Init
 hero_description: How NDS starts the components on a page, and the calls that tell them a container changed after load
 breadcrumb: [["Core", "/components/?shelf=Core"]]
 lang: en

@@ -1,0 +1,191 @@
+{%- comment %} The site search results, in the DGA search template's markup: every catalog entry, plus the articles and setup guides, which the catalog leaves out. Shared by search.md and its Arabic twin; the main nav search sends `q` here. {%- endcomment %}
+{%- if page.lang == 'ar' %}{%- assign _L = site.data.ar.labels %}{%- else %}{%- assign _L = nil %}{%- endif %}
+{%- assign _reads = site.pages | where: "lang", page.lang | where_exp: "p", "p.path contains 'articles/' or p.path contains 'guides/'" | where_exp: "p", "p.name != 'index.md' and p.name != 'index-ar.md' and p.name != 'migration.md'" %}
+{%- assign results = site.data.catalog | concat: _reads %}
+{%- assign _count = results | size %}
+        <div class="nds-section-head">
+            <h2 class="nds-section-title">{% if page.lang == 'ar' %}نتائج البحث{% else %}Results{% endif %} <span data-filter-query data-filter-target="search_results_content"></span></h2>
+        </div>
+        <div class="nds-section-body">
+            <div class="nds-toolbar" style="--toolbar-margin-block: var(--spacing-4xl);">
+                <div class="nds-toolbar-row">
+                    <div class="nds-toolbar-start">
+                        <span class="nds-toolbar-text" data-paged-target="search_results_content">{% if page.lang == 'ar' %}عرض <b data-paged-from>1</b>&ndash;<b data-paged-to>10</b> من <b data-paged-count>{{ _count }}</b> نتيجة{% else %}Showing <b data-paged-from>1</b>&ndash;<b data-paged-to>10</b> of <b data-paged-count>{{ _count }}</b> result(s){% endif %}</span>
+                    </div>
+                    <div class="nds-toolbar-end">
+                        <div class="nds-dropmenu">
+                            <button class="nds-btn nds-secondary-outline nds-menu-btn nds-dropmenu-trigger" type="button">
+                                <i class="nds-icon nds-hgi-sorting-05" aria-hidden="true"></i>
+                                <span class="nds-label" data-i18n="sort.sort">Sort</span>
+                            </button>
+                            <div class="nds-dropmenu-menu" hidden>
+                                <div class="nds-dropmenu-scroll">
+                                    <button type="button" class="nds-btn nds-subtle nds-dropmenu-item" data-sort="relevance" data-sort-order="asc" data-filter-target="search_results_content">
+                                        <i class="nds-icon nds-hgi-sorting-05" aria-hidden="true"></i>
+                                        <span class="nds-label">{% if page.lang == 'ar' %}الأكثر صلة{% else %}Most Relevant{% endif %}</span>
+                                    </button>
+                                    <button type="button" class="nds-btn nds-subtle nds-dropmenu-item" data-sort="title" data-sort-order="asc" data-filter-target="search_results_content">
+                                        <i class="nds-icon nds-hgi-sort-by-up-02" aria-hidden="true"></i>
+                                        <span class="nds-label">{% if page.lang == 'ar' %}أ–ي{% else %}A–Z{% endif %}</span>
+                                    </button>
+                                    <button type="button" class="nds-btn nds-subtle nds-dropmenu-item" data-sort="title" data-sort-order="desc" data-filter-target="search_results_content">
+                                        <i class="nds-icon nds-hgi-sort-by-down-02" aria-hidden="true"></i>
+                                        <span class="nds-label">{% if page.lang == 'ar' %}ي–أ{% else %}Z–A{% endif %}</span>
+                                    </button>
+                                    <button type="button" class="nds-btn nds-subtle nds-dropmenu-item" data-sort="updated" data-sort-order="desc" data-filter-target="search_results_content">
+                                        <i class="nds-icon nds-hgi-calendar-03" aria-hidden="true"></i>
+                                        <span class="nds-label">{% if page.lang == 'ar' %}آخر تحديث{% else %}Last Updated{% endif %}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nds-toolbar-row">
+                    <div class="nds-form-container nds-search-box" data-filter-target="search_results_content">
+                        <div class="nds-search-content">
+                            <div class="nds-form-control">
+                                <i class="nds-icon nds-hgi-search-01" aria-hidden="true"></i>
+                                <input id="search-results-input" type="text" class="nds-search-input" name="q" autocomplete="on"
+                                    placeholder="{% if page.lang == 'ar' %}ابحث...{% else %}Search...{% endif %}">
+                                <div class="nds-form-action">
+                                    <button type="button" class="nds-btn nds-subtle nds-clear nds-icon-only" hidden aria-label="Clear" data-i18n-aria-label="form.clear">
+                                        <i class="nds-icon nds-hgi-cancel-01" aria-hidden="true"></i>
+                                    </button>
+                                    <button type="button" class="nds-btn nds-subtle nds-voice-input nds-icon-only" aria-label="Voice input" data-i18n-aria-label="voice-input.voice_input">
+                                        <i class="nds-icon nds-hgi-mic-01" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <button type="button" class="nds-btn nds-primary nds-search-btn">
+                                <i class="nds-icon nds-hgi-search-01" aria-hidden="true"></i>
+                                <span class="nds-label" data-hidden="sm sr" data-i18n="filter.search">Search</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="nds-dropmenu nds-filter" data-filter-target="search_results_content">
+                        <button class="nds-btn nds-neutral nds-menu-btn nds-filter-btn nds-dropmenu-trigger" type="button">
+                            <i class="nds-icon nds-hgi-filter"></i>
+                            <span class="nds-label" data-hidden="sm sr" data-i18n="filter.filter">Filter</span>
+                        </button>
+                        <div class="nds-dropmenu-menu" style="min-width: 260px;" hidden>
+                            <div class="nds-dropmenu-scroll">
+                                <div data-filter="shelf" data-filter-legend="{% if page.lang == 'ar' %}النوع{% else %}Type{% endif %}"
+                                    data-filter-type="checkbox" data-no-auto-close></div>
+                            </div>
+                            <div class="nds-dropmenu-footer">
+                                <hr class="nds-divider">
+                                <div class="nds-dropmenu-action">
+                                    <button class="nds-btn nds-secondary nds-dropmenu-item" type="button"
+                                        data-filter-action="clear" data-no-auto-close>
+                                        <span class="nds-label" data-i18n="filter.reset">Reset</span>
+                                    </button>
+                                    <button class="nds-btn nds-primary nds-dropmenu-item" type="button"
+                                        data-filter-action="apply">
+                                        <span class="nds-label" data-i18n="filter.apply">Apply</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nds-toolbar-row">
+                    <div class="nds-toolbar-start">
+                        <div class="nds-filter-applied" data-filter-target="search_results_content" hidden>
+                            <span class="nds-label" data-i18n="filter.applied_filters">Applied Filters:</span>
+                            <div class="nds-chips"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <ul id="search_results_content" class="nds-list nds-paged-content nds-grid nds-stroke"
+                style="--per-page: 10; --max-col: 1; --mid-col: 1; --min-col: 1;">
+                {%- for item in results %}
+                {%- if item.path %}
+                {%- assign item_page = item %}
+                {%- if item.path contains 'articles/' %}{%- assign _shelf = "Articles" %}{%- else %}{%- assign _shelf = "Guides" %}{%- endif %}
+                {%- else %}
+                {%- assign item_path = item.url | split: "#" | first %}
+                {%- assign item_page = site.pages | where: "url", item_path | first %}
+                {%- assign _shelf = item.url | split: "/" %}{%- assign _shelf = _shelf[1] | capitalize %}
+                {%- if _shelf == "Ui-shell" %}{%- assign _shelf = "UI Shell" %}{%- endif %}
+                {%- endif %}
+                {%- assign _arc = nil %}{%- if _L and item.path == nil %}{%- assign _arc = site.data.ar.catalog | where: 'url', item.url | first %}{%- endif %}
+                {%- assign item_title = _arc.title | default: item.title %}
+                {%- assign item_iso = "" %}
+                {%- if item_page.last_edit %}
+                {%- assign item_date = item_page.last_edit | split: " - " | first | split: "/" %}
+                {%- assign item_iso = item_date[2] | append: "-" | append: item_date[1] | append: "-" | append: item_date[0] %}
+                {%- endif %}
+                <li class="nds-page-item nds-card" data-sort-title="{{ item_title }}" data-sort-updated="{{ item_iso }}"{% if site.data.search[item.url] %} data-search-value="{{ site.data.search[item.url] }}"{% endif %}>
+                    <div class="nds-card-content">
+                        <div class="nds-card-text">
+                            <span class="nds-card-title">{{ item_title }}</span>
+                            <span class="nds-card-description">{{ _arc.description | default: item.description | default: item.hero_description }}</span>
+                        </div>
+                        <div class="nds-card-meta">
+                            <div class="nds-card-tags">
+                                <span class="nds-tag nds-blue">
+                                    <span class="nds-label" data-filter="shelf">{{ _L[_shelf] | default: _shelf }}</span>
+                                </span>
+                                {%- unless item.path or item.category == _shelf %}
+                                <span class="nds-tag nds-gray">
+                                    <span class="nds-label">{{ _L[item.category] | default: item.category }}</span>
+                                </span>
+                                {%- endunless %}
+                            </div>
+                            {%- if item_page.last_edit %}
+                            <span class="nds-meta" data-filter-ignore>
+                                <span class="nds-meta-item">
+                                    <i class="nds-icon nds-hgi-calendar-03" aria-hidden="true"></i>
+                                    {% if page.lang == 'ar' %}آخر تحديث{% else %}Updated{% endif %} <time datetime="{{ item_iso }}">{{ item_date | join: "/" }}</time>
+                                </span>
+                            </span>
+                            {%- endif %}
+                        </div>
+                    </div>
+                    <div class="nds-card-actions">
+                        <a href="{{ item.url | remove: '.html' | relative_url }}" class="nds-btn nds-primary">
+                            <span class="nds-label">{{ _L['View Page'] | default: 'View Page' }}</span>
+                        </a>
+                    </div>
+                </li>
+                {%- endfor %}
+            </ul>
+            <nav class="nds-pagination" data-auto-pagination="search_results_content" aria-label="Pagination" data-i18n-aria-label="pagination.pagination"></nav>
+        </div>
+        <script>
+        // Best match first: the title, then the extra words of _data/search.yml (earlier ones count more), then the description.
+        // A sort the visitor picked stays.
+        (function () {
+            var lastQuery = '';
+            function clean(text) {
+                return (text || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+                    .split(/\s+/).map(function (word) { return word.replace(/^ال(?=..)/, ''); }).join(' ').trim();
+            }
+            function rank(item, query) {
+                var title = clean(item.getAttribute('data-sort-title'));
+                var words = ' ' + clean(item.getAttribute('data-search-value')) + ' ';
+                if (title === query) return 0;
+                if (title.indexOf(query) === 0) return 1;
+                if (title.indexOf(query) > 0) return 2;
+                var at = words.indexOf(' ' + query + ' ');
+                if (at >= 0) return 3 + at / 1000;
+                return words.indexOf(query) >= 0 ? 4 : 5;
+            }
+            function sortByMatch() {
+                var filter = NDS.Filter.getByTarget('search_results_content');
+                if (!filter || !filter.sort) return;
+                var query = clean(filter.getCriteria().search);
+                if (query === lastQuery) return;
+                lastQuery = query;
+                filter.items.forEach(function (item) { item.setAttribute('data-sort-relevance', query ? rank(item, query) : 0); });
+                var key = filter.sort.getState().key;
+                if (key && key !== 'relevance') return;
+                if (query) filter.sort.setSort('relevance', 'asc'); else filter.sort.reset();
+            }
+            // Ready covers the search the page opens with.
+            document.addEventListener('nds:filter:ready', sortByMatch);
+            document.addEventListener('nds:filter:change', sortByMatch);
+        })();
+        </script>

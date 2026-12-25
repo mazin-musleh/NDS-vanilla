@@ -14,6 +14,6 @@ hideFeedback: true
 
 <section id="templates" class="nds-content-section">
     <div class="nds-section-wrapper">
-{% include page-list.html folder="templates" title="All DGA Templates" description="canonical layouts for the most common government service screens." search_id="template-search" placeholder="Search templates..." action="View Template" %}
+{% include page-list.html folder="templates" title="All DGA Templates" description="page layouts for common government service screens." search_id="template-search" placeholder="Search templates..." action="View Template" %}
     </div>
 </section>
