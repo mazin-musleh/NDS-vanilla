@@ -8,6 +8,7 @@ Write the way one person explains something to another. Many readers are not nat
 
 - **Start with what the reader came for.** Know who reads the page and the one thing they need.
 - **Let sentences connect.** Use "because", "so", "but", and "when" to show how facts relate, and mix the lengths. Steps, tables, and API text stay short and flat.
+- **Do not argue against yourself.** Say what works, and leave out a weakness that changes nothing for the reader (Strengths and Limits, below).
 - **Be specific.** "A submit button that works only with a mouse", not "interaction barriers".
 - **Talk to the reader as "you".** In a guide, keep "you" (the developer) and "the agent" distinct.
 - **Say what a thing does, not how good it is.** The reader is already on the site: no sales words, no boasts, no closing summary.
@@ -17,6 +18,26 @@ Write the way one person explains something to another. Many readers are not nat
 |---|---|
 | The site uses Google Analytics. It counts visits. It starts by itself. You can turn it off. | The site counts visits with Google Analytics. It starts by itself, but you can turn it off. |
 | Accessibility is the provision of access for all users. | Accessibility lets every visitor use a site on their own. |
+
+### Strengths and Limits
+
+A page is not the place to list our weak spots. Before you write a limit, ask: what does the reader do differently because of it? If the answer is "nothing", cut it. If they must act, tell them the action.
+
+| Against us | Write |
+|---|---|
+| NDS keeps no list of supported browsers. | NDS works in every modern browser. |
+| It works with other agents, but results can vary. | It is designed to work with other agents too. |
+| Without the plan, the agent keeps no record. | The plan is the agent's memory from one session to the next. |
+| Long sessions drift. | In a long session, tell the agent to follow the IQ at any time. |
+| Add a stop button, because the tool does not stop GIF images. | Add a button that stops GIF images. |
+
+These limits stay, once, where the reader needs them:
+
+- what a developer builds on: "Modal and Panel do not open in Safari 14"
+- what to do when a step fails: "If the agent cannot download files, see Manual Install"
+- legal and privacy facts: not affiliated with the DGA, what Google receives
+
+Leaving out a weak spot never means claiming the opposite. "Your feedback helps us improve it" is fine; "we improve it with feedback from screen reader users" is a claim, and needs to be true.
 
 House style:
 
@@ -93,7 +114,16 @@ This covers every surface on the primary family, in prose, tables, and demo copy
 
 Arabic pages are written, not translated. When the English exists first, read it for its meaning, close it, then write what an Arabic writer would say. An article starts in Arabic (section 7). The two versions share facts and headings, not sentence shapes.
 
+This paragraph from the Arabic Get Started guide is the owner's reference for tone:
+
+> يشرح هذا الدليل كيف تبني صفحات موقعك بقالب كود المنصات، بمساعدة وكيل برمجة ذكي. تبدأ بلصق أمر واحد، فيكتب الوكيل خطة العمل ويعرضها عليك، ثم يبني الصفحات ويفحص كل صفحة منها في المتصفح. ويلتزم في كل خطوة بقواعد NDS IQ، سواء كان يبني صفحة جديدة أو ينقل صفحة قائمة إلى القالب.
+
 - **Use a direct verb.** «يحفظ الموقع اختيارك», not «يتم حفظ اختيارك» or «يقوم الموقع بحفظ اختيارك». «تم» is fine in a short status message: «تم الحفظ».
+- **Open with what the page is for,** then tell the steps in the order they happen. «يشرح هذا الدليل كيف…», then «تبدأ بـ…، فيكتب الوكيل…، ثم يبني…».
+- **Say who does it.** Arabic pages have no vowel marks, so a passive verb can read as an active one or as an order: «يختبر», «أعد», «بني». Write «نختبر», «يفحص الوكيل», «الكود مهيأ».
+- **Verbs, not chains of nouns.** «عندما يجد الوكيل خللًا», not «عند اكتشاف خلل». Two nouns in a row are fine, four are not.
+- **Turn a long list of nouns into questions or short sentences.** «ما رابط ملفات القالب؟ وكيف تُنقل الصفحات القائمة؟»
+- **Check that the Arabic term means the same thing.** "Data rules" is «شروط البيانات»: «قواعد البيانات» means databases. "The site holds the stamp" is «للموقع تسجيل في الختم الرقمي», not «يتحقق من الختم».
 - **Connect sentences the Arabic way:** «و», «فـ», «لذلك», «لأن», «أما … فـ». Arabic carries longer sentences than English, so do not copy the English full stops.
 - **Drop the translated phrases:**
 
@@ -109,8 +139,8 @@ Arabic pages are written, not translated. When the English exists first, read it
 - **Modern, simple فصحى.** No dialect, and no rare word where a common one works. One form of address on a page: «يمكنك» and «افتح», or neutral third person.
 - **Keep a technical name in English** when developers say it in English (Swiper, CSS). Explain it in Arabic the first time: «شريط عرض (Swiper)».
 - **«و» joins the next word with no space,** also before English: «HTML وCSS». Use «،» and «؛» and «؟», and «» for quotes.
-- **Tanwin goes before the alef:** «تلقائيًا», not «تلقائياً». Older pages use the second form: change a page whole, when you rewrite it.
-- **Terms stay the same across pages:** كود (not شيفرة), كود المنصات, قالب كود المنصات, مكوّن, إمكانية الوصول, ملفات تعريف الارتباط.
+- **Tanwin goes before the alef:** «تلقائيًا», not «تلقائياً».
+- **Terms stay the same across pages:** كود (not شيفرة), كود المنصات, قالب كود المنصات, مكوّن, متغيرات التصميم, وكيل البرمجة الذكي, إمكانية الوصول, أداة الوصول, ملفات تعريف الارتباط, المناسبات (event themes). A CSS class is «class», not «صنف».
 - **UI strings drop short vowel marks** (fatha, damma, kasra, sukun): «عسر», not «عُسْر». Keep tanwin («رأسيًا», «ثوانٍ»), and keep shadda on verbs where it carries the form («يحسّن», «أكّد»).
 - **A demo in another RTL language uses Persian (فارسی) or Urdu (اردو).** Never Hebrew.
 
@@ -135,7 +165,7 @@ A guide says how to do something with NDS. An article says why something matters
 - **Main headings can be questions** the reader has: "What Is Accessibility?", «ما هي إمكانية الوصول؟».
 - **General overview, no invented story.** Say what is true for every reader. Do not make up a person and a problem to prove the point.
 - **The topic comes first, the template second.** The first half has no product in it.
-- **Name the limits** and what the site owner must still do.
+- **Say what the site owner must still do,** as steps, not as gaps in the template.
 - **The byline is a name and a date** (`hero_meta`), not a version tag.
 - **Ask for feedback where the reader can answer.** GitHub needs an account, so give a second way.
 
@@ -157,5 +187,6 @@ A guide says how to do something with NDS. An article says why something matters
 - [ ] Every fact, count, and name was checked against the source, and appears once.
 - [ ] NDS terms and the claim ladder are used exactly.
 - [ ] Read aloud, it sounds like a person wrote it.
+- [ ] No line argues against us without giving the reader something to do.
 - [ ] Arabic was written from the meaning, not translated line by line.
 - [ ] Markup, code blocks, prompts, and heading `id`s are unchanged.
