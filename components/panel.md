@@ -476,7 +476,7 @@ The full API is in the banner of `_js/nds-panel.js`.
 
 - [FAB](../components/fab): a floating button that opens a panel on the same edge.
 - [Scroll More](../components/scroll-more): the scrolling content of the Scroll more structure.
-- [Accessibility](../ui-shell/accessibility): the accessibility settings open in a lazy panel.
+- [Accessibility Tools](../ui-shell/accessibility): the accessibility settings open in a lazy panel.
 
 </div>
   </div>

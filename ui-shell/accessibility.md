@@ -1,14 +1,14 @@
 ---
 layout: page
-title: Accessibility
-hero_title: Accessibility - Platforms Code Template
+title: Accessibility Tools
+hero_title: Accessibility Tools - Platforms Code Template
 hero_description: A site-wide panel where visitors turn on accessibility modes, adjust text and pick a color filter, with every choice kept across pages
 breadcrumb: [["UI Shell", "/components/?shelf=UI%20Shell"]]
 lang: en
 direction: ltr
 since: "1.0.5"
 updated: "2.3.x"
-last_edit: "25/12/2026 - 02:49 AM"
+last_edit: "25/12/2026 - 04:44 PM"
 ---
 
 <section id="accessibility-overview" class="nds-content-section nds-doc-overview">

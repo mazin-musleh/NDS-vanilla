@@ -426,7 +426,7 @@ The full API is in the banner of `_js/nds-fab.js`.
     </div>
     <div class="nds-section-body nds-prose" markdown="1">
 
-- [Accessibility](../ui-shell/accessibility): the button that opens the accessibility panel on every page is a FAB.
+- [Accessibility Tools](../ui-shell/accessibility): the button that opens the accessibility panel on every page is a FAB.
 - [Panels](../components/panel): the panel a FAB opens, and the edges it slides from.
 
 </div>

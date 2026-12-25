@@ -254,7 +254,7 @@ To change a token on every page, set it in your own stylesheet, loaded after `nd
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Font Sizing</span>
-              <p class="nds-card-description">Every font size and line height multiplies by <code class="nds-inline-code lang-css">--user-font-scale</code>, which the <a href="../ui-shell/accessibility">Accessibility</a> panel sets on <code class="nds-inline-code lang-html">&lt;html&gt;</code>. It works there only: the tokens resolve on the root.</p>
+              <p class="nds-card-description">Every font size and line height multiplies by <code class="nds-inline-code lang-css">--user-font-scale</code>, which the <a href="../ui-shell/accessibility">Accessibility Tools</a> panel sets on <code class="nds-inline-code lang-html">&lt;html&gt;</code>. It works there only: the tokens resolve on the root.</p>
             </div>
           </div>
         </li>
@@ -353,7 +353,7 @@ A semantic or component name says what the value is for. It never names a color 
     <div class="nds-section-body nds-prose" markdown="1">
 
 - [Themes](../foundations/themes): brand colors from seed colors, dark mode and dark areas.
-- [Accessibility](../ui-shell/accessibility): the Font Sizing setting behind `--user-font-scale`.
+- [Accessibility Tools](../ui-shell/accessibility): the Font Sizing setting behind `--user-font-scale`.
 - [Button](../components/button): every button knob, in its API.
 
 </div>

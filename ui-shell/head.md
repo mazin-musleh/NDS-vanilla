@@ -295,7 +295,7 @@ The inline script runs once, at page load. The stylesheets it turns on and the `
 | `hgi-rounded-stroke-min.css` | The content icon map (`hgi hgi-stroke`). The icon font faces are in the main CSS, one for each file of 25 icons | Added by the loader when the page shows |
 | `nds-main.min.js` | The loader and the components that paint the first screen | A `defer` script at the end of `<body>` |
 | `nds-delegated.min.js`, `nds-extras.min.js`, `nds-editor.min.js`, `nds-chart.min.js`, `nds-code.min.js`, `nds-cookies.min.js` | The other components | Added by the loader after the page shows, when the page holds one of their components |
-| `nds-accessibility.min.js` and `nds-accessibility.min.css` | The accessibility panel. See [Accessibility](../ui-shell/accessibility) | Added by the loader on the first press of the accessibility button, or at load for a visitor with saved settings |
+| `nds-accessibility.min.js` and `nds-accessibility.min.css` | The accessibility panel. See [Accessibility Tools](../ui-shell/accessibility) | Added by the loader on the first press of the accessibility button, or at load for a visitor with saved settings |
 | `nds-audit.min.js` | The page audit | Added by the first `NDS.init.audit()` call, or by `enableLogging`. Never on a production page |
 {: .nds-table .nds-responsive}
 

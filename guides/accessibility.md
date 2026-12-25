@@ -1,11 +1,11 @@
 ---
 layout: page
-title: Accessibility Guide
+title: Accessibility
 since: "2.3.x"
-last_edit: "25/12/2026 - 07:14 AM"
+last_edit: "25/12/2026 - 04:44 PM"
 lang: en
 direction: ltr
-hero_title: Accessibility Guide
+hero_title: Accessibility
 hero_style: nds-flat
 hero_description: "Accessibility lets everyone use a site without barriers. This guide explains why it matters on government sites, and how the Platforms Code Template applies it."
 breadcrumb:
@@ -21,7 +21,7 @@ sidemenu_mode: false
                 data-toc-source="#accessibility-guide article" data-toc-levels="h2, h3">
                 <div class="nds-toc-head">
                     <span class="nds-label">On this page</span>
-                    <h2 class="nds-toc-title nds-truncate">Accessibility Guide</h2>
+                    <h2 class="nds-toc-title nds-truncate">Accessibility</h2>
                 </div>
                 <div class="nds-drawer nds-lined">
                     <ul class="nds-drawer-list"></ul>
@@ -40,11 +40,11 @@ sidemenu_mode: false
                 <p>The <a class="nds-color" href="https://www.w3.org/WAI/fundamentals/accessibility-intro/">people who benefit</a> include people with disabilities, older people, a person with a broken arm, and a person who uses a phone in bright sunlight.</p>
 
                 <h3 id="government">Its Importance on Government Sites</h3>
-                <p>Accessibility matters more in government services, because there is usually no other place to go. An online store has many alternatives, but an official document is usually renewed at one entity. A person who cannot use its site has to ask someone else for help, and may have to share private details.</p>
-                <p>At the official level, Saudi Arabia joined the <a class="nds-color" href="https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&amp;mtdsg_no=IV-15&amp;chapter=4">UN Convention on the Rights of Persons with Disabilities</a> in 2008. The Digital Government Authority, in <a class="nds-color" href="https://dga.gov.sa/ar/digital-accessibility-policy">its accessibility policy</a> (in Arabic), aims to apply the international WCAG standard at level AA.</p>
+                <p>Government services are for everyone, and there is usually no other place to get them. Every person should be able to complete a request on their own, whatever their abilities or device. Accessibility protects their independence and privacy, because they have less need to ask for help or share their details with someone else.</p>
+                <p>Saudi Arabia joined the <a class="nds-color" href="https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&amp;mtdsg_no=IV-15&amp;chapter=4">UN Convention on the Rights of Persons with Disabilities</a> in 2008. The Digital Government Authority, in <a class="nds-color" href="https://dga.gov.sa/ar/digital-accessibility-policy">its accessibility policy</a> (in Arabic), aims to apply the international WCAG standard at level AA.</p>
 
                 <h2 id="build">Accessibility in the Platforms Code Template</h2>
-                <p>Accessibility is part of the design of the Platforms Code Template, and not a later addition. The template is built to WCAG 2.2 at level AA.</p>
+                <p>Accessibility is part of the design of the Platforms Code Template, and not a later addition. The template is designed to meet WCAG 2.2 at level AA.</p>
 
                 <h3 id="page">How the Standard Is Applied</h3>
                 <p>The standard covers both the design and the code of the template:</p>
@@ -85,7 +85,7 @@ sidemenu_mode: false
                     <li><strong>One experience</strong>: settings that apply to the page and to the tool itself.</li>
                     <li><strong>Privacy</strong>: choices saved in the visitor's browser and sent nowhere.</li>
                     <li><strong>Light download</strong>: files of about 16 KB that load only when they are needed.</li>
-                    <li><strong>Spending efficiency</strong>: a free tool inside the template. It saves government entities the subscription fees of paid tools, and some of those are expensive.</li>
+                    <li><strong>Lower cost</strong>: a free tool inside the template. It saves government entities the subscription fees of paid tools.</li>
                 </ul>
 
                 <h2 id="site-setup">What Completes Accessibility on a Site</h2>
@@ -96,13 +96,13 @@ sidemenu_mode: false
                     <li><strong>Motion</strong>: a button that stops GIF images and motion added by custom code, because the tool does not stop them.</li>
                     <li><strong>Help links</strong>: the accessibility statement, a page to report a problem, and a sign language service. They show inside the tool once they are added.</li>
                 </ul>
-                <p>The setup is explained on the <a class="nds-color" href="{{ 'ui-shell/accessibility' | relative_url }}">Accessibility</a> page.</p>
+                <p>The setup is explained on the <a class="nds-color" href="{{ 'ui-shell/accessibility' | relative_url }}">Accessibility Tools</a> page.</p>
 
                 <h2 id="credits">Credits</h2>
-                <p><a class="nds-color" href="https://www.omantel.om/en/csr/maqroo">Maqroo</a> is an open-source font released by Omantel with Arab type designers, as the first Arabic font designed for people with dyslexia. The template uses it for Arabic text in the "Dyslexia font" setting. Thanks to everyone who worked on it.</p>
+                <p><a class="nds-color" href="https://www.omantel.om/en/csr/maqroo">Maqroo</a> is a font that Omantel makes available to use. Omantel describes it as the first Arabic font made for people with dyslexia. The template uses it for Arabic text in the "Dyslexia font" setting. Thanks to everyone who worked on it.</p>
 
                 <h2 id="feedback">Your Experience</h2>
-                <p>Feedback from people who use a screen reader, a keyboard, or other assistive technology helps us develop the template. Try the accessibility tool on this page, then write to us in <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/issues">GitHub Issues</a>. Name your device and your browser. We will list what we fix on this page.</p>
+                <p>We check the template with automated tools and a keyboard. People who use a screen reader every day notice what these checks miss, so your feedback matters to us. Try the accessibility tool on this page, then write to us in <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/issues">GitHub Issues</a>. Name your device and your browser. We will list what we fix on this page.</p>
 
             </article>
         </div>

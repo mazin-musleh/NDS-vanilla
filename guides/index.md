@@ -79,7 +79,7 @@ sidemenu_mode: false
                     </div>
                     <div class="nds-card-content">
                         <div class="nds-card-text">
-                            <span class="nds-card-title">Accessibility Guide</span>
+                            <span class="nds-card-title">Accessibility</span>
                             <p class="nds-card-description">Why accessibility matters on government sites, and how the Platforms Code Template applies it.</p>
                         </div>
                         <div class="nds-card-tags">

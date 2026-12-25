@@ -19,7 +19,7 @@ columns:
     links:
       - label: "NDS IQ"
         url: "/guides/integration-quality"
-      - label: "Accessibility Guide"
+      - label: "Accessibility"
         url: "/guides/accessibility"
       - label: "Migration"
         url: "/guides/migration"
