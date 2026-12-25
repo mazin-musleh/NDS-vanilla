@@ -105,6 +105,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **User Feedback** — In a `<div class="nds-form">` inside a page-wide `<form>`, Submit sends the data; before, it showed success and sent nothing. An answer button with a `name` sends the answer. Close clears the error messages and every field. A plain "OK" reply counts as a success. Focus moves to the next part when the form opens, closes or is sent.
 - **Verify** — A chart under an open dialog is no longer reported as blank.
 - **Voice Input** — Text typed while the mic is open stays. The mic stays open when only the window loses focus, and closes when focus leaves its button or the page is hidden. The words respect the field's length limit. The field's own error comes back after a mic message.
+- **Hero** — Lighthouse no longer reports the hero images as having no width and height.
 
 ### Documentation
 - **Card** — [Card](https://ndsvanilla.dev/components/card.html) says to show statistic cards in fours, and how to set the grid for three.

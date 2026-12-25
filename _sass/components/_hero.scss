@@ -125,6 +125,12 @@
         }
     }
 
+    // Lighthouse 13.9 reads a % height as no size. It skips an image out of the flow, and in a <picture> it asks the picture.
+    .nds-hero-image-wrapper :is(picture, .nds-hero-image) {
+        position: absolute;
+        inset: 0;
+    }
+
     .nds-hero-image {
         width: 100%;
         height: 100%;
