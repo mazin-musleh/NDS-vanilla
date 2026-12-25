@@ -18,7 +18,7 @@ permalink: /ar/guides/
     <div class="nds-section-wrapper">
         <div class="nds-section-head">
             <h2 class="nds-section-title">جميع الأدلة</h2>
-            <p class="nds-section-description">ابدأ بدليل البدء. يتناول كل دليل آخر موضوعًا واحدًا بتفصيل.</p>
+            <p class="nds-section-description">ابدأ بدليل البدء، ثم انتقل إلى الموضوع الذي تحتاجه.</p>
         </div>
         <div class="nds-section-body">
             <ul class="nds-list nds-grid nds-stroke" style="--max-col: 2; --mid-col: 2; --min-col: 1;">
@@ -33,8 +33,8 @@ permalink: /ar/guides/
                     </div>
                     <div class="nds-card-content">
                         <div class="nds-card-text">
-                            <span class="nds-card-title">البدء</span>
-                            <p class="nds-card-description">ثبّت القالب، وأعدّ NDS IQ، وابن صفحة صفحة مع التحقق في المتصفح، وحدّث النظام عند صدور إصدار جديد.</p>
+                            <span class="nds-card-title">دليل البدء</span>
+                            <p class="nds-card-description">تثبيت القالب، وإعداد NDS IQ، وبناء الصفحات واحدة تلو الأخرى مع التحقق منها في المتصفح، والانتقال إلى الإصدارات الجديدة.</p>
                         </div>
                         <div class="nds-card-tags">
                             <span class="nds-tag nds-blue"><span class="nds-label">سير العمل</span></span>
@@ -60,11 +60,11 @@ permalink: /ar/guides/
                     <div class="nds-card-content">
                         <div class="nds-card-text">
                             <span class="nds-card-title">NDS IQ</span>
-                            <p class="nds-card-description">نظام التعليمات الذي يتبعه وكلاء الذكاء الاصطناعي للبناء بنظام NDS: كيف يصنع، وكيف يختبر، وكيف تدار إصداراته، وكيف يحدّث.</p>
+                            <p class="nds-card-description">نظام التعليمات الذي يتبعه وكلاء البرمجة الذكية للبناء بقالب كود المنصات: طريقة بنائه واختباره، وإصداراته، وتحديثه.</p>
                         </div>
                         <div class="nds-card-tags">
                             <span class="nds-tag nds-blue"><span class="nds-label">النظام</span></span>
-                            <span class="nds-tag nds-gray"><span class="nds-label">وكلاء الذكاء الاصطناعي</span></span>
+                            <span class="nds-tag nds-gray"><span class="nds-label">وكلاء البرمجة الذكية</span></span>
                             <span class="nds-tag nds-gray"><span class="nds-label">المراجعات</span></span>
                         </div>
                     </div>
@@ -86,7 +86,7 @@ permalink: /ar/guides/
                     <div class="nds-card-content">
                         <div class="nds-card-text">
                             <span class="nds-card-title">الترحيل</span>
-                            <p class="nds-card-description">ارتق بموقعك إلى إصدار أحدث: ما الذي تغيّر في كل إصدار بعد إصدارك، وما الذي تكتبه بدلًا منه.</p>
+                            <p class="nds-card-description">ترقية الموقع إلى إصدار أحدث: ما تغيّر في كل إصدار بعد إصدارك، وما تكتبه بدلًا منه.</p>
                         </div>
                         <div class="nds-card-tags">
                             <span class="nds-tag nds-blue"><span class="nds-label">مرجع</span></span>
@@ -111,7 +111,7 @@ permalink: /ar/guides/
                     <div class="nds-card-content">
                         <div class="nds-card-text">
                             <span class="nds-card-title">سياسة أمان المحتوى</span>
-                            <p class="nds-card-description">شغّل NDS تحت سياسة صارمة: ما يحتاجه كل جزء مضمّن، وسياسة تغطي ذلك كله، وكيف تنقل المقابض المضمّنة إلى فئات.</p>
+                            <p class="nds-card-description">تشغيل القالب مع سياسة أمان صارمة: ما يحتاجه كل جزء مضمّن في الصفحة، وسياسة تغطيه كله، وطريقة نقل الخصائص المضمّنة إلى ملف الأنماط.</p>
                         </div>
                         <div class="nds-card-tags">
                             <span class="nds-tag nds-blue"><span class="nds-label">مرجع</span></span>

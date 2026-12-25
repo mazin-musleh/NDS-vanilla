@@ -2,7 +2,7 @@
 layout: page
 title: Get Started
 since: "1.6.0"
-last_edit: "25/12/2026 - 04:59 PM"
+last_edit: "25/12/2026 - 08:00 PM"
 lang: en
 direction: ltr
 hero_title: Get Started with NDS
@@ -44,7 +44,7 @@ sidemenu_mode: false
                     <div class="nds-alert-content">
                         <div class="nds-alert-text">
                             <span class="nds-alert-title">Validated with Claude Code</span>
-                            <p class="nds-alert-description">NDS IQ is validated end to end with Claude Code. It is designed to work with other agents, but results can vary.</p>
+                            <p class="nds-alert-description">NDS IQ is validated end to end with Claude Code. It is designed to work with other agents too.</p>
                         </div>
                     </div>
                 </div>
@@ -66,9 +66,9 @@ sidemenu_mode: false
                 </div>
 
                 <h3 id="browsers">Browser Support</h3>
-                <p>NDS keeps no list of supported browsers. A missing browser feature removes that feature only, down to the floor below.</p>
+                <p>NDS works in every modern browser. The details depend on the age of the browser:</p>
                 <ul>
-                    <li><strong>Browsers from 2022 and newer</strong> (Safari 15.4, Firefox 98): every NDS component works. In Chrome and Edge, every component works from 2021 (version 88). Before 2024 (Chrome 120, Safari 16.4, Firefox 121), small style details can differ.</li>
+                    <li><strong>Browsers from 2022 and newer</strong> (Safari 15.4, Firefox 98): every NDS component works. In Chrome and Edge, every component works from 2021 (version 88).</li>
                     <li><strong>Safari and Firefox from late 2020 to 2021</strong> (Safari 14 to 15.3, Firefox 79 to 97): Modal and Panel do not open.</li>
                     <li><strong>Browsers before late 2020</strong> (below Chrome 85, Safari 14, Firefox 79): no NDS JavaScript runs.</li>
                 </ul>
@@ -140,7 +140,7 @@ Inventory the project and write NDS-PLAN.md for my review.
                     </code>
                 </div>
 
-                <p>The plan is required for more than one page. You can skip it for a one-page trial, but then the agent keeps no record between sessions.</p>
+                <p>The plan is required for more than one page. It is also the agent's memory from one session to the next. For a one-page trial, you can skip it.</p>
 
                 <h2 id="sessions">2. Build</h2>
                 <p>After the plan review, ask for what you want: the outcome, the content, the data, and any limits. NDS IQ decides how the agent builds it.</p>
@@ -190,7 +190,7 @@ Continue: read NDS-PLAN.md and propose the next step.
 
                 <p>When the plan is done, ask for changes in plain words, with no plan. The agent checks each page it changes again, in the states the change touches. A change to a shared file, such as a layout or the project stylesheet, re-checks every page that loads it.</p>
 
-                <p>Long sessions drift. If the agent skips the plan or asks something the rules already answer, tell it to <strong>follow the IQ</strong>. It reads the rules again and gets back on track.</p>
+                <p>In a long session, you can tell the agent to <strong>follow the IQ</strong> at any time. It reads the rules again and continues by them. This also helps when it skips the plan or asks something the rules already answer.</p>
 
                 <h3 id="legacy-cleanup">Legacy Library Removal</h3>
                 <p>NDS pages never load old UI libraries such as jQuery or Bootstrap. The agent does not remove them from your project. That decision is yours.</p>

@@ -153,15 +153,15 @@
                     {%- if _in_dev and page.since == _dev_target %}
                     <span class="nds-tag nds-blue nds-sm"><span class="nds-label">Next release</span></span>
                     {%- else %}
-                    <span class="nds-tag nds-gray nds-sm"><span class="nds-label">Added in v{{ page.since }}</span></span>
+                    <span class="nds-tag nds-gray nds-sm"><span class="nds-label">{% if page.lang == 'ar' %}أضيف في{% else %}Added in{% endif %} v{{ page.since }}</span></span>
                     {%- endif %}
                     {%- endif %}
                     {%- comment %} Same version as since = never refactored — the Added tag says it all {%- endcomment %}
                     {%- if page.updated and page.updated != page.since %}
                     {%- if _in_dev and page.updated == _dev_target %}
-                    <span class="nds-tag nds-blue nds-sm"><span class="nds-label">Updated in next release</span></span>
+                    <span class="nds-tag nds-blue nds-sm"><span class="nds-label">{% if page.lang == 'ar' %}يُحدّث في الإصدار القادم{% else %}Updated in next release{% endif %}</span></span>
                     {%- else %}
-                    <span class="nds-tag nds-green nds-sm"><span class="nds-label">Updated in v{{ page.updated }}</span></span>
+                    <span class="nds-tag nds-green nds-sm"><span class="nds-label">{% if page.lang == 'ar' %}حُدّث في{% else %}Updated in{% endif %} v{{ page.updated }}</span></span>
                     {%- endif %}
                     {%- endif %}
                 </div>

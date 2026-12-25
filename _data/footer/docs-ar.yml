@@ -14,7 +14,7 @@ columns:
         url: "/ar/examples/"
       - label: "المقالات"
         url: "/ar/articles/"
-      - label: "الفعاليات"
+      - label: "المناسبات"
         url: "/events/"
 
   - heading: "الأدلة"

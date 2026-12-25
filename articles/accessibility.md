@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Accessibility
-last_edit: "25/12/2026 - 06:32 PM"
+last_edit: "25/12/2026 - 08:00 PM"
 lang: en
 direction: ltr
 hero_title: Accessibility
@@ -86,7 +86,7 @@ sidemenu_mode: false
                 <p>Its main advantages are:</p>
                 <ul>
                     <li><strong>Clear text</strong>: color shades made for each filter, so the template's text stays readable.</li>
-                    <li><strong>Arabic support</strong>: settings that respect joined Arabic letters. The tool does not offer letter spacing on Arabic pages, because it breaks words apart.</li>
+                    <li><strong>Arabic support</strong>: settings that respect joined Arabic letters, so words stay whole.</li>
                     <li><strong>One experience</strong>: settings that apply to the page and to the tool itself.</li>
                     <li><strong>Privacy</strong>: choices saved in the visitor's browser and sent nowhere.</li>
                     <li><strong>Light download</strong>: files of about 16 KB that load only when they are needed.</li>
@@ -98,7 +98,7 @@ sidemenu_mode: false
                 <ul>
                     <li><strong>Content</strong>: clear titles in order, a description for each important image, and a label for each form field.</li>
                     <li><strong>Colors</strong>: a check that text stays clear with the site's own colors and with the tool's filters.</li>
-                    <li><strong>Motion</strong>: a button that stops GIF images and motion added by custom code, because the tool does not stop them.</li>
+                    <li><strong>Motion</strong>: a button that stops GIF images and motion added by custom code.</li>
                     <li><strong>Help links</strong>: the accessibility statement, a page to report a problem, and a sign language service. They show inside the tool once they are added.</li>
                 </ul>
                 <p>The setup is explained on the <a class="nds-color" href="{{ 'ui-shell/accessibility' | relative_url }}">Accessibility Tools</a> page.</p>
@@ -107,7 +107,7 @@ sidemenu_mode: false
                 <p><a class="nds-color" href="https://www.omantel.om/en/csr/maqroo">Maqroo</a> is a font that Omantel makes available to use. Omantel describes it as the first Arabic font made for people with dyslexia. The template uses it for Arabic text in the "Dyslexia font" setting. Thanks to everyone who worked on it.</p>
 
                 <h2 id="feedback">Your Experience</h2>
-                <p>We check the template with automated tools and a keyboard. People who use a screen reader every day notice what these checks miss, so your feedback matters to us. Try the accessibility tool on this page, then write to us in <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/issues">GitHub Issues</a>, or send a message on <a class="nds-color" href="{{ site.author_profile }}">LinkedIn</a>. Name your device and your browser. We will list what we fix on this page.</p>
+                <p>We check the template with automated tools and a keyboard. Your feedback helps us improve it, most of all if you use a screen reader every day. Try the accessibility tool on this page, then write to us in <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/issues">GitHub Issues</a>, or send a message on <a class="nds-color" href="{{ site.author_profile }}">LinkedIn</a>. Name your device and your browser. We will list what we fix on this page.</p>
 
             </article>
         </div>
