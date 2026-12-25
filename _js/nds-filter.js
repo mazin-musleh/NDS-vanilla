@@ -52,6 +52,7 @@
  *   data-filter-all-label · data-filter-no-all · data-filter-ignore · data-filter-accordion
  *   data-filter-min · data-filter-max · data-filter-step · data-filter-currency · data-filter-unit
  *   data-filtered · data-total-count · data-filter-no-results · data-ajax · data-chip-class
+ *   data-search-value
  * Gotchas:
  *   - Always NDS.Filter.create(); a bare `new NdsFilter` skips the registry, the init stamp
  *     and the ready event, so getInstance/getByTarget/whenReady never see it.
@@ -164,6 +165,9 @@
 
     const observedElements = new WeakSet(); // filter elements with a DOM-add watcher
     const boundInputs = new WeakSet(); // inputs whose change listener was wired
+    // Case, accents and Arabic spelling (أ/ا, ة/ه, ى/ي) do not count in a search.
+    const normalizeText = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064A');
+
     const itemCaches = new WeakMap(); // item → { values, searchText }, built by _buildItemCache
 
     // The page's query, with each `filter-{name}` a native submit before 2.0 sent (generated options)
@@ -2876,18 +2880,20 @@
             this._cacheBuilt = true;
         }
 
-        // An item's text without its menus: a row menu's "Closed" option would match every row.
+        // An item's text without its menus (a row menu's "Closed" option would match every row)
+        // and without what the author marks data-filter-ignore.
         _getSearchText(source) {
-            if (!source.querySelector('.nds-dropmenu-menu')) return source.textContent;
+            const skipped = '.nds-dropmenu-menu, [data-filter-ignore]';
+            if (!source.querySelector(skipped)) return source.textContent;
             const walker = document.createTreeWalker(source, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, node =>
                 node.nodeType === Node.TEXT_NODE ? NodeFilter.FILTER_ACCEPT
-                    : node.matches('.nds-dropmenu-menu') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP);
+                    : node.matches(skipped) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP);
             let text = '';
             while (walker.nextNode()) text += walker.currentNode.nodeValue;
             return text;
         }
 
-        // Walk each item once and stash its filter values + lowercased search
+        // Walk each item once and stash its filter values + normalized search
         // text in itemCaches. syncFilters() then matches against the
         // cache instead of re-querying every item's [data-filter] descendants
         // and re-walking textContent on every pass.
@@ -2910,12 +2916,12 @@
                 }
 
                 const textSource = item.querySelector('.nds-card-content') || item;
-                itemCaches.set(item, { values: filterValues, searchText: this._getSearchText(textSource).toLowerCase() });
+                itemCaches.set(item, { values: filterValues, searchText: normalizeText(this._getSearchText(textSource) + ' ' + (item.getAttribute('data-search-value') || '')) });
             }
         }
 
         _matchesSearch(item) {
-            const searchText = this.criteria.search.toLowerCase();
+            const searchText = normalizeText(this.criteria.search);
             return (itemCaches.get(item)?.searchText || '').includes(searchText);
         }
 

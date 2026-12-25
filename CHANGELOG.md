@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Button** — `nds-levels` cuts the indicator bar into parts and lights some of them, for a button that steps through values. The accessibility panel's tiles use it.
 - **Accessibility** — The panel can show your accessibility statement, a report link and a sign language button. Text goes up to 200%, and Keyboard Outline draws a thick ring around the focused element.
 - **Accessibility** — Each quick setting is named by what it does, tiles show their level in words, Reset has no time limit, and a button after the skip link opens the panel.
+- **Filter** — `data-search-value` on an item adds words the search finds it by, as in Dropmenu and Drawer. `data-filter-ignore` on a tag or other element in an item keeps its text out of the search. The search no longer cares about accents or Arabic spelling, such as ة and ه.
 - **Core** — `NDS.onReducedMotion(fn)` calls your function each time reduced motion turns on, in the visitor's system or in the accessibility panel.
 - **Image Popup Viewer** — The open image shows its caption: the `.nds-ipv-image-title` under the thumbnail, or `data-ipv-caption`.
 - **Trusted Types** — Components work on a site that enforces the browser's Trusted Types rule. Allow the policy name `nds`, and approve the HTML that your own site supplies: see [Head](https://ndsvanilla.dev/ui-shell/head.html#trusted-types). The event theme packs do not support it.

@@ -1,14 +1,14 @@
 ---
 layout: page
 title: Filter
-hero_title: Filter - Platforms Code Template
+hero_title: Filter
 hero_description: Filter narrows a list to the items that match a search term and the options the user picks.
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "22/12/2026 - 07:13 AM"
+last_edit: "25/12/2026 - 07:09 PM"
 ---
 
 <section id="filter-overview" class="nds-content-section nds-doc-overview">
@@ -362,7 +362,7 @@ Every card carries three marks: `sector`, `fee` and `updated`. A group in the me
 | Menu (any) | Option search (hint: A search box above the options) | `[data-search]` | `.nds-filter` | A search box at the top of the menu narrows the options. `data-search="10"` shows it only from 10 options |
 | Menu (any) | Option search (hint: A search box above the options) | `[data-search-item]` | `.nds-checkbox` | Only on a Sector group you write yourself: the search finds options that carry it |
 | Menu (any) | No menu (hint: A search box alone is a filter) | remove | `.nds-filter` | Search only. The search box needs no `nds-filter` element |
-| Search box | Search box (default) (id: search) | canon `#filter-part-search` | `.nds-toolbar` (start) | Searches the text of each card, but not the options of a menu inside it. Enter or the Search button applies it |
+| Search box | Search box (default) (id: search) | canon `#filter-part-search` | `.nds-toolbar` (start) | Searches the text of each card, but not the options of a menu inside it. Case, accents and Arabic spelling (أ and ا, ة and ه, ى and ي) do not count. Enter or the Search button applies it |
 | Applied chips | Applied chips (default) | canon `#filter-part-applied` | `.nds-toolbar` | One removable chip per applied value and for the search term. Hidden while nothing is applied |
 | Suggestions | Suggestions (demo: + search) (hint: Chips that fill the search box) | canon `#filter-part-suggest` | `.nds-toolbar` | Chips that write a search term into the search box. Hidden once a filter is applied. Needs the Search box |
 | Result count | Result count | canon `#filter-part-count` | `.nds-toolbar` | The script writes the number of matching items into `[data-filter-count]` |
@@ -763,6 +763,7 @@ Sort is not a filter value. Decide by what the server returns. All matching item
 | `data-filter` | an element in a surface | A group. The value is the group's name and its URL key |
 | `data-filter="search"` | a text field in a surface, or its wrapper | The search field. In the menu, Apply runs it. A `.nds-search-input` outside the menu needs no attribute |
 | `name` | the search field | The search term's URL key. With no `name`, the key is `search`. `name="q"` keeps a `q` key that links already use |
+| `data-search-value` | an item | More words the search finds the item by, such as its name in another language |
 | `data-filter-type` | a group | `checkbox`, `radio`, `switch` or `slider`: the script builds the options. Without it, the script uses the inputs you write in the group, or the options of `renderFilter()` |
 | `data-filter-legend` | a group | The group's heading |
 | `data-filter-values` | a group with `checkbox`, `radio` or `switch` | The options as JSON: an array of values, or an object of value-label pairs. The script reads no items for this group |
@@ -781,6 +782,7 @@ Sort is not a filter value. Decide by what the server returns. All matching item
 | `data-target` | `.nds-auto-fill` | The `id` or `name` of the field a chip fills |
 | `data-autofill-apply` | `.nds-auto-fill` | A chip click also runs the search |
 | `data-filter-ignore` | a text field, or an element around it | The script does not use the field as the search field |
+| `data-filter-ignore` | an element in an item, such as a tag | The search skips its text. With `data-filter` on the same element, its value stays an option in the menu |
 | `data-filter-items` | the item container | The items: a class name without the dot, a tag, or a selector. The default is `.nds-card`. With it, the container stays hidden until the filter starts |
 | `data-filter-no-results` | the item container | The no-results alert's text, in place of "No item matches the current filters." Say what the user can change, such as "No requests match. Try another status" |
 | `data-total-count` | the item container | A count from the server. `[data-filter-count]` shows it in place of the matching items |
