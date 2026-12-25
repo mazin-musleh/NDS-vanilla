@@ -93,6 +93,8 @@ node scripts/check-chart-data.mjs               # chart data edge cases: zeros, 
 node scripts/check-swiper-autoplay.mjs          # autoplay moves, waits and stops when it should
 node scripts/check-swiper-loop.mjs              # [/page.html] real touch flicks: a looping row never hits a hard edge; NO_SCROLLEND=1 (Safari)
 node scripts/check-swiper-moves.mjs             # clicks, keys, focus, form fields, resize, direction, srcset and destroy; ENGINE=webkit
+node scripts/check-print.mjs                    # print one element: from a modal, a panel, a scroller, a closed tab, paper only; a PDF in Chrome, the print layout in ENGINE=webkit
+node scripts/check-weather.mjs                  # Weather over time: a changed place, a failed refresh, a tab that comes back, hidden items, a minus in Arabic; ENGINE=webkit
 node scripts/check-topbar.mjs                   # top bar: the expander, Today, Clock and Weather; ENGINE=webkit
 node scripts/check-a11y-arm.mjs                 # the accessibility panel loads only when pressed or when saved settings exist, and the first press holds
 node scripts/editor-fixtures.mjs                # Editor: paste cases, shell guards and history

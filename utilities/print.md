@@ -7,8 +7,8 @@ breadcrumb: [["Utilities", "/components/?shelf=Utilities"]]
 lang: en
 direction: ltr
 since: "2.0.0"
-updated: "2.0.0"
-last_edit: "02/11/2026 - 03:47 PM"
+updated: "2.3.x"
+last_edit: "26/12/2026 - 01:17 AM"
 ---
 
 <section id="print-overview" class="nds-content-section nds-doc-overview">
@@ -113,7 +113,7 @@ Pick another component when:
 ### Print Target
 {: #print-target-behavior}
 
-A press on the button opens the browser's print dialog with only the target on the paper. The rest of the page does not print, the site logo included. After the dialog closes, the page is as before. Ctrl+P still prints the whole page.
+A press on the button opens the browser's print dialog with only the target on the paper. The rest of the page does not print, the site logo included. After the dialog closes, the page is as before. The target can sit in an open Modal or Panel, or in a box that scrolls: it prints whole. Ctrl+P still prints the whole page.
 
 ### Target Layout
 {: #print-target-layout}
@@ -239,8 +239,8 @@ The target prints at its width on screen, in the middle of the sheet. A target w
 | `data-print-target` | A button | Names the `id` of the element to print alone. A press opens the print dialog with only that element on the paper. A value that names no element does nothing, and the audit reports it |
 | `data-hidden="print"` | Any element | Hides the element on paper only. It adds to the other `data-hidden` tokens |
 | `data-nds-print-skip` | Every element outside the target | The script sets it before the print dialog opens, and removes it after the dialog closes. On paper the element is hidden. Do not write it yourself |
-| `data-nds-print-self` | The target | The script sets it before the print dialog opens, with `--nds-print-width`: the target's width on screen. It removes both after the dialog closes. On paper the target keeps that width, narrows to fit the sheet, and sits in its middle. Do not write it yourself |
-| `data-nds-print-path` | Every parent of the target | The script sets it before the print dialog opens, and removes it after the dialog closes. On paper the parent has no background, border, shadow, padding or margin. Do not write it yourself |
+| `data-nds-print-self` | The target | The script sets it before the print dialog opens, with `--nds-print-width`: the target's width on screen. It removes both after the dialog closes. On paper the target keeps that width, narrows to fit the sheet, and sits in its middle. A target that only paper shows takes the width of the sheet. Do not write it yourself |
+| `data-nds-print-path` | Every parent of the target | The script sets it before the print dialog opens, and removes it after the dialog closes. On paper the parent has no background, border, shadow, padding or margin, and does not cut the target off. Do not write it yourself |
 {: .nds-table .nds-responsive}
 
 ### JavaScript
@@ -249,7 +249,7 @@ The target prints at its width on screen, in the middle of the sheet. A target w
 | Method | Effect |
 |---|---|
 | `NDS.Print.init()` | Listens for clicks on every `data-print-target` button. The loader calls it on a page that has one. For a button added after the page loads, call `NDS.init.mount()` on its container |
-| `NDS.Print.print(target)` | Prints one element alone, the same as the button. `target` is an element, an `id` or a selector. Returns `false` when it names no element |
+| `NDS.Print.print(target)` | Prints one element alone, the same as the button. `target` is an element, an `id` or a selector. Returns `false` when it names no element on the page |
 {: .nds-table .nds-responsive}
 
 Print fires no events. To print the whole page from your script, call the browser's `window.print()`.

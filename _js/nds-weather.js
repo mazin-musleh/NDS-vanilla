@@ -17,8 +17,9 @@
  *   - An item with no slot gets the auto line: the pack's (icon, name, condition, temperature, unit),
  *     built again on each render so a language switch re-words it.
  *   - A slot's own text, such as a "--" placeholder, stays until the script writes it.
- *   - Weather comes from the public open-meteo API: no key, no account. A failed request
- *     hides the item ([hidden]).
+ *   - Weather comes from the public open-meteo API: no key, no account. A failed request keeps the
+ *     last reading for an hour; an item with none hides ([hidden]).
+ *   - An item in a data-hidden band is not asked for until a width shows it.
  *   - Items on the same place and unit share one request and one cache entry (14 minutes), and the
  *     cache serves every language, so a language switch needs no request.
  *   - Day or night is the place's, from the API, not the visitor's clock.
@@ -62,10 +63,12 @@
     const readUnit = (el) => (el.dataset.weatherUnit?.toLowerCase() === 'f' ? 'fahrenheit' : 'celsius');
     const readQuery = (el) => ({ latitude: +(el.dataset.latitude || 24.7136), longitude: +(el.dataset.longitude || 46.6753), unit: readUnit(el) });
 
+    const getKey = ({ latitude, longitude, unit }) => `weather:${latitude},${longitude},${unit}`;
+
     // Place and unit → the request in flight, so two items on one city make one request.
     const requests = new Map();
     function fetchWeather({ latitude, longitude, unit }) {
-        const key = `weather:${latitude},${longitude},${unit}`;
+        const key = getKey({ latitude, longitude, unit });
         const cached = NDS.cache.get(key);
         if (cached && findCondition(cached.condition)) return Promise.resolve(cached);
         if (!requests.has(key)) {
@@ -74,9 +77,10 @@
                 { timeout: 10000, json: true }
             ).then(({ data }) => {
                 const current = data?.current_weather;
-                const match = current && conditions.find(([max]) => current.weathercode <= max);
+                // Number.isFinite: null <= 1 is true, and an empty answer would read as Clear.
+                const match = Number.isFinite(current?.weathercode) && conditions.find(([max]) => current.weathercode <= max);
                 if (!match || !Number.isFinite(current.temperature)) throw new Error('NDS Weather: no current weather');
-                const payload = { condition: match[1], temperature: Math.round(current.temperature), isDay: current.is_day === 1 };
+                const payload = { condition: match[1], temperature: Math.round(current.temperature) || 0, isDay: current.is_day === 1, readAt: Date.now() };   // || 0: -0.3 rounds to -0
                 // 14, not 15: the cache is stamped after the 15-minute tick starts, so that tick must find it expired.
                 NDS.cache.set(key, payload, 14);
                 return payload;
@@ -119,14 +123,35 @@
             icon.classList.add(isDay ? dayIcon : nightIcon);
         });
         el.querySelectorAll('.nds-weather-condition').forEach((slot) => { slot.textContent = strings.text(condition); });
-        el.querySelectorAll('.nds-weather-temp').forEach((slot) => { slot.textContent = temperature; });
+        el.querySelectorAll('.nds-weather-temp').forEach((slot) => { slot.textContent = NDS.formatNumber(temperature); });   // formatNumber keeps a minus on the left in Arabic
         el.hidden = false;
     }
 
+    // Item → the place it shows and its last answer: one lost connection must not blank it.
+    const readings = new WeakMap();
+    const KEEP_MS = 60 * 60 * 1000;
+
+    let skipped = [];   // items a data-hidden band hides at this width
     function syncWeather() {
         if (!strings.ready()) { strings.load().then(syncWeather); return; }
+        skipped = [];
         document.querySelectorAll(SELECTOR).forEach((el) => {
-            fetchWeather(readQuery(el)).then((payload) => setWeather(el, payload), () => { el.hidden = true; });
+            if (NDS.isBandHidden(el)) { skipped.push(el); return; }
+            const query = readQuery(el);
+            const key = getKey(query);
+            // The page moved the item to another place meanwhile: that place's own answer writes it.
+            const isCurrent = () => getKey(readQuery(el)) === key;
+            fetchWeather(query).then((payload) => {
+                if (!isCurrent()) return;
+                readings.set(el, { key, payload, readAt: payload.readAt ?? Date.now() });
+                setWeather(el, payload);
+            }, () => {
+                if (!isCurrent()) return;
+                const last = readings.get(el);
+                // Written again: the language may have changed since.
+                if (last?.key === key && Date.now() - last.readAt <= KEEP_MS) setWeather(el, last.payload);
+                else el.hidden = true;
+            });
         });
     }
 
@@ -138,6 +163,11 @@
         initDone = true;
         setInterval(() => { if (!document.hidden) syncWeather(); }, 15 * 60 * 1000);
         document.addEventListener('nds:language:change', syncWeather);
+        // The tick sleeps in a hidden tab: catch up on return. The cache answers a short absence.
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) syncWeather(); });
+        window.addEventListener('online', syncWeather);
+        // An item hidden on a phone shows on a wider screen.
+        NDS.onResize(() => { if (skipped.some((el) => !NDS.isBandHidden(el))) syncWeather(); });
     }
 
     NDS.Weather = { init };

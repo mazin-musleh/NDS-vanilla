@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "2.0.0"
-updated: "2.0.0"
-last_edit: "02/11/2026 - 03:47 PM"
+updated: "2.3.x"
+last_edit: "26/12/2026 - 01:17 AM"
 ---
 
 <section id="weather-overview" class="nds-content-section nds-doc-overview">
@@ -119,7 +119,7 @@ Pick another component when:
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Open-Meteo</span>
-              <p class="nds-card-description">The weather comes from the public Open-Meteo service, with no key and no account. It renders again every 15 minutes while the tab shows.</p>
+              <p class="nds-card-description">The weather comes from the public Open-Meteo service, with no key and no account. It renders again every 15 minutes while the tab shows, and when the user comes back to the tab.</p>
             </div>
           </div>
         </li>
@@ -200,7 +200,7 @@ Pick another component when:
 |---|---|---|
 | `data-latitude`, `data-longitude` | `.nds-weather` | The place's coordinates. The default is Riyadh (24.7136, 46.6753) |
 | `data-weather-unit` | `.nds-weather` | `c` (the default) for Celsius, `f` for Fahrenheit. The weather service sends the temperature in that unit, and the auto line writes its sign |
-| `hidden` | `.nds-weather` | The script sets it when the request fails, and removes it when a request works |
+| `hidden` | `.nds-weather` | The script sets it when a request fails and the item has no reading from the last hour. It removes it when a request works |
 {: .nds-table .nds-responsive}
 
 The words come from the `weather` section of the [string pack](../core/i18n): the conditions, and the auto line with or without the place's name. A change of `lang` on `<html>` writes every item again, from the cache.
@@ -212,7 +212,7 @@ The words come from the `weather` section of the [string pack](../core/i18n): th
 
 | Method | Effect |
 |---|---|
-| `NDS.Weather.init()` | Writes every item on the page, from the cache or a new request. Renders them again every 15 minutes. The loader runs it when an item is on the page. `NDS.init.mount()` runs it on markup added later |
+| `NDS.Weather.init()` | Writes every item on the page, from the cache or a new request. Renders them again every 15 minutes. An item that `data-hidden` hides at this width waits until it shows. The loader runs it when an item is on the page. `NDS.init.mount()` runs it on markup added later |
 {: .nds-table .nds-responsive}
 
 <script type="text/html" id="weather-js" data-canon data-lang="js" data-preview="none">

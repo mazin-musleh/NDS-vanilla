@@ -265,18 +265,25 @@
   }
 
   // The parents of a data-print-target element print as plain boxes: their
-  // backgrounds, frames and spacing would print around the target.
+  // backgrounds, frames and spacing would print around the target, and a scrolling
+  // box, a closed tab or a fading modal would cut it off or hide it.
   [data-nds-print-path] {
     display: block !important;
     position: static !important;
     width: auto !important;
     max-width: none !important;
+    height: auto !important;
     min-height: 0 !important;
+    max-height: none !important;
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
+    outline: 0 !important;
     background: none !important;
     box-shadow: none !important;
+    overflow: visible !important;
+    content-visibility: visible !important;
+    transition: none !important; // a fade still running would print half clear
 
     &::before,
     &::after {
@@ -287,8 +294,28 @@
   // The target keeps its width on screen (nds-print.js measures it), narrowed to the sheet,
   // in the middle of the sheet.
   [data-nds-print-self] {
-    width: min(var(--nds-print-width), 100%) !important;
+    width: min(var(--nds-print-width, 100%), 100%) !important;
     margin-inline: auto !important;
+  }
+
+  // The dim layer of an open modal or panel would cover the sheet.
+  :is([data-nds-print-path], [data-nds-print-self])::backdrop {
+    display: none !important;
+  }
+
+  // A modal or panel printed itself: the whole of it, not the part its box shows.
+  dialog[data-nds-print-self] {
+    position: static !important;
+    bottom: auto !important; // the top layer makes it absolute: both edges set, it stretches to one sheet
+    transition: none !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+
+    :is(.nds-card-content, .nds-panel-body, .nds-scroll-more-content) {
+      max-height: none !important;
+      overflow: visible !important;
+    }
   }
 
   // The side menu is off the paper, so its grid column goes too: wide paper (landscape)

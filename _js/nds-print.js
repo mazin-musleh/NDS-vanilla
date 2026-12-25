@@ -3,7 +3,7 @@
  * Methods:
  *   NDS.Print.init()           wire the delegated [data-print-target] click
  *   NDS.Print.print(target)    print one element alone; target: Element, id or selector.
- *                              Returns false when it names no element
+ *                              Returns false when it names no element on the page
  * Events:
  *   (none)
  * Hooks:
@@ -60,13 +60,15 @@
     // on paper, so no blank pages); the parents print as plain boxes, so their frames stay off.
     function print(ref) {
         const target = NDS.resolveElement(ref);
-        if (!target) {
+        if (!target?.isConnected) {
             console.warn('[NDS.Print] no element resolved for', ref);
             return false;
         }
         clearMarks();
-        // Its width on screen: the plain parents would stretch it to the sheet.
-        target.style.setProperty('--nds-print-width', target.getBoundingClientRect().width + 'px');
+        // Its width on screen: the plain parents would stretch it to the sheet. A document only paper
+        // shows has none, and takes the sheet's.
+        const { width } = target.getBoundingClientRect();
+        if (width) target.style.setProperty('--nds-print-width', width + 'px');
         target.setAttribute('data-nds-print-self', '');
         for (let el = target; el.parentElement && el !== document.body; el = el.parentElement) {
             if (el !== target) el.setAttribute('data-nds-print-path', '');
