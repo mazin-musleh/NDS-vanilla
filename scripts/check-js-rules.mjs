@@ -1155,13 +1155,20 @@ function checkFile(file, source = readFileSync(file, 'utf8')) {
         hit('JSS-07', m.index, /^(['"`])\1\s*[;,)}]/.test(code.slice(at)) ? `${m[0].trim()} '': use replaceChildren()` : `${m[0].trim()} without NDS.toTrustedHtml / NDS.toTrustedScriptUrl`);
     }
 
-    // JSS-05 navigation to an expression: noopener (window.open needs a feature string) and scheme.
+    // JSS-05 navigation to an expression: noopener (window.open needs the word in its features: a size alone keeps the opener) and scheme.
     for (const m of code.matchAll(/\bwindow\.open\s*\(|\b(?:window\.)?location(?:\.href)?\s*=(?!=)|\blocation\.(?:assign|replace)\s*\(|\.href\s*=(?!=)|\.setAttribute\(\s*(['"])href\1\s*,/g)) {
         const isCall = m[0].trim().endsWith('(') || m[0].endsWith(',');
         const args = isCall ? argsAt(code, bare, code.indexOf('(', m.index)) : [];
         const dest = isCall ? (m[0].includes('setAttribute') ? args[1]?.text : args[0]?.text) : code.slice(m.index + m[0].length, code.indexOf(';', m.index)).trim();
         if (!dest) continue;
-        if (m[0].includes('window.open') && args.length < 3) hit('JSS-05', m.index, 'window.open without a feature string (opener kept)');
+        if (m[0].includes('window.open')) {
+            const features = args[2]?.text.trim() ?? '';
+            // A name bound in this file reads as its value.
+            const value = /^[\w$]+$/.test(features) ? new RegExp(`\\b(?:const|let|var)\\s+${features.replace(/\$/g, '\\$&')}\\s*=\\s*([^;\\n]+)`).exec(code)?.[1]
+                : !features || /^['"`]/.test(features) ? features : undefined;
+            if (value === undefined) hit('JSS-05', m.index, `window.open features come from ${features}`, 'check that they hold noopener');
+            else if (!/\bno(?:opener|referrer)\b/.test(value)) hit('JSS-05', m.index, 'window.open without noopener (opener kept)');
+        }
         if (/^(['"`])(?:https?:|mailto:|tel:|\/|#|\?)/.test(dest) || /^(['"`])[^'"`$]*\1$/.test(dest)) continue; // the scheme is fixed
         if (/^(?:window\.)?location\.(?:origin|pathname|href)\b/.test(dest)) continue; // browser-managed
         if (/^[\w$.]+\.href$/.test(dest) && /new URL\(/.test(code)) { hit('JSS-05', m.index, `navigates to ${dest}`, 'check it passed a scheme allowlist'); continue; }
