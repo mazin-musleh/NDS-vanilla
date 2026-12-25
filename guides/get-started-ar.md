@@ -15,7 +15,7 @@ hero_title: البدء في تطبيق كود المنصات
 hero_style: nds-flat
 hero_description: "دليل عملي لإعداد قالب كود المنصات بمساعدة وكلاء البرمجة الذكية، وبناء الصفحات والتحقق منها، والانتقال إلى الإصدارات الجديدة."
 breadcrumb:
-  - ["الأدلة", "/ar/guides"]
+  - ["أدلة الاستخدام", "/ar/guides"]
 layout_class: nds-has-sideinfo
 sidemenu_mode: false
 ---

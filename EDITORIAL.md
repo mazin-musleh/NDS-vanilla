@@ -142,7 +142,7 @@ This paragraph from the Arabic Get Started guide is the owner's reference for to
 - **Keep a technical name in English** when developers say it in English (Swiper, CSS). Explain it in Arabic the first time: «شريط عرض (Swiper)».
 - **«و» joins the next word with no space,** also before English: «HTML وCSS». Use «،» and «؛» and «؟», and «» for quotes.
 - **Tanwin goes before the alef:** «تلقائيًا», not «تلقائياً».
-- **Terms stay the same across pages:** كود (not شيفرة), كود المنصات, قالب كود المنصات, مكوّن, متغيرات التصميم, وكيل البرمجة الذكي, إمكانية الوصول, أداة الوصول, ملفات تعريف الارتباط, المناسبات (event themes). A CSS class is «class», not «صنف».
+- **Terms stay the same across pages:** كود (not شيفرة), كود المنصات, قالب كود المنصات, مكوّن, متغيرات التصميم, وكيل البرمجة الذكي, إمكانية الوصول, أداة الوصول, ملفات تعريف الارتباط, المناسبات (event themes), أدلة الاستخدام (Guides; «الأدلة» alone also means "evidence"). A CSS class is «class», not «صنف».
 - **UI strings drop short vowel marks** (fatha, damma, kasra, sukun): «عسر», not «عُسْر». Keep tanwin («رأسيًا», «ثوانٍ»), and keep shadda on verbs where it carries the form («يحسّن», «أكّد»).
 - **A demo in another RTL language uses Persian (فارسی) or Urdu (اردو).** Never Hebrew.
 

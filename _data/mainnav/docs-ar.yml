@@ -5,7 +5,7 @@ primary_nav:
     url: "/ar/"
     exact: true
 
-  - label: "الأدلة"
+  - label: "أدلة الاستخدام"
     url: "/ar/guides/"
 
   - label: "المكونات"

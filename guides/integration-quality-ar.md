@@ -15,7 +15,7 @@ hero_title: NDS IQ
 hero_style: nds-flat
 hero_description: "التعليمات التي يتبعها وكلاء البرمجة الذكية للبناء بقالب كود المنصات: طريقة بنائها واختبارها وتحديثها."
 breadcrumb:
-  - ["الأدلة", "/ar/guides"]
+  - ["أدلة الاستخدام", "/ar/guides"]
 layout_class: nds-has-sideinfo
 sidemenu_mode: false
 ---

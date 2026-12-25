@@ -17,7 +17,7 @@ columns:
       - label: "المناسبات"
         url: "/events/"
 
-  - heading: "الأدلة"
+  - heading: "أدلة الاستخدام"
     links:
       - label: "NDS IQ"
         url: "/ar/guides/integration-quality/"

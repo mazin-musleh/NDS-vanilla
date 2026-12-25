@@ -1,8 +1,8 @@
 ---
 layout: page
-title: الأدلة
-hero_title: الأدلة
-hero_description: "أدلة عملية لبناء المواقع والخدمات الحكومية باستخدام قالب كود المنصات، ودمجه في المشاريع الفعلية."
+title: أدلة الاستخدام
+hero_title: أدلة الاستخدام
+hero_description: "إرشادات عملية لبناء المواقع والخدمات الحكومية باستخدام قالب كود المنصات، ودمجه في المشاريع الفعلية."
 lang: ar
 direction: rtl
 breadcrumb_root_url: /ar/
@@ -17,7 +17,7 @@ permalink: /ar/guides/
 <section id="guides" class="nds-content-section">
     <div class="nds-section-wrapper">
         <div class="nds-section-head">
-            <h2 class="nds-section-title">جميع الأدلة</h2>
+            <h2 class="nds-section-title">جميع أدلة الاستخدام</h2>
             <p class="nds-section-description">ابدأ بدليل البدء، ثم انتقل إلى الموضوع الذي تحتاجه.</p>
         </div>
         <div class="nds-section-body">
@@ -60,12 +60,12 @@ permalink: /ar/guides/
                     <div class="nds-card-content">
                         <div class="nds-card-text">
                             <span class="nds-card-title">NDS IQ</span>
-                            <p class="nds-card-description">نظام التعليمات الذي يتبعه وكلاء البرمجة الذكية للبناء بقالب كود المنصات: طريقة بنائه واختباره، وإصداراته، وتحديثه.</p>
+                            <p class="nds-card-description">التعليمات التي يتبعها وكلاء البرمجة الذكية للبناء بقالب كود المنصات: طريقة بنائها واختبارها وتحديثها.</p>
                         </div>
                         <div class="nds-card-tags">
                             <span class="nds-tag nds-blue"><span class="nds-label">النظام</span></span>
                             <span class="nds-tag nds-gray"><span class="nds-label">وكلاء البرمجة الذكية</span></span>
-                            <span class="nds-tag nds-gray"><span class="nds-label">المراجعات</span></span>
+                            <span class="nds-tag nds-gray"><span class="nds-label">الإصدارات</span></span>
                         </div>
                     </div>
                     <div class="nds-card-actions">
