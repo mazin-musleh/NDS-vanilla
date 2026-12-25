@@ -2,12 +2,12 @@
 layout: page
 title: Migration
 since: "2.0.0"
-last_edit: "23/10/2026 - 03:54 PM"
+last_edit: "25/12/2026 - 09:37 PM"
 lang: en
 direction: ltr
 hero_title: Migration
 hero_style: nds-flat
-hero_description: "Every class, attribute, id, custom property, window setting, event and URL parameter that an NDS release renamed or removed, with what to write instead."
+hero_description: "Every class, attribute, id, custom property, window setting, event and URL parameter that an NDS release renamed, removed or deprecated, with what to write instead."
 breadcrumb:
   - ["Guides", "/guides"]
 layout_class: nds-has-sideinfo
@@ -34,7 +34,7 @@ sidemenu_mode: false
                 {%- comment %} Prose wraps the text only: its hr and list rules would restyle the filter menu. {% endcomment %}
                 <div class="nds-prose">
                     <h2 id="overview">Overview</h2>
-                    <p>After you upgrade NDS, some names your pages use may no longer work. This guide lists each one with what to write instead, and shows how to find them on your pages. The <a class="nds-color" href="{{ 'core/audit' | relative_url }}">Audit</a> reads the same list, so the guide and the audit always agree.</p>
+                    <p>After you upgrade NDS, some names your pages use may no longer work, or may stop working in the next major release. This guide lists each one with what to write instead, and shows how to find them on your pages. The <a class="nds-color" href="{{ 'core/audit' | relative_url }}">Audit</a> reads the same list, so the guide and the audit always agree.</p>
 
                     <h2 id="changed-names">1. Changed Names</h2>
                     <p>Filter the table to the releases after the one your site uses, or search for a name.</p>
@@ -76,7 +76,7 @@ sidemenu_mode: false
                                     </div>
                                     <hr class="nds-divider">
                                     <div data-filter="change" data-filter-type="checkbox" data-filter-legend="Change"
-                                        data-filter-values='{"renamed":"Renamed","removed":"Removed"}' data-no-auto-close>
+                                        data-filter-values='{"renamed":"Renamed","removed":"Removed","deprecated":"Deprecated"}' data-no-auto-close>
                                     </div>
                                     <hr class="nds-divider">
                                     <div data-filter="kind" data-filter-type="checkbox" data-filter-legend="Kind"
@@ -126,10 +126,13 @@ sidemenu_mode: false
 
                 <div class="nds-prose nds-block">
                     <h3 id="change-types">Change Types</h3>
-                    <p>A renamed name has a new name that does the same job. A removed name has none: follow the Fix column. Both are broken now, and the audit reports them as errors. A name marked "never read by NDS" never had an effect, so nothing breaks. Its fix names the property that does the job.</p>
+                    <p>A renamed name has a new name that does the same job. A removed name has none: follow the Fix column. Both are broken now, and the audit reports them as errors. A deprecated name still works, but the next major release removes it. The audit reports it as a note, so you can replace it when it suits you. A name marked "never read by NDS" never had an effect, so nothing breaks. Its fix names the property that does the job.</p>
 
                     <h3 id="scope">Scope</h3>
                     <p>Some names changed only on one component. The small line under a name gives its kind and, for these names, where the change applies: "on" means the element itself, and "inside" means the element or a parent. <code class="nds-inline-code">nds-green</code>, for example, was removed on a section and stays the color class on a tag.</p>
+
+                    <h3 id="behavior-changes">Behavior Changes</h3>
+                    <p>The table lists names only. When a part keeps its name but works differently, the change is in the "Migrating from" sections of the <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/blob/main/CHANGELOG.md">changelog</a>. Read each one from your version up to the new one.</p>
 
                     <h2 id="audit-check">2. Audit Check</h2>
                     <p>Open each page and run the migration checks of the audit in the browser console. The first call loads the audit.</p>
@@ -147,7 +150,7 @@ const findings = await NDS.audit.run({ group: 'migration' });
                         <li>Stylesheets. The audit reads only the sheets the page loads, and skips any served from another site.</li>
                         <li>Event names, in your scripts. A page does not show which events your scripts listen for.</li>
                         <li>URL parameters, in your server code. A page does not show which parameters your server reads.</li>
-                        <li>JavaScript method names. These are not in the table: each release lists them in the Migrating section of <code class="nds-inline-code">CHANGELOG.md</code>.</li>
+                        <li>JavaScript method names. A page does not show which methods your scripts call.</li>
                     </ul>
                 </div>
             </article>
