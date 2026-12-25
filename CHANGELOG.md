@@ -28,7 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Filter, Pagination and Selection** — Less repeated work on each change in long lists.
 - **Performance** — Pages answer a tap faster on phones, most of all long pages with a toolbar, such as a home page with a paged list.
 - **Swiper** — The countdown ring on the pause button uses far less of a phone's processor and battery. It looks the same.
-- **Footer** — On the brand surface, the line under each column heading is stronger, as in the DGA design. The canon drops the divider line above the bottom bar; a footer that keeps it still works.
+- **Footer** — The spacing follows the DGA design: columns sit closer, there is more room above, below and between the parts, headings are medium weight, and the logos line up with the end edge. On the brand surface, the line under each column heading is stronger. The canon drops the divider line above the bottom bar; a footer that keeps it still works.
 - **Icons** — The icon stylesheet is 44% smaller to download: 17 KB, down from 31 KB (gzipped). The icons look the same.
 - **Image Popup Viewer** — The arrows sit at the bottom, on each side of the zoom value, away from the middle of the image. Every button has a dark background, so it shows on any image.
 - **Panel** — [Panel](https://ndsvanilla.dev/components/panel.html) has a Scroll more structure for long content, as Modal has. The panels in the Events Calendar, Student Portal and Support Inbox examples use it, and the audit's `panel-scroll-more` tip finds a panel without it. In a panel with no footer, the space at the end scrolls with the content.

@@ -12,7 +12,8 @@
     line-height: var(--typo-text-sm-LH);
     overflow-wrap: break-word;
     background: var(--colors-neutral-100);
-    padding-block: var(--spacing-4xl);
+    // DGA: 56px above, 40px below.
+    padding-block: calc(var(--spacing-5xl) + var(--spacing-xl)) var(--spacing-5xl);
     z-index: 1;
 
     // Text is light on both variants in dark mode.
@@ -46,21 +47,22 @@
 .nds-footer-content {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--spacing-4xl);
-    margin-bottom: var(--spacing-4xl);
+    gap: var(--spacing-3xl);
+    // DGA: 104px down to the bottom bar, 56px on a phone.
+    margin-bottom: calc(var(--spacing-7xl) + var(--spacing-5xl));
 }
 
 .nds-footer-column {
     flex: 1 1 160px;
     min-width: 0;
-    width: calc(50% - var(--spacing-4xl)/2);
+    width: calc(50% - var(--spacing-3xl)/2);
 }
 
 .nds-footer-heading {
     display: block;
     font-size: var(--typo-text-md-FS);
     line-height: var(--typo-text-md-LH);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
     color: var(--text-default);
     margin: 0 0 var(--spacing-md);
     padding-block-end: var(--spacing-md);
@@ -77,6 +79,7 @@
 
     li {
         margin: 0;
+        line-height: var(--typo-text-sm-LH); // not the page's list line height
     }
 
     // An icon before plain text (an address) lines up with a link's icon gap.
@@ -89,6 +92,7 @@
 
 .nds-footer-link {
     display: inline-flex;
+    vertical-align: top; // on the baseline, a link with an icon makes its row taller
     align-items: center;
     gap: var(--spacing-sm);
     color: inherit;
@@ -107,7 +111,7 @@
 .nds-footer-icons {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--spacing-2xl);
+    gap: var(--spacing-4xl);
     max-width: 100%;
 }
 
@@ -141,7 +145,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-md) var(--spacing-xl);
-    margin-block-end: var(--spacing-4xl);
+    margin-block-end: var(--spacing-3xl);
 
     a {
         text-decoration: underline;
@@ -175,6 +179,11 @@
     a {
         text-decoration: none;
     }
+
+    // The cookie button lines up with the links beside it.
+    button {
+        line-height: inherit;
+    }
 }
 
 /* ========================================
@@ -186,7 +195,7 @@
     min-width: 200px;
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-end;
     gap: var(--spacing-xl);
     align-items: center;
 
@@ -265,7 +274,7 @@
 
 @include tablet(max) {
     .nds-footer-column {
-        flex: 1 1 calc(50% - var(--spacing-4xl) / 2);
+        flex: 1 1 calc(50% - var(--spacing-3xl) / 2);
     }
 
     .nds-footer-icons {
@@ -275,6 +284,10 @@
 
 @include mobile {
     .nds-footer {
+        .nds-footer-content {
+            margin-bottom: calc(var(--spacing-5xl) + var(--spacing-xl));
+        }
+
         .nds-footer-column {
             flex-basis: 100%;
         }
@@ -283,12 +296,16 @@
             justify-content: center;
             margin: auto;
             flex-direction: column;
-            gap: var(--spacing-xl);
+            gap: var(--spacing-5xl);
             text-align: center;
         }
 
         .nds-footer-meta :is(.nds-footer-links, .nds-footer-policy) {
             justify-content: center;
+        }
+
+        .nds-footer-links {
+            margin-block-end: var(--spacing-4xl);
         }
 
         .nds-footer-legal {

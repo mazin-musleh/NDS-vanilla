@@ -76,7 +76,7 @@ columns:
 bottom:
   # Top row above the copyright — underlined links, no separators
   links:
-    - label: "Footer Link"
+    - label: "Accessibility"
       url: "#"
     - label: "Footer Link"
       url: "#"
@@ -88,7 +88,7 @@ bottom:
       url: "#"
   # Bottom row beneath the copyright — plain links, no underline
   policy:
-    - label: "Terms & Conditions"
+    - label: "Terms and Conditions"
       url: "#"
     - label: "Privacy Policy"
       url: "#"

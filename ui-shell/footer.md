@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "19/12/2026 - 06:52 PM"
+last_edit: "25/12/2026 - 07:35 PM"
 ---
 
 <section id="footer-overview" class="nds-content-section nds-doc-overview">
@@ -111,6 +111,9 @@ The main navigation belongs in the [Header](../ui-shell/header), and the navigat
         <a class="nds-link" href="#">
           <span class="nds-label">FAQ</span>
         </a>
+        <a class="nds-link" href="#">
+          <span class="nds-label">Accessibility</span>
+        </a>
       </div>
       <div class="nds-footer-legal">
         <div class="nds-footer-copyright">
@@ -118,13 +121,10 @@ The main navigation belongs in the [Header](../ui-shell/header), and the navigat
         </div>
         <div class="nds-footer-policy">
           <a class="nds-link" href="#">
-            <span class="nds-label">Privacy Policy</span>
-          </a>
-          <a class="nds-link" href="#">
             <span class="nds-label">Terms and Conditions</span>
           </a>
           <a class="nds-link" href="#">
-            <span class="nds-label">Accessibility</span>
+            <span class="nds-label">Privacy Policy</span>
           </a>
           <button type="button" class="nds-link" data-cookies-toggle>
             <span class="nds-label">Cookie settings</span>
@@ -162,9 +162,9 @@ The main navigation belongs in the [Header](../ui-shell/header), and the navigat
 | `.nds-footer-column.nds-footer-icons` | The social and app groups, side by side | No |
 | `.nds-footer-icon-group` | One `.nds-footer-heading` and one `.nds-footer-icon-row` of icon buttons. An app-store button adds `.nds-xl`, with the mark `nds-icon-apple`, `nds-icon-google-play` or `nds-icon-huawei` | No |
 | `.nds-footer-bottom` | `.nds-footer-meta` on the start side and `.nds-footer-logos` on the end side | Yes |
-| `.nds-footer-links` | A row of underlined links, such as a site map | No |
+| `.nds-footer-links` | A row of underlined links, such as the site map and the accessibility statement | No |
 | `.nds-footer-legal` | `.nds-footer-copyright`, then `.nds-footer-policy` | Yes |
-| `.nds-footer-policy` | The policy links, not underlined: privacy, terms and accessibility. Then the `button.nds-link[data-cookies-toggle]` that opens the [Cookies](../ui-shell/cookies) panel | Yes |
+| `.nds-footer-policy` | The policy links, not underlined: terms, then privacy. Then the `button.nds-link[data-cookies-toggle]` that opens the [Cookies](../ui-shell/cookies) panel | Yes |
 | `.nds-footer-logos` | Partner and government logos, each an `<img>`, alone or in a link | No |
 {: .nds-table .nds-responsive}
 
@@ -304,7 +304,7 @@ The main navigation belongs in the [Header](../ui-shell/header), and the navigat
 - Put the most used links in the first column, and contact and social links last.
 - Do not repeat the main navigation. The footer is for secondary pages, contact details, social profiles and legal notices.
 - Start contact links with an icon (location, phone, email), so they are quick to scan.
-- Always include privacy, terms and accessibility links in `.nds-footer-policy`. Government sites must have them. Until a page exists, leave its link out and record it for the dev: a link to `#` goes nowhere.
+- Always include the terms and privacy links in `.nds-footer-policy`, and the accessibility link in `.nds-footer-links`. Government sites must have them. Until a page exists, leave its link out and record it for the dev: a link to `#` goes nowhere.
 - Give every icon-only button an `aria-label`, and the same text in `title` for its tooltip.
 - Open social profiles, app stores and other external sites in a new tab, with `target="_blank"`.
 - Keep the brand surface, `data-theme="dark oncolor primary"`, unless the design asks for the light footer.
