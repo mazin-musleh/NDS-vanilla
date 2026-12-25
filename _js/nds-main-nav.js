@@ -1016,7 +1016,10 @@
         // When a modal or a panel opens, dismiss any open nav drawer/dropdowns so it
         // sits on a clean overlay (a menu item that opens a panel left the menu over it).
         document.addEventListener('nds:modal:opened', closeOpen, { signal });
-        document.addEventListener('nds:panel:opened', closeOpen, { signal });
+        // A static panel that took no focus (the cookie notice) was opened by the page, not the visitor: the menu stays.
+        document.addEventListener('nds:panel:opened', ({ detail: { panel } }) => {
+            if (!panel.hasAttribute('data-panel-static') || panel.contains(document.activeElement)) closeOpen();
+        }, { signal });
 
         // Same-page anchor navigation — close nav and scroll to target
         dom.nav?.addEventListener('click', (e) => {
@@ -1114,6 +1117,11 @@
         offElementResizes.splice(0).forEach(off => off());
 
         addGlobalListeners(signal);
+
+        // With no popover (Safari 16) a tooltip is not in the top layer, and the bar's clip cuts it: lifted while one is open.
+        if (!dom.nav.showPopover) ['opened', 'closed'].forEach(name => dom.nav.addEventListener('nds:tooltip:' + name, () => {
+            dom.nav.toggleAttribute('data-nav-tooltip-open', name === 'opened');
+        }, { signal }));
         addMutationAndResizeListeners();
     }
 
@@ -1239,6 +1247,7 @@
         offElementResizes.splice(0).forEach(off => off());
         offDomWatches.splice(0).forEach(off => off());
         cleanupOverHero();
+        dom.nav.removeAttribute('data-nav-tooltip-open');
         openDropdowns.clear();
         clearCurrentTriggers();
         if (navBackdropOwner) hideNavBackdrop(navBackdropOwner);

@@ -509,6 +509,9 @@
         const closeIfOpen = () => { if (hasState(toggleBtn, 'open')) closeMenu(menuState); };
         document.addEventListener('nds:panel:opened', (opened) => {
             if (!hasState(toggleBtn, 'open')) return;
+            // A static panel that took no focus (the cookie notice) was opened by the page: the menu stays.
+            const { panel } = opened.detail;
+            if (panel.hasAttribute('data-panel-static') && !panel.contains(document.activeElement)) return;
             closeIfOpen();
             // The panel hands focus back to its opener, hidden in the closed menu by then: the menu's button takes it.
             // Its own close only: a panel opened from it closes first.

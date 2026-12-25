@@ -213,6 +213,17 @@ await run('wrapper as trigger', async (page, wait) => {
     await page.keyboard.press(' '); await wait(200); ok('Space ticks it, and the menu stays', await isOpen() && await page.isChecked('#f .c3'));
     await page.click('#f .nds-dropmenu-item'); await wait(300); ok('data-no-auto-close keeps the menu open', await isOpen());
 });
+await run('nav tooltip, no popover and no CSS anchors (Safari 16)', async (page, wait) => {
+    await page.addInitScript(() => { const real = CSS.supports.bind(CSS); CSS.supports = (...args) => !/anchor/.test(args.join()) && real(...args); delete HTMLElement.prototype.showPopover; });
+    await page.reload({ waitUntil: 'load' });
+    await page.evaluate(async () => { await NDS.init.ready; const row = document.createElement('div'); row.id = 'row'; row.style.cssText = 'width:200px;overflow:auto'; row.innerHTML = '<div style="width:900px">x</div>'; document.querySelector('main').prepend(row); });
+    await wait(1500);
+    const tip = page.locator('.nds-main-nav .nds-tooltip').first();
+    const read = () => page.evaluate(() => [!!document.querySelector('.nds-main-nav .nds-tooltip-balloon:not([hidden])'), getComputedStyle(document.querySelector('.nds-main-nav')).overflowX].join());
+    await tip.hover(); await wait(1000); ok('the bar does not clip while its tooltip is open', await read() === 'true,visible', await read());
+    await page.evaluate(() => { document.getElementById('row').scrollLeft = 200; }); await wait(400); ok('a slider that moves elsewhere leaves it open', (await read()).startsWith('true'), await read());
+    await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' })); await wait(400); ok('a page scroll closes it, and the bar clips again', await read() === 'false,clip', await read());
+});
 
 ok('no page errors', !errors.length, errors);
 await browser.close();

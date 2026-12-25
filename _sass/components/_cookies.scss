@@ -5,6 +5,11 @@
 
 @use '../mixins' as *;
 
+// Under every backdrop (the side menu's top bar is the lowest, 997), over the FAB: it dims with the page.
+.nds-panel.nds-cookies {
+    --_panel-z: var(--panel-z, 996);
+}
+
 // A view stands in for the panel's own column, so its body still scrolls.
 .nds-cookies-view {
     flex: 1 1 auto;

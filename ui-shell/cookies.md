@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "24/12/2026 - 04:32 PM"
+last_edit: "25/12/2026 - 04:56 AM"
 ---
 
 <section id="cookies-overview" class="nds-content-section nds-doc-overview">
@@ -208,7 +208,7 @@ Both structures end with an optional trigger button. The Manual template holds t
 
 ### Auto-open
 
-When no choice is stored, the panel opens on the Notice view after six seconds. It does not move focus, so a keyboard user keeps their place. If another panel is open, it waits until that panel closes. If the user opens a panel while the Notice shows, the Notice hides and comes back when that panel closes.
+When no choice is stored, the panel opens on the Notice view after six seconds. It does not move focus, so a keyboard user keeps their place. If a panel, a modal, a menu that dims the page, or the image viewer is open, it waits until that closes. If the user opens a panel while the Notice shows, the Notice hides and comes back when that panel closes.
 
 `data-cookies-no-auto-open` on `<html>` turns the auto-open off for that page, and the page then loads no panel script until a trigger is pressed. A trigger still opens the panel.
 

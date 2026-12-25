@@ -295,6 +295,22 @@ await sequence('NDS.init.destroy(header) releases the nav, mount() starts it aga
   return { ...t.read(), freed: !freed.dim && !freed.lock, dead };
 }, { ...ALL_CLOSED, freed: true, dead: true });
 
+// The cookie notice opens by itself, seconds after the page: it must not take away a menu just opened.
+for (const [name, focus, isKept] of [['a notice the page opens leaves the open drawer', false, true], ['a panel that takes focus still closes it', true, false]]) {
+  const { ctx, page, wait } = await open(PHONE);
+  await page.click('.nds-nav-toggler'); await wait(700);
+  await page.evaluate(async (focus) => {
+    const panel = document.createElement('dialog');
+    panel.id = 'notice'; panel.className = 'nds-panel'; panel.dataset.panelSide = 'bottom'; panel.dataset.panelStatic = '';
+    panel.innerHTML = '<div class="nds-panel-header"><button type="button" class="nds-btn" data-panel-close>Close</button></div>';
+    document.body.append(panel); await NDS.init.mount(panel); NDS.Panel.open(panel, { focus });
+  }, focus);
+  await wait(1500);
+  const got = await page.evaluate(() => ({ panel: document.getElementById('notice').open, drawer: document.getElementById('nds-nav-collapse').matches('[data-state~="open"]') }));
+  ok(name, got.panel && got.drawer === isKept, JSON.stringify(got));
+  await ctx.close();
+}
+
 if (TIMING) console.log('\nclick cost at CPU x6.6 (ms):', JSON.stringify(timings));
 console.log(`\n${ENGINE}: ${fails ? fails + ' failed' : 'all passed'}`);
 await browser.close();

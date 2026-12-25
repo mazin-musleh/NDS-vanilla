@@ -24,7 +24,7 @@
  *     built, so it never shows English first. A page's own panel keeps its own text.
  *   - Closing without a choice stores none and hides the auto-open for 30 minutes under
  *     nds-cookies-dismissed. That key is never read as consent.
- *   - The auto-open never takes focus, and waits while another panel is open.
+ *   - The auto-open never takes focus, and waits while a panel, a modal, a menu or the image viewer is open.
  *   - The done view closes itself after 5 s. Keyboard focus pauses it; a click in the panel
  *     keeps it open. A page's own panel shows the countdown when its close button carries the ring.
  *   - Before the auto-open, the panel is built (or a page's template unpacked) while the
@@ -36,6 +36,7 @@
     const PANEL_ID = 'nds-cookies-panel';
     const DISMISS_KEY = 'nds-cookies-dismissed';
     const DELAY = 6000;
+    const RETRY_DELAY = 500;
     const CLOSE_DELAY = 5000;
     const categories = ['performance', 'functional', 'targeting'];
 
@@ -293,9 +294,11 @@
     const skipAuto = () => NDS.consent.get() || NDS.cookie.get(DISMISS_KEY)
         || NDS.readFlag(document.documentElement, 'data-cookies-no-auto-open');
 
-    // The panel is static: it waits for any open panel by itself.
+    // The panel is static: it waits for any open panel by itself. For what dims and locks the page (a modal, a
+    // menu, the image viewer) it waits here: looking again also skips the gap between two menus.
     function openNotice() {
         if (skipAuto()) return;
+        if (document.body.hasAttribute('data-nds-scroll-lock')) { autoTimer = setTimeout(openNotice, RETRY_DELAY); return; }
         open('notice', null, { focus: false });
     }
 

@@ -385,11 +385,11 @@
 
             // Anchored, the balloon rides with its trigger through any scroll and closes once the trigger
             // leaves view (the first report is the state at open). Otherwise a scroll would leave it
-            // detached, so a scroll closes it; NDS.onOutsideScroll ignores scrolls inside the balloon.
+            // detached, so a scroll that moves the trigger closes it; a slider that plays elsewhere does not.
             let shown = false;
             this._offScroll = this._anchored
                 ? NDS.onIntersect(this._trigger, (e) => { if (e.isIntersecting) shown = true; else if (shown) this.close(); })
-                : NDS.onOutsideScroll(this.balloon, () => this.close());
+                : NDS.onOutsideScroll(this.balloon, (e) => { if (e.target.contains(this._trigger)) this.close(); });
 
             this._dispatchEvent('nds:tooltip:opened');
         }

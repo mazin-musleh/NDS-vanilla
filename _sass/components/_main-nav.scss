@@ -44,10 +44,10 @@
         box-shadow: none;
     }
 
-    // Clip horizontal overflow to prevent scroll bleed, but only while nothing is
+    // Clip horizontal overflow to prevent scroll bleed (a long site name near 1000px), but only while nothing is
     // open: an open menu or drawer must spill past the bar. data-nav-open is set by
-    // the script (syncOpenFlags).
-    &:not([data-nav-open]) {
+    // the script (syncOpenFlags), data-nav-tooltip-open while a tooltip of the bar is open.
+    &:not([data-nav-open], [data-nav-tooltip-open]) {
         overflow-x: clip;
     }
 
@@ -263,8 +263,7 @@
         display: none;
         border-radius: 0;
         z-index: var(--_nav-z-dropdown);
-        /* Fallback for older browsers */
-        overflow-y: clip;
+        overflow: hidden; // not clip: Safari 16 on a Mac paints nothing under it until the slide ends
         padding-bottom: 1rem; // fix shadow flicker
         margin-block-start: -1px; //fix 1px gap in low cpu
 
@@ -609,8 +608,7 @@
         inset-inline: 0;
         z-index: var(--_nav-z-dropdown);
         display: none;
-        /* Fallback for older browsers */
-        overflow: clip;
+        overflow: hidden; // not clip, as .nds-nav-menu
 
         .nds-nav-collapse-content {
             background-color: var(--background-nav);
@@ -647,6 +645,14 @@
 
         &[data-state~="opened"] {
             overflow: unset;
+        }
+
+        // Safari 16 on a Mac slides a scroll box late and unevenly, overflow: hidden and clip too: a list that
+        // fits is a plain box until the drawer is open. A long one (has-more) stays a scroll box: it would
+        // jump to its top. The clip-path covers a first open, before the script has measured the list.
+        &:not([data-state~="opened"]) .nds-nav-primary:not([data-state~="has-more"]) {
+            overflow: visible;
+            clip-path: inset(0);
         }
     }
 
@@ -735,7 +741,7 @@
             box-shadow: unset !important;
             border-radius: unset !important;
             z-index: var(--_nav-z-collapse-dropdown);
-            overflow: clip;
+            overflow: hidden; // not clip, as above
             /* Height transitions here; isolate layout scope */
             will-change: height;
             contain: layout;

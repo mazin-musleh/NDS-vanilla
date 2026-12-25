@@ -1806,7 +1806,7 @@
     NDS.onOutsideScroll = (scopeEl, onClose) => {
         const handleScroll = (e) => {
             if (e?.target?.nodeType && scopeEl.contains(e.target)) return;
-            onClose();
+            onClose(e);
         };
         document.addEventListener('scroll', handleScroll, { capture: true, passive: true });
         return () => document.removeEventListener('scroll', handleScroll, { capture: true });

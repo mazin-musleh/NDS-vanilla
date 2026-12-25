@@ -56,6 +56,26 @@ const openPanel = async (page, id = 'toggle') => { await page.click(`#${id}`); a
 const ga = (page) => page.evaluate(() => [NDS.consent.get(), window['ga-disable-G-XXXXXXXXXX']]);
 
 const cases = {
+    // Opened before the 6 seconds are up: the notice stays away, then comes once the page is free.
+    async waits() {
+        await Promise.all([
+            ['a menu', () => document.querySelector('.nds-nav-primary .nds-has-menu > .nds-nav-link').click(), () => NDS.MainNav.closeMenus()],
+            ['a modal', async () => {
+                const modal = document.createElement('dialog');
+                modal.id = 'wm'; modal.className = 'nds-modal'; modal.innerHTML = '<button type="button" class="nds-btn nds-modal-close">x</button>';
+                document.body.append(modal); await NDS.init.mount(modal); NDS.Modal.open('wm');
+            }, () => NDS.Modal.close('wm')],
+        ].map(async ([name, open, close]) => {
+            const ctx = await context(), page = await tab(ctx);
+            await page.evaluate(open);
+            await wait(8000);
+            const during = await view(page);
+            await page.evaluate(close);
+            await wait(2000);
+            same(`the notice waits for ${name}`, [during, await view(page)], ['closed', 'notice']);
+            await ctx.close();
+        }));
+    },
     async stored() {
         for (const [choice, want] of [[['performance'], true], [['performance', 'functional'], true], [['functional', 'targeting'], false], [true, true], [false, false]]) {
             const c = await context();
