@@ -2,7 +2,7 @@
 layout: page
 title: دليل البدء
 since: "1.6.0"
-last_edit: "25/12/2026 - 08:50 PM"
+last_edit: "25/12/2026 - 09:27 PM"
 lang: ar
 direction: rtl
 breadcrumb_root_url: /ar/
@@ -80,7 +80,7 @@ sidemenu_mode: false
                 </ul>
 
                 <h2 id="setup">1. الإعداد</h2>
-                <p>تحتاج إلى الإعداد مرة واحدة فقط، في بداية المشروع. يثبّت الوكيل NDS IQ وينزّل القالب، ثم يكتب خطة العمل ويسألك كل أسئلته دفعة واحدة.</p>
+                <p>تحتاج إلى الإعداد مرة واحدة فقط، في بداية المشروع. يثبّت الوكيل NDS IQ وينزّل القالب، ثم يكتب خطة العمل ويسألك كل الأسئلة التي تخص المشروع في رسالة واحدة.</p>
 
                 <h3 id="instructions-block">أمر الإعداد</h3>
                 <p>افتح جلسة جديدة مع الوكيل، والصق الأمر التالي:</p>
@@ -118,11 +118,11 @@ Confirm that the file starts with `# NDS IQ`, then read it from top to bottom. T
                 <ol>
                     <li><strong>ملف القواعد</strong> <code class="nds-inline-code lang-html">NDS-IQ.md</code> في جذر المشروع. لا تعدّله، لأن كل تحديث يستبدله بالكامل.</li>
                     <li><strong>المرساة (Anchor)</strong>، وهي فقرة قصيرة في <code class="nds-inline-code lang-html">CLAUDE.md</code> (مع Claude Code) أو <code class="nds-inline-code lang-html">AGENTS.md</code> (مع Cursor وCodex). تحفظ مسارات المشروع، وتطلب من الوكيل أن يقرأ القواعد قبل أن يعمل على القالب.</li>
-                    <li><strong>قالب كود المنصات</strong> في مجلد <code class="nds-inline-code lang-html">.nds/</code>. إذا كان مشروعك يستخدم القالب من قبل، نزّل الوكيل الإصدار نفسه، وإلا نزّل أحدث إصدار.</li>
+                    <li><strong>قالب كود المنصات</strong> في مجلد <code class="nds-inline-code lang-html">.nds/</code>. إذا كان مشروعك يستخدم القالب من قبل، فسينزّل الوكيل الإصدار نفسه، وإلا فسينزّل أحدث إصدار.</li>
                 </ol>
 
                 <h3 id="paths">المسارات</h3>
-                <p>في المرساة مساران: مجلد القالب، ومجلد الملفات الثابتة. ويحدد الوكيل قيمة <code class="nds-inline-code lang-html">NDS_ASSETS</code> بنفسه، ولا يسألك إلا إذا وجد أكثر من مجلد مناسب. وقبل أن يربط الصفحات بملفات القالب (CSS وJavaScript والخطوط)، يتأكد من أن رابطها صحيح.</p>
+                <p>في المرساة مساران: مجلد القالب، ومجلد الملفات الثابتة. ويستنتج الوكيل قيمة <code class="nds-inline-code lang-html">NDS_ASSETS</code> ورابط هذا المجلد من مشروعك، ثم يطلب منك تأكيدهما عند مراجعة الخطة.</p>
                 <table class="nds-table nds-responsive">
                     <thead><tr><th>المتغير</th><th>الوصف</th></tr></thead>
                     <tbody>
@@ -132,7 +132,7 @@ Confirm that the file starts with `# NDS IQ`, then read it from top to bottom. T
                 </table>
 
                 <h3 id="plan-review">مراجعة الخطة</h3>
-                <p>بعد ذلك يكتب الوكيل في <code class="nds-inline-code lang-html">NDS-PLAN.md</code> قائمة بصفحات مشروعك ومساراتها ومكتبات الواجهة القديمة فيه. ثم يتوقف ويرسل إليك رسالة واحدة فيها كل الأسئلة التي تخص المشروع: ما رابط ملفات القالب؟ وكيف تُنقل الصفحات القائمة؟ وماذا يفعل بأي عمل سابق على القالب؟ وهل للموقع تسجيل في الختم الرقمي؟ وما <a class="nds-color" href="#agent-drives">وتيرة العمل</a> التي تناسبك؟ وإذا كانت في مشروعك سياسة أمان محتوى (CSP)، فسيسألك عنها أيضًا. وإجاباتك هي موافقتك على الخطة، فيبدأ الوكيل البناء بعدها.</p>
+                <p>بعد ذلك يكتب الوكيل في <code class="nds-inline-code lang-html">NDS-PLAN.md</code> قائمة بصفحات مشروعك ومساراتها ومكتبات الواجهة القديمة فيه. ثم يتوقف ويرسل إليك رسالة واحدة فيها كل الأسئلة التي تخص المشروع: ما مجلد الملفات الثابتة وما رابطه؟ وكيف تُنقل الصفحات القائمة؟ وماذا يفعل بأي عمل سابق على القالب؟ وهل للموقع تسجيل في الختم الرقمي؟ وما <a class="nds-color" href="#agent-drives">وتيرة العمل</a> التي تناسبك؟ وإذا كانت في مشروعك سياسة أمان محتوى (CSP)، فسيسألك عنها أيضًا. وإجاباتك هي موافقتك على الخطة، فيبدأ الوكيل البناء بعدها.</p>
 
                 <p>إذا لم يكتب الوكيل الخطة، فالصق الأمر التالي:</p>
                 <div class="nds-code">
@@ -155,7 +155,7 @@ Inventory the project and write NDS-PLAN.md for my review.
                 <p>اختر إحدى الطريقتين:</p>
                 <ul>
                     <li><strong>صفحة بصفحة (الافتراضي)</strong>: يعمل الوكيل على صفحة واحدة في كل مرة. يسألك عنها، ثم يبنيها ويفحصها في المتصفح ويحدّث الخطة، ولا ينتقل إلى التالية إلا بعد موافقتك.</li>
-                    <li><strong>الخطة كاملة</strong>: يبني الوكيل جميع الصفحات بالإجابات الافتراضية، ثم يعرض عليك في النهاية ما قرره وما بقي دون فحص.</li>
+                    <li><strong>الخطة كاملة</strong>: يبني الوكيل جميع الصفحات بالإجابات الافتراضية، ثم يعرض عليك في النهاية ما قرره وما ينتظر إجابتك.</li>
                 </ul>
                 <p>وفي الحالتين، أنت وحدك من يعتمد الصفحات. فعندما ينتهي الوكيل من صفحة يضع عليها علامة <code class="nds-inline-code lang-html">Awaiting Verification</code> (بانتظار التحقق)، وعندما تراجعها وتوافق عليها تصبح علامتها <code class="nds-inline-code lang-html">Built and Verified</code> (تم البناء والتحقق). وينتهي العمل عندما تحمل كل الصفحات هذه العلامة.</p>
 
@@ -175,7 +175,7 @@ Inventory the project and write NDS-PLAN.md for my review.
                     <div class="nds-alert-content">
                         <div class="nds-alert-text">
                             <span class="nds-alert-title">إذا لم يتوفر متصفح</span>
-                            <p class="nds-alert-description">يحاول الوكيل أولًا أن يجهّز متصفحًا يعمل في الخلفية دون نافذة (Headless). وإذا لم ينجح، أعطاك قائمة بما تفحصه بنفسك، وأخبرك بما لم يتمكن من فحصه.</p>
+                            <p class="nds-alert-description">يحاول الوكيل أولًا أن يجهّز متصفحًا يعمل في الخلفية دون نافذة (Headless). وإذا لم ينجح، فسيعطيك قائمة بما تفحصه بنفسك، ويخبرك بما لم يتمكن من فحصه.</p>
                         </div>
                     </div>
                 </div>
@@ -193,7 +193,7 @@ Continue: read NDS-PLAN.md and propose the next step.
                     </code>
                 </div>
 
-                <p>بعد أن تكتمل الخطة، اطلب أي تعديل بكلماتك العادية، ولا تحتاج إلى خطة جديدة. يعدّل الوكيل الصفحة ثم يعيد فحص ما تأثر منها. وإذا عدّل ملفًا مشتركًا، مثل التخطيط أو ملف أنماط المشروع، أعاد فحص كل الصفحات التي تستخدمه.</p>
+                <p>بعد أن تكتمل الخطة، اطلب أي تعديل بكلماتك العادية، ولا تحتاج إلى خطة جديدة. يعدّل الوكيل الصفحة ثم يعيد فحص ما تأثر منها. وإذا عدّل ملفًا مشتركًا، مثل التخطيط أو ملف أنماط المشروع، فسيعيد فحص كل الصفحات التي تستخدمه.</p>
 
                 <p>وفي الجلسات الطويلة، يمكنك أن تطلب من الوكيل في أي وقت أن «<strong>يتبع IQ</strong>»، فيقرأ القواعد من جديد ويكمل العمل وفقها. ويفيدك هذا أيضًا إذا تجاوز الخطة، أو سألك عن شيء تجيب عنه القواعد.</p>
 
@@ -219,7 +219,7 @@ Upgrade the NDS template and the NDS IQ rules to the latest release of each.
                 <ul>
                     <li>يستبدل القالب في <code class="nds-inline-code lang-html">NDS_ROOT</code> وينسخ الملفات الثابتة الجديدة (CSS وJavaScript والخطوط) إلى <code class="nds-inline-code lang-html">NDS_ASSETS</code>.</li>
                     <li>يقرأ ملاحظات الترحيل في سجل التغييرات، ويشغّل فحص الترحيل على كل صفحة، ثم يصلح الصفحات المتأثرة وفق الخطة.</li>
-                    <li>يستبدل <code class="nds-inline-code lang-html">NDS-IQ.md</code> بأحدث مراجعة، إذا كانت النسخة المنشورة مختلفة عن نسختك.</li>
+                    <li>يستبدل <code class="nds-inline-code lang-html">NDS-IQ.md</code> بأحدث إصدار، إذا كانت النسخة المنشورة مختلفة عن نسختك.</li>
                     <li>يعرض عليك الميزات الجديدة التي قد تفيد مشروعك.</li>
                 </ul>
                 <p>وإذا كتبت «update NDS» فقط، يفحص الوكيل القالب والقواعد، ثم يسألك: هل تريد تحديث القالب، أم القواعد، أم كليهما؟ أما إذا ذكرت القالب وحده، فسيقترح عليك القواعد الأحدث وينتظر موافقتك.</p>
@@ -237,12 +237,13 @@ Upgrade the NDS template and the NDS IQ rules to the latest release of each.
 Update the NDS IQ rules file to the latest revision.
                     </code>
                 </div>
-                <p>يستبدل الوكيل <code class="nds-inline-code lang-html">NDS-IQ.md</code> إذا كانت النسخة المنشورة مختلفة عن نسختك، ويخبرك إذا كان القالب يحتاج إلى تحديث أيضًا. وإذا كان قالبك أقدم من الإصدار 2.0، ثبّت الوكيل المراجعة v3.2 من القواعد، لأنها آخر مراجعة لتلك القوالب.</p>
+                <p>يستبدل الوكيل <code class="nds-inline-code lang-html">NDS-IQ.md</code> إذا كانت النسخة المنشورة مختلفة عن نسختك. وإذا كان قالبك أقدم من الإصدار 2.0، فسيثبّت الوكيل إصدار القواعد v3.2، لأنه آخر إصدار لتلك القوالب.</p>
 
                 <h2 id="manual-install">التثبيت اليدوي (اختياري)</h2>
                 <p>ينفّذ الوكيل هاتين الخطوتين أثناء الإعداد، فلا تحتاج إليهما إلا إذا لم يتمكن من تنزيل الملفات.</p>
 
                 <p><strong>الخطوة 1. تثبيت القالب.</strong> نزّل <code class="nds-inline-code lang-html">nds-vanilla-template-v{{ site.latest_release }}.zip</code> من <a class="nds-color" href="{{ site.repository_url }}/releases/latest">GitHub Releases</a>، وفك ضغطه في مجلد <code class="nds-inline-code lang-html">.nds/</code> في جذر المشروع، ثم أضف هذا المجلد إلى <code class="nds-inline-code lang-html">.gitignore</code>. وتأكد من أن <code class="nds-inline-code lang-html">NDS-INDEX.md</code> موجود داخل <code class="nds-inline-code lang-html">.nds/</code> مباشرة، وليس في مجلد فرعي باسم الإصدار.</p>
+                <p>ثم أضف الملفات المصدرية التي يقرأ منها الوكيل كود المكونات وإرشاداتها. نزّل <strong>Source code (zip)</strong> من صفحة الإصدار نفسها، وانسخ إلى <code class="nds-inline-code lang-html">.nds/_source/</code> المجلدات والملفات المذكورة في قسم <em>Install</em> من <code class="nds-inline-code lang-html">NDS-INDEX.md</code>.</p>
                 <p>القالب للقراءة فقط: انسخ منه ما تحتاجه، ولا تعدّله.</p>
                 <div class="nds-code">
                     <div class="nds-code-action">
@@ -254,10 +255,11 @@ Update the NDS IQ rules file to the latest revision.
 .nds/
 ├── README.md          - Overview and entry-point documentation
 ├── NDS-INDEX.md       - Map from each need to this release's files
+├── nds-verify.mjs     - Script for the browser checks
 ├── _site/             - Compiled documentation and runtime assets
 │   ├── components/    - Built doc pages, the visual reference
 │   └── assets/        - Runtime CSS, JS, fonts, and i18n
-├── _source/           - Source files and catalogs (added on install)
+├── _source/           - Source files and catalogs (you add it, see above)
 ├── CHANGELOG.md       - Release history and migration notes
 └── LICENSE            - License terms
                     </code>

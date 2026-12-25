@@ -2,7 +2,7 @@
 layout: page
 title: Get Started
 since: "1.6.0"
-last_edit: "25/12/2026 - 08:00 PM"
+last_edit: "25/12/2026 - 09:27 PM"
 lang: en
 direction: ltr
 hero_title: Get Started with NDS
@@ -74,7 +74,7 @@ sidemenu_mode: false
                 </ul>
 
                 <h2 id="setup">1. Setup</h2>
-                <p>Setup runs once. The agent installs NDS IQ, downloads the template, writes a plan, and asks you its questions once.</p>
+                <p>Setup runs once. The agent installs NDS IQ, downloads the template, writes a plan, and asks you its project-wide questions in one message.</p>
 
                 <h3 id="instructions-block">Setup Prompt</h3>
                 <p>Open a new agent session and paste this prompt:</p>
@@ -116,7 +116,7 @@ Confirm that the file starts with `# NDS IQ`, then read it from top to bottom. T
                 </ol>
 
                 <h3 id="paths">Paths</h3>
-                <p>The anchor holds two paths. The agent fills in <code class="nds-inline-code lang-html">NDS_ASSETS</code> and asks you only when more than one folder could fit. It confirms the asset URL before it writes the first asset tag.</p>
+                <p>The anchor holds two paths. The agent works out <code class="nds-inline-code lang-html">NDS_ASSETS</code> and its URL from your project, then confirms both with you in the plan review.</p>
                 <table class="nds-table nds-responsive">
                     <thead><tr><th>Variable</th><th>Description</th></tr></thead>
                     <tbody>
@@ -126,7 +126,7 @@ Confirm that the file starts with `# NDS IQ`, then read it from top to bottom. T
                 </table>
 
                 <h3 id="plan-review">Plan Review</h3>
-                <p>Next, the agent lists your pages, routes, and old UI libraries in <code class="nds-inline-code lang-html">NDS-PLAN.md</code>. Then it stops and asks all project-wide questions in one message: the asset URL, the porting strategy, what to do with earlier NDS work, CSP (only if your project has one), whether your site holds the digital stamp's verification, and the <a class="nds-color" href="#agent-drives">pace</a>. Your answers approve the plan, and the agent starts building.</p>
+                <p>Next, the agent lists your pages, routes, and old UI libraries in <code class="nds-inline-code lang-html">NDS-PLAN.md</code>. Then it stops and asks all project-wide questions in one message: the assets folder and its URL, the porting strategy, what to do with earlier NDS work, CSP (only if your project has one), whether your site holds the digital stamp's verification, and the <a class="nds-color" href="#agent-drives">pace</a>. Your answers approve the plan, and the agent starts building.</p>
 
                 <p>If the agent did not write the plan, paste:</p>
                 <div class="nds-code">
@@ -149,7 +149,7 @@ Inventory the project and write NDS-PLAN.md for my review.
                 <p>Pick one:</p>
                 <ul>
                     <li><strong>Page by page (default)</strong>: the agent builds one page at a time. For each page it asks its questions, builds, checks the page in a browser, updates the plan, and stops for your approval.</li>
-                    <li><strong>Whole plan</strong>: the agent builds every page with the default answers. It reports all decisions and open checks at the end.</li>
+                    <li><strong>Whole plan</strong>: the agent builds every page with the default answers. At the end, it reports its decisions and what still needs your answer.</li>
                 </ul>
                 <p>Either way, only you can mark a page <code class="nds-inline-code lang-html">Built and Verified</code>. Pages marked <code class="nds-inline-code lang-html">Awaiting Verification</code> wait for your sign-off. The work is done when every page in the plan is <code class="nds-inline-code lang-html">Built and Verified</code>.</p>
 
@@ -232,12 +232,13 @@ Upgrade the NDS template and the NDS IQ rules to the latest release of each.
 Update the NDS IQ rules file to the latest revision.
                     </code>
                 </div>
-                <p>The agent replaces <code class="nds-inline-code lang-html">NDS-IQ.md</code> when the published copy is different. If your template is also behind, it tells you. On a template older than 2.0, the agent installs revision v3.2 instead, the last revision for those templates.</p>
+                <p>The agent replaces <code class="nds-inline-code lang-html">NDS-IQ.md</code> when the published copy is different. On a template older than 2.0, the agent installs revision v3.2 instead, the last revision for those templates.</p>
 
                 <h2 id="manual-install">Manual Install (optional)</h2>
                 <p>Setup does both steps below. Do them by hand only if the agent cannot download files.</p>
 
                 <p><strong>Step 1. Install the template.</strong> Download <code class="nds-inline-code lang-html">nds-vanilla-template-v{{ site.latest_release }}.zip</code> from <a class="nds-color" href="{{ site.repository_url }}/releases/latest">GitHub Releases</a>. Extract it into a <code class="nds-inline-code lang-html">.nds/</code> folder at the project root, and add that folder to <code class="nds-inline-code lang-html">.gitignore</code>. <code class="nds-inline-code lang-html">NDS-INDEX.md</code> must sit directly inside <code class="nds-inline-code lang-html">.nds/</code>, with no version folder between them.</p>
+                <p>Then add the source files, which the agent reads for markup and rules. Download <strong>Source code (zip)</strong> from the same release, and copy the folders and files that the <em>Install</em> section of <code class="nds-inline-code lang-html">NDS-INDEX.md</code> lists into <code class="nds-inline-code lang-html">.nds/_source/</code>.</p>
                 <p>The template is read-only: copy from it, never change it.</p>
                 <div class="nds-code">
                     <div class="nds-code-action">
@@ -249,10 +250,11 @@ Update the NDS IQ rules file to the latest revision.
 .nds/
 ├── README.md          - Overview and entry-point documentation
 ├── NDS-INDEX.md       - Map from each need to this release's files
+├── nds-verify.mjs     - Script for the browser checks
 ├── _site/             - Compiled documentation and runtime assets
 │   ├── components/    - Built doc pages, the visual reference
 │   └── assets/        - Runtime CSS, JS, fonts, and i18n
-├── _source/           - Source files and catalogs (added on install)
+├── _source/           - Source files and catalogs (you add it, see above)
 ├── CHANGELOG.md       - Release history and migration notes
 └── LICENSE            - License terms
                     </code>
