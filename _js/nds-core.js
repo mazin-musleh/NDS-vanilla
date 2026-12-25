@@ -846,7 +846,9 @@
                 const realAdded = [], realRemoved = [], moves = [];
                 trips.forEach(({ first, last }, node) => {
                     if (first !== last) { if (last === 'added') moves.push(node); }
-                    else (last === 'added' ? realAdded : realRemoved).push(node);
+                    else if (last === 'removed') realRemoved.push(node);
+                    // Off the page already, inside a view that left in this batch: a start now would never be released.
+                    else if (node.isConnected) realAdded.push(node);
                 });
                 const moved = moves.length ? moves : null;
                 // Removes before adds: for unrelated mutations batched together,

@@ -77,6 +77,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Hero** — A video that fails or is missing no longer stops the slider or the other videos, and Play loads it again. Videos stop when reduced motion is turned on.
 - **Link** — In Safari, the icon of an external link no longer shows a line above and below it.
 - **Loader** — A page with `data-no-init-all` shows its content. When a script file that failed loads later, its components start. A server that answers for a script file with an HTML page no longer blocks a form with "Still loading".
+- **Loader** — A view that your app removes while it starts no longer stays in memory. `NDS.init.destroy()` cancels a `mount()` that has not ended, and a part that left the page is not started late.
 - **Main Navigation** — After quick taps, the page no longer stays dimmed or locked with nothing open. A waiting menu no longer opens after Escape or over a modal. Links to a section of the same page work from an open drawer. The show-more button leaves as soon as the links fit again. On a site with `<base href>`, a click on a same-page link keeps the page's address.
 - **Main Navigation** — In Safari 16, the bar no longer cuts the tooltip of its icon buttons, and the drawer and the menus of the main links open with their slide.
 - **Cookies** — The notice waits while a modal, a menu that dims the page or the image viewer is open. It no longer closes an open menu, and it dims with the page behind the side menu.

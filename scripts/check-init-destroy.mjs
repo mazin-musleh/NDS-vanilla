@@ -8,6 +8,7 @@
 //   ONE-WAY   destroy() leaves a backref or a blocking stamp on, so the same markup can never be
 //             re-claimed — fatal for a framework route that mounts the view again.
 //   THROW     one component's destroy explodes and takes the rest of the walk with it.
+// And a fourth, in time: LATE, a mount() still waiting for its bundles starts the view after its destroy().
 //
 // Drives a real page — components/filter.html — and destroys a CLONE of its own demo
 // markup, so the harness cannot drift from canon. Then manage-records for the relocated
@@ -49,6 +50,43 @@ const report = await page.evaluate(async () => {
     const srcToolbar = tpl.content.querySelector('.nds-toolbar');
     const srcGrid = tpl.content.getElementById('flt-items');
     if (!srcToolbar || !srcGrid) return [{ name: 'fixture present', pass: false, detail: '#filter-bar canon block not found' }];
+
+    // LATE: a route left before its mount() ends. The view, or a part around it, is destroyed first.
+    const makeView = (id) => {
+        const box = document.createElement('div');
+        const inner = box.appendChild(document.createElement('div'));
+        inner.append(srcToolbar.cloneNode(true), srcGrid.cloneNode(true));
+        inner.querySelectorAll('[data-filter-target]').forEach((el) => el.setAttribute('data-filter-target', id));
+        inner.querySelector('#flt-items').id = id;
+        document.querySelector('main').append(box);
+        return { box, inner, isStarted: () => [...inner.querySelectorAll('*')].some((el) => Object.keys(el).some((key) => key.startsWith('nds') && el[key]?.destroy)) };
+    };
+    const left = makeView('lateLeft'), around = makeView('lateAround'), again = makeView('lateAgain'), beside = makeView('lateBeside');
+    const mounts = [NDS.init.mount(left.inner), NDS.init.mount(around.inner), NDS.init.mount(again.inner), NDS.init.mount(beside.inner)];
+    NDS.init.destroy(left.inner);
+    NDS.init.destroy(around.box);
+    // Off the page, as a framework leaves them: what stays on it is started by any later pass.
+    left.box.remove();
+    around.box.remove();
+    const markup = [left, around].map(({ inner }) => inner.outerHTML);
+    NDS.init.destroy(again.inner);
+    mounts.push(NDS.init.mount(again.inner));   // React StrictMode: mount, destroy, mount
+    await Promise.all(mounts);
+    await settle();
+    ok('late: a view destroyed before its mount ends never starts', !left.isStarted() && left.inner.outerHTML === markup[0]);
+    ok('late: nor one whose parent was destroyed', !around.isStarted() && around.inner.outerHTML === markup[1]);
+    ok('late: mounted again after that, it starts', again.isStarted());
+    ok('late: the view beside them starts', beside.isStarted());
+    // A filter builds its slider as it starts, and core hears of it a microtask later. A view that leaves in
+    // between: the late news must not start a slider that is off the page.
+    const gone = document.createElement('div');
+    document.querySelector('main').append(gone);
+    gone.innerHTML = '<div><div class="nds-slider-container nds-form-container"><div class="nds-form-control"><input type="range" class="nds-slider" min="0" max="9" value="3"></div></div></div>';
+    gone.remove();
+    await settle();
+    const slider = gone.querySelector('.nds-slider-container');
+    ok('late: a slider added and gone in one step never starts', !slider.hasAttribute('data-nds-slider-initialized'), slider.getAttributeNames().join(' '));
+    [left, around, again, beside].forEach(({ box }) => { NDS.init.destroy(box); box.remove(); });
 
     // A whole view: toolbar and grid together, the shape a framework route unmounts.
     const host = document.createElement('div');

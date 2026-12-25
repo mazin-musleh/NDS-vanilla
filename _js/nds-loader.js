@@ -989,6 +989,7 @@
     function destroyContainer(root = document) {
         // An emptied framework ref is null: it must not take the whole page down.
         if (!root) return 0;
+        for (const mount of pendingMounts) if (root.contains(mount.root)) mount.isCancelled = true;
         let destroyed = 0;
         for (const el of [root, ...root.querySelectorAll('*')]) {
             if (el.nodeType !== 1) continue;
@@ -1040,6 +1041,10 @@
         return destroyed;
     }
 
+    // Mounts still waiting for their bundles. A view destroyed meanwhile must not start after it is gone:
+    // nothing would release it again. The next mount() of the same view is its own entry.
+    const pendingMounts = new Set();
+
     // A lazy component's press listener, once per page, whichever pass sees it first.
     const armedLazy = new Set();
     function armLazy(component, bundle) {
@@ -1063,7 +1068,11 @@
             if (bundle) needed.add(bundle);
         }
         // The pack too, as the injected groups wait for it: the view's components start in the page language.
-        return Promise.all([...needed].map(loadBundle).concat(NDS.i18n.settled)).then(() => syncContainer(root));
+        const mount = { root, isCancelled: false };
+        pendingMounts.add(mount);
+        return Promise.all([...needed].map(loadBundle).concat(NDS.i18n.settled))
+            .then(() => { if (!mount.isCancelled) syncContainer(root); })
+            .finally(() => pendingMounts.delete(mount));   // after the start: a destroy() just before it still counts
     }
 
     NDS.init = {
