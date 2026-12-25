@@ -520,6 +520,8 @@
         _setupNavigation() {
             if (this._prevButton) this._addActivationListeners(this._prevButton, () => this.prev());
             if (this._nextButton) this._addActivationListeners(this._nextButton, () => this.next());
+            const { signal } = this.abortController;
+            [this._prevButton, this._nextButton].forEach(btn => btn?.addEventListener('blur', () => this._syncButtons(), { signal }));
         }
 
         // Always a full view. A loop whose count is not a multiple of the slides
@@ -1287,8 +1289,11 @@
         _syncButtons() {
             const setDisabled = (btn, isDisabled) => {
                 if (!btn) return;
-                if (isDisabled) this._keepFocus(btn);
-                btn.disabled = isDisabled;
+                // A focused button cannot take disabled: focus would drop, and Tab would walk the slides again. Blur sets it.
+                const isHeld = isDisabled && btn === document.activeElement;
+                if (isHeld) btn.setAttribute('aria-disabled', 'true');
+                else btn.removeAttribute('aria-disabled');
+                btn.disabled = isDisabled && !isHeld;
             };
             setDisabled(this._prevButton, !this._loop && this.currentIndex <= 0);
             setDisabled(this._nextButton, !this._loop && this.currentIndex >= this._maxIndex);
@@ -1352,6 +1357,7 @@
             this.wrapper.removeAttribute('data-swiper-moving');
             if (this._pagination) { this._pagination.style.removeProperty('display'); this._pagination.replaceChildren(); }
             if (this._navigation) this._navigation.toggleAttribute('hidden', this._navHadHidden);
+            [this._prevButton, this._nextButton].forEach(btn => btn?.removeAttribute('aria-disabled'));
             if (this._prevButton) { this._prevButton.style.removeProperty('display'); this._prevButton.disabled = this._prevHadDisabled; }
             if (this._nextButton) { this._nextButton.style.removeProperty('display'); this._nextButton.disabled = this._nextHadDisabled; }
             if (this._pauseButton) {

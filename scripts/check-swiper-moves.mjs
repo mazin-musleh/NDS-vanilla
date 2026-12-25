@@ -224,15 +224,20 @@ const cases = {
     },
     async focus() {
         const page = await open(fixture('', { slides: 3 }));
-        const active = () => page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
         await page.focus('#sw .nds-next');
         await page.keyboard.press('Enter'); await wait(900);
         same('Enter moves one slide', await slide(page), 1);
         await page.keyboard.press('Space'); await wait(900);
         same('Space moves one slide', await slide(page), 2);
-        same('focus stays in the swiper at the end', await active(), 'sw');
+        const next = () => page.evaluate(() => { const b = document.querySelector('#sw .nds-next'); return [document.activeElement === b, b.disabled, b.getAttribute('aria-disabled')]; });
+        same('at the end the button keeps the focus and reads as disabled', await next(), [true, false, 'true']);
+        await page.keyboard.press('Enter'); await wait(300);
+        same('a press there does nothing', await slide(page), 2);
         await page.keyboard.press('ArrowRight'); await wait(900);
-        same('and the arrow keys still work', await slide(page), 1);
+        same('and the arrow keys still work', [await slide(page), await next()], [1, [true, false, null]]);
+        await page.keyboard.press('ArrowLeft'); await wait(900);
+        await page.keyboard.press('Tab');
+        same('Tab goes on, not back over the slides, and the button is then disabled', [await page.evaluate(() => !!document.activeElement.closest('.nds-swiper-slide') || document.activeElement.id === 'sw'), await next()], [false, [false, true, null]]);
         await page.close();
     },
     async form() {
