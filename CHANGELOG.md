@@ -71,6 +71,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Grid** — `NDS.Grid.refresh()` takes an id too, as `destroy()` does.
 - **Header** — An over-hero header stays solid when a modal, a panel or the side menu opens over a scrolled page.
 - **Hero** — A video that fails or is missing no longer stops the slider or the other videos, and Play loads it again. Videos stop when reduced motion is turned on.
+- **Link** — In Safari, the icon of an external link no longer shows a line above and below it.
 - **Loader** — A page with `data-no-init-all` shows its content. When a script file that failed loads later, its components start. A server that answers for a script file with an HTML page no longer blocks a form with "Still loading".
 - **Main Navigation** — After quick taps, the page no longer stays dimmed or locked with nothing open. A waiting menu no longer opens after Escape or over a modal. Links to a section of the same page work from an open drawer. The show-more button leaves as soon as the links fit again. On a site with `<base href>`, a click on a same-page link keeps the page's address.
 - **Main Navigation** — In Safari 16, the bar no longer cuts the tooltip of its icon buttons, and the drawer and the menus of the main links open with their slide.

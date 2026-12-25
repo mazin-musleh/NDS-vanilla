@@ -71,7 +71,8 @@
         padding-inline-start: 1em;
         width: 1em;
         height: 1em;
-        background: currentColor;
+        // The icon's square only: the inline box is taller than the mask, and Safari paints a line at its edges.
+        background: linear-gradient(currentColor 0 0) center / 1em 1em no-repeat;
         vertical-align: middle;
         margin-inline-start: var(--spacing-xs);
         mask: var(--_link-icon) center / contain no-repeat;
