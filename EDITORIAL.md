@@ -1,36 +1,39 @@
 # NDS Editorial Guide
 
-Every word NDS ships is read by non-native speakers and by weak AI models. Write it plain.
+How NDS text should read, for people and agents who write it: doc pages, `guides/`, `articles/`, the home page, `README.md`, alerts, demo copy, `CHANGELOG.md`, and `_includes/NDS-IQ.md`.
 
-This file is the one source for how NDS prose reads: sentences, words, claims, and tone. Read it before you write or rewrite any user-facing text: doc pages (`components/`, `layout/`, `utilities/`, `ui-shell/`, `core/`), `guides/`, the home page, `README.md`, alerts, demo and example copy, `CHANGELOG.md`, and `_includes/NDS-IQ.md`.
+Write the way one person explains something to another. Many readers are not native speakers, so use plain words, but do not chop the text into fragments. This guide holds what a good writer cannot guess: NDS facts, terms, and choices. When a style rule makes a sentence stiff, the natural sentence wins. Facts (section 2), terms (section 4), and canonical markup never bend.
 
-## 1. Sentences
+## 1. Voice
 
-- **One instruction per sentence.** Split long sentences. Never compress by dropping articles.
-- **Active voice. Name who acts.** "The agent records gaps", not "gaps are recorded". In a guide, keep "you" (the developer) and "the agent" distinct in every sentence.
-- **Imperative for steps.** "Paste this prompt", not "the prompt should be pasted".
-- **Under ~25 words.**
-- **Same word for the same thing, every time.** No synonyms for variety.
-- **No `-ing` forms as nouns or adjectives.** "Before you start", not "Before starting". "Resume a session", not "Resuming".
-- **Headings are nouns.** Name the content: "Legacy Library Removal", "Findings Report", "Browser Verification". Not verb phrases, not sales lines, and no `-ing` form.
-- **Plain words over insider words.** Explain a term the first time, or replace it: "when the agent's context is summarized", not "a compacted context".
-- **No em dashes (—) in sentences.** Use a colon, a comma, a period, or two sentences. Em dashes stay in data values (`2023 — Present`, `College — University`), in the CHANGELOG `- Name — sentence.` bullet format, and in `_includes/NDS-IQ.md`, which agents read.
-- **American spelling:** "organized", "behavior", "color".
+- **Start with what the reader came for.** Know who reads the page and the one thing they need.
+- **Let sentences connect.** Use "because", "so", "but", and "when" to show how facts relate, and mix the lengths. Steps, tables, and API text stay short and flat.
+- **Be specific.** "A submit button that works only with a mouse", not "interaction barriers".
+- **Talk to the reader as "you".** In a guide, keep "you" (the developer) and "the agent" distinct.
+- **Say what a thing does, not how good it is.** The reader is already on the site: no sales words, no boasts, no closing summary.
+- **Read it aloud.** Rewrite any sentence you would not say to a colleague.
 
-## 2. One Copy of Each Fact
+| Stiff | Natural |
+|---|---|
+| The site uses Google Analytics. It counts visits. It starts by itself. You can turn it off. | The site counts visits with Google Analytics. It starts by itself, but you can turn it off. |
+| Accessibility is the provision of access for all users. | Accessibility lets every visitor use a site on their own. |
 
-- A fact shown in a table, code block, list, or alert is not repeated in the prose around it.
-- When two places need one fact, keep it where the reader acts on it. Link to it from the other place.
-- Do not restate a heading in the first sentence under it. Do not summarize a list right before or after it.
-- A rule that lives in NDS IQ is not copied into a guide. The guide says what the developer does; NDS IQ says how the agent does it.
+House style:
 
-Every copy of a fact can drift out of sync, and the reader pays for it twice.
+- American spelling: "organized", "behavior", "color".
+- Headings are nouns: "Findings Report", "Browser Verification". An article heading can be a question (section 7).
+- No em dashes (—) in sentences. They stay in data values (`2023 — Present`), in the CHANGELOG `- Name — sentence.` format, and in `_includes/NDS-IQ.md`.
+- No emoji in headings or list items.
+- A changelog line names the change: "Tabs scroll the selected tab into view", not "improved Tabs".
 
-## 3. Facts Before Words
+## 2. Facts
 
 - **Check every claim against the source before you keep or reword it:** counts, sizes, file names, API names, and what the agent does. A rewrite that polishes a wrong fact spreads it.
-- **Numbers come from a count or a measurement,** never from memory. Recount before you publish ("16 templates", "~139 KB").
-- **A guide describes what the rules or the code actually do.** Never promise a step the source does not take.
+- **Numbers come from a count or a measurement,** never from memory. A score is a number, not a percentage: "a PageSpeed score of 100".
+- **Say what was checked, and how.** Never write that a test is planned unless it is.
+- **Someone else's claim stays theirs.** Name who says it and link to it: "Omantel describes it as the first…".
+- **The DGA designed the page templates; NDS built them in code.** Credit each for its own part.
+- **Never promise a step the source does not take.**
 - **Use the claim ladder exactly:**
 
 | Word | Means |
@@ -41,44 +44,15 @@ Every copy of a fact can drift out of sync, and the reader pays for it twice.
 | tested | a named test ran and passed |
 | recommended | the default choice |
 
-Do not swap these words. "Works with any release" is a claim; "is written to work with any release" is the intent.
+"Works with any release" is a claim; "is written to work with any release" is the intent.
 
-## 4. No Sales Words
+## 3. One Copy of Each Fact
 
-Describe what a thing does, not how good it is. The reader is already on the site.
+Every copy of a fact can drift out of sync. Keep a fact where the reader acts on it, and link to it from other places. Prose does not repeat the heading above it or the table or list beside it. A rule that lives in NDS IQ is not copied into a guide: the guide says what the developer does, NDS IQ says how the agent does it.
 
-- Never: powerful, seamless, effortless, revolutionary, cutting-edge, sleek, beautiful.
-- No benefit lists and no boasts ("so it never has to guess").
-- No claim a page cannot prove ("compliance-ready").
-- A score is a number, not a percentage: "a PageSpeed score of 100".
+## 4. Terms
 
-| Avoid | Write |
-|---|---|
-| Sleek Animations | Animations |
-| Compliance Ready | DGA Page Templates |
-| Build beautiful websites effortlessly | Build interfaces with the NDS components, with no framework |
-| …and stay current with upgrades | …and upgrade to new releases |
-
-## 5. No Chatbot Patterns
-
-These patterns make text read as unedited model output. Readers then stop trusting the facts in it.
-
-- **No AI vocabulary:** delve, leverage, robust, crucial, pivotal, intricate, meticulous, multifaceted, tapestry, landscape (as an idea), vibrant, foster, showcase, enhance, streamline. "Highlight" and "underscore" only for the real visual mark ("the highlight moves to the current page"), never as "shows" or "stresses". Class, API, and option names stay literal (`NDS.Code.highlight`, `highlight-titles`).
-- **No filler openers:** "Additionally", "Moreover", "Notably", "It's important to note", "It's worth noting", "Keep in mind that". State the fact.
-- **Plain "is" and "has".** "The footer is a landmark", not "serves as", "stands as", "acts as", or "functions as" a landmark. "The card has a header", not "boasts" or "features" one.
-- **No importance claims.** Cut "plays a key role", "is a testament to", "marks a shift", "is essential for". Say what the part does.
-- **No `-ing` tail that adds a claim.** "…, ensuring a consistent look" or "…, making it easy to use" states a result without proof. Make it its own sentence and prove it, or cut it.
-- **No straw-man contrasts.** "Not just X, but Y", "It's not X, it's Y", and "Y rather than X" argue with a claim nobody made. Keep "rather than" only for a real choice the reader makes.
-- **No groups of three for rhythm.** List three items only when there are three. Two is fine.
-- **No unnamed sources.** "Experts recommend" and "many teams find" become a named source or nothing.
-- **No closing summary.** No "In summary", "Overall", or a last line that restates the section.
-- **No chat leftovers:** "Certainly", "Great question", "I hope this helps", "Let me know", "Here is", placeholders like `[Your text]`.
-- **Changelog lines name the change.** "Tabs scroll the selected tab into view", not "improved", "enhanced", "refined", or "ensured consistency".
-- **No emoji** in headings or list items.
-
-## 6. Terms
-
-Use these terms, and only these:
+Use one word for one thing on every page:
 
 | Term | Meaning |
 |---|---|
@@ -107,7 +81,7 @@ The palette is themeable. A consumer sets `--brand-primary` and the whole ramp m
 
 This covers every surface on the primary family, in prose, tables, and demo copy. Three things stay literal, because they are names: class names (`nds-green`), token names (`--colors-green-600`), and a theme seed's documented default (`--brand-primary` ships as DGA green). Status hues (success green, error red) keep their color names.
 
-## 7. NDS IQ and AI Agents
+## 5. NDS IQ and AI Agents
 
 - NDS IQ is an **instruction system**. It never "teaches" or "trains" a model.
 - **The model provides the capability. NDS IQ provides the rules and the workflow.**
@@ -115,12 +89,32 @@ This covers every surface on the primary family, in prose, tables, and demo copy
 - **The developer says what to change; NDS IQ decides how the agent does it.** An everyday ask names the outcome, the content, the data, and the limits. It does not name components, markup, or verification steps.
 - Never imply the developer must know NDS internals before they ask.
 
-## 8. Languages in Demos
+## 6. Arabic and Other Languages
 
-- **Arabic UI strings drop short vowel marks** (fatha, damma, kasra, sukun): «عسر», not «عُسْر». Keep tanwin («رأسيًا», «ثوانٍ»), and keep shadda on verbs where it carries the form («يحسّن», «أكّد»).
-- **A non-Arabic RTL demo uses Persian (فارسی) or Urdu (اردو).** Never Hebrew.
+Arabic pages are written, not translated. When the English exists first, read it for its meaning, close it, then write what an Arabic writer would say. An article starts in Arabic (section 7). The two versions share facts and headings, not sentence shapes.
 
-## 9. Tone by Surface
+- **Use a direct verb.** «يحفظ الموقع اختيارك», not «يتم حفظ اختيارك» or «يقوم الموقع بحفظ اختيارك». «تم» is fine in a short status message: «تم الحفظ».
+- **Connect sentences the Arabic way:** «و», «فـ», «لذلك», «لأن», «أما … فـ». Arabic carries longer sentences than English, so do not copy the English full stops.
+- **Drop the translated phrases:**
+
+| Avoid | Write |
+|---|---|
+| بشكل تلقائي، بشكل سريع | تلقائيًا، بسرعة |
+| من خلال استخدام | باستخدام، أو الباء: «بلوحة المفاتيح» |
+| القيام بـ، عملية الـ | the verb itself |
+| من قِبل | name who acts: «يدير المشروع مازن», not «يُدار من قبل» |
+| حيث (as a loose link) | لأن، و، فـ |
+| هذا الـ… يوفر لك إمكانية | يمكنك |
+
+- **Modern, simple فصحى.** No dialect, and no rare word where a common one works. One form of address on a page: «يمكنك» and «افتح», or neutral third person.
+- **Keep a technical name in English** when developers say it in English (Swiper, CSS). Explain it in Arabic the first time: «شريط عرض (Swiper)».
+- **«و» joins the next word with no space,** also before English: «HTML وCSS». Use «،» and «؛» and «؟», and «» for quotes.
+- **Tanwin goes before the alef:** «تلقائيًا», not «تلقائياً». Older pages use the second form: change a page whole, when you rewrite it.
+- **Terms stay the same across pages:** كود (not شيفرة), كود المنصات, قالب كود المنصات, مكوّن, إمكانية الوصول, ملفات تعريف الارتباط.
+- **UI strings drop short vowel marks** (fatha, damma, kasra, sukun): «عسر», not «عُسْر». Keep tanwin («رأسيًا», «ثوانٍ»), and keep shadda on verbs where it carries the form («يحسّن», «أكّد»).
+- **A demo in another RTL language uses Persian (فارسی) or Urdu (اردو).** Never Hebrew.
+
+## 7. Tone by Surface
 
 | Surface | Tone | It says |
 |---|---|---|
@@ -128,27 +122,40 @@ This covers every surface on the primary family, in prose, tables, and demo copy
 | `README.md` | technical and practical | what the repo holds, how to run it, requirements, links to the docs |
 | Get Started | step by step | what you do, what the agent does, what needs your approval, which files change, how verification and upgrades work |
 | NDS IQ guide | system-level and precise | how the rules work, where they come from, how they are tested, versioned, and updated |
+| Articles | plain and general, for any reader | what a topic is, why it matters, and how the template handles it |
+| List pages (Templates, Examples, Articles) | one plain line under the title | what the page holds, never what the reader gains |
 | Doc pages | plain technical book | what the part is, when to use it, how to use it. Mechanism and fact, no pitch, nothing the reader already knows |
 | Demo and example copy | realistic content | real-looking names, dates, and data for a government service |
 
-## 10. Rewriting Existing Content
+### Articles
 
-- **Check the facts first** (section 3), then reword.
-- Keep the technical meaning and the terms. Cut filler, repeats, and sales words.
-- Shorter is right when nothing the reader acts on is lost.
+A guide says how to do something with NDS. An article says why something matters, and is useful to a reader who never uses NDS.
+
+- **Arabic leads.** Write it first. The English follows the meaning, not the words.
+- **Main headings can be questions** the reader has: "What Is Accessibility?", «ما هي إمكانية الوصول؟».
+- **General overview, no invented story.** Say what is true for every reader. Do not make up a person and a problem to prove the point.
+- **The topic comes first, the template second.** The first half has no product in it.
+- **Name the limits** and what the site owner must still do.
+- **The byline is a name and a date** (`hero_meta`), not a version tag.
+- **Ask for feedback where the reader can answer.** GitHub needs an account, so give a second way.
+
+### People and Disability
+
+- **Name the person, not the illness:** «من لديهم عمى الألوان», not «المصابون بعمى الألوان». "People with low vision", not "sufferers".
+- **«ذوو الإعاقة»**, not «ذوو الهمم».
+- **A feature "can help" "some people".** Never promise a result for a condition.
+
+## 8. Rewriting Existing Content
+
+- Keep the technical meaning and the terms. Shorter is right when nothing the reader acts on is lost.
 - **Never change canonical markup, code blocks, or prompts a reader pastes.** Agents copy them as canon. Reword only the prose around them.
 - Keep heading `id`s, so existing links still work.
 - A prose-only edit on a doc page bumps `last_edit` only, never `updated`.
 
-## 11. Checklist
+## 9. Checklist
 
-Before you hand over any text:
-
-- [ ] Every fact, count, and name was checked against the source.
-- [ ] Every sentence has one instruction, an actor, and under ~25 words.
-- [ ] No `-ing` nouns, no em dashes in sentences, no sales words.
-- [ ] No chatbot patterns (section 5): AI vocabulary, filler openers, importance claims, straw-man contrasts, closing summaries.
-- [ ] Headings are nouns.
-- [ ] Each fact appears once.
+- [ ] Every fact, count, and name was checked against the source, and appears once.
 - [ ] NDS terms and the claim ladder are used exactly.
+- [ ] Read aloud, it sounds like a person wrote it.
+- [ ] Arabic was written from the meaning, not translated line by line.
 - [ ] Markup, code blocks, prompts, and heading `id`s are unchanged.

@@ -291,7 +291,7 @@ Links to the examples and templates that use the component, each with what it sh
   grep -E "\.hgi-(name1|name2):" _sass/_hgiRoundedStroke.scss
   ```
   UI icons in a canon (`nds-icon nds-hgi-NAME`) come from `_data/content/icons.yml`.
-- **Demo languages** follow `EDITORIAL.md` section 8.
+- **Demo languages** follow `EDITORIAL.md` section 6.
 
 ### No Docs CSS
 
@@ -319,7 +319,7 @@ Build the page only from NDS components. If the page looks wrong, the gap is in 
 
    **Compact before the owner tests.** Once the first pass of steps 1 to 6 is clean, stop and tell the user to run `/compact keep the page path, the old claims the source disproves, and the open items`. The owner's test rounds (drop a chip, rename a structure, fix a default) come next, and each round re-sends the whole session: the source, the old page and the model page read in Phase 2 would ride along on every one (measured 2026-09-27: one page cost 3% of the weekly limit, mostly in those rounds). Re-read a file after the compact only when a round needs it.
 
-7. **Text review:** read the page's prose top to bottom against `EDITORIAL.md`, the Variants and API cells included: one word for one thing, sentences under ~25 words, no semicolon joining two instructions, no fact said twice, no claim you did not check. The owner asks for this before every commit.
+7. **Text review:** read the page's prose top to bottom against `EDITORIAL.md`, the Variants and API cells included: one word for one thing, sentences that read aloud like a person wrote them, one instruction per step, no fact said twice, no claim you did not check. The owner asks for this before every commit.
 
 **Checklist**
 - [ ] Every class, attribute, knob, method and event in the source is on the page.

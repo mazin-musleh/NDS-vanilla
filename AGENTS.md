@@ -110,7 +110,7 @@ Documentation pages under `foundations/`, `components/`, `ui-shell/`, `layout/`,
 
 ## Writing
 
-**All user-facing prose follows `EDITORIAL.md`: sentences, terms, claims, and tone per surface.** Read it before you write or rewrite any doc page, guide, alert, demo copy, README, changelog entry, or `_includes/NDS-IQ-draft.md`. The `ste100-writer` skill, if installed, adds an approved-word check on top.
+**All user-facing prose follows `EDITORIAL.md`: sentences, terms, claims, and tone per surface.** Read it before you write or rewrite any doc page, guide, alert, demo copy, README, changelog entry, or `_includes/NDS-IQ-draft.md`.
 
 ## Git Commits
 
