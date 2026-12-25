@@ -1,15 +1,20 @@
 ---
 layout: page
 title: Accessibility
-since: "2.3.x"
-last_edit: "25/12/2026 - 04:44 PM"
+last_edit: "25/12/2026 - 06:32 PM"
 lang: en
 direction: ltr
 hero_title: Accessibility
 hero_style: nds-flat
-hero_description: "Accessibility lets everyone use a site without barriers. This guide explains why it matters on government sites, and how the Platforms Code Template applies it."
+hero_meta:
+  - icon: "hgi-user"
+    label: "Mazin Musleh"
+  - icon: "hgi-calendar-03"
+    label: "25 December 2026"
+    datetime: "2026-12-25"
+hero_description: "Accessibility lets everyone use a site without barriers. This article explains why it matters on government sites, and how the Platforms Code Template applies it."
 breadcrumb:
-  - ["Guides", "/guides"]
+  - ["Articles", "/articles"]
 layout_class: nds-has-sideinfo
 sidemenu_mode: false
 ---
@@ -32,10 +37,10 @@ sidemenu_mode: false
         <div class="nds-info-content">
             <article class="nds-prose">
 
-                <h2 id="overview">What Accessibility Is</h2>
+                <h2 id="overview">What Is Accessibility?</h2>
                 <p>Accessibility lets every visitor use a site on their own, whatever difficulty they have. A person who has difficulty seeing needs larger text and clearer colors, or a screen reader that reads the page aloud. A person who has difficulty with a mouse moves through the page with a keyboard.</p>
 
-                <h2 id="why">Why Accessibility Matters</h2>
+                <h2 id="why">Why Does Accessibility Matter?</h2>
                 <p>A small mistake on a page can stop a visitor from finishing a request. A submit button that works only with a mouse stops a person who uses a keyboard. When a field has no label, a blind visitor does not know what to type in it.</p>
                 <p>The <a class="nds-color" href="https://www.w3.org/WAI/fundamentals/accessibility-intro/">people who benefit</a> include people with disabilities, older people, a person with a broken arm, and a person who uses a phone in bright sunlight.</p>
 
@@ -43,7 +48,7 @@ sidemenu_mode: false
                 <p>Government services are for everyone, and there is usually no other place to get them. Every person should be able to complete a request on their own, whatever their abilities or device. Accessibility protects their independence and privacy, because they have less need to ask for help or share their details with someone else.</p>
                 <p>Saudi Arabia joined the <a class="nds-color" href="https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&amp;mtdsg_no=IV-15&amp;chapter=4">UN Convention on the Rights of Persons with Disabilities</a> in 2008. The Digital Government Authority, in <a class="nds-color" href="https://dga.gov.sa/ar/digital-accessibility-policy">its accessibility policy</a> (in Arabic), aims to apply the international WCAG standard at level AA.</p>
 
-                <h2 id="build">Accessibility in the Platforms Code Template</h2>
+                <h2 id="build">How Does the Platforms Code Template Apply It?</h2>
                 <p>Accessibility is part of the design of the Platforms Code Template, and not a later addition. The template is designed to meet WCAG 2.2 at level AA.</p>
 
                 <h3 id="page">How the Standard Is Applied</h3>
@@ -75,7 +80,7 @@ sidemenu_mode: false
                     <span class="nds-label">Open the accessibility tool</span>
                 </button>
 
-                <h2 id="fit">The Difference from Other Tools</h2>
+                <h2 id="fit">How Is This Tool Different from Others?</h2>
                 <p>Other tools are designed to work on any site, so they are not tied to its design or its code. Some of them change the page automatically. In <a class="nds-color" href="https://webaim.org/projects/practitionersurvey3/">the 2021 WebAIM survey</a>, 72% of the respondents with disabilities rated this approach as not very or not at all effective.</p>
                 <p>NDS-Accessibility is part of the Platforms Code Template, and it works directly with the template's colors, fonts, and components. When a visitor chooses a setting, the design of the template itself responds. Text grows in titles, menus, and buttons together. Colors change to suit light or dark mode. The change also reaches modals and side menus. The choice stays from page to page, so the visitor does not set it again.</p>
                 <p>Its main advantages are:</p>
@@ -88,7 +93,7 @@ sidemenu_mode: false
                     <li><strong>Lower cost</strong>: a free tool inside the template. It saves government entities the subscription fees of paid tools.</li>
                 </ul>
 
-                <h2 id="site-setup">What Completes Accessibility on a Site</h2>
+                <h2 id="site-setup">What Completes Accessibility on a Site?</h2>
                 <p>The template provides the technical base. What is added to the site completes it:</p>
                 <ul>
                     <li><strong>Content</strong>: clear titles in order, a description for each important image, and a label for each form field.</li>
@@ -102,7 +107,7 @@ sidemenu_mode: false
                 <p><a class="nds-color" href="https://www.omantel.om/en/csr/maqroo">Maqroo</a> is a font that Omantel makes available to use. Omantel describes it as the first Arabic font made for people with dyslexia. The template uses it for Arabic text in the "Dyslexia font" setting. Thanks to everyone who worked on it.</p>
 
                 <h2 id="feedback">Your Experience</h2>
-                <p>We check the template with automated tools and a keyboard. People who use a screen reader every day notice what these checks miss, so your feedback matters to us. Try the accessibility tool on this page, then write to us in <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/issues">GitHub Issues</a>. Name your device and your browser. We will list what we fix on this page.</p>
+                <p>We check the template with automated tools and a keyboard. People who use a screen reader every day notice what these checks miss, so your feedback matters to us. Try the accessibility tool on this page, then write to us in <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/issues">GitHub Issues</a>, or send a message on <a class="nds-color" href="{{ site.author_profile }}">LinkedIn</a>. Name your device and your browser. We will list what we fix on this page.</p>
 
             </article>
         </div>

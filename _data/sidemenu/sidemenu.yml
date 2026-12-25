@@ -13,12 +13,17 @@
     - label: "NDS IQ"
       url: "/guides/integration-quality"
       href: "/guides/integration-quality.html"
-    - label: "Accessibility"
-      url: "/guides/accessibility"
-      href: "/guides/accessibility.html"
     - label: "Migration"
       url: "/guides/migration"
       href: "/guides/migration.html"
+
+- label: "Articles"
+  icon: "news-01"
+  has_sub: true
+  children:
+    - label: "Accessibility"
+      url: "/articles/accessibility"
+      href: "/articles/accessibility.html"
 
 - label: "DGA Templates"
   icon: "layout-01"

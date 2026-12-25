@@ -12,6 +12,8 @@ columns:
         url: "/templates/"
       - label: "الأمثلة"
         url: "/examples/"
+      - label: "المقالات"
+        url: "/ar/articles/"
       - label: "الفعاليات"
         url: "/events/"
 
@@ -19,8 +21,6 @@ columns:
     links:
       - label: "NDS IQ"
         url: "/ar/guides/integration-quality/"
-      - label: "إمكانية الوصول"
-        url: "/ar/guides/accessibility/"
       - label: "الترحيل"
         url: "/guides/migration"
       - label: "سجل التغييرات"

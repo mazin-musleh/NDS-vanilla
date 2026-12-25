@@ -12,6 +12,7 @@ columns:
         url: "/templates/"
       - label: "Examples"
         url: "/examples/"
+      # At the release that ships /articles/, add it here: this file goes live before the release does.
       - label: "Events"
         url: "/events/"
 
@@ -19,8 +20,6 @@ columns:
     links:
       - label: "NDS IQ"
         url: "/guides/integration-quality"
-      - label: "Accessibility"
-        url: "/guides/accessibility"
       - label: "Migration"
         url: "/guides/migration"
       - label: "Changelog"

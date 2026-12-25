@@ -417,7 +417,7 @@ function checkNames() {
 // ── callers: nothing calls a name no component defines ─────────────────────
 
 // Every place that calls NDS: the code, the docs a consumer copies from, and the browser checks.
-const CALLER_DIRS = ['_js', ...PAGE_DIRS, 'guides', '_includes', '_layouts', 'scripts'];
+const CALLER_DIRS = ['_js', ...PAGE_DIRS, 'guides', 'articles', '_includes', '_layouts', 'scripts'];
 // Old names on purpose: the migration guide, and the IQ rules every 1.x template still reads.
 const CALLER_SKIP = /guides[\\/]migration\.md$|_includes[\\/]NDS-IQ/;
 

@@ -1,8 +1,7 @@
 ---
 layout: page
 title: إمكانية الوصول
-since: "2.3.x"
-last_edit: "25/12/2026 - 04:42 PM"
+last_edit: "25/12/2026 - 06:32 PM"
 lang: ar
 direction: rtl
 breadcrumb_root_url: /ar/
@@ -10,12 +9,18 @@ mainnav: mainnav-ar
 footer: docs-ar
 siteTitle: "NDS-vanilla - قالب كود المنصات"
 brandSlogan: قالب كود المنصات
-permalink: /ar/guides/accessibility/
+permalink: /ar/articles/accessibility/
 hero_title: إمكانية الوصول
 hero_style: nds-flat
-hero_description: "إمكانية الوصول تتيح للجميع استخدام الموقع دون عوائق. يشرح هذا الدليل أهميتها في المواقع الحكومية، وطريقة تطبيقها في قالب كود المنصات."
+hero_meta:
+  - icon: "hgi-user"
+    label: "مازن مصلح الحجيلي"
+  - icon: "hgi-calendar-03"
+    label: "25 ديسمبر 2026"
+    datetime: "2026-12-25"
+hero_description: "إمكانية الوصول تتيح للجميع استخدام الموقع دون عوائق. يشرح هذا المقال أهميتها في المواقع الحكومية، وطريقة تطبيقها في قالب كود المنصات."
 breadcrumb:
-  - ["الأدلة", "/ar/guides"]
+  - ["المقالات", "/ar/articles"]
 layout_class: nds-has-sideinfo
 sidemenu_mode: false
 ---
@@ -108,7 +113,7 @@ sidemenu_mode: false
                 <p><a class="nds-color" href="https://www.omantel.om/ar/csr/maqroo">خط مقروء (Maqroo)</a> هو خط تتيح شركة عمانتل استخدامه، وتصفه بأنه أول خط عربي مصمم خصيصًا لذوي عسر القراءة (الديسلكسيا). ويستخدمه القالب للنصوص العربية في إعداد «خط لعسر القراءة»، فالشكر لكل من أسهم فيه.</p>
 
                 <h2 id="feedback">شاركنا تجربتك</h2>
-                <p>نفحص القالب بأدوات آلية وبلوحة المفاتيح. ومن يستخدم قارئ الشاشة يوميًا يلاحظ ما لا تكشفه هذه الفحوص، لذلك تهمنا ملاحظاتك. جرّب أداة الوصول في هذه الصفحة، ثم اكتب لنا ملاحظاتك في <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/issues">GitHub Issues</a>، مع ذكر الجهاز والمتصفح. وسننشر هنا ما نعالجه منها.</p>
+                <p>نفحص القالب بأدوات آلية وبلوحة المفاتيح. ومن يستخدم قارئ الشاشة يوميًا يلاحظ ما لا تكشفه هذه الفحوص، لذلك تهمنا ملاحظاتك. جرّب أداة الوصول في هذه الصفحة، ثم اكتب لنا ملاحظاتك في <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/issues">GitHub Issues</a>، أو أرسلها عبر <a class="nds-color" href="{{ site.author_profile }}">LinkedIn</a>، مع ذكر الجهاز والمتصفح. وسننشر هنا ما نعالجه منها.</p>
 
             </article>
         </div>

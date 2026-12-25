@@ -1,0 +1,48 @@
+---
+layout: page
+title: Articles
+hero_title: Articles
+hero_description: Topics that matter to anyone who builds a government site or service.
+lang: en
+direction: ltr
+sidemenu_mode: false
+---
+
+<section id="articles" class="nds-content-section">
+    <div class="nds-section-wrapper">
+        <div class="nds-section-head">
+            <h2 class="nds-section-title">All Articles</h2>
+        </div>
+        <div class="nds-section-body">
+            <ul class="nds-list nds-grid nds-stroke" style="--max-col: 2; --mid-col: 2; --min-col: 1;">
+
+                <li class="nds-card">
+                    <div class="nds-card-header">
+                        <div class="nds-card-featured-icon">
+                            <span class="nds-featured-icon nds-circle">
+                                <i class="hgi hgi-stroke hgi-accessibility"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="nds-card-content">
+                        <div class="nds-card-text">
+                            <span class="nds-card-title">Accessibility</span>
+                            <p class="nds-card-description">Why accessibility matters on government sites, and how the Platforms Code Template applies it.</p>
+                        </div>
+                        <div class="nds-card-tags">
+                            <span class="nds-tag nds-blue"><span class="nds-label">Accessibility Tool</span></span>
+                            <span class="nds-tag nds-gray"><span class="nds-label">Standards</span></span>
+                            <span class="nds-tag nds-gray"><span class="nds-label">Government Sites</span></span>
+                        </div>
+                    </div>
+                    <div class="nds-card-actions">
+                        <a href="{{ 'articles/accessibility' | relative_url }}" class="nds-btn nds-primary">
+                            <span class="nds-label">Read Article</span>
+                        </a>
+                    </div>
+                </li>
+
+            </ul>
+        </div>
+    </div>
+</section>
