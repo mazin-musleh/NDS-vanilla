@@ -2,12 +2,12 @@
 layout: page
 title: NDS IQ
 since: "1.7.0"
-last_edit: "23/12/2026 - 04:04 PM"
+last_edit: "25/12/2026 - 08:50 PM"
 lang: en
 direction: ltr
 hero_title: NDS IQ
 hero_style: nds-flat
-hero_description: "The instruction system AI coding agents use to build with NDS: how it is made, tested, versioned, and updated."
+hero_description: "The instructions that AI coding agents follow to build with NDS: how they are made, tested, and kept up to date."
 breadcrumb:
   - ["Guides", "/guides"]
 layout_class: nds-has-sideinfo
@@ -35,18 +35,18 @@ sidemenu_mode: false
             <article class="nds-prose">
 
                 <h2 id="overview">Overview</h2>
-                <p><strong>NDS IQ</strong>, short for Integration Quality, is an instruction system built for AI coding agents working with NDS. It covers the whole workflow: runtime setup, page builds, browser verification, applying NDS to existing interfaces, and updates.</p>
-                <p>It installs as two pieces: <code class="nds-inline-code lang-html">NDS-IQ.md</code> at the project root and a short <strong>anchor</strong> in <code class="nds-inline-code lang-html">CLAUDE.md</code> or <code class="nds-inline-code lang-html">AGENTS.md</code>. The anchor holds the project paths and tells the agent to read the rules before NDS work. The agent reads the rules once per session, when NDS work starts.</p>
-                <p>The rules file is the same in every project. Project values, such as paths, live only in the anchor. The <a class="nds-color" href="{{ 'guides/get-started' | relative_url }}">Get Started guide</a> covers installation and use.</p>
+                <p><strong>NDS IQ</strong>, short for Integration Quality, is a set of instructions that AI coding agents follow when they work with NDS. It takes the agent through the whole job: it adds NDS to your project, builds the pages, checks them in a browser, applies NDS to an existing interface, and keeps everything up to date.</p>
+                <p>It adds two things to your project. The first is <code class="nds-inline-code lang-html">NDS-IQ.md</code> at the project root, which holds the rules. The second is a short <strong>anchor</strong> in <code class="nds-inline-code lang-html">CLAUDE.md</code> or <code class="nds-inline-code lang-html">AGENTS.md</code>, which holds your project paths and tells the agent to read the rules before NDS work. The agent reads them once per session, when that work starts.</p>
+                <p>The rules file is the same in every project, because everything specific to yours lives in the anchor. To install and use it, see the <a class="nds-color" href="{{ 'guides/get-started' | relative_url }}">Get Started guide</a>.</p>
 
                 <h2 id="how-built">How It Is Built</h2>
                 <h3 id="from-source">Source First</h3>
-                <p>The NDS source defines what an agent must not guess: component markup, APIs, events, state, lifecycles, and attribute contracts. The rules name none of these files. Each template release ships <code class="nds-inline-code lang-html">NDS-INDEX.md</code>, which maps each need to that release's files, and the agent reads it first. The agent works out the rest.</p>
-                <p>When an agent gets something wrong, the fix goes into the source first: a doc page, an example, or a catalog entry. A new rule is added only when the source cannot carry the fix.</p>
+                <p>The NDS source has the answers an agent needs: component markup, APIs, events, states, and the attributes each component depends on. So the rules tell the agent to look things up, not to guess. Each template release ships <code class="nds-inline-code lang-html">NDS-INDEX.md</code>, which says where to find each answer in that release. The agent reads it first, then works out the rest.</p>
+                <p>When an agent gets something wrong, the fix starts in the source: a doc page, an example, or a catalog entry. A new rule is added only when a better source is not enough.</p>
                 <h3 id="hardened">Field Evidence</h3>
-                <p>The system is built on real results from actual migrations: each rule starts from a <strong>real failure</strong>, a mistake an agent made on a real project. The failure becomes a rule candidate only after it is checked against the NDS source.</p>
+                <p>Every rule starts from a <strong>real failure</strong>: a mistake an agent made on a real project. The mistake is checked against the NDS source before a rule is added.</p>
                 <h3 id="tested">Scenario Tests</h3>
-                <p>Each real failure becomes a test scenario that simulates a real-world case. When a scenario fails, the cause is analyzed, the rules are revised, and the test runs again until it passes. So a new rule follows a <strong>fail, fix, pass</strong> loop: the scenario fails without the rule and passes with it. Passed scenarios stay in the suite, so a later edit cannot quietly break an older rule. Each revision is tested on the validated baseline model.</p>
+                <p>Each failure gets a test scenario that repeats the real case. A new rule goes through a <strong>fail, fix, pass</strong> loop: the scenario fails without the rule and passes with it. Scenarios that pass stay in the suite, to catch any later edit that breaks an older rule. Each revision is tested on the validated baseline model.</p>
 
                 <div class="nds-alert nds-card nds-color" data-status="success" role="alert">
                     <span class="nds-feedback nds-alert-icon nds-outline">
@@ -55,40 +55,40 @@ sidemenu_mode: false
                     <div class="nds-alert-content">
                         <div class="nds-alert-text">
                             <span class="nds-alert-title">Validated baseline</span>
-                            <p class="nds-alert-description"><strong>Claude Sonnet</strong> is the validated baseline for testing NDS IQ, for two reasons: output quality and cost efficiency. If Sonnet completes the scenarios under the rules, more capable models can build on the same base with greater accuracy, and a project does not need a costlier model to get the results it wants.</p>
+                            <p class="nds-alert-description"><strong>Claude Sonnet</strong> is the validated baseline for NDS IQ. It was chosen for the quality of its results and its cost, so a project does not need a more expensive model to use NDS IQ. More capable models follow the same rules.</p>
                         </div>
                     </div>
                 </div>
 
                 <h2 id="governs">What It Governs</h2>
-                <p>Seven hard rules set the core limits:</p>
+                <p>The agent always keeps to seven rules:</p>
                 <ol>
-                    <li><strong>Read-only template</strong>: never edit the NDS template folder.</li>
-                    <li><strong>No minified reads</strong>: read the source files the index names, never the minified bundles or a path from memory.</li>
-                    <li><strong>Canonical markup</strong>: the NDS docs are the reference for component markup; copy it, never invent it.</li>
-                    <li><strong>Sections and primitives</strong>: build every page from NDS sections and layout primitives.</li>
-                    <li><strong>Knobs and tokens first</strong>: style with NDS custom properties before any CSS override, instead of building custom solutions without need.</li>
-                    <li><strong>No legacy libraries</strong>: NDS and plain JavaScript replace libraries such as jQuery, Bootstrap, and Select2.</li>
-                    <li><strong>Approved porting strategy</strong>: agree how to replace existing UI before the first file changes.</li>
+                    <li><strong>Read-only template</strong>: it never edits the NDS template folder.</li>
+                    <li><strong>Source files only</strong>: it reads the source files the index names, never the minified bundles or a path from memory.</li>
+                    <li><strong>Canonical markup</strong>: it copies component markup from the NDS docs and never invents it.</li>
+                    <li><strong>Sections and primitives</strong>: it builds every page from NDS sections and layout primitives.</li>
+                    <li><strong>Knobs and tokens first</strong>: it styles with NDS custom properties before it writes any CSS override.</li>
+                    <li><strong>No legacy libraries</strong>: it uses NDS and plain JavaScript in place of libraries such as jQuery, Bootstrap, and Select2.</li>
+                    <li><strong>Approved porting strategy</strong>: it agrees with you on how to replace the existing UI before it changes the first file.</li>
                 </ol>
-                <p>The agent applies these rules through one workflow: <strong>inventory → plan → build → verify</strong>. Planning before building keeps the work easy to follow, and <code class="nds-inline-code lang-html">NDS-PLAN.md</code> records decisions and page status, so the next session can continue the work.</p>
+                <p>Larger work, such as several new pages or replacing an existing interface, follows one path: <strong>inventory → plan → build → verify</strong>. The agent writes its decisions and the status of each page in <code class="nds-inline-code lang-html">NDS-PLAN.md</code>, so you can follow the work, and the next session continues from the same point. A small job, such as an edit to a finished page, needs no plan, but the agent still verifies the result.</p>
 
                 <h2 id="staying-current">Updates</h2>
                 <ul>
-                    <li><strong>Template upgrade</strong>: leaves the rulebook as it is. When a newer revision exists, the agent recommends it and waits for your approval.</li>
-                    <li><strong>Rules update</strong>: replaces only the rulebook with the latest published revision.</li>
-                    <li><strong>Both</strong>: upgrades the template first, then replaces the rulebook.</li>
+                    <li><strong>Template upgrade</strong>: the agent upgrades the template and keeps your rules file. If a newer revision of the rules exists, it recommends it and waits for your approval.</li>
+                    <li><strong>Rules update</strong>: the agent replaces only the rules file, with the latest published revision.</li>
+                    <li><strong>Both</strong>: the agent upgrades the template first, then replaces the rules file.</li>
                 </ul>
-                <p>When a request does not name what to update, the agent checks both and asks. Every path compares the <strong>content</strong> of the installed and published rulebooks. A difference means a newer revision exists, and the agent replaces the whole file on your approval. There is no merging or partial patching. The anchor has no version, so it and the project paths stay unchanged. Use the upgrade prompts in the <a class="nds-color" href="{{ 'guides/get-started' | relative_url }}">Get Started guide</a>.</p>
-                <p>Each published revision from v3.1 on has a fixed link. To stay on one revision, download the file from its tag instead of <code class="nds-inline-code lang-html">main</code>: <code class="nds-inline-code lang-html">https://raw.githubusercontent.com/mazin-musleh/NDS-vanilla/refs/tags/IQv4.2/_includes/NDS-IQ.md</code>. The tags are <code class="nds-inline-code lang-html">IQv3.1</code>, <code class="nds-inline-code lang-html">IQv3.2</code>, <code class="nds-inline-code lang-html">IQv4.0</code>, <code class="nds-inline-code lang-html">IQv4.1</code>, and <code class="nds-inline-code lang-html">IQv4.2</code>. An update replaces a locked copy with the revision on <code class="nds-inline-code lang-html">main</code>, so skip updates to stay on it.</p>
+                <p>If your request does not say which one, the agent checks both and asks you. To find out if your rules are current, it compares the <strong>content</strong> of your file with the published one. If they differ, it replaces the whole file after you approve. Your anchor and paths stay as they are. The prompts for each update are in the <a class="nds-color" href="{{ 'guides/get-started' | relative_url }}">Get Started guide</a>.</p>
+                <p>You can also stay on one revision. Each published revision from v3.1 on has its own tag: <code class="nds-inline-code lang-html">IQv3.1</code>, <code class="nds-inline-code lang-html">IQv3.2</code>, <code class="nds-inline-code lang-html">IQv4.0</code>, <code class="nds-inline-code lang-html">IQv4.1</code>, and <code class="nds-inline-code lang-html">IQv4.2</code>. Download the file from the tag you want instead of <code class="nds-inline-code lang-html">main</code>, such as <code class="nds-inline-code lang-html">https://raw.githubusercontent.com/mazin-musleh/NDS-vanilla/refs/tags/IQv4.2/_includes/NDS-IQ.md</code>. Then skip rules updates, because an update brings the revision on <code class="nds-inline-code lang-html">main</code>.</p>
 
                 <h2 id="compatibility">Compatibility</h2>
-                <p>NDS IQ is designed for any AI coding agent that runs locally and can read files and run shell commands. It is validated end to end with Claude Code.</p>
-                <p>The rules are written for template releases that ship <code class="nds-inline-code lang-html">NDS-INDEX.md</code>, from 2.0 on. On an older template, the agent replaces the rules with revision v3.2, the last revision for those templates, and tells you. That project gets new rules when it upgrades to a 2.0 or later template.</p>
-                <p>If a release lacks a feature a newer one has, the agent uses what that release ships. It reports the gap and can propose an upgrade.</p>
+                <p>NDS IQ is validated end to end with Claude Code. It is designed for any AI coding agent that runs on your computer, reads files, and runs shell commands.</p>
+                <p>The rules work with template releases from 2.0 on, which ship <code class="nds-inline-code lang-html">NDS-INDEX.md</code>. On an older template, the agent installs revision v3.2, which was written for those templates, and tells you. The newer rules come when you upgrade the template.</p>
+                <p>The agent works with what your release ships. If a newer release has a feature you need, it tells you and can suggest an upgrade.</p>
 
                 <h2 id="the-instructions">The Instructions</h2>
-                <p>The complete rulebook appears below, built from its source in the repository.</p>
+                <p>This is the complete rules file, taken from its source in the repository.</p>
                 <div class="nds-code nds-expandable">
                     <span class="nds-code-tags lang-markdown">
                         <span class="nds-tag nds-gray nds-xs nds-code-lang lang-markdown"><span class="nds-label">Markdown</span></span>
@@ -107,11 +107,11 @@ sidemenu_mode: false
                 </div>
 
                 <h2 id="feeding-back">Feedback</h2>
-                <p>Findings from real projects shape the next revision. The agent records NDS gaps, misleading docs, and reproducible bugs in the optional <code class="nds-inline-code lang-html">NDS-REPORT.md</code>. The report is designed to contain no private project information.</p>
-                <p>Review the report, then send the findings to <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/issues">GitHub Issues</a>. Each finding becomes a source fix, or a rule when the source cannot carry it.</p>
+                <p>Results from real projects shape each new revision. When the agent finds a gap in NDS, a doc that misleads, or a bug it can repeat, it writes it in <code class="nds-inline-code lang-html">NDS-REPORT.md</code>. This file is optional, and it is designed to hold no private information about your project.</p>
+                <p>Review the report, then send what you find to <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/issues">GitHub Issues</a>. Your findings help fix the source or improve the rules.</p>
 
                 <h2 id="revisions">Revision History</h2>
-                <p>NDS IQ is versioned independently from the template. The revision number in the rulebook heading changes once per published revision. The table lists published revisions only, so some numbers are skipped.</p>
+                <p>NDS IQ has its own revision number, separate from the template version. The number is in the heading of the rules file and changes with each published revision. The table lists the published revisions only.</p>
                 <table class="nds-table nds-responsive">
                     <thead><tr><th data-align="center">Revision</th><th>Highlights</th></tr></thead>
                     <tbody>

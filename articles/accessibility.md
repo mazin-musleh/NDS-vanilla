@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Accessibility
-last_edit: "25/12/2026 - 08:00 PM"
+last_edit: "25/12/2026 - 08:50 PM"
 lang: en
 direction: ltr
 hero_title: Accessibility
@@ -107,7 +107,7 @@ sidemenu_mode: false
                 <p><a class="nds-color" href="https://www.omantel.om/en/csr/maqroo">Maqroo</a> is a font that Omantel makes available to use. Omantel describes it as the first Arabic font made for people with dyslexia. The template uses it for Arabic text in the "Dyslexia font" setting. Thanks to everyone who worked on it.</p>
 
                 <h2 id="feedback">Your Experience</h2>
-                <p>We check the template with automated tools and a keyboard. Your feedback helps us improve it, most of all if you use a screen reader every day. Try the accessibility tool on this page, then write to us in <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/issues">GitHub Issues</a>, or send a message on <a class="nds-color" href="{{ site.author_profile }}">LinkedIn</a>. Name your device and your browser. We will list what we fix on this page.</p>
+                <p>The template is checked with automated tools and a keyboard. Your feedback helps improve it, most of all if you use a screen reader every day. Try the accessibility tool on this page, then share your feedback in <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/issues">GitHub Issues</a>, or send a message on <a class="nds-color" href="{{ site.author_profile }}">LinkedIn</a>. Name your device and your browser. Fixes that come from your feedback will be listed on this page.</p>
 
             </article>
         </div>

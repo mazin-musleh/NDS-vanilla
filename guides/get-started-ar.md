@@ -2,7 +2,7 @@
 layout: page
 title: دليل البدء
 since: "1.6.0"
-last_edit: "25/12/2026 - 08:00 PM"
+last_edit: "25/12/2026 - 08:50 PM"
 lang: ar
 direction: rtl
 breadcrumb_root_url: /ar/
@@ -50,7 +50,7 @@ sidemenu_mode: false
                     <div class="nds-alert-content">
                         <div class="nds-alert-text">
                             <span class="nds-alert-title">تم اختباره مع Claude Code</span>
-                            <p class="nds-alert-description">اختبرنا NDS IQ من البداية إلى النهاية مع Claude Code. وقد صُمم ليعمل مع وكلاء البرمجة الآخرين أيضًا.</p>
+                            <p class="nds-alert-description">اجتاز NDS IQ الاختبار الكامل مع Claude Code، من البداية إلى النهاية. وقد صُمم ليعمل مع وكلاء البرمجة الآخرين أيضًا.</p>
                         </div>
                     </div>
                 </div>

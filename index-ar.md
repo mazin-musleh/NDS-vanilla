@@ -504,7 +504,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">مؤشرات أداء الويب</span>
-                                <p class="nds-card-description">حقق المشروع نتيجة 100 في اختبار Google PageSpeed، واجتاز في ذلك الاختبار مؤشرات LCP وCLS وINP. ونختبر الأداء على أجهزة الكمبيوتر والجوال، مع اتصالات سريعة وبطيئة.</p>
+                                <p class="nds-card-description">حقق المشروع نتيجة 100 في اختبار Google PageSpeed، واجتاز في ذلك الاختبار مؤشرات LCP وCLS وINP. ويشمل اختبار الأداء أجهزة الكمبيوتر والجوال، مع اتصالات سريعة وبطيئة.</p>
                             </div>
                         </div>
                     </li>
@@ -549,8 +549,8 @@ bundle_sizes:
                         </div>
                         <div class="nds-card-content">
                             <div class="nds-card-text">
-                                <span class="nds-card-title">أطر عمل اختبرناها</span>
-                                <p class="nds-card-description">اختبرنا القالب في المتصفح مع الإصدارين 18 و19 من React، و3.4 و3.5 من Vue، و4 و5 من Svelte، و17 و19 من Angular. وشمل الاختبار أيضًا الصفحات التي يولّدها الخادم في React وVue، والصفحات التي تحدّث جزءًا منها عبر htmx وTurbo.</p>
+                                <span class="nds-card-title">أطر العمل المختبرة</span>
+                                <p class="nds-card-description">اجتاز القالب الاختبار في المتصفح مع الإصدارين 18 و19 من React، و3.4 و3.5 من Vue، و4 و5 من Svelte، و17 و19 من Angular. وشمل الاختبار أيضًا الصفحات التي يولّدها الخادم في React وVue، والصفحات التي تحدّث جزءًا منها عبر htmx وTurbo.</p>
                             </div>
                         </div>
                     </li>

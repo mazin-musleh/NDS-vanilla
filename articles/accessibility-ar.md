@@ -1,7 +1,7 @@
 ---
 layout: page
 title: إمكانية الوصول
-last_edit: "25/12/2026 - 08:00 PM"
+last_edit: "25/12/2026 - 08:50 PM"
 lang: ar
 direction: rtl
 breadcrumb_root_url: /ar/
@@ -112,8 +112,8 @@ sidemenu_mode: false
                 <h2 id="credits">شكر وتقدير</h2>
                 <p><a class="nds-color" href="https://www.omantel.om/ar/csr/maqroo">خط مقروء (Maqroo)</a> هو خط تتيح شركة عمانتل استخدامه، وتصفه بأنه أول خط عربي مصمم خصيصًا لذوي عسر القراءة (الديسلكسيا). ويستخدمه القالب للنصوص العربية في إعداد «خط لعسر القراءة»، فالشكر لكل من أسهم فيه.</p>
 
-                <h2 id="feedback">شاركنا تجربتك</h2>
-                <p>نفحص القالب بأدوات آلية وبلوحة المفاتيح، وتساعدنا ملاحظاتك على تحسينه، وخاصة إذا كنت تستخدم قارئ الشاشة يوميًا. جرّب أداة الوصول في هذه الصفحة، ثم اكتب لنا ملاحظاتك في <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/issues">GitHub Issues</a>، أو أرسلها عبر <a class="nds-color" href="{{ site.author_profile }}">LinkedIn</a>، مع ذكر الجهاز والمتصفح. وسننشر هنا ما نعالجه منها.</p>
+                <h2 id="feedback">شارك تجربتك</h2>
+                <p>يخضع القالب للفحص بأدوات آلية وبلوحة المفاتيح، وتساعد ملاحظاتك على تحسينه، وخاصة إذا كنت تستخدم قارئ الشاشة يوميًا. جرّب أداة الوصول في هذه الصفحة، ثم اكتب ملاحظاتك في <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/issues">GitHub Issues</a>، أو أرسلها عبر <a class="nds-color" href="{{ site.author_profile }}">LinkedIn</a>، مع ذكر الجهاز والمتصفح. وستجد في هذه الصفحة ما عولج منها.</p>
 
             </article>
         </div>

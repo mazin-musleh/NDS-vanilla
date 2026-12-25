@@ -5,7 +5,7 @@ hero_title: Privacy
 hero_description: "What this site collects, why, and how to turn it off."
 lang: en
 direction: ltr
-last_edit: "25/12/2026 - 07:30 PM"
+last_edit: "25/12/2026 - 08:50 PM"
 sidemenu_mode: false
 hero_style: nds-flat
 ---
@@ -16,10 +16,10 @@ hero_style: nds-flat
             <div class="nds-block nds-prose">
 <h2 id="overview">Overview</h2>
 <p>This site documents NDS-vanilla, an independent open-source project run by Mazin Musleh. It shows a government design system, but it is not a government website.</p>
-<p>You can read every page without an account or any personal details. We do count visits, and this page explains what that means for you and how to turn it off.</p>
+<p>You can read every page without an account or any personal details. The site does count visits, and this page explains what that means for you and how to turn it off.</p>
 
 <h2 id="analytics">Visitor Statistics</h2>
-<p>We use Google Analytics to see which pages people read and which ones need work. Unless you said no, it starts by itself when you use a page, and it tells Google:</p>
+<p>The site uses Google Analytics to show which pages people read and which ones need work. Unless you said no, it starts by itself when you use a page, and it tells Google:</p>
 <ul>
 <li>the address of each page you open, and where you came from</li>
 <li>the words you type in the search box, because they become part of the page address</li>
@@ -56,7 +56,7 @@ hero_style: nds-flat
 <h2 id="services">Other Services</h2>
 <ul>
 <li><strong>GitHub Pages</strong> hosts the site, and GitHub <a class="nds-color" href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">logs the IP address of every visitor</a> for security.</li>
-<li><strong>Open-Meteo</strong> supplies the weather on the few pages that show it. Your browser contacts it directly, so it sees your IP address. The city is fixed in the page, so we never ask for your location.</li>
+<li><strong>Open-Meteo</strong> supplies the weather on the few pages that show it. Your browser contacts it directly, so it sees your IP address. The city is fixed in the page, so the site never asks for your location.</li>
 <li><strong>Voice search</strong> uses the speech service of your browser, and some browsers send the recording to their maker to turn it into text. It starts only when you press the microphone and allow it.</li>
 </ul>
 

@@ -11,6 +11,7 @@ Write the way one person explains something to another. Many readers are not nat
 - **Do not argue against yourself.** Say what works, and leave out a weakness that changes nothing for the reader (Strengths and Limits, below).
 - **Be specific.** "A submit button that works only with a mouse", not "interaction barriers".
 - **Talk to the reader as "you".** In a guide, keep "you" (the developer) and "the agent" distinct.
+- **No "we", "our", or "us", in English or Arabic.** Name the thing that acts: "The site uses Google Analytics", not "We use Google Analytics". Both versions of a page keep the same tone.
 - **Say what a thing does, not how good it is.** The reader is already on the site: no sales words, no boasts, no closing summary.
 - **Read it aloud.** Rewrite any sentence you would not say to a colleague.
 
@@ -37,7 +38,7 @@ These limits stay, once, where the reader needs them:
 - what to do when a step fails: "If the agent cannot download files, see Manual Install"
 - legal and privacy facts: not affiliated with the DGA, what Google receives
 
-Leaving out a weak spot never means claiming the opposite. "Your feedback helps us improve it" is fine; "we improve it with feedback from screen reader users" is a claim, and needs to be true.
+Leaving out a weak spot never means claiming the opposite. "Your feedback helps improve it" is fine; "it is improved with feedback from screen reader users" is a claim, and needs to be true.
 
 House style:
 
@@ -120,7 +121,8 @@ This paragraph from the Arabic Get Started guide is the owner's reference for to
 
 - **Use a direct verb.** «يحفظ الموقع اختيارك», not «يتم حفظ اختيارك» or «يقوم الموقع بحفظ اختيارك». «تم» is fine in a short status message: «تم الحفظ».
 - **Open with what the page is for,** then tell the steps in the order they happen. «يشرح هذا الدليل كيف…», then «تبدأ بـ…، فيكتب الوكيل…، ثم يبني…».
-- **Say who does it.** Arabic pages have no vowel marks, so a passive verb can read as an active one or as an order: «يختبر», «أعد», «بني». Write «نختبر», «يفحص الوكيل», «الكود مهيأ».
+- **Say who does it.** Arabic pages have no vowel marks, so a passive verb can read as an active one or as an order: «يختبر», «أعد», «بني». Write «يفحص الوكيل», «الكود مهيأ».
+- **No "we" voice (ضمير المتكلم «نحن»), also when it hides in the verb.** Make the thing the subject: «لكل خطأ سيناريو اختبار», not «نكتب لكل خطأ سيناريو اختبار»; «يمر كل إصدار بالاختبار», not «نختبر كل إصدار».
 - **Verbs, not chains of nouns.** «عندما يجد الوكيل خللًا», not «عند اكتشاف خلل». Two nouns in a row are fine, four are not.
 - **Turn a long list of nouns into questions or short sentences.** «ما رابط ملفات القالب؟ وكيف تُنقل الصفحات القائمة؟»
 - **Check that the Arabic term means the same thing.** "Data rules" is «شروط البيانات»: «قواعد البيانات» means databases. "The site holds the stamp" is «للموقع تسجيل في الختم الرقمي», not «يتحقق من الختم».
