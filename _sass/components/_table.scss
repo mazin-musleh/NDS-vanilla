@@ -148,6 +148,11 @@
         background-color: var(--_row-bg, var(--table-background-row));
     }
 
+    // NDS.hideMany: a cell this rule restyles anyway is one Safari does not count the rows for.
+    > tbody[data-nds-hiding] > tr > td {
+        --_table-hiding: 1;
+    }
+
     // One selector, not two: the old :nth-child(even):hover twin existed only to
     // out-specify the stripe rule, which now carries its own `of` argument.
     // :not(.nds-sub) keeps the row highlight off a sub — it's a panel, not a row,

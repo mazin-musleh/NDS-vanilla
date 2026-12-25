@@ -756,7 +756,7 @@
         destroyEllipsisMenu(nav); // nav is rebuilt either way
 
         if (totalPages <= 1) {
-            items.forEach(item => { item.hidden = false; itemContents.set(item, content); });
+            NDS.hideMany(content, () => items.forEach(item => { item.hidden = false; itemContents.set(item, content); }));
             nav.replaceChildren();
             setRecordSlots(content, items.length, 1, perPage); // showPage is bypassed
             return 0;
@@ -1248,12 +1248,12 @@
         const end = start + perPage;
         const content = items[0]?.closest('.nds-paged-content');
 
-        items.forEach((item, index) => {
+        NDS.hideMany(content, () => items.forEach((item, index) => {
             const hidden = index < start || index >= end;
             // A same-value write still queues a record for every `hidden` watcher (Selection).
             if (item.hidden !== hidden) item.hidden = hidden;
             if (content) itemContents.set(item, content);
-        });
+        }));
         lockTableColumns(items);
 
         if (items[0]) setRecordSlots(content, items.length, pageNumber, perPage);

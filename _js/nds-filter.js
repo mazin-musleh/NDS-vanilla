@@ -2745,7 +2745,7 @@
 
             // If no criteria, show all items and update UI
             if (!this._hasActiveCriteria()) {
-                this.items.forEach(item => this._showItem(item));
+                this._showAllItems();
 
                 // Dismiss no-results alert if exists
                 this.dismissNoResultsAlert();
@@ -2767,7 +2767,7 @@
             // data-filtered toggle with no layout reads, and it paints the
             // final filtered set. Chunking it across frames would show every
             // item first and collapse to the matches after — do not defer.
-            this.items.forEach(item => {
+            NDS.hideMany(this._targetContainer, () => this.items.forEach(item => {
                 const isVisible = this._matchesCriteria(item);
 
                 if (isVisible) {
@@ -2776,7 +2776,7 @@
                 } else {
                     this._hideItem(item);
                 }
-            });
+            }));
 
             this._syncPagination(this._getPageOptions());
             this._syncNoResultsAlert(visibleCount);
@@ -2951,6 +2951,10 @@
             item.removeAttribute('data-filtered');
         }
 
+        _showAllItems() {
+            NDS.hideMany(this._targetContainer, () => this.items.forEach(item => this._showItem(item)));
+        }
+
         _hideItem(item) {
             // A same-value write still queues a record for every data-filtered watcher (Selection, Grid).
             if (!item.hasAttribute('data-filtered')) item.setAttribute('data-filtered', 'true');
@@ -3014,7 +3018,7 @@
 
         reset() {
             // Shown before clear(), whose sort reset runs onChange over these items.
-            this.items.forEach(item => this._showItem(item));
+            this._showAllItems();
             this._resetting = true;
             try {
                 this.clear();
@@ -3264,7 +3268,7 @@
             this._ownDelay?.forEach(dropmenu => dropmenu.removeAttribute('data-delay'));
             this._filterElementAbortControllers.forEach(controller => controller.abort());
             this._filterElementAbortControllers.clear();
-            this.items.forEach(item => this._showItem(item));
+            this._showAllItems();
             // Only release shared registry/backref state when THIS instance owns it.
             // A stale reference — destroyed, then re-inited on the same element —
             // shares the representative and targetId with the live instance, so its

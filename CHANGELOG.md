@@ -101,6 +101,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Swiper** — The dots take a press in an area of 24px around them. The small dots sit 4px further apart.
 - **Switch** — A disabled switch shows the disabled look again, such as the locked category in the cookie panel.
 - **Table of Contents** — A list built from the page's headings keeps every heading, also one that skips a level. Links with an encoded Arabic address work, and Ctrl, Shift or Command with a click opens a new tab or window. A parent link no longer stays marked when the reader scrolls back up. After a click, the Tab key goes on from the section, not from the list, and the mark no longer runs through the sections on the way. An address with an `id` the script made opens at its heading. A heading no longer hides under the side menu's top bar. One wrong setting no longer stops the other lists on the page.
+- **Tables** — In Safari, a page with a paged table of hundreds of rows opens fast: 961 rows took 23 seconds, now under 2. Paging and search in it are faster too.
 - **Tables** — An open sub-row stays still when the table sorts again and its row does not move, so a field in it keeps its focus.
 - **Tabs** — Arrow keys step over a disabled tab, and browser shortcuts work on a tab. A tab that a script or find-in-page opens scrolls into view in its row. A tab with no panel no longer leaves every tab closed.
 - **Tag Input** — Enter or Tab right after the suggestions close adds the typed tag. Suggestions from a script's own list work too.

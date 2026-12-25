@@ -37,6 +37,7 @@
  *     NDS.getCellText(cell)               a table cell's own text, the value sort and export read
  *     NDS.findOwnParts(root, sel, ownerSelector)   root's own matches, not a nested instance's
  *     NDS.findOwnItems(list, items)        a list's own items: never .nds-sub; a <tbody> keeps its direct rows
+ *     NDS.hideMany(list, fn)               run fn, which hides or shows many of list's rows, without Safari's recount
  *   data + text
  *     NDS.request(url, opts) → Promise<{isJson, data}>     the shared fetch wrapper
  *     NDS.writeUrlParams(params|string)   rewrite the URL's ?params in place; path, hash and history.state stay
@@ -1351,6 +1352,17 @@
     NDS.findOwnItems = (list, items) => [...items].filter(el => !el.classList.contains('nds-sub')
         && !el.hasAttribute('data-nds-empty-placeholder')
         && (list.tagName !== 'TBODY' || el.parentElement === list));
+
+    // ── Hide Many ────────────────────────────────────────────────────
+    // A row that hides moves every stripe under it, and Safari counts the rows again for each cell it
+    // may change: 961 rows took 23 s. Cells already due a restyle are skipped, and the mark makes them
+    // due (_table.scss). A short table has no cost to save.
+    // Usage: NDS.hideMany(tbody, () => rows.forEach(row => { row.hidden = true; }));
+    NDS.hideMany = (list, fn) => {
+        const isLong = list?.tagName === 'TBODY' && list.rows.length > 100;
+        if (isLong) list.setAttribute('data-nds-hiding', '');
+        try { fn(); } finally { if (isLong) list.removeAttribute('data-nds-hiding'); }
+    };
 
     // ── Template Resolver ────────────────────────────────────────────
     // Resolve an id that may still sit inside a <template>. A modal or panel

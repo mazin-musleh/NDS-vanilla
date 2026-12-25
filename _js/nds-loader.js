@@ -662,7 +662,7 @@
             const perPage = parsed > 0 ? parsed : 6;
             // Pagination's own item set: a tbody counts its own rows only (sub-rows ride their parent).
             const items = NDS.findOwnItems(container, container.querySelectorAll('.nds-page-item'));
-            for (let i = perPage; i < items.length; i++) items[i].hidden = true;
+            NDS.hideMany(container, () => { for (let i = perPage; i < items.length; i++) items[i].hidden = true; });
             container.setAttribute('data-paged-split', '');
         });
     }
