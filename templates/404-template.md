@@ -3,7 +3,7 @@ layout: default
 title: "Page not found"
 lang: en
 direction: ltr
-last_edit: "08/10/2026 - 08:03 AM"
+last_edit: "25/12/2026 - 04:39 PM"
 ---
 
 <div class="nds-content-layout">
@@ -11,7 +11,7 @@ last_edit: "08/10/2026 - 08:03 AM"
         <section id="404" class="nds-content-section nds-status-section">
             <div class="nds-section-wrapper">
                 <div class="nds-section-image">
-                    <img src="{{ 'assets/img/404.svg' | relative_url }}" width="458" height="324" alt="404 Error">
+                    <img src="{{ 'assets/img/404.svg' | relative_url }}" width="458" height="324" alt="404 Error" fetchpriority="high">
                 </div>
                 <div class="nds-section-head">
                     <h1 class="nds-section-title">Something went wrong</h1>
