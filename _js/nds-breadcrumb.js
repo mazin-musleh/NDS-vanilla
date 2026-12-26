@@ -16,13 +16,6 @@
  *   - The hidden levels are COPIED into the menu as plain links (href + text). Anything
  *     else inside those <li> elements does not travel.
  */
-/**
- * NDS Breadcrumb Component
- * Automatically collapses breadcrumbs with more than 5 levels into a dropdown menu
- * Shows: Home > ... > [last 2 items]
- * Hidden items accessible via dropdown menu
- */
-
 (function() {
     'use strict';
 
@@ -31,11 +24,21 @@
         more: 'More',
     });
 
+    // The words' data-i18n marker, on the link or on the one element that holds all its text, so the copy
+    // follows a language switch.
+    function copyMarker(link, menuItem) {
+        const marked = link.matches('[data-i18n]') ? link : link.querySelector('[data-i18n]');
+        if (marked?.textContent.trim() !== link.textContent.trim()) return;
+        ['data-i18n', 'data-i18n-vars'].forEach(name => {
+            if (marked.hasAttribute(name)) menuItem.setAttribute(name, marked.getAttribute(name));
+        });
+    }
+
     class NdsBreadcrumb {
         constructor(breadcrumbNav) {
             this._breadcrumbNav = breadcrumbNav;
             this._breadcrumb = breadcrumbNav.querySelector('.nds-breadcrumb');
-            this._items = Array.from(this._breadcrumb.querySelectorAll('li'));
+            this._items = Array.from(this._breadcrumb?.querySelectorAll('li') || []); // a framework may render the list later
             this._threshold = 5; // Collapse if more than 5 items
 
             if (this._items.length === 0) {
@@ -80,6 +83,7 @@
             dropmenu.className = 'nds-dropmenu';
 
             const button = document.createElement('button');
+            button.type = 'button'; // else Enter in a form around the page presses it
             button.className = 'nds-btn nds-subtle nds-ellipsis nds-dropmenu-trigger';
             strings.set(button, 'aria-label', 'more');
 
@@ -96,9 +100,11 @@
                 const link = item.querySelector('a');
                 if (link) {
                     const menuItem = document.createElement('a');
-                    menuItem.href = link.href;
+                    if (link.hasAttribute('href')) menuItem.href = link.href;
+                    else menuItem.tabIndex = -1; // the menu's arrow keys must still reach it
                     menuItem.className = 'nds-btn nds-subtle nds-dropmenu-item';
                     menuItem.textContent = link.textContent;
+                    copyMarker(link, menuItem);
                     scroll.appendChild(menuItem);
                 }
             });
@@ -121,7 +127,6 @@
         }
     }
 
-    // Auto-initialize breadcrumbs on page load
     function setupBreadcrumbs() {
         const breadcrumbNavs = document.querySelectorAll('.nds-breadcrumb-nav');
 
@@ -149,6 +154,4 @@
         },
         destroy: (nav) => NDS.resolveElement(nav)?.ndsBreadcrumb?.destroy(),
     };
-
-    // Note: Initialization now handled by nds-loader.js unified system
 })();

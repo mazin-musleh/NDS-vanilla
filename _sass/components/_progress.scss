@@ -114,6 +114,7 @@
     stroke-dasharray: calc(var(--_progress-circumference) * 1px) !important;
     stroke-dashoffset: calc((var(--_progress-circumference) - (var(--_progress-circumference) * min(var(--_progress-value), 100) / 100)) * 1px);
     transition: stroke-dashoffset 0.3s ease !important;
+    @media print { transition: none !important; } // the print sets it: mid-slide it prints empty
   }
 
   // Auto-update progress number from CSS counter
@@ -268,6 +269,7 @@
     background-color: var(--_progress-color);
     border-radius: var(--radius-full);
     transition: width 0.3s ease;
+    @media print { transition: none; } // the print sets it: mid-slide it prints empty
     width: calc(min(var(--_progress-value), 100) * 1%);
     display: flex;
     align-items: center;

@@ -46,6 +46,7 @@ node scripts/check-form-reset.mjs               # every form field's doc canon: 
 node scripts/check-accordion-tabs.mjs           # Accordion and Tabs: keys, repeated calls, destroy(), missing panels, page and strip scrolling, and both plus Filter and Pagination as in Firefox before 119; ENGINE=webkit, OLD_JS=<dir of old bundles> for an A/B
 node scripts/check-alert.mjs                    # Alert: buttons in a form, focus after a close, a restored view, toast stacking and offset, a missing target; ENGINE=webkit, OLD_JS=<dir of old bundles> for an A/B
 node scripts/check-session-timeout.mjs          # Session Timeout: sleep, long timeouts, Back after a new sign-in, modals around the warning, clock set back, failed extends; ENGINE=webkit, OLD_JS=<dir of old bundles> for an A/B
+node scripts/check-base-parts.mjs               # Numbers, Progress, Link, Breadcrumb, Grid: signs, counts, print, badges, trails in a form, last rows; ENGINE=webkit
 node scripts/check-copy-share.mjs               # Copy and Share: which text is copied, what the flash gives back, share links, popups and the menu; ENGINE=webkit
 node scripts/check-code.mjs                     # Code: colors, the language guess, highlight() after a text change, print; ENGINE=webkit, OLD_JS=<dir of old bundles> for an A/B
 node scripts/check-theme.mjs                    # Theme, no server: the user's choice over an authored data-theme, palette or brand link, event packs, Back, quick clicks, blocked storage; ENGINE=webkit, OLD_JS=<dir of old bundles>, OLD_HEAD=1 for the older head script

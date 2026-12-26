@@ -1332,7 +1332,8 @@
             .map(node => node.textContent.trim())
             .filter(Boolean)
             .join(' ');
-        return own || cell.textContent.trim();
+        // NDS.formatNumber's minus: a direction mark before it in Arabic, a U+2212 in some languages. Excel reads neither.
+        return (own || cell.textContent.trim()).replace(/^[\u200E\u200F\u061C]*([-+\u2212]?)(?=\d)/, (_, sign) => sign.replace('\u2212', '-'));
     };
 
     // ── Own Parts ────────────────────────────────────────────────────

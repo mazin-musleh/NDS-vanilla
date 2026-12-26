@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.1.2"
-last_edit: "20/11/2026 - 07:56 PM"
+updated: "2.3.x"
+last_edit: "26/12/2026 - 06:31 PM"
 ---
 
 <section id="link-overview" class="nds-content-section nds-doc-overview">
@@ -182,7 +182,7 @@ Every row goes on the link. Inside a content section, a link is also underlined.
 - Add `nds-underline` in dense text outside a content section, where color alone does not mark the link.
 - On a deep primary or dark surface, primary and neutral links lack contrast. On a deep primary surface, give it `data-theme="dark oncolor primary"`: a primary link takes the white look. See [Color Areas](../foundations/themes#oncolor-areas). On a dark surface, give it `data-theme="dark"`. For one link, add `nds-oncolor`.
 - Write link text that names the destination, such as "official guidelines". Avoid "click here".
-- Do not add `target="_blank"` to a link to another website: the script adds it. Add `rel="noreferrer"` yourself when the link must not send the page address.
+- Do not add `target="_blank"` to a text link to another website: the script adds it. A link that holds only an icon or an image needs it from you. Add `rel="noreferrer"` yourself when the link must not send the page address.
 - Add `data-no-external` to a link or a container for a trusted partner site or an embedded widget that must open in the same tab.
 - A link that holds only an icon or an image gets no external icon from the script. Add `nds-external` to it to force the icon.
 
@@ -245,7 +245,7 @@ Source: the `link` group in `_sass/tokens/_components.scss`.
 
 | Method | Effect |
 |---|---|
-| `NDS.Link.init()` | Marks every link to another hostname: adds `nds-external` and `target="_blank"`. It runs on page load. Call it again after you add links to the page |
+| `NDS.Link.init()` | Marks every link to another hostname: adds `nds-external` and `target="_blank"`. It runs on page load. Call it again after you add or change links: a link that now stays on your site loses the icon and the new tab |
 {: .nds-table .nds-responsive}
 
 <script type="text/html" id="link-js" data-canon data-lang="js">

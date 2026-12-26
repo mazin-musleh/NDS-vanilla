@@ -17,32 +17,10 @@
  *     repaints. Writing the attribute yourself works just as well.
  *   - data-num + data-max win over data-value.
  *   - The value is applied when the indicator scrolls into view, so the fill animates where
- *     it is seen. Reduced motion applies it immediately.
+ *     it is seen. Reduced motion and a print apply it immediately.
  *   - Markup: .nds-progress-circle or .nds-progress-bar.
  *   - Writes role="progressbar" (if absent) and aria-valuemin/max/now at once; the name is
  *     the markup's (aria-labelledby on the label or text).
- */
-/**
- * NDS Progress Component
- * Reads data-value, data-max, data-num from .nds-progress-circle and .nds-progress-bar
- * Sets CSS custom properties and populates text for percentage & "out of" displays
- * Initial value is applied as the indicator scrolls into view (NDS.onIntersect)
- * so the fill animates where it's seen; reduced motion applies it immediately
- * Observes attribute changes via NDS.onAttributeChange for live updates
- *
- * Data attributes (priority over inline style):
- *   data-value  — progress percentage (0–100), sets --progress-value
- *   data-max    — denominator for "out of" display (circle only), sets --progress-max
- *   data-num    — numerator for "out of" display (circle only), sets --progress-num
- *
- * Usage:
- *   <div class="nds-progress-circle nds-lg" data-value="75">
- *   <div class="nds-progress-circle nds-lg" data-num="3.75" data-max="5">
- *   <div class="nds-progress-bar nds-lg" data-value="65">
- *
- * API:
- *   NDS.Progress.setValue(el, 75)          — update progress value (circle or bar)
- *   NDS.Progress.setOutOf(el, 3.75, 5)    — update out-of display + value (circle)
  */
 (() => {
     'use strict';
@@ -50,20 +28,26 @@
     const SELECTOR = '.nds-progress-circle, .nds-progress-bar';
     const attributes = ['data-value', 'data-num', 'data-max', 'data-status'];
 
+    // The indicators whose aria-valuenow is ours, not the markup's.
+    const ownNow = new WeakSet();
+
     // The value a screen reader hears; set at once, the fill waits for scroll.
     function syncAria(el) {
         const current = parseFloat(el.dataset.num);
         const max = parseFloat(el.dataset.max);
-        const outOf = !isNaN(current) && !isNaN(max) && max > 0;
+        const outOf = !isNaN(current) && !isNaN(max) && max >= 0;
         const top = outOf ? max : 100;
         const now = NDS.status.get(el) === 'success' ? top
             : Math.max(0, outOf ? Math.min(current, max) : Math.min(parseFloat(el.dataset.value), 100));
-        if (isNaN(now)) return;
+        if (isNaN(now)) { if (ownNow.delete(el)) el.removeAttribute('aria-valuenow'); return; }
+        ownNow.add(el);
         if (!el.hasAttribute('role')) el.setAttribute('role', 'progressbar');
         el.setAttribute('aria-valuemin', 0);
         el.setAttribute('aria-valuemax', top);
         el.setAttribute('aria-valuenow', now);
     }
+
+    const toPercent = (value) => Math.max(0, Math.min(value, 100));
 
     function syncFromData(el) {
         if (el.closest('code')) return;
@@ -73,10 +57,10 @@
         const value = parseFloat(el.dataset.value);
 
         // Out-of mode: data-num + data-max (circle only)
-        if (!isNaN(current) && !isNaN(max) && max > 0) {
+        if (!isNaN(current) && !isNaN(max) && max >= 0) {
             el.style.setProperty('--progress-num', current);
             el.style.setProperty('--progress-max', max);
-            el.style.setProperty('--progress-value', Math.min((current / max) * 100, 100));
+            el.style.setProperty('--progress-value', toPercent(max ? (current / max) * 100 : 0));   // 0 of 0 is an empty ring
 
             const numberEl = el.querySelector('.nds-progress-out-of .nds-progress-number');
             const ofEl = el.querySelector('.nds-progress-out-of .nds-progress-of');
@@ -87,7 +71,7 @@
         }
         // Percentage mode: data-value
         else if (!isNaN(value)) {
-            el.style.setProperty('--progress-value', Math.min(value, 100));
+            el.style.setProperty('--progress-value', toPercent(value));
         }
     }
 
@@ -97,6 +81,13 @@
         if (offAttributeChange) return;
         offAttributeChange = NDS.onAttributeChange(SELECTOR, attributes, elements => elements.forEach(syncFromData));
     }
+
+    // An indicator nobody scrolled to would print empty.
+    addEventListener('beforeprint', () => document.querySelectorAll(SELECTOR).forEach(el => {
+        if (!el.ndsProgress) return;
+        el.ndsProgress.destroy();
+        syncFromData(el);
+    }));
 
     // Public API
     function setValue(el, value) { el = NDS.resolveElement(el); if (!el) return; watch(); el.dataset.value = value; }

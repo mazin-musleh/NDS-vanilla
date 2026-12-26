@@ -40,7 +40,8 @@
                 first = last;
                 for (let i = last - 1; i >= 0; i--) {
                     if (!items[i].offsetParent) continue;
-                    if (items[i].offsetTop !== lastTop) break;
+                    // Items of one row overlap, also where the row centers them. 1px: both reads are rounded.
+                    if (items[i].offsetTop < lastTop && items[i].offsetTop + items[i].offsetHeight - 1 <= lastTop) break;
                     first = i;
                 }
             }
@@ -66,9 +67,11 @@
     let releasing = false;
     function unwatch(grid) { offs.get(grid)?.(); offs.delete(grid); }
     function rewatch(grid) { if (offs.has(grid)) { unwatch(grid); watch(grid); } }
-    // Attributes only, no layout read: a hidden item measures 0 and never resizes again.
+    // No layout read: a hidden item measures 0 and never resizes again. A <template> is a framework's loop marker.
+    const isHidden = (item) => item.hidden || item.hasAttribute('data-filtered') || item.matches('template, script, style')
+        || (item.hasAttribute('data-hidden') && NDS.isBandHidden(item));
     function findFirstShown(grid) {
-        for (const item of grid.children) if (!item.hidden && !item.hasAttribute('data-filtered')) return item;
+        for (const item of grid.children) if (!isHidden(item)) return item;
         return null;
     }
     function watch(grid) {
@@ -85,6 +88,9 @@
         NDS.onAttributeChange(ITEM_SELECTOR, ['hidden', 'data-filtered'], (items) => new Set(items.map((item) => item.parentElement)).forEach(rewatch));
     }
 
+    // null for a reference that names nothing (a missed id, an emptied framework ref): never "every grid".
+    const resolve = (ref) => (ref === undefined ? document : NDS.resolveElement(ref));
+
     function findGrids(container) {
         return container && container.matches?.(SELECTOR)
             ? [container]
@@ -94,7 +100,7 @@
     // Explicit re-scan (marks now, so the read may force layout) and the
     // registration path for grids added after load.
     function syncGrids(container) {
-        if (typeof container === 'string' && !(container = NDS.resolveElement(container))) return; // a missed ref is not "every grid"
+        if (!(container = resolve(container))) return;
         const grids = findGrids(container);
         for (let i = 0; i < grids.length; i++) { watch(grids[i]); const write = mark(grids[i]); if (write) write(); }
     }
@@ -104,7 +110,7 @@
 
     // Stops watching and takes back the marks it wrote.
     function destroy(container) {
-        if (typeof container === 'string' && !(container = NDS.resolveElement(container))) return; // a missed ref is not "every grid"
+        if (!(container = resolve(container))) return;
         const grids = findGrids(container);
         for (let i = 0; i < grids.length; i++) {
             unwatch(grids[i]);

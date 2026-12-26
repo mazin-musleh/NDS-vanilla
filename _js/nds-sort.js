@@ -93,7 +93,8 @@
 
     function unwrapNumber(text) {
         // Strip thousands separators/whitespace, then read leading number; handles "9,375 SAR"
-        const cleaned = String(text).replace(/[,\s]/g, '');
+        // and NDS.formatNumber's direction mark before a minus in Arabic
+        const cleaned = String(text).replace(/[,\s\u200E\u200F\u061C]/g, '').replace(/^\u2212/, '-');
         const match = cleaned.match(/^-?[\d.]+/);
         return match ? parseFloat(match[0]) : NaN;
     }

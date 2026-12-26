@@ -7,8 +7,8 @@ breadcrumb: [["Utilities", "/components/?shelf=Utilities"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "01/11/2026 - 05:15 PM"
+updated: "2.3.x"
+last_edit: "26/12/2026 - 06:31 PM"
 ---
 
 <section id="numbers-overview" class="nds-content-section nds-doc-overview">
@@ -84,7 +84,7 @@ Every option goes on the number, `.nds-number-format`. Counter makes it count up
 ### Counter Animation
 {: #counter-animation}
 
-A counter counts from `data-counter-start` to the `data-counter` value when half of it is in view. It runs once, and then the script sets `data-animated` on it. A user who asks the system for reduced motion sees the end value at once. The counter adds separators itself, so it needs `nds-number-format` only for a currency or a unit.
+A counter counts from `data-counter-start` to the `data-counter` value when half of it is in view. It runs once, and then the script sets `data-animated` on it. A user who asks the system for reduced motion sees the end value at once, and so does a printed page. The counter adds separators itself, so it needs `nds-number-format` only for a currency or a unit.
 
 The counter reads `data-counter` when the count starts, not when the page loads. A value from a server works: set `data-counter` when the reply arrives, and a counter not yet in view counts to it with no other call. A counter that already ran keeps its old value: remove `data-animated`, then call `NDS.Numbers.init()`.
 
