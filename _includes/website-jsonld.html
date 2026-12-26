@@ -10,7 +10,10 @@
       "@id": {{ home_url | append: '#organization' | jsonify }},
       "name": {{ site.title | jsonify }},
       "url": {{ home_url | jsonify }},
-      "logo": {{ site.brandLogo | absolute_url | jsonify }},
+      {%- comment %} This site's own logo; a fork's brandLogo wins, as in mainnav.html {%- endcomment %}
+      {%- assign org_logo = site.brandLogo %}
+      {%- if org_logo == 'assets/img/palm_swords.svg' %}{% assign org_logo = 'docs-assets/img/logo/logo-color.svg' %}{% endif %}
+      "logo": {{ org_logo | absolute_url | jsonify }},
       "sameAs": [{{ site.repository_url | jsonify }}, {{ site.author_profile | jsonify }}]
     },
     {
