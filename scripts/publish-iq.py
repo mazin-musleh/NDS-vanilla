@@ -18,7 +18,7 @@ from mkrelease import check_rules
 
 DRAFT = '_includes/NDS-IQ-draft.md'
 PUBLISHED = '_includes/NDS-IQ.md'
-GUIDE = 'guides/integration-quality.md'
+GUIDES = ('guides/integration-quality.md', 'guides/integration-quality-ar.md')
 
 
 def git(*args):
@@ -45,17 +45,18 @@ def main():
         sys.exit(f'{tag} exists. Set a new "instructions v<N>" in the draft heading.')
     if draft == read(PUBLISHED):
         sys.exit(f'{DRAFT} matches {PUBLISHED}: nothing to publish.')
-    # The live site reads the guide from the published tag, so its row lands in the tagged commit.
-    if f'<td>v{rev}</td>' not in read(GUIDE):
-        sys.exit(f'{GUIDE} has no history row for v{rev}. Write it, then run this again.')
+    # The live site reads the guide from the published tag, so each language's row lands in the tagged commit.
+    for guide in GUIDES:
+        if f'<td>v{rev}</td>' not in read(guide):
+            sys.exit(f'{guide} has no history row for v{rev}. Write it, then run this again.')
 
     if not apply:
         print(f'Ready: v{rev}. Run with --apply to copy, commit and tag {tag}.')
         return
 
     shutil.copyfile(os.path.join(ROOT, DRAFT), os.path.join(ROOT, PUBLISHED))
-    git('add', PUBLISHED, GUIDE)
-    git('commit', '-m', f'publish(nds-iq): v{rev}', '--', PUBLISHED, GUIDE)
+    git('add', PUBLISHED, *GUIDES)
+    git('commit', '-m', f'publish(nds-iq): v{rev}', '--', PUBLISHED, *GUIDES)
     git('tag', '-a', tag, '-m', f'NDS IQ v{rev}')
     print(f'Published v{rev} as {tag}. Push it: git push origin main {tag}')
 

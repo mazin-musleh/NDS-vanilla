@@ -68,12 +68,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      # Site chrome, not template content: the live site takes these from main, so an edit needs no release.
+      # Site chrome, guides and articles, not template content: the live site takes these from main, so an edit
+      # needs no release. A path with a slash at its end is the whole folder, new and deleted files too.
       # Keep each one free of anything that exists only on main, or the release build breaks.
       # index.md: its lists come from the release's _data; only its bundle_sizes go live early.
       SITE_FILES: >-
         _includes/footer.html
         _data/footer/docs.yml
+        _data/footer/docs-ar.yml
+        _data/mainnav/docs.yml
+        _data/mainnav/docs-ar.yml
         _includes/topbar.html
         _includes/google-analytics.html
         _includes/seo-meta.html
@@ -82,7 +86,12 @@ jobs:
         robots.txt
         sitemap.xml
         index.md
+        index-ar.md
         privacy.md
+        privacy-ar.md
+        guides/
+        articles/
+        docs-assets/img/articles/
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -108,7 +117,7 @@ jobs:
       - name: Name the saved release site
         # One saved build per release + NDS IQ tag + SITE_FILES content; any of them changing, or a forced rebuild, misses it.
         id: key
-        run: echo "prefix=release-site-${{ steps.release.outputs.tag }}-${{ steps.iq.outputs.tag }}-$(echo "${{ steps.pages.outputs.origin }}" | cat - $SITE_FILES | sha256sum | cut -c1-12)-" >> "$GITHUB_OUTPUT"
+        run: echo "prefix=release-site-${{ steps.release.outputs.tag }}-${{ steps.iq.outputs.tag }}-$({ echo "${{ steps.pages.outputs.origin }}"; git ls-files -s -- $SITE_FILES; } | sha256sum | cut -c1-12)-" >> "$GITHUB_OUTPUT"
       - name: Restore the saved release site
         id: saved
         if: ${{ !inputs.rebuild_release }}
@@ -133,15 +142,20 @@ jobs:
         with:
           ref: ${{ steps.release.outputs.tag }}
           path: _release
-      - name: Take NDS IQ from its published tag
-        # IQ versions apart from the template: the site shows the published rules and their history.
+      - name: Take the site-only files from main
+        # Cleared first: a page deleted on main leaves the live site too.
         if: ${{ !steps.saved.outputs.cache-matched-key }}
         run: |
-          git show "${{ steps.iq.outputs.tag }}:_includes/NDS-IQ.md" > _release/_includes/NDS-IQ.md
-          git show "${{ steps.iq.outputs.tag }}:guides/integration-quality.md" > _release/guides/integration-quality.md
-      - name: Take the site-only files from main
+          (cd _release && git ls-files -z -- $SITE_FILES | xargs -0 -r rm -f)
+          git ls-files -z -- $SITE_FILES | xargs -0 cp --parents -t _release
+      - name: Take NDS IQ from its published tag
+        # IQ versions apart from the template: the site shows the published rules and their history.
+        # After the site-only files: guides/ holds its two pages, and main's can be ahead of the tag.
         if: ${{ !steps.saved.outputs.cache-matched-key }}
-        run: for f in $SITE_FILES; do cp "$f" "_release/$f"; done
+        run: |
+          for f in _includes/NDS-IQ.md guides/integration-quality.md guides/integration-quality-ar.md; do
+            git show "${{ steps.iq.outputs.tag }}:$f" > "_release/$f"
+          done
       - name: Setup Ruby (release)
         if: ${{ !steps.saved.outputs.cache-matched-key }}
         uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8
