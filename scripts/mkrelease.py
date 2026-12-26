@@ -49,9 +49,10 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Docs-site files that must not ship inside a consumer template: an internal
-# scratch page, an internal note, and SEO files pointing at the hosted origin.
+# scratch page, a test page, an internal note, and SEO files pointing at the hosted origin.
 EXCLUDE = {
     'playground.html',
+    'sample-nav.html',
     'TOKEN-MIGRATION.md',
     'llms.txt',
     'robots.txt',

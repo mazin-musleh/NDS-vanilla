@@ -1,4 +1,4 @@
-# Docs site footer (footer.html picks it on docs pages); templates and examples keep footer.yml.
+# This site's footer (footer.html picks it on every page). footer.yml is the sample a fork edits.
 columns:
   - heading: "Start"
     links:

@@ -4,7 +4,7 @@
 //   node scripts/check-mainnav.mjs [baseUrl]    ENGINE=webkit for Safari · TIMING=1 adds click cost at CPU x6.6 (Chromium)
 import { launch, cdp, ENGINE } from './lib/browser.mjs';
 const BASE = (process.argv[2] || 'http://localhost:4002/NDS-vanilla').replace(/\/$/, '');
-const URL = `${BASE}/templates/content-template.html`; // the placeholder nav: a docs page has no menus
+const URL = `${BASE}/sample-nav.html`; // the sample nav: the site's own has no menus
 const TIMING = !!process.env.TIMING && ENGINE === 'chromium';
 const browser = await launch();
 let fails = 0;

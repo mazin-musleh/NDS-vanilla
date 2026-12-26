@@ -1,7 +1,7 @@
 <footer class="nds-footer nds-content-wrapper" data-theme="dark oncolor primary" role="contentinfo" aria-label="Site Footer" data-i18n-aria-label="footer.site_footer">
     {%- assign footer_data_file = page.footer | default: site.footer | default: "footer" %}
-    {%- comment %} Docs pages get real links; pages consumers start from keep the placeholder footer {%- endcomment %}
-    {%- unless page.footer or page.path contains 'templates/' or page.path contains 'examples/' %}
+    {%- comment %} Every page of this site gets its real links. In a fork (its own brandLogo), templates and examples keep its footer.yml {%- endcomment %}
+    {%- unless page.footer or site.brandLogo != 'assets/img/palm_swords.svg' and page.path contains 'templates/' or page.path contains 'examples/' %}
     {%- assign footer_data_file = "docs" %}
     {%- endunless %}
     {%- assign footer_data = site.data.footer[footer_data_file] %}
@@ -100,8 +100,8 @@
                         <span class="nds-label" data-i18n="cookies.panel_label">Cookie settings</span>
                     </button>
                 </div>
-                {%- comment %} Docs pages only: pages consumers start from must not ship this line {%- endcomment %}
-                {%- unless page.footer != 'docs' and page.footer != 'docs-ar' and page.path contains 'templates/' or page.path contains 'examples/' %}
+                {%- comment %} This site only: a fork's templates and examples must not ship this line {%- endcomment %}
+                {%- unless site.brandLogo != 'assets/img/palm_swords.svg' and page.footer != 'docs' and page.footer != 'docs-ar' and page.path contains 'templates/' or page.path contains 'examples/' %}
                 <div>
                     {% if page.lang == 'ar' %}<span>مفتوح المصدر بموجب <a class="nds-link" href="{{ site.repository_url }}/blob/main/LICENSE" target="_blank">رخصة MIT</a>.<br>مبني بلغة HTML وCSS وJavaScript دون أي إطار عمل. قالب كود المنصات مشروع مستقل، ولا يرتبط بهيئة الحكومة الرقمية.</span>{% else %}<span>Open source under the <a class="nds-link" href="{{ site.repository_url }}/blob/main/LICENSE" target="_blank">MIT license</a>.<br>Plain HTML, CSS, and JavaScript, with no framework. <bdi lang="ar">قالب كود المنصات</bdi> is an independent project, not affiliated with the DGA.</span>{% endif %}
                 </div>
@@ -134,11 +134,9 @@
             </div>
         </div>
         {%- assign footer_logos_file = page.footerlogos | default: site.footerlogos | default: "footerlogos" %}
-        {%- comment %} Docs pages carry the site's own logo, unless a fork sets brandLogo or the build has no footerlogos/docs.yml {%- endcomment %}
-        {%- if footer_data_file contains "docs" and site.data.footerlogos.docs and site.brandLogo == "assets/img/palm_swords.svg" %}
-        {%- assign footer_logos_file = page.footerlogos | default: "docs" %}
-        {%- endif %}
         {%- assign footer_logos = site.data.footerlogos[footer_logos_file] %}
+        {%- comment %} This site's footer has no logos; the official marks are samples for a fork, which sets its own brandLogo {%- endcomment %}
+        {%- if site.brandLogo == 'assets/img/palm_swords.svg' %}{% assign footer_logos = nil %}{% endif %}
         {%- if footer_logos and footer_logos.size > 0 %}
         <div class="nds-footer-logos">
             {%- for logo in footer_logos %}

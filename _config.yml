@@ -75,6 +75,8 @@ webrick:
 
 # Brand Logo
 brandLogo: assets/img/palm_swords.svg
+# This site's own header logo, an SVG in _includes/, drawn while brandLogo is the default above. Set brandLogo and yours shows.
+brandLogoInline: docs-logo.html
 headerBrandW: 40
 headerBrandH: 40
 

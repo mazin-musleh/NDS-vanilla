@@ -15,6 +15,7 @@ last_edit: "05/11/2026 - 04:16 PM"
 {% assign brand_width = page.headerBrandW | default: site.headerBrandW %}
 {% assign brand_height = page.headerBrandH | default: site.headerBrandH %}
 {% assign site_title = page.siteTitle | default: site.title %}
+{% capture brand_img %}{% if brand_logo == 'assets/img/palm_swords.svg' and site.brandLogoInline %}{% include {{ site.brandLogoInline }} %}{% else %}<img class="nds-brand-logo" src="{{ brand_logo | relative_url }}" width="{{ brand_width }}" height="{{ brand_height }}" alt="{{ site_title }} Logo">{% endif %}{% endcapture %}
 
 <section class="nds-content-section nds-ghost nds-flush">
   <div class="nds-section-wrapper">
@@ -25,8 +26,7 @@ last_edit: "05/11/2026 - 04:16 PM"
           <div class="nds-card-header nds-horizontal">
             <!-- The logo is the way home: the minimal layout ships no site chrome -->
             <a href="{{ '/' | relative_url }}" class="nds-brand">
-              <img class="nds-brand-logo" src="{{ brand_logo | relative_url }}" width="{{ brand_width }}"
-                height="{{ brand_height }}" alt="{{ site_title }} Logo">
+              {{ brand_img }}
             </a>
             <!-- Language switch: point this at the Arabic URL of the same page -->
             <a href="#" class="nds-btn nds-subtle nds-icon-only" hreflang="ar" lang="ar">
@@ -67,8 +67,7 @@ last_edit: "05/11/2026 - 04:16 PM"
         <div class="nds-card nds-shadow nds-stroke" id="signin-credentials" hidden>
           <div class="nds-card-header nds-horizontal">
             <a href="{{ '/' | relative_url }}" class="nds-brand">
-              <img class="nds-brand-logo" src="{{ brand_logo | relative_url }}" width="{{ brand_width }}"
-                height="{{ brand_height }}" alt="{{ site_title }} Logo">
+              {{ brand_img }}
             </a>
             <a href="#" class="nds-btn nds-subtle nds-icon-only" hreflang="ar" lang="ar">
               <i class="nds-icon nds-hgi-translation" aria-hidden="true"></i>
@@ -177,8 +176,7 @@ last_edit: "05/11/2026 - 04:16 PM"
         <div class="nds-card nds-shadow nds-stroke" id="signin-delivery" hidden>
           <div class="nds-card-header nds-horizontal">
             <a href="{{ '/' | relative_url }}" class="nds-brand">
-              <img class="nds-brand-logo" src="{{ brand_logo | relative_url }}" width="{{ brand_width }}"
-                height="{{ brand_height }}" alt="{{ site_title }} Logo">
+              {{ brand_img }}
             </a>
             <a href="#" class="nds-btn nds-subtle nds-icon-only" hreflang="ar" lang="ar">
               <i class="nds-icon nds-hgi-translation" aria-hidden="true"></i>
@@ -222,8 +220,7 @@ last_edit: "05/11/2026 - 04:16 PM"
         <div class="nds-card nds-shadow nds-stroke" id="signin-otp" hidden>
           <div class="nds-card-header nds-horizontal">
             <a href="{{ '/' | relative_url }}" class="nds-brand">
-              <img class="nds-brand-logo" src="{{ brand_logo | relative_url }}" width="{{ brand_width }}"
-                height="{{ brand_height }}" alt="{{ site_title }} Logo">
+              {{ brand_img }}
             </a>
             <a href="#" class="nds-btn nds-subtle nds-icon-only" hreflang="ar" lang="ar">
               <i class="nds-icon nds-hgi-translation" aria-hidden="true"></i>
@@ -301,8 +298,7 @@ last_edit: "05/11/2026 - 04:16 PM"
         <div class="nds-card nds-shadow nds-stroke" id="signin-account" hidden>
           <div class="nds-card-header nds-horizontal">
             <a href="{{ '/' | relative_url }}" class="nds-brand">
-              <img class="nds-brand-logo" src="{{ brand_logo | relative_url }}" width="{{ brand_width }}"
-                height="{{ brand_height }}" alt="{{ site_title }} Logo">
+              {{ brand_img }}
             </a>
             <a href="#" class="nds-btn nds-subtle nds-icon-only" hreflang="ar" lang="ar">
               <i class="nds-icon nds-hgi-translation" aria-hidden="true"></i>
@@ -342,8 +338,7 @@ last_edit: "05/11/2026 - 04:16 PM"
         <div class="nds-card nds-shadow nds-stroke" id="signin-change-password" hidden>
           <div class="nds-card-header nds-horizontal">
             <a href="{{ '/' | relative_url }}" class="nds-brand">
-              <img class="nds-brand-logo" src="{{ brand_logo | relative_url }}" width="{{ brand_width }}"
-                height="{{ brand_height }}" alt="{{ site_title }} Logo">
+              {{ brand_img }}
             </a>
             <a href="#" class="nds-btn nds-subtle nds-icon-only" hreflang="ar" lang="ar">
               <i class="nds-icon nds-hgi-translation" aria-hidden="true"></i>
@@ -485,8 +480,7 @@ last_edit: "05/11/2026 - 04:16 PM"
         <div class="nds-card nds-shadow nds-stroke" id="signin-mobile" hidden>
           <div class="nds-card-header nds-horizontal">
             <a href="{{ '/' | relative_url }}" class="nds-brand">
-              <img class="nds-brand-logo" src="{{ brand_logo | relative_url }}" width="{{ brand_width }}"
-                height="{{ brand_height }}" alt="{{ site_title }} Logo">
+              {{ brand_img }}
             </a>
             <a href="#" class="nds-btn nds-subtle nds-icon-only" hreflang="ar" lang="ar">
               <i class="nds-icon nds-hgi-translation" aria-hidden="true"></i>
@@ -537,8 +531,7 @@ last_edit: "05/11/2026 - 04:16 PM"
         <div class="nds-card nds-shadow nds-stroke" id="signin-out" hidden>
           <div class="nds-card-header nds-horizontal">
             <a href="{{ '/' | relative_url }}" class="nds-brand">
-              <img class="nds-brand-logo" src="{{ brand_logo | relative_url }}" width="{{ brand_width }}"
-                height="{{ brand_height }}" alt="{{ site_title }} Logo">
+              {{ brand_img }}
             </a>
             <a href="#" class="nds-btn nds-subtle nds-icon-only" hreflang="ar" lang="ar">
               <i class="nds-icon nds-hgi-translation" aria-hidden="true"></i>

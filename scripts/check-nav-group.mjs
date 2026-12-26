@@ -18,7 +18,7 @@ const cases = [];
 const run = (...args) => { if (args[0].startsWith(process.env.ONLY || '')) cases.push(args); };
 
 // Runs FN in a fresh page with the helpers below on window, and closes it.
-async function runCase(name, device, fn, { path = name.startsWith('nav') ? '/templates/content-template.html' : '/components/accordion.html', hash = '', html, test } = {}) {
+async function runCase(name, device, fn, { path = name.startsWith('nav') ? '/sample-nav.html' : '/components/accordion.html', hash = '', html, test } = {}) {
     const context = await browser.newContext(device);
     const page = await context.newPage();
     const errors = [];

@@ -1,16 +1,16 @@
 <nav class="nds-main-nav nds-content-wrapper" id="nds-main-nav" aria-label="Primary navigation" data-i18n-aria-label="main-nav.primary_navigation">
     <div class="nds-nav-container">
         {%- assign nav_data_file = page.mainnav | default: site.mainnav | default: "mainnav" %}
-        {%- comment %} Docs pages get real links; pages consumers start from keep the placeholder nav {%- endcomment %}
-        {%- unless page.mainnav or page.path contains 'templates/' or page.path contains 'examples/' %}
+        {%- comment %} Every page of this site gets its real links. In a fork (its own brandLogo), templates and examples keep its mainnav.yml {%- endcomment %}
+        {%- unless page.mainnav or site.brandLogo != 'assets/img/palm_swords.svg' and page.path contains 'templates/' or page.path contains 'examples/' %}
         {%- assign nav_data_file = "docs" %}
         {%- endunless %}
         {%- assign nav_data = site.data.mainnav[nav_data_file] %}
         {%- assign brand_logo = nav_data.brandLogo | default: site.brandLogo %}
-        {%- comment %} Only while the site keeps the default brandLogo: a fork's own logo wins {%- endcomment %}
+        {%- comment %} Only while brandLogo is the default: a fork's or a nav file's own logo wins. The SVG takes the theme's colors, so no nds-oncolor {%- endcomment %}
         {%- assign brand_inline = nil %}
-        {%- if site.brandLogo == 'assets/img/palm_swords.svg' %}
-        {%- assign brand_inline = nav_data.brandLogoInline %}
+        {%- if brand_logo == 'assets/img/palm_swords.svg' %}
+        {%- assign brand_inline = site.brandLogoInline %}
         {%- endif %}
         {%- assign brand_width = nav_data.headerBrandW | default: site.headerBrandW %}
         {%- assign brand_height = nav_data.headerBrandH | default: site.headerBrandH %}
