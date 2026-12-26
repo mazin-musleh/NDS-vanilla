@@ -6,6 +6,7 @@ Cleaned 2026-12-12 at v2.3.1: no open item shipped in it; all carried forward. G
 
 ## Open
 
+- **New logo, right after the release that ships it:** point `logo` in `_includes/website-jsonld.html` to `docs-assets/img/logo/logo-color.svg`, and keep a fork's own `brandLogo` (same test as `mainnav.html`). Not earlier: that file goes live from main, and the logo is not on the live site until the release.
 - **At the release: `2.3.x` → the real number** in `_data/migrations.yml` and `DEPRECATIONS.md` (`generateCalendarData`). The stamp sweep covers the doc pages only.
 - **At the release: measure the bundle sizes again** and update the numbers in `README.md`, `index.md` and `index-ar.md` together. Reviewed 2026-12-24: the JS has no cheap trim left (better Terser settings save 0.1%, no dead code); the icon sheet did, 31.1 → 17.3 KB gzipped.
 - **Chrome: `nds-cq` by hand on a Side Info section**, as the only section, with content that grows, keeps a stale height (the same in 1.12). `min-height: stretch` is no fix: Safari sticks tall.

@@ -1,5 +1,7 @@
 # Arabic copy of docs.yml. Keep keys in sync.
 
+brandLogoInline: docs-logo.html
+
 primary_nav:
   - label: "الرئيسية"
     url: "/ar/"

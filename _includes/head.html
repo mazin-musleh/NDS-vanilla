@@ -50,8 +50,16 @@
     <link rel="preload" href="{{ css_file | relative_url }}" as="style" data-nds-defer>
     {%- endfor %}
     {%- endif %}
-    {%- comment %} Favicon - low-priority fetch so it doesn't compete with critical assets. Ships as a placeholder so a copied head renders; consumers swap the file. {% endcomment %}
-    <link rel="icon" type="image/svg+xml" href="{{ 'assets/img/favicon.svg' | relative_url }}" fetchpriority="low">
+    {%- comment %} Favicon - low-priority fetch so it doesn't compete with critical assets. Ships as a placeholder so a copied head renders; consumers swap the file. Docs pages show the site's own, on the same test as mainnav.html. {% endcomment %}
+    {%- assign favicon = 'assets/img/favicon.svg' %}
+    {%- assign nav_file = page.mainnav | default: 'docs' %}
+    {%- unless page.mainnav %}
+    {%- if page.path contains 'templates/' or page.path contains 'examples/' %}{% assign nav_file = 'mainnav' %}{% endif %}
+    {%- endunless %}
+    {%- if nav_file contains 'docs' and site.brandLogo == 'assets/img/palm_swords.svg' %}
+    {%- assign favicon = 'docs-assets/img/logo/favicon.svg' %}
+    {%- endif %}
+    <link rel="icon" type="image/svg+xml" href="{{ favicon | relative_url }}" fetchpriority="low">
     {%- if site.perf_monitor %}
     {% include perf-monitor.html %}
     {%- endif %}

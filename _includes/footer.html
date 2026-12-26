@@ -134,6 +134,10 @@
             </div>
         </div>
         {%- assign footer_logos_file = page.footerlogos | default: site.footerlogos | default: "footerlogos" %}
+        {%- comment %} Docs pages carry the site's own logo, unless a fork sets brandLogo or the build has no footerlogos/docs.yml {%- endcomment %}
+        {%- if footer_data_file contains "docs" and site.data.footerlogos.docs and site.brandLogo == "assets/img/palm_swords.svg" %}
+        {%- assign footer_logos_file = page.footerlogos | default: "docs" %}
+        {%- endif %}
         {%- assign footer_logos = site.data.footerlogos[footer_logos_file] %}
         {%- if footer_logos and footer_logos.size > 0 %}
         <div class="nds-footer-logos">

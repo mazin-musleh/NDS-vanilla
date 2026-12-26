@@ -1,5 +1,8 @@
 # Docs site main nav (mainnav.html picks it on docs pages); templates and examples keep mainnav.yml.
 
+# The site's own logo, an SVG in _includes/. It takes the theme's colors, so the brand link drops nds-oncolor. A fork that sets brandLogo gets its own.
+brandLogoInline: docs-logo.html
+
 primary_nav:
   - label: "Home"
     url: "/"
