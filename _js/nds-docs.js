@@ -999,9 +999,9 @@
     // The loaded frame's content height at width w; 0 before it loads.
     function getContentHeight(device, width) {
         var iframe = device.querySelector('iframe:last-of-type'), frameDocument = iframe && iframe.contentDocument, top = frameDocument && frameDocument.body && frameDocument.body.firstElementChild;
-        if (!top) return 0;
+        if (!top) return device.ndsHeight || 0;   // a new frame is empty while it loads: the last height, so the page does not jump
         iframe.style.width = width + 'px';
-        return Math.ceil(top.getBoundingClientRect().bottom + parseFloat(frameDocument.defaultView.getComputedStyle(frameDocument.body).paddingBottom));
+        return device.ndsHeight = Math.ceil(top.getBoundingClientRect().bottom + parseFloat(frameDocument.defaultView.getComputedStyle(frameDocument.body).paddingBottom));
     }
     // A page card has no slot: its first frame loads with the page.
     document.querySelectorAll('[data-preview-page]').forEach(renderFrame);

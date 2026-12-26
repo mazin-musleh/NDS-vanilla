@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.3.x"
-last_edit: "25/12/2026 - 07:35 PM"
+last_edit: "26/12/2026 - 05:18 AM"
 ---
 
 <section id="footer-overview" class="nds-content-section nds-doc-overview">
@@ -34,7 +34,7 @@ The main navigation belongs in the [Header](../ui-shell/header), and the navigat
       <h2 class="nds-section-title">Markup</h2>
     </div>
     <div class="nds-section-body">
-<script type="text/html" id="footer-canon" data-canon data-preview="page" data-preview-height="320" data-preview-style="body{display:flex;flex-direction:column;min-height:100vh}.nds-footer{margin-block-start:auto}" data-variants="footer-variants-table">
+<script type="text/html" id="footer-canon" data-canon data-preview="page" data-preview-height="fit" data-preview-style="@media (max-width:959px){body{display:flex;flex-direction:column;min-height:100vh}.nds-footer{margin-block-start:auto}}" data-variants="footer-variants-table">
 <footer class="nds-footer nds-content-wrapper" data-theme="dark oncolor primary" role="contentinfo" aria-label="Site Footer" data-i18n-aria-label="footer.site_footer">
   <nav class="nds-footer-content" aria-label="Footer navigation" data-i18n-aria-label="footer.footer_navigation">
     <div class="nds-footer-column">
