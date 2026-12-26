@@ -7,128 +7,109 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
-- **Accessibility** — Two color filters: Protanopia for red color blindness, and Tritanopia for blue. Each color blindness filter has three strengths.
-- **Button** — `nds-levels` cuts the indicator bar into parts and lights some of them, for a button that steps through values. The accessibility panel's tiles use it.
-- **Accessibility** — The panel can show your accessibility statement, a report link and a sign language button. Text goes up to 200%, and Keyboard Outline draws a thick ring around the focused element.
-- **Accessibility** — Each quick setting is named by what it does, tiles show their level in words, Reset has no time limit, and a button after the skip link opens the panel.
-- **Filter** — `data-search-value` on an item adds words the search finds it by, as in Dropmenu and Drawer. `data-filter-ignore` on a tag or other element in an item keeps its text out of the search. The search no longer cares about accents or Arabic spelling, such as ة and ه.
-- **Core** — `NDS.onReducedMotion(fn)` calls your function each time reduced motion turns on, in the visitor's system or in the accessibility panel.
-- **Image Popup Viewer** — The open image shows its caption: the `.nds-ipv-image-title` under the thumbnail, or `data-ipv-caption`.
-- **Trusted Types** — Components work on a site that enforces the browser's Trusted Types rule. Allow the policy name `nds`, and approve the HTML that your own site supplies: see [Head](https://ndsvanilla.dev/ui-shell/head.html#trusted-types). The event theme packs do not support it.
-- **Verify** — The check names a page that `NDS-PLAN.md` marks done but that has audit errors, a section, card, chart or table that shows nothing, a chart color too close to its background, sample content left from a canon, and a data request that no state fails. It takes fewer pictures, reports a repeated finding once, and prints the command that re-checks only the states that failed.
+- **Accessibility** — The panel has color filters for red and for blue color blindness, three strengths for each color blindness filter, text up to 200%, and a thick outline around the focused element. It can show your accessibility statement, a report link and a sign language button. A button after the skip link opens it.
+- **Button** — `nds-levels` cuts the indicator bar into parts and lights some of them, for a button that steps through values.
+- **Filter** — The search also finds words you give an item in `data-search-value`, and skips text you mark `data-filter-ignore`. It no longer cares about accents or Arabic spelling, such as ة and ه.
+- **Core** — `NDS.onReducedMotion(fn)` calls your function each time reduced motion turns on.
+- **Image Popup Viewer** — The open image shows its caption.
+- **Trusted Types** — Components work on a site that enforces the browser's Trusted Types rule: see [Head](https://ndsvanilla.dev/ui-shell/head.html#trusted-types). The event theme packs do not support it.
+- **Verify** — The check finds pages marked done that still have errors, parts that show nothing, sample content left from a canon, and data requests whose failure was never tested. It takes fewer pictures, and can check again only what failed.
 
 ### Changed
-- **Accordion** — `openAll()` no longer scrolls the page.
-- **Audit** — `modal-scroll-more` also finds extra content inside a modal's `.nds-card-text`, such as a tag after the description. `table-align` finds a table column of tags or short numbers with no `data-align`.
-- **Chart** — An option set to 0 now counts: square bar corners, no dots, no line, or a donut with no hole. Before, the default took its place.
-- **Date Picker** — The calendar is at least 430px wide, up from 350px, so the Arabic weekday names no longer run together over a narrow field. It still never grows past the page gutters on a phone.
+- **Accessibility** — Quick settings are named by what they do, tiles show their level in words, and Reset has no time limit.
+- **Accordion** — Opening all items from code no longer scrolls the page.
+- **Audit** — More long modals without Scroll more are found, and so are long panels. A new check, `table-align`, finds a column of tags or short numbers with no alignment.
+- **Chart** — An option set to 0 now counts, such as square bar corners or no dots. Before, the default took its place.
+- **Date Picker** — The calendar is wider, so the Arabic weekday names no longer run together.
 - **Date Picker** — `year`, `month`, `daysInMonth` and `startOffset` in what `CalendarConfig.*.generateCalendarData()` returns are deprecated and go in v3. Use `firstDay` and `lastDay`.
-- **Drawer** — When the current page changes during a search, the submenus above it stay open after the box is cleared, and the other matches stay open while it is not.
+- **Drawer** — The way to the current page stays open when a search is cleared.
 - **Event themes** — The Foundation Day pack is now called Founding Day, the official English name. Its files and theme value keep their names.
-- **Filter, Pagination and Selection** — Less repeated work on each change in long lists.
-- **Performance** — Pages answer a tap faster on phones, most of all long pages with a toolbar, such as a home page with a paged list.
-- **Swiper** — The countdown ring on the pause button uses far less of a phone's processor and battery. It looks the same.
-- **Footer** — The spacing follows the DGA design: columns sit closer, there is more room above, below and between the parts, headings are medium weight, and the logos line up with the end edge. On the brand surface, the line under each column heading is stronger. The canon drops the divider line above the bottom bar; a footer that keeps it still works.
-- **Icons** — The icon stylesheet is 44% smaller to download: 17 KB, down from 31 KB (gzipped). The icons look the same.
-- **Image Popup Viewer** — The arrows sit at the bottom, on each side of the zoom value, away from the middle of the image. Every button has a dark background, so it shows on any image.
-- **Panel** — [Panel](https://ndsvanilla.dev/components/panel.html) has a Scroll more structure for long content, as Modal has. The panels in the Events Calendar, Student Portal and Support Inbox examples use it, and the audit's `panel-scroll-more` tip finds a panel without it. In a panel with no footer, the space at the end scrolls with the content.
-- **Side Menu** — The peek button follows the mouse only where the peek shows: the slide-in menu below 960px. In top bar mode and on a desktop, the script no longer adds or removes `nds-peek`. Below 960px, a panel that opens, or the drawer of the main navigation, closes the open side menu.
-- **Table of Contents** — A parent link in a written-out list shows medium weight, like a list built from the page's headings. The current section stays semibold. With `data-toc-source`, a list with no headings to show is empty: links written inside it, or left from the last article, are cleared.
+- **Footer** — Spacing, headings and logos follow the DGA design. The canon drops the divider line above the bottom bar; a footer that keeps it still works.
+- **Image Popup Viewer** — The arrows sit at the bottom, away from the middle of the image, and every button shows on any image.
+- **Panel** — [Panel](https://ndsvanilla.dev/components/panel.html) has a Scroll more structure for long content, as Modal has.
+- **Performance** — Pages answer a tap faster on phones, long lists filter and page with less work, and the swiper's countdown ring uses far less battery. The icon stylesheet is 44% smaller: 17 KB gzipped, down from 31 KB.
+- **Side Menu** — Below 960px, opening a panel or the main navigation's drawer closes the side menu. The peek button follows the mouse only there.
+- **Table of Contents** — A parent link in a written-out list shows medium weight. A list built from headings is empty when there are none to show.
 
 ### Fixed
-- **Accessibility** — Every reading setting changes the panel too, wider letters widen the words, Motor Impaired mode keeps Swiper dots small and enlarges the reading mask's buttons, and tiles have clearer names and order. The reading mask's buttons hold still while the mask is resized.
-- **Accessibility** — Escape closes the reading mask also while the cookie notice shows.
-- **Accordion** — Arrow keys step over disabled and hidden items, and browser shortcuts work on a heading. An item that a script opens in a closed tab no longer scrolls the page. In Firefox before 119, an open item closes.
-- **Accessibility** — Colorblind mode and the Deuteranopia filter move red and green apart; before, they showed the page as a colorblind visitor sees it. The text, spacing and highlight settings work on every page, and reach modals and panels. The device's more contrast setting turns on High Contrast at page load.
-- **Accessibility** — In a Windows contrast theme, icons, checkboxes, charts and selected items show again.
-- **Accessibility** — The panel stays open when the page is zoomed, scrolls whole on a short screen, and its text and buttons grow with the visitor's settings. A screen reader hears a mode's name, not its code.
-- **Accessibility** — Highlighted links keep their focus ring, the reading mask gives focus back when it closes, Pause Motion stops videos that start later, every color filter keeps text readable, and Motor Impaired mode enlarges links that stand alone.
-- **Accordion** — A title of several lines no longer spills out of its header.
-- **Alert** — A button in an alert inside a form no longer sends the form. An alert closed from the keyboard gives focus back. Toasts at the same corner stack.
-- **Audit** — `.nds-form` on a layout element with no submit button is no longer reported. A `vat` field without `.nds-formatted` is. Your CSS for a name that is still right on some elements, such as `.nds-tag.nds-ghost`, is no longer reported as removed.
-- **Autocomplete** — A field used before its script loads shows suggestions. The menu no longer opens again after Escape, a pick or a clear.
-- **Breadcrumb** — In a form that wraps the page, Enter in a field sends the form; before, it opened the menu of a long breadcrumb. An empty breadcrumb no longer stops the ones after it. The menu follows a language change.
-- **Button** — Small buttons and page numbers no longer grow twice as much as the text around them when a visitor enlarges the text.
-- **Button** — An icon-only button keeps its shape when a visitor enlarges the text.
-- **Calendar** — A date and a view that your code writes together show the right week or month. A shared link opens on its own date. The today mark moves on at midnight, and focus stays in the calendar after a press on a day of another month.
-- **Chart** — Negative bars, zeros, charts with no values and numbers sent as text draw right. A chart of whole numbers no longer shows ticks between them. A chart takes more or fewer labels than points.
-- **Code** — A long block prints whole. Text highlighted again gets the right language tag and keeps its blank lines. Nested CSS and quotes in a regular expression no longer spoil the colors after them.
-- **Cooldown, Empty and OTP** — A direct call, such as `NDS.Cooldown.start()`, starts the component on a page that had none at load: Resend works again after the countdown, the empty message leaves when items arrive, and typing moves to the next box.
-- **Cookies** — The Manage view, opened from a button before the script loads, no longer changes to the first view after 6 seconds. A visitor who allows two or three categories is counted from the start of the next page. A refusal in another tab reaches the pages already open. The panel no longer pulls the user out of a field when it closes itself, and stays when opened again during its countdown. A double click counts once. Refusing targeting clears `_gac` cookies too. The event names the categories of your own panel.
-- **Countdown** — A countdown added late to a page with `data-countdown-now` no longer shows too much time. A target set before the countdown starts is kept. A countdown that leaves the page and comes back goes on, and a copy of one runs. One added later starts by itself. `NDS.init.destroy()` stops it, and new markup then counts. An ended one changes its words with the page's language.
-- **Copy** — A copy button that names a form field copies what the field holds; before, it copied nothing from an input and the first text from a textarea. In a code block inside a tab, it copies that block. An id that starts with a digit works as a target. A disabled button copies nothing with the keyboard and stays disabled. After the checkmark, the label keeps its markup and follows a language change.
-- **Core** — NDS starts in a sandboxed iframe that has no cookies. New rows that a script adds and sorts in one step get their components. A screen reader hears the shared messages with a modal open. A reload with a modal or a drawer open keeps the scroll position. Pinch zoom works over the tabs and the main navigation.
-- **Date** — A date that does not exist, such as 31 February, stays as written when it has a time zone too. The long date format set on the page works for every date a script writes.
-- **Date Picker** — Arrow keys past the edge of the grid go to the next day, not to another week, and stop at the first and last allowed date. In a date range, one typed day counts as the start and the end. A two-digit year in a Hijri field reads as 14xx. Enter after a change sends the new value. A value your code sets, before the script loads or with the calendar open, is kept.
-- **Digital Stamp** — The address card shows the site's own domain also when your code starts the stamp early or by itself; before, it could stay on `.gov.sa`.
-- **Drawer** — A closed parent opens when the current page moves inside it. The slide no longer runs too tall and jumps back.
-- **Dropmenu** — In a field that is its own trigger, checkboxes in the menu tick and the arrow keys work. A menu whose items load on the first open takes keyboard focus. A menu that still waits for its items no longer opens over another one.
 - **Editor (security)** — Crafted HTML with a `<form>` could pass the sanitizer and run a script when it was loaded or pasted into an editor. Every version since 1.4.0 has it, so update if your editors load HTML that other people wrote.
-- **Editor** — Text in a link keeps its bold, italic and underline. A read-only editor no longer takes a paste or a cut, and a disabled group turns the editor off. The link and image popovers no longer block the form. An empty heading or list no longer counts as an answer in a required field. Text your code sets before the script loads is kept.
-- **Expandable** — A box in a form no longer stops Enter from sending the form. A link, the Tab key or a search that reaches the hidden text opens the box; before, the text scrolled inside it and its first lines were lost. Opening a box leaves the boxes inside it closed. Show Less keeps its button on screen. Print shows the whole text. `--max-height` can change in a media query, and `data-state="expanded"` in the markup starts the box open. A box whose content fits no longer opens with its group, and `nds:expandable:collapsed` fires when open content shrinks and fits.
-- **Export** — A long `data-export-name` keeps the full date in the file name.
-- **Filter** — Filtering no longer removes the error text of a field in the filter and leaves the field red; Reset clears both. A date in the address shows in a Month, Year or Hijri picker with no error. A menu with Apply no longer keeps unapplied ticks. An AJAX filter with a sort in the address sends one change event per request, not two. The search no longer matches every row that has a menu. A sorted table keeps each sub-row under its own row.
-- **FAB** — A FAB no longer stays hidden on a page that scrolls only a little, on a page that gets short, or under a hero that fills a page with no scroll; the accessibility button is one of these. It hides over every hero, also one added later. The Tab key brings a hidden FAB back on screen. A direction change keeps the edge given to `register()`, and leaves hidden and destroyed FABs alone. Docking a FAB no longer takes focus from another. A FAB on the screen edge follows its open panel when the panel is resized or removed. Arabic text and groups in a FAB run right to left.
-- **Feedback** — `dismiss()` on a message beside a hidden element no longer hides the whole block around it. `onDismiss` can dismiss the message again, or show the next one, without an endless loop. A late second `dismiss()` does nothing and returns `false`; before, it could bring a hint back next to a newer message. A message beside one field no longer removes the one beside its neighbor. A screen reader reads a `critical` message at once, as an error.
-- **File Upload** — A file is never sent twice. A disabled field stops the remove button and dropped files too. A file that fails a check no longer takes a place in the file limit. A server error that is not text no longer shows as `[object Object]`.
-- **Form** — `setStatus()` with `position: 'append'` replaces the field's message; before, two showed. An optional field is no longer read out as required after a script changes it. Flipping a switch clears its group's message. An empty required phone field with a country picker shows its error.
-- **Formatted Input** — A phone number typed with its country code, such as `+966551234567`, no longer sends the code twice. A key typed inside a full field no longer pushes out the last character. An IBAN pasted with its label is read in full. A disabled field no longer empties another field of the same name on submit. Error messages follow the page language.
-- **Grid** — `NDS.Grid.refresh()` takes an id too, as `destroy()` does. A divided grid finds its last row when the items of a row have different heights, or when a `<template>` comes first. `NDS.Grid.destroy(null)` no longer clears every grid.
+- **Accessibility** — In a Windows contrast theme, icons, checkboxes, charts and selected items show again.
+- **Accessibility** — Colorblind mode moves red and green apart; before, it showed the page as a colorblind visitor sees it. Settings work on every page and reach modals, panels and the accessibility panel itself, which also works when the page is zoomed. Pause Motion stops videos that start later.
+- **Accordion and Tabs** — Arrow keys step over disabled items, and browser shortcuts work on a heading or a tab. A long accordion title stays inside its header. A tab opened by a script scrolls into view.
+- **Alert** — A button in an alert no longer sends the form around it. Closing with the keyboard gives focus back, and toasts at the same corner stack.
+- **Audit and Verify** — Fewer false reports: forms on a layout element, your own CSS for names that are still right, and charts under an open dialog.
+- **Autocomplete and Tag Input** — The menu no longer opens again after Escape or a pick. Enter or Tab right after the suggestions close adds the typed tag.
+- **Breadcrumb** — In a form that wraps the page, Enter sends the form; before, it opened the menu of a long breadcrumb. An empty breadcrumb no longer stops the ones after it.
+- **Browser support** — Pages adapt to the screen size again in Safari before 16.4 and Chrome before 104, and icons and hover colors show in browsers from 2022. Accordion and Pagination work in Firefox before 119.
+- **Button** — Small and icon-only buttons keep their shape when a visitor enlarges the text.
+- **Calendar** — A date and a view set together show the right week or month, a shared link opens on its own date, and the today mark moves on at midnight.
+- **Chart** — Negative bars, zeros, charts with no values and numbers sent as text draw right. Whole numbers get no ticks between them.
+- **Code** — A long block prints whole, and text highlighted again gets the right language and colors.
+- **Cookies** — A refusal reaches the pages already open in other tabs. The panel no longer closes or changes while someone uses it, and the notice waits while a modal, a menu or the image viewer is open.
+- **Cooldown, Empty and OTP** — They work on a page that had none when it loaded.
+- **Copy** — A copy button copies what a form field holds now, and the right code in a block inside a tab. A disabled button copies nothing.
+- **Core** — NDS starts in a sandboxed iframe. A reload with a modal or a drawer open keeps the scroll position, and a screen reader hears messages while a modal is open.
+- **Countdown** — A countdown added late, moved or copied shows the right time and keeps running.
+- **Date and Date Picker** — Arrow keys go to the next day at the edge of the grid and stop at the allowed dates. One typed day fills a range, a two-digit Hijri year reads as 14xx, and a date that does not exist stays as written.
+- **Digital Stamp** — The address card shows the site's own domain; before, it could stay on `.gov.sa`.
+- **Drawer** — A closed parent opens when the current page moves inside it, and the slide no longer jumps.
+- **Dropmenu** — The keyboard works in a menu whose items load on the first open and in a field that opens its own menu.
+- **Editor** — Text in a link keeps its formatting, a read-only editor takes no paste or cut, and an empty heading or list no longer counts as an answer.
+- **Expandable** — A box no longer stops Enter from sending the form. A link, the Tab key or a search that reaches hidden text opens the box, and print shows all of it.
+- **Export** — A long file name keeps its full date.
+- **FAB** — It no longer stays hidden on a short page, comes back when the Tab key reaches it, and follows an open panel.
+- **Feedback** — Dismissing one message no longer hides the block around it or the message of the field beside it. A screen reader reads a `critical` message at once.
+- **File Upload** — A file is never sent twice, a disabled field takes no changes, and a file that fails a check takes no place in the limit.
+- **Filter** — A row menu no longer makes every row match the search. Reset clears a field's error too, a menu with Apply drops ticks that were not applied, and sub-rows stay under their row.
+- **Form** — A field shows one message at a time, and an optional field is no longer read out as required. An empty required phone field shows its error.
+- **Formatted Input** — A phone number typed with its country code no longer sends the code twice, and typing in a full field no longer pushes out the last character. An IBAN pasted with its label is read in full.
+- **Grid** — A divided grid finds its last row when the items of a row have different heights.
 - **Header** — An over-hero header stays solid when a modal, a panel or the side menu opens over a scrolled page.
-- **Hero** — A video that fails or is missing no longer stops the slider or the other videos, and Play loads it again. Videos stop when reduced motion is turned on.
-- **Link** — In Safari, the icon of an external link no longer shows a line above and below it. A link that holds only an SVG or a `<picture>` gets no external icon, and a link with text above an image gets it beside the text. App links, such as `whatsapp://`, are left alone. `NDS.Link.init()` also takes the icon back from a link that changed.
-- **Loader** — A page with `data-no-init-all` shows its content. When a script file that failed loads later, its components start. A server that answers for a script file with an HTML page no longer blocks a form with "Still loading".
-- **Loader** — A view that your app removes while it starts no longer stays in memory. `NDS.init.destroy()` cancels a `mount()` that has not ended, and a part that left the page is not started late.
-- **Main Navigation** — After quick taps, the page no longer stays dimmed or locked with nothing open. A waiting menu no longer opens after Escape or over a modal. Links to a section of the same page work from an open drawer. The show-more button leaves as soon as the links fit again. On a site with `<base href>`, a click on a same-page link keeps the page's address.
-- **Main Navigation** — In Safari 16, the bar no longer cuts the tooltip of its icon buttons, and the drawer and the menus of the main links open with their slide.
-- **Cookies** — The notice waits while a modal, a menu that dims the page or the image viewer is open. It no longer closes an open menu, and it dims with the page behind the side menu.
-- **Main Navigation** — The site name is no longer cut on a phone when a visitor enlarges the text.
-- **Modal and Panel** — A panel that closes gives focus back only when the user has not moved on to something else. One Escape closes one layer. A quick close no longer leaves the page locked. With Scroll More, a control at the top or the bottom keeps its whole halo and focus ring.
-- **Multiselect** — The search in the menu shows "No results" again after the options are rebuilt.
-- **Numbers** — On Arabic pages, a minus or plus sign stays on the left of its number. A counter between two negative values counts right, keeps the space before its unit, and prints its end value also when nobody scrolled to it. A language change writes the separators again.
-- **Pagination** — `NDS.Pagination.setPage()` on a content nav shows that page's items, not only its number. The menu behind the three dots lists every page: from 31 pages up, a few at its start or end could be missing. In Firefox before 119, Previous and Next work on a nav written by hand.
+- **Hero** — A missing or failed video no longer stops the slider or the other videos. Lighthouse no longer reports the hero images as having no width and height.
+- **Image Popup Viewer and Stepper** — The viewer closes only its own overlay, and a stepper counts only its own steps.
+- **Link** — In Safari, the external icon no longer has a line above and below it. A link that holds only an SVG or a `<picture>` gets no icon, a link with text above an image gets it beside the text, and app links are left alone.
+- **Loader** — A script file that failed and loads later starts its components, and a form no longer stays at "Still loading". A page with `data-no-init-all` shows its content. A view removed while it starts no longer stays in memory.
+- **Main Navigation** — After quick taps, the page no longer stays dimmed or locked with nothing open. Links to a section of the same page work from an open drawer. The site name is no longer cut on a phone with large text, and the menus and tooltips show whole in Safari 16.
+- **Modal and Panel** — One Escape closes one layer, a quick close no longer leaves the page locked, and closing gives focus back only when the user has not moved on.
+- **Multiselect** — The search shows "No results" again after the options are rebuilt.
+- **Numbers** — On Arabic pages, a minus or plus sign stays on the left of its number, in Slider and Weather too. A counter keeps the space before its unit, counts right between negative values, and prints its end value.
+- **Page Layout** — With `nds-stripe`, a hidden section no longer counts.
+- **Pagination** — The menu behind the three dots lists every page, and a page set from code shows its items.
 - **Password** — The confirm field drops its mismatch error when the user corrects the first password.
-- **Page Layout** — With `nds-stripe`, a hidden section no longer counts, so the first section that shows stays white.
-- **Print** — A target in an open modal or panel, in a box that scrolls or in a closed tab prints whole; from a modal, the sheet was gray and empty. A document that only paper shows takes the width of the sheet. `print()` with an element that is not on the page returns `false`; before, it printed the whole page.
-- **Progress** — An indicator nobody scrolled to prints with its value. A value below 0 shows an empty bar, and an update to 0 of 0 shows.
-- **Rating** — The keyboard reaches the stars of the vote menu. The score stays on screen when the pointer is beside the stars, and follows a value your code writes. A disabled group turns the stars off. A group with an average and a vote checks and posts the vote. A screen reader hears that a rating is required.
-- **Scroll More** — The Show more button appears when content arrives late, such as a panel that opens before its data loads. `refresh()` is needed only after a class changes the size of the content. A window that changes size with the cookie panel open no longer logs a ResizeObserver loop error. In tabs, the button leaves as soon as the tabs fit again. `refresh()` takes an id too, as `destroy()` does.
-- **Share** — A menu that the user opens again during the checkmark stays open. A page opened in the share popup can no longer change the address of your page. Device Share sends a mail or phone link as text; before, nothing happened.
-- **Side Info** — In Chrome, content that grows after load, such as with Show more, pushes the footer down on a page whose only section is a Side Info section. Beside the title, the column keeps its place when a framework swaps the hero or adds it late, when the page shows a hidden column, and when something appears above it. The strip on small screens sticks again after the phone turns back. A sticky class that your code writes again no longer sticks a column taller than the screen.
-- **Slider** — In Safari, a range thumb dragged past the other stops; before, it pushed the other along. Two thumbs at the top end come apart again. An error message clears when the user moves the thumb. A slider disabled or made read-only after the page loads locks. On Arabic pages, a minus sign stays on the left of its number.
-- **Sort** — `refresh()` moves only the items out of place. The others keep their focus and an open menu when new rows arrive.
-- **Swiper** — Quick clicks on the arrows all count. The row keeps its slide when the page direction changes, and in Safari when the width changes. At the last slide, keyboard focus stays on the arrow, and Tab goes on to the next control. The row no longer takes the arrow keys from a video or a box that scrolls sideways inside a slide. In a form, a looping row sends each field once and keeps the choice. An image link with a comma in `srcset` loads. A live video keeps its slide for the full wait. Home and End scroll the page when the pointer only rests on a swiper. `goTo()` on a hidden swiper holds when it shows. A resize that changes the slide sends `nds:swiper:change`.
-- **Stepper** — A step your code asks for before the script loads shows. A stepper counts and marks only its own steps, not those of a stepper inside a step. Back works at once after the number of steps gets smaller.
-- **Session Timeout** — A click after the computer slept past the deadline ends the session; it could start a new one. Back to an ended page no longer signs out a newer sign-in. Stay signed in works in the last moment too. A modal that the warning closed opens again once the user stays. When several renewals fail, the deadline goes back to the last one that worked.
-- **Side Menu** — The top bar menu no longer releases the page lock of an open modal. A rail that opens again keeps the group of the current page open. A screen reader reads a folded rail button once. The list keeps the right height when an expander in the top bar opens or closes.
-- **Swiper** — A row with one slide loads its image. The arrow keys work on a row with no arrow buttons. Autoplay pauses as soon as reduced motion is turned on. After a press on play, the row moves at once; before, it waited until the pointer or the focus left it.
-- **Swiper** — The dots take a press in an area of 24px around them. The small dots sit 4px further apart.
-- **Switch** — A disabled switch shows the disabled look again, such as the locked category in the cookie panel.
-- **Table of Contents** — A list built from the page's headings keeps every heading, also one that skips a level. Links with an encoded Arabic address work, and Ctrl, Shift or Command with a click opens a new tab or window. A parent link no longer stays marked when the reader scrolls back up. After a click, the Tab key goes on from the section, not from the list, and the mark no longer runs through the sections on the way. An address with an `id` the script made opens at its heading. A heading no longer hides under the side menu's top bar. One wrong setting no longer stops the other lists on the page.
-- **Tables** — In Safari, a page with a paged table of hundreds of rows opens fast: 961 rows took 23 seconds, now under 2. Paging and search in it are faster too.
-- **Tables** — An open sub-row stays still when the table sorts again and its row does not move, so a field in it keeps its focus.
-- **Tabs** — Arrow keys step over a disabled tab, and browser shortcuts work on a tab. A tab that a script or find-in-page opens scrolls into view in its row. A tab with no panel no longer leaves every tab closed.
-- **Tag Input** — Enter or Tab right after the suggestions close adds the typed tag. Suggestions from a script's own list work too.
-- **Themes** — In Chrome 158, a second click on the dark mode toggle or a theme option during the color reveal crashed the tab. The user's choice now holds after a reload on a page that has its own `data-theme`, palette or brand stylesheet. A theme with only a script no longer keeps the last theme's colors. A saved palette shows on pages with no theme menu. An event theme no longer stays after its script tag is gone. Back keeps the latest theme. `NDS.Theme.get()` is right as soon as `set()` returns. A theme script that failed to load loads on the next pick.
-- **Time Picker** — The hour, minute and second boxes show their full words on a desktop. On a phone, AM and PM are no longer cut off. A value your code sets before the script loads is kept.
-- **Top Bar** — With large text and wide word spacing, the stamp text shortens and the buttons no longer go off the side. A button of your own that calls `NDS.Topbar.toggle()` closes an open expander too. A panel or a modal opened from an expander takes its own clicks and Escape, and the expander stays open.
-- **Tooltip** — Escape closes the balloon only, not the modal or menu around it. The balloon no longer covers its trigger's open menu, and closes with its modal. A slider that moves elsewhere on the page no longer closes it.
-- **User Feedback** — In a `<div class="nds-form">` inside a page-wide `<form>`, Submit sends the data; before, it showed success and sent nothing. An answer button with a `name` sends the answer. Close clears the error messages and every field. A plain "OK" reply counts as a success. Focus moves to the next part when the form opens, closes or is sent.
-- **Verify** — A chart under an open dialog is no longer reported as blank.
-- **Voice Input** — Text typed while the mic is open stays. The mic stays open when only the window loses focus, and closes when focus leaves its button or the page is hidden. The words respect the field's length limit. The field's own error comes back after a mic message.
-- **Weather** — A failed refresh keeps the last reading for up to an hour; before, it hid the item. The weather is fresh when the user comes back to the tab. When the place changes, the answer for the old one is dropped. On an Arabic page, a minus stays on the left of its number. An item that `data-hidden` hides sends no request.
-- **Hero** — Lighthouse no longer reports the hero images as having no width and height.
-- **Browser support** — Pages adapt to the screen size again in Safari before 16.4 and Chrome before 104. Icons, the hero tint and hover colors show in browsers from 2022. The queries in `NDS.breakpoints` now use `min-width` and `max-width`.
+- **Print** — A target in a modal, a panel, a box that scrolls or a closed tab prints whole; from a modal, the sheet was gray and empty.
+- **Progress** — An indicator nobody scrolled to prints with its value.
+- **Rating** — The keyboard reaches the stars of the vote menu. The score follows a value your code writes, and a disabled group turns the stars off.
+- **Scroll More** — The button appears when content arrives late, and leaves the tabs and the main navigation as soon as everything fits.
+- **Session Timeout** — A click after the computer slept past the deadline ends the session; before, it could start a new one. Back to an ended page no longer signs out a newer sign-in, and Stay signed in works in the last moment too.
+- **Share** — A page opened in the share popup can no longer change the address of your page. A menu opened again stays open, and Device Share sends mail and phone links.
+- **Side Info** — The column keeps its place when the hero changes or content appears above it. In Chrome, content that grows pushes the footer down. The strip on small screens sticks again after the phone turns back.
+- **Side Menu** — The list keeps the right height when the top bar opens, and a rail keeps the group of the current page open.
+- **Slider** — In Safari, a range thumb stops at the other one; before, it pushed it along. An error clears when the user moves the thumb, and a slider disabled later locks.
+- **Sort** — New rows no longer take the focus from the others or close their menus, and an open sub-row stays with its row.
+- **Stepper** — A step your code asks for before the script loads shows, and Back works at once after the number of steps gets smaller.
+- **Swiper** — Quick clicks on the arrows all count, and the row keeps its slide when its size or direction changes. At the last slide, Tab goes on to the next control. A looping row in a form sends each field once. The dots are easier to press, and a row with one slide loads its image.
+- **Switch** — A disabled switch shows the disabled look again.
+- **Table of Contents** — The mark stays on the right link after a click and when the reader scrolls back up. Every heading is listed, links with an encoded Arabic address work, and an address with an `id` the script made opens at its heading.
+- **Tables** — In Safari, a page with a long paged table opens fast: 961 rows took 23 seconds, now under 2.
+- **Themes** — In Chrome 158, a second click on the dark mode toggle or a theme option could crash the tab. The user's choice holds after a reload on a page with its own theme, and one theme no longer leaves its colors in the next.
+- **Time Picker** — The hour, minute and second boxes show their full words, and AM and PM are no longer cut off on a phone.
+- **Top Bar** — A button of your own closes an open expander too. A panel or a modal opened from an expander takes its own clicks and Escape. The buttons stay on screen with large text.
+- **Tooltip** — Escape closes the balloon only, not the modal or menu around it, and the balloon no longer covers its trigger's open menu.
+- **User Feedback** — Inside a form that wraps the page, Submit sends the data; before, it showed success and sent nothing. Close clears every field and error.
+- **Values set early** — Date Picker, Time Picker and Editor keep a value your code sets before their script loads.
+- **Voice Input** — Text typed while the mic is open stays, and the mic closes when focus leaves its button or the page is hidden.
+- **Weather** — A failed refresh keeps the last reading for up to an hour; before, it hid the item. The weather is fresh when the user comes back to the tab.
 
 ### Documentation
 - **Card** — [Card](https://ndsvanilla.dev/components/card.html) says to show statistic cards in fours, and how to set the grid for three.
 - **Console and Manage Records examples** — The columns of tags are centered, like the status.
-- **NDS-INDEX.md** — Says that the cookie panel opens by itself, and to ask for the digital stamp's real number and link.
-- **Export** — [Selection](https://ndsvanilla.dev/components/selection.html) now says that Export sends only the selected items that the filter shows.
+- **Export** — [Selection](https://ndsvanilla.dev/components/selection.html) says that Export sends only the selected items that the filter shows.
 - **Init** — [Init](https://ndsvanilla.dev/core/init.html) names the eight components that keep their init marker after `destroy()`.
-- **Tooltip** — [Tooltip](https://ndsvanilla.dev/components/tooltip.html) no longer says that the open balloon moves to `<body>`. It stays inside its `.nds-tooltip`.
+- **Link** — [Link](https://ndsvanilla.dev/components/link.html) says to write `target="_blank"` yourself on a link that holds only an icon or an image.
+- **NDS-INDEX.md** — Says that the cookie panel opens by itself, and to ask for the digital stamp's real number and link.
 - **Swiper** — [Swiper](https://ndsvanilla.dev/components/swiper.html) says to write `--peek` in pixels, not in percent.
 - **Tables** — [Tables](https://ndsvanilla.dev/components/table.html) says to align a column to the end only when its amounts share one unit, and to center a column that mixes units.
+- **Tooltip** — [Tooltip](https://ndsvanilla.dev/components/tooltip.html) no longer says that the open balloon moves to `<body>`. It stays inside its `.nds-tooltip`.
 
 ### Migrating from v2.3.1
 - Replace the runtime: copy `_site/assets/` over your assets folder.
@@ -155,6 +136,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Swiper** — `data-swiper-loop` and `data-swiper-autoplay` with `false`, `0`, `no` or `off` are now off; before, any value turned them on. For the default wait of 5000 ms, leave `data-swiper-autoplay` empty. If your code counts `nds:swiper:change`, it can now also come from a resize or from a move in a hidden swiper. If your own CSS or script changes the `.nds-progress-track` of the pause button's ring, set `--progress-color` and `--progress-track-color` instead: the swiper now draws that ring itself.
 - **Expandable** — If your code listens to `nds:expandable:expanded` or reads `isExpanded`, note that a box whose content fits no longer opens, by `expand()` or with its group. A box also opens when a link leads to its hidden text. Copy the CSS and the JS together: the open and closed styles need both.
 - **Table of Contents** — A click on a link now moves the focus to the heading, which has `tabindex="-1"` while it holds the focus. If your code reads `document.activeElement` after a click, expect the heading, not the link. `data-toc-levels` takes `h1` to `h6` only; it skips any other selector.
+- **Numbers** — On an Arabic page, the text of a negative number starts with an invisible left-to-right mark: remove it before you read the number, or read it with `NDS.getCellText()`.
+- **Link** — A link to another website that holds only an SVG, a `<picture>` or an `nds-icon` no longer gets `nds-external` and `target="_blank"`. To keep the new tab, write `target="_blank"` on the link.
+- **Grid** — `NDS.Grid.destroy(null)` and `refresh(null)` do nothing; for every grid, call them with no argument.
+- **Accessibility** — If your pages hold a copy of the accessibility panel, delete its `nds-accessibility-tile-bars` spans: the tile shows its levels on its indicator line.
 
 ## [2.3.1] - 2026-12-12
 
