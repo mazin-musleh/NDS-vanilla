@@ -3,14 +3,16 @@
 // a dark theme (Windows also reports "more contrast" then); a checkbox and a radio must be the browser's own; a selected button must not look like the rest.
 //   node scripts/check-forced-colors.mjs [components/x.html …]   SITE=<base url>; needs the dev server
 import { launch } from './lib/browser.mjs';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
 const BASE = (process.env.SITE || 'http://localhost:4002/NDS-vanilla').replace(/\/?$/, '/');
 const args = process.argv.slice(2);
+// A page's own permalink wins over its file name (components/index-ar.md is /ar/components/).
+const getUrl = (dir, f) => readFileSync(join(ROOT, dir, f), 'utf8').match(/^permalink:\s*\/?(\S+)/m)?.[1] ?? `${dir}/${f.replace('.md', '.html')}`;
 const pages = args.length ? args : ['components', 'ui-shell'].flatMap((dir) => readdirSync(join(ROOT, dir))
-    .filter((f) => f.endsWith('.md')).map((f) => `${dir}/${f.replace('.md', '.html')}`));
+    .filter((f) => f.endsWith('.md')).map((f) => getUrl(dir, f)));
 // Decoration, or the same color as behind on purpose: the alert's stripe (its icon and border stay),
 // the symbol cut out of a filled status disc, a done step's all-solid dot, the docs' own
 // color samples, the thin rail beside a submenu and under a tab list.

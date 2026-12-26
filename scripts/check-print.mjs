@@ -41,7 +41,11 @@ async function run([name, html, opener, id = 'check-target', scroll = 0]) {
         return NDS.init.mount(document.getElementById('check-box'));
     }, html);
     if (scroll) await page.evaluate((y) => scrollTo(0, y), scroll);
-    if (opener) await page.evaluate((namespace) => NDS[namespace].open('check-dialog'), opener);
+    // Until the opened event: on a slow frame the dialog is still clear, and prints blank.
+    if (opener) await page.evaluate((namespace) => new Promise((resolve) => {
+        document.addEventListener(`nds:${namespace.toLowerCase()}:opened`, resolve, { once: true });
+        NDS[namespace].open('check-dialog');
+    }), opener);
     await page.waitForTimeout(700);
     await page.evaluate((ref) => NDS.Print.print(ref), id);
     await page.emulateMedia({ media: 'print' });
