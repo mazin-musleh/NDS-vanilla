@@ -8,8 +8,9 @@ A vanilla flower seen from the side, above two crossed leaves. Every part has a 
 |---|---|
 | Five petals | A vanilla flower has five. |
 | The petals are one shape, repeated, and drawn the same way | They are the same kind of petal. |
-| The front petal is whole, and the others tuck in behind it | The flower is seen from the side, so its center does not show. |
+| The front petal covers the others, which tuck in behind it | The flower is seen from the side, so its center does not show. |
 | The petals are open lines | "Vanilla" means plain, with nothing added. |
+| All five petals are open at the bottom; the circles that draw the side petals open the front one | They belong together, and the center stays empty. |
 | Two crossed leaves, joined on one side | An abstract hint at the crossed swords of Saudi Arabia, the home of the design system. |
 | Two circle sizes draw every outer curve, and the second is 1.618 times the first, the golden ratio | One ratio ties the flower to its base. |
 | All nine tips touch one larger circle | The logo sits evenly in a round or square icon. |
@@ -19,16 +20,16 @@ A vanilla flower seen from the side, above two crossed leaves. Every part has a 
 
 ## Files
 
-The lined logo is the logo, at every size. The solid files are the same shape filled in, for special cases such as a stamp or an engraving.
+This is the logo at every size.
 
-| Background | Lined | Solid |
-|---|---|---|
-| Light | `logo-color.svg` | `logo-solid-color.svg` |
-| Dark | `logo-color-dark.svg` | `logo-solid-color-dark.svg` |
-| One color | `logo.svg` | `logo-solid.svg` |
+| Background | File |
+|---|---|
+| Light | `logo-color.svg` |
+| Dark | `logo-color-dark.svg` |
+| One color | `logo.svg` |
 
-The one-color files take the text color when the SVG code is inline. In an `<img>` they are black.
+The one-color file takes the text color when the SVG code is inline. In an `<img>` it is black.
 
 `favicon.svg` is the logo for the browser tab, and it switches colors with the browser's dark mode.
 
-`scripts/logo/nds_logo.py` draws all seven files.
+`scripts/logo/nds_logo.py` draws all four files.

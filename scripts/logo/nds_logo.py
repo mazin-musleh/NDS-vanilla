@@ -1,4 +1,4 @@
-"""NDS Vanilla logo: one silhouette, two styles (lined is the logo, solid is its filled variant). Needs: pip install skia-pathops fonttools. Then shrink the SVGs: python scripts/optimize-assets.py docs-assets/img/logo --apply
+"""NDS Vanilla logo, drawn in open lines. Needs: pip install skia-pathops fonttools. Then shrink the SVGs: python scripts/optimize-assets.py docs-assets/img/logo --apply
 Two circle sizes draw every outer curve: RED, and BLUE = 1.618 x RED for the lower edge of the leaves. The gap is as wide as the line. RED is the one size where the leaf comes out at 1.618 x the line, so blue, red, leaf and line are whole golden steps apart."""
 import math,re
 import pathops as P
@@ -46,26 +46,27 @@ MB=lo;C=middle(MB);LEN=MB-TIP[1];SPOT=O
 def base(t): q=dist(t,SPOT);return t[0]+(SPOT[0]-t[0])*LEN/q,t[1]+(SPOT[1]-t[1])*LEN/q
 SIDEB,LOWB=base(SIDE),base(LOW)
 U,L=([shape(b_,[(t,RED,True),(b_,RED,True)],mir=x) for x in(False,True)] for t,b_ in((SIDE,SIDEB),(LOW,LOWB)))
+cs=through(SIDEB,SIDE,RED);assert cs[1]>O_Y,"wrong side: this circle must sit low, or it erases the petal"
+h=math.sqrt(RED*RED-(cs[0]-32)**2);OPEN=shape((32,cs[1]+h),[((32,cs[1]-h),RED,True),((32,cs[1]+h),RED,True)])  # where the side petals' lower circles overlap: it opens the middle petal like the other four
 def trim(p):                                                                  # a cut line never runs out into a thread: parts thinner than half a line go
     t=LINE/2;e=sub(p,stroke(p,t));return both(u(e,stroke(e,t,LineJoin.MITER_JOIN,6)),p)
-def petals(lined):
-    inner=(lambda p:both(p,stroke(p,2*LINE))) if lined else (lambda p:p);hU=u(halo(C),*map(halo,U))
-    out=[sub(inner(C),cut)]+[sub(sub(inner(p),halo(C)),cut) for p in U]+[sub(sub(inner(p),hU),cut) for p in L]
-    return [trim(p) for p in out] if lined else out
+def petals():
+    inner=lambda p:both(p,stroke(p,2*LINE));hU=u(halo(C),*map(halo,U))
+    out=[sub(sub(inner(C),cut),OPEN)]+[sub(sub(inner(p),halo(C)),cut) for p in U]+[sub(sub(inner(p),hU),cut) for p in L]
+    return [trim(p) for p in out]
 def d(*ps):
     o=''
     for p in ps:
         q=P.Path(p);q.convertConicsToQuads(.0005);s=SVGPathPen(None,ntos=lambda v:f'{v:.3f}'.rstrip('0').rstrip('.'));q.draw(s);o+=s.getCommands()
     return o
-SOLID,LINED,GREEN=d(*petals(False)),d(*petals(True)),d(green)
+LINED,GREEN=d(*petals()),d(green)
 CIRCLES=[(through((32,MB),TIP,RED),RED),(through(SIDEB,SIDE,RED),RED),(through(SIDE,SIDEB,RED),RED),(through(LOWB,LOW,RED),RED),(through(LOW,LOWB,RED),RED),(ca,RED),(through(END,BLADE,BLUE),BLUE)]
 VIEW=f'-4.5 {round(O[1]-36.5,2):g} 73 73'
 if __name__=='__main__':
     import sys,os
     out=sys.argv[1] if len(sys.argv)>1 else '.';NS=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VIEW}"'
     def put(n,x): open(os.path.join(out,n),'w',newline='\n').write(x+'\n');print(n,len(x),'bytes')
-    two=lambda b,p,g:f'{NS}><path fill="{p}" d="{b}"/><path fill="{g}" d="{GREEN}"/></svg>'
-    for n,b in(('logo',LINED),('logo-solid',SOLID)):
-        put(n+'.svg',f'{NS} fill="currentColor"><path d="{b}{GREEN}"/></svg>');put(n+'-color.svg',two(b,'#161616','#1b8354'));put(n+'-color-dark.svg',two(b,'#e5e7eb','#54c08a'))
+    two=lambda p,g:f'{NS}><path fill="{p}" d="{LINED}"/><path fill="{g}" d="{GREEN}"/></svg>'
+    put('logo.svg',f'{NS} fill="currentColor"><path d="{LINED}{GREEN}"/></svg>');put('logo-color.svg',two('#161616','#1b8354'));put('logo-color-dark.svg',two('#e5e7eb','#54c08a'))
     put('favicon.svg',f'{NS}><style>@media (prefers-color-scheme:dark){{.p{{fill:#e5e7eb}}.s{{fill:#54c08a}}}}</style><path class="p" fill="#161616" d="{LINED}"/><path class="s" fill="#1b8354" d="{GREEN}"/></svg>')  # light colors stay on the paths: SVGO drops the dark ones otherwise
     print('circles %.2f %.2f | line %.2f gap %.2f leaf %.2f'%(RED,BLUE,LINE,GAP,THICK));print('tips off the outer circle:',*('%.4f'%(dist(p,O)-R) for p in(TIP,SIDE,LOW,BLADE,END)));print('middle petal bottom %.2f, tail end %.2f %.2f'%(MB,*END))
