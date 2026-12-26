@@ -210,6 +210,18 @@
         align-items: flex-start;
         gap: var(--spacing-xs);
     }
+
+    // The secondary gray falls below 4.5:1 on the picked and hover fills.
+    .nds-description {
+        color: var(--_option-description-color, var(--text-primary-paragraph));
+    }
+
+    // Dark's picked fill is a white wash: only the label's own white passes on it.
+    @include dark {
+        &[data-state~="selected"] {
+            --_option-description-color: currentColor;
+        }
+    }
 }
 
 :is(.nds-form-container, .nds-form-group) {

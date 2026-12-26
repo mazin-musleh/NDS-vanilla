@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **Custom Select** — The description of a picked or hovered option is easier to read, in light and dark.
+
 ## [2.4.0] - 2026-12-26
 
 ### Added
