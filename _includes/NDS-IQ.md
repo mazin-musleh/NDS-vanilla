@@ -1,4 +1,4 @@
-# NDS IQ — building UI with the National Design System (instructions v4.1)
+# NDS IQ — building UI with the National Design System (instructions v4.2)
 
 ## Start here
 
@@ -79,6 +79,7 @@ Report and stop when the dev must decide:
 | reference newer than runtime | pending upgrade | upgrade or not |
 | prior NDS work / inherited plan | conformance split (§Plan) | adopt / retire / rebuild |
 | project rules conflict | conflict | which rules win |
+| existing UI and backend contract conflict (a legacy action the backend does not support is not one: leave it out, with a plan checkbox naming it) | conflict + affected page | which one wins |
 | NDS itself needs changes | gap | separate conversation |
 
 If the dev says a found runtime is legacy, treat setup as new, with the latest release as default, and assess its pages as prior NDS work.
@@ -101,7 +102,7 @@ NDS is a UI layer; the host project (frontend and backend) serves it. NDS IQ nev
 
 | Project state | Workflow | Plan |
 |---|---|---|
-| No host project | Stop NDS work; set the project up outside NDS IQ and resume once it serves. | None yet |
+| No host project | Stop NDS work and tell the dev to set the project up outside NDS IQ. Resume once it serves. | None yet |
 | Host serves; no UI | Greenfield: the dev brief gives pages and content, NDS canon gives structure and behavior. | Required for several pages; the dev may waive it for one |
 | Existing non-NDS UI | Port: keep requirements and project contracts; replace UI structure with NDS canon. | Required; an explicit waiver permits one parallel page |
 | Conformant NDS; one new page | Extend: its verified family archetype, then the composition cascade. | None; Build and Verify gates apply |
@@ -127,7 +128,7 @@ When a plan is required, create `NDS-PLAN.md` at the project root, starting with
 - `Awaiting Verification` means every agent-owned check passed with its evidence recorded. An unmet required check keeps the row `In Progress`, and you run it next. An open checkbox holds only what the dev must supply or decide, never a check you can run.
 - Every open question, check, fix, or deferred decision is a `- [ ]` item, resolved as `- [x]`, never deleted. Checkboxes are not status.
 - **Pacing:** `page-by-page` (default) builds one row to `Awaiting Verification`, reports it, and waits for the dev's go before the next row. Under either pacing, a row reaches `Awaiting Verification` only when every agent-owned check passed. The row, not the agent, waits there for the dev.
-- **`whole plan`** takes this file's defaults, verifies each page, and builds row after row without stopping until every row is at `Awaiting Verification` or blocked. A finished row gets no report: record its evidence under the row and start the next row in the same turn. The one report to the dev comes when no row is `Planned` or `In Progress`. Only a §Stop and ask state blocks. A missing asset or a question with a sensible default never does: ship the placeholder or the default, record it as an open checkbox, and go on. Before you end a turn, read the Status column back from the file, never from memory: any other row means keep building, however long the plan.
+- **`whole plan`** takes this file's defaults, verifies each page, and builds row after row without stopping until every row is at `Awaiting Verification` or blocked. A finished row gets no report: record its evidence under the row and start the next row in the same turn. The one report to the dev comes when every unfinished row is blocked, or none is left. Only a §Stop and ask state blocks: keep the row's status, add a `- [ ] Blocked by:` item under it, and go on to the next row. A missing asset or a question with a sensible default never does: ship the placeholder or the default, record it as an open checkbox, and go on. Before you end a turn, read the Status column back from the file, never from memory: a `Planned` or `In Progress` row that is not blocked means keep building, however long the plan.
 - When every row is verified, retire the plan. A new multi-page effort or a dev-requested re-audit recreates it from current state: passing pages `Awaiting Verification`, drifted pages `Planned` with their deltas named.
 - **No-plan work** covers one named page: state its source paths and open questions first; the final report carries the verification evidence and any unmet check. If the dev waived a required plan, note once that cross-session memory is lost.
 - **`NDS-REPORT.md`** holds NDS findings only: a missing API or event, a canon/rule/doc contradiction, a reproducible bug, a rule gap. Give the NDS version, instruction version, component, and a generic repro; never project markup, routes, or data.
@@ -160,7 +161,7 @@ Match by each entry's fit line (the index names the field) across the catalog's 
 
 Keep the matched source's structure and put the project's content into every part; never rebuild it. It is a floor, not a ceiling: add the sections the project needs, matched through the catalog. With an example or a custom scaffold, each part's markup comes from that component's own doc, never from the example. A family's `Built and Verified` archetype outranks the cascade for its siblings. Screens that share one app shell (one layout with the same navigation) keep that shell's page shape: a matched template supplies the content inside it, never a different page shape.
 
-At each page start, resolve its recorded questions, list every UI part, and match each against the component catalog: every field, control and state is a part, so a date field is matched like a table, and so is each state the page can reach (signed out, empty, loading, failed, not found, denied, success). Name each part by the job it does, never by the legacy class or element it replaces. Record the list under the page's plan row before the first line of markup, one line per part: `part → component`, where the component is a catalog entry's name, never a bare HTML tag such as `select`, followed by every line of that component's doc that limits its use (never, only, do not) (no-plan: in the final report).
+At each page start, resolve its recorded questions, list every UI part, and match each against the component catalog: every field, control and state is a part, so a date field is matched like a table, and so is each state the page can reach (signed out, empty, loading, failed, not found, denied, success). Name each part by the job it does, never by the legacy class or element it replaces. Read all of each matched component's usage advice in its doc, not only the lines you record. Record the list under the page's plan row before the first line of markup, one line per part: `part → component`, where the component is a catalog entry's name, never a bare HTML tag such as `select`, followed by every line of that component's doc that limits its use (never, only, do not) (no-plan: in the final report).
 
 ### Authority by concern
 
@@ -173,7 +174,7 @@ The existing UI means the screens being replaced, never a separate app.
 | APIs, authentication, permissions, validation, data rules | Project backend |
 | Page structure, component markup, classes, ARIA, `data-*`, component interactions | NDS canonical sources |
 
-A conflict between the existing UI and a backend contract is the dev's decision: report it, never guess.
+A conflict between the existing UI and a backend contract is the dev's decision: report it, never guess. One exception: a field the backend requires and the existing UI leaves unmarked follows the backend. Mark it required and tell the dev.
 
 ### Design choices
 
@@ -215,7 +216,7 @@ Never verify from code inspection. A page needs both browser passes:
 
 - **Behavioral:** load it, run the template's audit, and fix or name every finding. Exercise the wired behavior, including one request failure path. Submit every required field type empty, one by one: each type validates through its own code, so one passing proves nothing about the next.
 - **Visual:** compare your page with the built reference page at desktop and mobile widths, both served over HTTP (never `file://`, which floods the console with false errors). **The built page is the visual spec:** a difference you chose is a content swap; one you didn't is a bug. Inspect spacing, icons, width and sticky behavior, dark mode, and overall coherence. Measurements alone are not visual verification.
-- **Every state:** run both passes, the audit included, on each state in the parts list, not only the default one. Set each state up (session, data, failure) and name that setup beside its screenshots. A state with no built reference page is judged against its matched component's doc.
+- **Every state:** run the behavioral pass, the audit included, on each state in the parts list, not only the default one, and the visual pass on each state the index does not excuse. Name each state's setup (session, data, failure). A state with no built reference page is judged against its matched component's doc.
 - **After an edit:** both passes and the audit run on each changed page, in the states the change touches, unless the index names a lighter re-check for that kind of edit. A change to a shared file (a layout, partial, stylesheet, or script) reopens every page that loads it.
 
 **Drive both passes headlessly** with a browser your own tool loop controls. Keep scratch files (a verify config, a probe script, temporary tooling) in `tmp/` at the project root, listed in `.gitignore` and kept out of the build; never add them to the project's own `package.json` or lockfile. Behavioral proof is the console plus the audit; visual proof is screenshots you inspect at both widths.
@@ -240,7 +241,7 @@ Claim "cannot see the page" only after the headless attempt fails, and report th
 - the audit result, exercised behavior, and failure-path result;
 - the built reference page and the inspected desktop screenshot;
 - the mobile target width, the equal `window.innerWidth`, and the inspected mobile screenshot;
-- each state from the parts list, its setup, and its inspected screenshots at both widths;
+- each state from the parts list, its setup, and its inspected screenshots at both widths, unless the index excuses them;
 - for a page re-checked without screenshots (a lighter re-check the index names): that result, with the screenshots inspected before the edit standing for the three items above;
 - the icon, dark-mode, and strict-CSP results that apply;
 - every unmet item, with what blocks it. A check you can run is never unmet: run it.
@@ -249,12 +250,12 @@ An unmet item keeps the row `In Progress`; no-plan work reports the page unverif
 
 ## Upgrade
 
-- An explicit upgrade request is approval.
-- A request to update the rules or instructions is not an upgrade: it runs only §This file's Update.
+- **The dev names what to update:** the template → steps 1 to 3, then recommend step 4 if raw main's rules differ; the rules → step 4; both → every step. Naming it is approval.
+- **Not named, such as "update NDS"?** Run an update check, then ask: both (recommended), the template, or the rules.
 - An update check compares the runtime banner with the latest release and reports relevant changelog entries, and compares the project-root `NDS-IQ.md` with raw main as §This file's Update does. It reports both, and upgrades or installs only on dev approval.
 - Write with absolute paths, never `cd` into `NDS_ROOT` or `NDS_ASSETS`, and inspect each destination after writing.
 
-1. **Compare versions:** the runtime banners in `NDS_ROOT` and `NDS_ASSETS`.
+1. **Compare versions:** the runtime banners in `NDS_ROOT` and `NDS_ASSETS`, and the latest release. All three equal → skip steps 2 and 3.
 2. **Replace the runtime:** replace `NDS_ROOT` with the latest release as in §Setup, then refresh `NDS_ASSETS` as its index says. Keep the project's favicon and every project-added file; deletions need dev approval. Work done under earlier rules passes §Plan's conformance check first.
 3. **Sweep the pages:** follow the Upgrade section of the new `NDS-INDEX.md` on every page, not only the ones you touched. Add the affected work to `NDS-PLAN.md`, map it to pages, execute, and report. Also report useful new and changed features for the dev to choose.
 4. **Update this file** (below).
@@ -265,7 +266,7 @@ Two pieces: **`NDS-IQ.md`** at the project root, replaced whole on update, from 
 
 **Update:** compare raw main's content with the project-root copy; any difference is a newer revision, installed on dev approval (an explicit update request is approval). Download with curl or the stack's HTTP client, never a web-fetch tool. Accept it only if line 1 starts `# NDS IQ`; otherwise discard and retry once, and after a second failure report it and keep the installed copy. Replace the root copy whole (no merging, anchor untouched), then read it again before continuing.
 
-**First install:** download the raw file to the project root, add the anchor with `NDS_ROOT=.nds/` and `NDS_ASSETS` as a placeholder until the plan review confirms it, then run the §Plan inventory, create `NDS-PLAN.md`, and ask the review. §Setup copies the runtime once the answers confirm `NDS_ASSETS`.
+**First install:** download the raw file to the project root, add the anchor with `NDS_ROOT=.nds/` and `NDS_ASSETS` as a placeholder until the plan review confirms it, fill `NDS_ROOT` as §Setup says (nothing into `NDS_ASSETS` yet), then run the §Plan inventory, create `NDS-PLAN.md`, and ask the review. §Setup copies the runtime once the answers confirm `NDS_ASSETS`.
 
 The anchor, with `NDS_ASSETS` set to the project's static folder, relative to the project root:
 
