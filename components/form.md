@@ -5,7 +5,7 @@ hero_title: Text Fields
 hero_description: Form fields the user types in, with the label, messages and submit validation that every NDS field shares
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 since: "1.0.0"
-updated: "2.3.x"
+updated: "2.4.0"
 last_edit: "25/11/2026 - 08:40 PM"
 lang: en
 direction: ltr

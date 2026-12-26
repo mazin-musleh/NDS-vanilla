@@ -12,7 +12,8 @@ columns:
         url: "/templates/"
       - label: "Examples"
         url: "/examples/"
-      # At the release that ships /articles/, add it here: this file goes live before the release does.
+      - label: "Articles"
+        url: "/articles/"
       - label: "Events"
         url: "/events/"
 
@@ -22,6 +23,8 @@ columns:
         url: "/guides/integration-quality"
       - label: "Migration"
         url: "/guides/migration"
+      - label: "Accessibility"
+        url: "/articles/accessibility"
       - label: "Changelog"
         url: "https://github.com/mazin-musleh/NDS-vanilla/blob/main/CHANGELOG.md"
         class: "nds-external"
@@ -66,7 +69,8 @@ columns:
 # The underlined row above the copyright
 bottom:
   links:
-    # At the release that ships /articles/, add Accessibility (/articles/accessibility) first: this file goes live before the release does.
+    - label: "Accessibility"
+      url: "/articles/accessibility"
     - label: "Questions and Ideas"
       url: "https://github.com/mazin-musleh/NDS-vanilla/discussions"
     - label: "Security"

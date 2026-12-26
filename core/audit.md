@@ -7,7 +7,7 @@ breadcrumb: [["Core", "/components/?shelf=Core"]]
 lang: en
 direction: ltr
 since: "2.0.0"
-updated: "2.3.x"
+updated: "2.4.0"
 last_edit: "22/12/2026 - 07:23 AM"
 ---
 

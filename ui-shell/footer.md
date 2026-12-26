@@ -7,7 +7,7 @@ breadcrumb: [["UI Shell", "/components/?shelf=UI%20Shell"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.3.x"
+updated: "2.4.0"
 last_edit: "26/12/2026 - 05:18 AM"
 ---
 

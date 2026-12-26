@@ -23,6 +23,8 @@ columns:
         url: "/ar/guides/integration-quality/"
       - label: "الترحيل"
         url: "/guides/migration"
+      - label: "إمكانية الوصول"
+        url: "/ar/articles/accessibility/"
       - label: "سجل التغييرات"
         url: "https://github.com/mazin-musleh/NDS-vanilla/blob/main/CHANGELOG.md"
         class: "nds-external"

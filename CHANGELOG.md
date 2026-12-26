@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-26
+
 ### Added
 - **Accessibility** — The panel has color filters for red and for blue color blindness, three strengths for each color blindness filter, text up to 200%, and a thick outline around the focused element. It can show your accessibility statement, a report link and a sign language button. A button after the skip link opens it.
 - **Button** — `nds-levels` cuts the indicator bar into parts and lights some of them, for a button that steps through values.
@@ -14,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Image Popup Viewer** — The open image shows its caption.
 - **Trusted Types** — Components work on a site that enforces the browser's Trusted Types rule: see [Head](https://ndsvanilla.dev/ui-shell/head.html#trusted-types). The event theme packs do not support it.
 - **Verify** — The check finds pages marked done that still have errors, parts that show nothing, sample content left from a canon, and data requests whose failure was never tested. It takes fewer pictures, and can check again only what failed.
+- **NDS IQ v4.2** — Asked only to "update NDS", an agent now asks which: the template, the rules, or both. It reads a component's usage advice before it builds with it. See [NDS IQ](https://ndsvanilla.dev/guides/integration-quality.html).
 
 ### Changed
 - **Accessibility** — Quick settings are named by what they do, tiles show their level in words, and Reset has no time limit.
@@ -32,7 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Table of Contents** — A parent link in a written-out list shows medium weight. A list built from headings is empty when there are none to show.
 
 ### Fixed
-- **Editor (security)** — Crafted HTML with a `<form>` could pass the sanitizer and run a script when it was loaded or pasted into an editor. Every version since 1.4.0 has it, so update if your editors load HTML that other people wrote.
+- **Editor (security)** — The HTML cleaning is stricter: it now blocks crafted HTML with a `<form>` that could run a script when loaded or pasted. Affects 1.4.0 to 2.3.1. Clean what users send on your server too.
 - **Accessibility** — In a Windows contrast theme, icons, checkboxes, charts and selected items show again.
 - **Accessibility** — Colorblind mode moves red and green apart; before, it showed the page as a colorblind visitor sees it. Settings work on every page and reach modals, panels and the accessibility panel itself, which also works when the page is zoomed. Pause Motion stops videos that start later.
 - **Accordion and Tabs** — Arrow keys step over disabled items, and browser shortcuts work on a heading or a tab. A long accordion title stays inside its header. A tab opened by a script scrolls into view.
@@ -490,7 +493,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The 1.x releases (1.0.0 to 1.12.0) are in [CHANGELOG-v1.md](https://github.com/mazin-musleh/NDS-vanilla/blob/main/CHANGELOG-v1.md).
 
-[Unreleased]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.3.1...HEAD
+[Unreleased]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.3.1...v2.4.0
 [2.3.1]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.3.0...v2.3.1
 [2.3.0]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/mazin-musleh/NDS-vanilla/compare/v2.1.2...v2.2.0

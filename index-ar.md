@@ -16,8 +16,8 @@ description: "مشروع مفتوح المصدر لتطبيق نظام التص�
 # gzip -c <file> | wc -c, divided by 1024: nds-main.min.js, every other bundle but nds-audit, _site/.../nds.critical.min.css
 bundle_sizes:
   critical_css: 11 # nds.critical.min.css
-  core_js: 68 # nds-main.min.js (loads on every page)
-  total_js: 204 # every assets/js/*.min.js except nds-audit (full library, demand-loaded)
+  core_js: 72 # nds-main.min.js (loads on every page)
+  total_js: 213 # every assets/js/*.min.js except nds-audit (full library, demand-loaded)
 ---
 {%- assign templates = site.data.catalog | where_exp: "e", "e.url contains '/templates/'" %}
 {%- assign examples = site.data.catalog | where_exp: "e", "e.url contains '/examples/'" %}
