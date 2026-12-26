@@ -269,7 +269,6 @@
     background-color: var(--_progress-color);
     border-radius: var(--radius-full);
     transition: width 0.3s ease;
-    @media print { transition: none; } // the print sets it: mid-slide it prints empty
     width: calc(min(var(--_progress-value), 100) * 1%);
     display: flex;
     align-items: center;
@@ -279,6 +278,8 @@
     font-size: var(--typo-text-xs-FS);
     font-weight: var(--font-weight-semibold);
     white-space: nowrap;
+
+    @media print { transition: none; } // the print sets it: mid-slide it prints empty
 
     &::after {
       content: counter(progress-counter) '%';
