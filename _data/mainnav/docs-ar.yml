@@ -30,5 +30,5 @@ actions_nav:
 
   - label: "English"
     icon: "nds-hgi-translation"
-    custom_class: "nds-icon-only lang"
+    custom_class: "nds-icon-only lang nds-pinned"
     data_attr: "data-lang-toggle"
