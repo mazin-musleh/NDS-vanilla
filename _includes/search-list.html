@@ -1,6 +1,6 @@
 {%- comment %} The site search results, in the DGA search template's markup: every catalog entry, plus the articles and setup guides, which the catalog leaves out. Shared by search.md and its Arabic twin; the main nav search sends `q` here. {%- endcomment %}
 {%- if page.lang == 'ar' %}{%- assign _L = site.data.ar.labels %}{%- else %}{%- assign _L = nil %}{%- endif %}
-{%- assign _reads = site.pages | where: "lang", page.lang | where_exp: "p", "p.path contains 'articles/' or p.path contains 'guides/'" | where_exp: "p", "p.name != 'index.md' and p.name != 'index-ar.md' and p.name != 'migration.md'" %}
+{%- assign _reads = site.pages | where: "lang", page.lang | where_exp: "p", "p.path contains 'articles/' or p.path contains 'guides/'" | where_exp: "p", "p.name != 'index.md' and p.name != 'migration.md'" %}
 {%- assign results = site.data.catalog | concat: _reads %}
 {%- assign _count = results | size %}
         <div class="nds-section-head">

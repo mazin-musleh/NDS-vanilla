@@ -18,7 +18,7 @@ from mkrelease import check_rules
 
 DRAFT = '_includes/NDS-IQ-draft.md'
 PUBLISHED = '_includes/NDS-IQ.md'
-GUIDES = ('guides/integration-quality.md', 'guides/integration-quality-ar.md')
+GUIDES = ('guides/integration-quality.md', 'ar/guides/integration-quality.md')
 
 
 def git(*args):

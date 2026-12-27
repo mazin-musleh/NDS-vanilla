@@ -127,15 +127,15 @@
                         {%- else %}
                         {%- assign lang_twin = nil %}
                         {%- if item.data_attr == 'data-lang-toggle' %}
-                            {%- comment %} A page with an Arabic twin (foo.md ↔ foo-ar.md) links to it instead of flipping in place. {%- endcomment %}
-                            {%- if page.path contains '-ar.md' %}{%- assign twin_path = page.path | replace: '-ar.md', '.md' %}{%- else %}{%- assign twin_path = page.path | replace: '.md', '-ar.md' %}{%- endif %}
-                            {%- if twin_path != page.path %}{%- assign lang_twin = site.pages | where: 'path', twin_path | first %}{%- endif %}
-                            {%- comment %} A docs page with no twin opens its section's Arabic list, or the Arabic home. {%- endcomment %}
-                            {%- if lang_twin == nil and nav_data_file == 'docs' %}
-                            {%- assign twin_path = page.path | split: '/' | first | append: '/index-ar.md' %}
-                            {%- assign lang_twin = site.pages | where: 'path', twin_path | first %}
-                            {%- unless lang_twin %}{%- assign lang_twin = site.pages | where: 'path', 'index-ar.md' | first %}{%- endunless %}
+                            {%- comment %} A page with an Arabic twin (foo.md ↔ ar/foo.md) links to it instead of flipping in place. A page with no twin flips, to show its demos in RTL. The -ar.md names are v2.4.0's, which the live site still builds. {%- endcomment %}
+                            {%- assign path_start = page.path | slice: 0, 3 %}
+                            {%- if path_start == 'ar/' %}{%- assign twin_paths = page.path | remove_first: 'ar/' %}
+                            {%- elsif page.path contains '-ar.md' %}{%- assign twin_paths = page.path | replace: '-ar.md', '.md' %}
+                            {%- else %}
+                            {%- assign twin_paths = page.path | replace: '.md', '-ar.md' | prepend: '|' | prepend: page.path | prepend: 'ar/' %}
                             {%- endif %}
+                            {%- assign twin_paths = twin_paths | split: '|' %}
+                            {%- for twin_path in twin_paths %}{%- if twin_path == page.path %}{%- continue %}{%- endif %}{%- assign lang_twin = site.pages | where: 'path', twin_path | first %}{%- if lang_twin %}{%- break %}{%- endif %}{%- endfor %}
                         {%- endif %}
                         {%- if lang_twin %}
                         {%- if lang_twin.lang == 'ar' %}{%- assign twin_label = 'العربية' %}{%- else %}{%- assign twin_label = 'English' %}{%- endif %}

@@ -9,7 +9,7 @@ import { join } from 'node:path';
 const ROOT = join(import.meta.dirname, '..');
 const BASE = (process.env.SITE || 'http://localhost:4002/NDS-vanilla').replace(/\/?$/, '/');
 const args = process.argv.slice(2);
-// A page's own permalink wins over its file name (components/index-ar.md is /ar/components/).
+// A page's own permalink wins over its file name (ar/guides/get-started.md is /ar/guides/get-started/).
 const getUrl = (dir, f) => readFileSync(join(ROOT, dir, f), 'utf8').match(/^permalink:\s*\/?(\S+)/m)?.[1] ?? `${dir}/${f.replace('.md', '.html')}`;
 const pages = args.length ? args : ['components', 'ui-shell'].flatMap((dir) => readdirSync(join(ROOT, dir))
     .filter((f) => f.endsWith('.md')).map((f) => getUrl(dir, f)));

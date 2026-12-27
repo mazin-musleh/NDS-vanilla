@@ -78,7 +78,7 @@
                     <span>{% if page.lang == 'ar' %}جميع الحقوق محفوظة{% else %}All Rights Reserved{% endif %} {{ page.siteTitle | default: site.title }} &copy; {{ site.time | date: '%Y' }}</span>
                 </div>
                 {%- comment %} The privacy link shows on site pages once its page is in the build: this file goes live before a release does. {%- endcomment %}
-                {%- if page.lang == 'ar' %}{%- assign privacy_path = 'privacy-ar.md' %}{%- else %}{%- assign privacy_path = 'privacy.md' %}{%- endif %}
+                {%- if page.lang == 'ar' %}{%- assign privacy_path = 'ar/privacy.md' %}{%- else %}{%- assign privacy_path = 'privacy.md' %}{%- endif %}
                 {%- assign privacy_page = nil %}
                 {%- if footer_data_file contains 'docs' %}{%- assign privacy_page = site.pages | where: 'path', privacy_path | first %}{%- endif %}
                 <div class="nds-footer-policy">

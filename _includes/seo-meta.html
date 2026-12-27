@@ -11,8 +11,9 @@
 {%- assign seo_url = page.url | remove: '.html' | absolute_url %}
 <link rel="canonical" href="{{ seo_url }}">
 {%- comment -%} Same twin lookup as the mainnav lang button; kept inline because this file ships to the live build on its own (SITE_FILES). {%- endcomment -%}
-{%- if page.path contains '-ar.md' %}{%- assign _twin_path = page.path | replace: '-ar.md', '.md' %}{%- else %}{%- assign _twin_path = page.path | replace: '.md', '-ar.md' %}{%- endif %}
+{%- assign _path_start = page.path | slice: 0, 3 %}{%- if page.path contains '-ar.md' %}{%- assign _twin_path = page.path | replace: '-ar.md', '.md' %}{%- elsif _path_start == 'ar/' %}{%- assign _twin_path = page.path | remove_first: 'ar/' %}{%- else %}{%- assign _twin_path = page.path | replace: '.md', '-ar.md' %}{%- endif %}
 {%- assign _twin = site.pages | where: 'path', _twin_path | first %}
+{%- unless _twin %}{%- assign _twin_path = page.path | prepend: 'ar/' %}{%- assign _twin = site.pages | where: 'path', _twin_path | first %}{%- endunless %}
 {%- if _twin %}
 {%- if page.lang == 'ar' %}{%- assign _en_url = _twin.url | remove: '.html' %}{%- else %}{%- assign _en_url = page.url | remove: '.html' %}{%- endif %}
 <link rel="alternate" hreflang="{{ page.lang }}" href="{{ seo_url }}">
