@@ -18,7 +18,7 @@ permalink: /ar/guides/
     <div class="nds-section-wrapper">
         <div class="nds-section-head">
             <h2 class="nds-section-title">جميع أدلة الاستخدام</h2>
-            <p class="nds-section-description">ابدأ بدليل البدء، ثم انتقل إلى الموضوع الذي تحتاجه.</p>
+            <p class="nds-section-description">اقرأ دليل البدء أولًا، ثم انتقل إلى ما تحتاجه.</p>
         </div>
         <div class="nds-section-body">
             <ul class="nds-list nds-grid nds-stroke" style="--max-col: 2; --mid-col: 2; --min-col: 1;">

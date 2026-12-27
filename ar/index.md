@@ -114,7 +114,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">المعلمون والمدربون</span>
-                                <p class="nds-card-description">يوفر للمعلمين والمدربين مكونات فعلية وقوالب صفحات وأنماط تطوير عملية، يمكن توظيفها في الدورات التدريبية والمعسكرات وورش عمل تطوير الويب.</p>
+                                <p class="nds-card-description">يوفر للمعلمين والمدربين مكونات وقوالب صفحات حقيقية، يشرحون بها في الدورات التدريبية والمعسكرات وورش عمل تطوير الويب.</p>
                             </div>
                         </div>
                     </li>
@@ -387,7 +387,7 @@ bundle_sizes:
                 </div>
             </div>
             <h2 class="nds-section-title">البنية التقنية والأداء</h2>
-            <p class="nds-section-description">أداء عال وتوافق واسع مع المتصفحات.</p>
+            <p class="nds-section-description">كيف بُني القالب، وكيف يحمّل المتصفح صفحاته.</p>
         </div>
         <div class="nds-section-body">
             <div class="nds-block">
@@ -413,7 +413,7 @@ bundle_sizes:
                         </div>
                         <div class="nds-card-content">
                             <div class="nds-card-text">
-                                <span class="nds-card-title">محمّل ذكي للمكونات</span>
+                                <span class="nds-card-title">تحميل المكونات عند الحاجة</span>
                                 <p class="nds-card-description">يفحص المحمّل الصفحة مرة واحدة ليعرف المكونات الموجودة فيها؛ فيشغّل المكونات الأساسية أولًا، ثم البقية عندما يتفرغ المتصفح. ولا يحمّل ملف JavaScript إضافيًا إلا إذا احتاجته الصفحة، فلا تشغّل كل صفحة إلا ما يلزمها.</p>
                             </div>
                         </div>
@@ -426,7 +426,7 @@ bundle_sizes:
                         </div>
                         <div class="nds-card-content">
                             <div class="nds-card-text">
-                                <span class="nds-card-title">دعم أصيل للاتجاهين RTL وLTR</span>
+                                <span class="nds-card-title">دعم الاتجاهين RTL وLTR</span>
                                 <p class="nds-card-description">يعمل القالب بالاتجاهين منذ بدايته؛ إذ تنقلب الهوامش والمسافات والحدود والمواضع تلقائيًا حسب اتجاه الصفحة، دون ملف أنماط منفصل للعربية. ويكفي تغيير خاصية واحدة في HTML للتبديل بين الاتجاهين.</p>
                             </div>
                         </div>
@@ -453,7 +453,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">السمات والوضع الداكن</span>
-                                <p class="nds-card-description">يدعم النظام الوضعين الفاتح والداكن، مع إمكانية تخصيص الهوية البصرية بالكامل. ويمكن توليد لوحة ألوان كاملة من لون واحد، أو اختيار سمة جاهزة، أو تحميل سمة من ملف CSS. ويكفي تغيير خاصية واحدة في HTML للتبديل بين السمات، دون إعادة بناء الموقع.</p>
+                                <p class="nds-card-description">يدعم النظام الوضعين الفاتح والداكن، ويمكنك تخصيص الهوية البصرية بالكامل. ويمكن توليد لوحة ألوان كاملة من لون واحد، أو اختيار سمة جاهزة، أو تحميل سمة من ملف CSS. ويكفي تغيير خاصية واحدة في HTML للتبديل بين السمات، دون إعادة بناء الموقع.</p>
                             </div>
                         </div>
                     </li>
@@ -466,7 +466,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">~{{ page.bundle_sizes.critical_css }} KB من CSS الأساسي (بعد الضغط)</span>
-                                <p class="nds-card-description">تنقسم ملفات CSS إلى جزأين: جزء صغير يظهر به أعلى الصفحة فورًا، وجزء يحمّل بعده دون أن يؤخر العرض.</p>
+                                <p class="nds-card-description">تنقسم ملفات CSS إلى جزأين: جزء صغير يظهر به أعلى الصفحة فورًا، وجزء يحمّله المتصفح بعده دون أن يؤخر العرض.</p>
                             </div>
                         </div>
                     </li>
@@ -492,7 +492,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">~{{ page.bundle_sizes.core_js }} KB من JavaScript الأساسي (بعد الضغط)</span>
-                                <p class="nds-card-description">يبلغ الحجم الإجمالي للمكتبة نحو {{ page.bundle_sizes.total_js }} كيلوبايت بعد الضغط، لكنها لا تحمّل دفعة واحدة؛ فكل صفحة تحمّل ملفًا أساسيًا صغيرًا بحجم يقارب {{ page.bundle_sizes.core_js }} كيلوبايت، ولا تحمّل بقية المكونات إلا إذا وجدت في الصفحة؛ لذلك تحتاج الصفحة عادة إلى جزء صغير من المكتبة فقط.</p>
+                                <p class="nds-card-description">يبلغ الحجم الإجمالي للمكتبة نحو {{ page.bundle_sizes.total_js }} كيلوبايت بعد الضغط، لكن المتصفح لا يحمّلها دفعة واحدة؛ فكل صفحة تحمّل ملفًا أساسيًا صغيرًا بحجم يقارب {{ page.bundle_sizes.core_js }} كيلوبايت، ولا تحمّل بقية المكونات إلا إذا وجدت في الصفحة؛ لذلك تحتاج الصفحة عادة إلى جزء صغير من المكتبة فقط.</p>
                             </div>
                         </div>
                     </li>
@@ -672,7 +672,7 @@ bundle_sizes:
                         </div>
                         <div class="nds-card-content">
                             <div class="nds-card-text">
-                                <span class="nds-card-title">بنية JavaScript المعيارية</span>
+                                <span class="nds-card-title">ملف JavaScript لكل مكوّن</span>
                                 <p class="nds-card-description">لكل مكوّن ملف JavaScript مستقل، ويشغّل محمّل المكونات الموجود منها في الصفحة فقط. ويجمع سكربت Ruby الملفات ويضغطها باستخدام <a href="https://terser.org/" target="_blank">Terser</a> في حزم: ملف أساسي خفيف، وحزم إضافية تحمّل عند الحاجة.</p>
                             </div>
                         </div>
@@ -712,7 +712,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">إضافات مخصصة</span>
-                                <p class="nds-card-description">توسّع سكربتات Ruby المخصصة إمكانات Jekyll أثناء بناء الموقع، لتنفيذ مهام مثل تجميع ملفات JavaScript وضغط HTML وضبط مسارات الروابط. ويمكن تعديل كل إضافة وفق احتياجات المشروع.</p>
+                                <p class="nds-card-description">تضيف سكربتات Ruby إلى Jekyll مهام أخرى أثناء بناء الموقع، مثل تجميع ملفات JavaScript وضغط HTML وضبط مسارات الروابط. ويمكن تعديل كل إضافة وفق احتياجات المشروع.</p>
                             </div>
                         </div>
                     </li>

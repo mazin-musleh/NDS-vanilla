@@ -11,7 +11,7 @@ footer: docs-ar
 siteTitle: "NDS-vanilla - قالب كود المنصات"
 brandSlogan: قالب كود المنصات
 permalink: /ar/privacy/
-last_edit: "25/12/2026 - 08:50 PM"
+last_edit: "28/12/2026 - 01:50 AM"
 sidemenu_mode: false
 hero_style: nds-flat
 ---
@@ -47,7 +47,7 @@ hero_style: nds-flat
 <p>في القوالب والأمثلة نماذج تطلب بيانات مثل الاسم أو رقم الجوال، وهي للعرض فقط، فما تكتبه يبقى في الصفحة ولا يُرسل إلى أحد. ولا تحتاج إلى بيانات حقيقية لتجربتها.</p>
 
 <h2 id="storage">البيانات المحفوظة في متصفحك</h2>
-<p>يحفظ الموقع أشياء قليلة في متصفحك، ولا يُستخدم منها في الإرسال إلى Google إلا ملفات الإحصاءات.</p>
+<p>يحفظ الموقع أشياء قليلة في متصفحك، ولا تستخدم Google منها إلا ملفات الإحصاءات.</p>
 <table class="nds-table nds-responsive">
 <thead><tr><th>البيانات</th><th>الغرض</th><th>المدة</th></tr></thead>
 <tbody>

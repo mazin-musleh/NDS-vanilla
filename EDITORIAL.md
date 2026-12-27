@@ -138,6 +138,16 @@ This paragraph from the Arabic Get Started guide is the owner's reference for to
 | حيث (as a loose link) | لأن، و، فـ |
 | هذا الـ… يوفر لك إمكانية | يمكنك |
 
+- **Reread the finished page without the English beside it.** This holds on every surface: home page, guides, articles, doc pages, alerts, and demo copy. Any line an Arabic writer would not say is a translation, so write it again from the meaning. Headings, buttons, and card titles slip the most. Name what the reader gets or needs, not the English label:
+
+| Translated | Written |
+|---|---|
+| مزايا مدمجة (Built-in Features) | المزايا |
+| أفضل الممارسات (Best Practices) | نصائح الاستخدام |
+| يتحكم بها الكود (Programmatic Control) | التحكم من JavaScript |
+
+- **A component keeps its English name on every page:** «Custom Select», not «القائمة المخصصة». Only its own doc page gives it an Arabic name, with the English beside it: «القائمة المنسدلة (Dropmenu)».
+- **Check the facts again after a rewrite.** Compare each sentence with the English page: a smoother line can say something else.
 - **Modern, simple فصحى.** No dialect, and no rare word where a common one works. One form of address on a page: «يمكنك» and «افتح», or neutral third person.
 - **Keep a technical name in English** when developers say it in English (Swiper, CSS). Explain it in Arabic the first time: «شريط عرض (Swiper)».
 - **«و» joins the next word with no space,** also before English: «HTML وCSS». Use «،» and «؛» and «؟», and «» for quotes.
