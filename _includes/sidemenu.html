@@ -8,7 +8,7 @@
     {%- endif %}
     <button class="nds-sidemenu-toggle nds-btn{%- unless page.sidemenu_mode == 'top' %} nds-peek{%- endunless %}" aria-label="Sidebar Menu" data-i18n-aria-label="sidemenu.sidebar_menu" hidden>
         <i class="nds-icon nds-hgi-menu-02" aria-hidden="true"></i>
-        <span class="nds-label nds-truncate">Side menu</span>
+        <span class="nds-label nds-truncate">{% if page.lang == 'ar' %}القائمة الجانبية{% else %}Side menu{% endif %}</span>
     </button>
     {%- unless sidemenu_rail %}
     <nav class="nds-drawer nds-divided nds-lined" data-search>

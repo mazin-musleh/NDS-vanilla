@@ -10,7 +10,9 @@ require 'cgi'
 module DocsCanon
   CANON_RE = %r{<script type="text/html"([^>]*)>(.*?)</script>}m
   # Knobs only, scoped to the skeleton section classes (nds-doc-{name}). `.nds-doc-icons`: the icon catalog's copy tiles. `.nds-doc-swatch`, `-bar`, `-sample`, `-ramps`: the token catalog's previews.
-  DOC_STYLE = '.nds-doc-features .nds-definition-list{--max-col:2;--mid-col:1;--min-col:1;--dl-icon-size:24px;--row-gap:24px;--col-gap:32px}' \
+  # `.nds-doc-en`: English sentences beside the demos of an Arabic page (arabic_docs.rb).
+  DOC_STYLE = '.nds-doc-en :is(.nds-section-head,.nds-section-body)>:is(p,h3,ul,ol){direction:ltr}' \
+              '.nds-doc-features .nds-definition-list{--max-col:2;--mid-col:1;--min-col:1;--dl-icon-size:24px;--row-gap:24px;--col-gap:32px}' \
               '.nds-doc-features .nds-list{--max-col:2;--mid-col:1;--min-col:1}' \
               '.nds-doc-variants .nds-table{--min-width:900px}' \
               '.nds-grid.nds-doc-icons{--max-col:4;--min-col:2;--row-gap:var(--spacing-lg);--col-gap:var(--spacing-lg)}' \
@@ -75,6 +77,23 @@ module DocsCanon
 
   # ponytail: a guess from the code's shape; a code that reads as neither takes its table's
   # language, else HTML. Upgrade to an explicit `{: .lang-x}` if a page needs one.
+  # The words a reader sees, in the page's language (_data/ar/options.yml, or `options:` in the page's front matter).
+  # Only what shows is translated: a chip's data-builder-option keeps the English table text, which nds-docs.js reads.
+  def self.t(word)
+    # kramdown curls the quotes of a table cell; the word list is typed with straight ones.
+    @words.fetch(word.to_s.tr('’‘“”', %q(''""))) do
+      @untranslated << word.to_s unless word.to_s.match?(/\A[A-Z0-9 .]{0,4}\z/)
+      word
+    end
+  end
+
+  # "A, B or C"
+  def self.list(names, comma: true)
+    return names.join(" #{t('or')} ") if names.size < 2 || !comma
+
+    "#{names[0..-2].join("#{t(',')} ")} #{t('or')} #{names[-1]}"
+  end
+
   def self.code_lang(code, kind = nil)
     c = CGI.unescapeHTML(code)
     return 'html' if c.match?(/\A(<|\.|\[|data-|aria-|nds-|canon )|\A[\w-]+="/)
@@ -231,29 +250,29 @@ module DocsCanon
     return '' if structures.any? && (structures - providers).empty?
 
     sizes = rows.group_by { |r| r[:group] }.transform_values(&:size)
-    names = lambda do |list|
-      list.group_by { |r| r[:group] }.map do |group, rs|
-        opts = rs.map { |r| label(r[:option]) }
-        sizes[group] == 1 ? opts.first : "#{group.sub(' (any)', '')}: #{opts.size > 1 ? "#{opts[0..-2].join(', ')} or #{opts.last}" : opts.first}"
+    names = lambda do |choices|
+      choices.group_by { |r| r[:group] }.map do |group, rs|
+        opts = rs.map { |r| t(label(r[:option])) }
+        sizes[group] == 1 ? opts.first : "#{t(group.sub(' (any)', ''))}: #{list(opts)}"
       end
     end
     # `(not: x)` is all that keeps it off: name the shorter list, the structures it is on or off.
     banned = structures.select { |r| choice[:not]&.include?(r[:option][/\(id:\s*([\w-]+)\)/, 1]) }
     if banned.any? && (structures - banned - providers).empty?
       allowed = structures - banned
-      return allowed.size <= banned.size ? "Needs #{names[allowed].join(' or ')}" : "Not on #{names[banned].join(' or ')}"
+      return allowed.size <= banned.size ? "#{t('Needs')} #{list(names[allowed], comma: false)}" : "#{t('Not on')} #{list(names[banned], comma: false)}"
     end
 
     # Most structures hold it: name the few that do not ("Not on Structure: Link card").
     missing = structures - providers
-    return "Not on #{names[missing].join(' or ')}" if providers.all? { |r| structure?(r[:group]) } && missing.size < providers.size
+    return "#{t('Not on')} #{list(names[missing], comma: false)}" if providers.all? { |r| structure?(r[:group]) } && missing.size < providers.size
 
-    list = names[providers]
-    return "Needs #{list.join(' or ')}" unless list.empty?
+    needed = names[providers]
+    return "#{t('Needs')} #{list(needed, comma: false)}" unless needed.empty?
 
     # Options a target's `:not()` names turn this one off ("Range" is not with Format: Month).
     blockers = rows.reject { |r| r.equal?(choice) }.select { |r| adds?(r, gated, negated: true) }
-    blockers.empty? ? '' : "Not with #{names[blockers].join(' or ')}"
+    blockers.empty? ? '' : "#{t('Not with')} #{list(names[blockers], comma: false)}"
   end
 
   # An option that adds the class or attribute a choice's target asks for ("Stroke" needs Card),
@@ -279,22 +298,24 @@ module DocsCanon
 
   # HTML and JS forms of one builder: the canonical tabbed code block (components/code.md).
   # data-tab-label renames a tab, and the twin's data-lang sets its code language (the head's script tag is HTML).
+  def self.untranslated = @untranslated.uniq
+
   def self.code_tabs(id, html_src, js_src, names = [], js_lang = 'js')
     tabs = [['html', names[0] || 'HTML', html_src, 'html'], ['js', names[1] || 'JS', js_src, js_lang]]
     list = tabs.each_with_index.map do |(key, name, _), i|
       %(<button class="nds-btn nds-subtle nds-tab" type="button" role="tab" aria-selected="#{i.zero?}" aria-controls="#{id}-panel-#{key}" id="#{id}-tab-#{key}"><span class="nds-label">#{name}</span></button>)
     end
     panels = tabs.each_with_index.map do |(key, _, src, lang), i|
-      %(<div class="nds-tab-panel" role="tabpanel" id="#{id}-panel-#{key}" aria-labelledby="#{id}-tab-#{key}"#{' hidden' unless i.zero?}><div class="nds-code-action"><button class="nds-btn nds-subtle nds-copy nds-icon-only" aria-label="Copy code example"><i class="nds-icon nds-hgi-copy-01"></i></button></div><code class="lang-#{lang} code">
+      %(<div class="nds-tab-panel" role="tabpanel" id="#{id}-panel-#{key}" aria-labelledby="#{id}-tab-#{key}"#{' hidden' unless i.zero?}><div class="nds-code-action"><button class="nds-btn nds-subtle nds-copy nds-icon-only" aria-label="#{t('Copy code example')}"><i class="nds-icon nds-hgi-copy-01"></i></button></div><code class="lang-#{lang} code">
 #{CGI.escapeHTML(src)}
 </code></div>)
     end
-    %(<div class="nds-tabs nds-code nds-divided"><div class="nds-tab-list-container nds-scroll-more"><nav class="nds-tab-list nds-scroll-more-content" role="tablist" aria-label="Code language">#{list.join}</nav><button class="nds-btn nds-subtle nds-tab nds-show-more" type="button" aria-label="Show more"><i class="nds-icon nds-hgi-arrow-down-01" aria-hidden="true"></i></button></div><div class="nds-tab-content">#{panels.join}</div></div>)
+    %(<div class="nds-tabs nds-code nds-divided"><div class="nds-tab-list-container nds-scroll-more"><nav class="nds-tab-list nds-scroll-more-content" role="tablist" aria-label="#{t('Code language')}">#{list.join}</nav><button class="nds-btn nds-subtle nds-tab nds-show-more" type="button" aria-label="#{t('Show more')}"><i class="nds-icon nds-hgi-arrow-down-01" aria-hidden="true"></i></button></div><div class="nds-tab-content">#{panels.join}</div></div>)
   end
 
   def self.code_block(lang, src)
     <<~HTML.chomp
-      <div class="nds-code nds-expandable"><div class="nds-code-action"><button class="nds-btn nds-subtle nds-copy nds-icon-only" aria-label="Copy code example"><i class="nds-icon nds-hgi-copy-01"></i></button></div><div class="nds-expandable-content"><code class="lang-#{lang} code">
+      <div class="nds-code nds-expandable"><div class="nds-code-action"><button class="nds-btn nds-subtle nds-copy nds-icon-only" aria-label="#{t('Copy code example')}"><i class="nds-icon nds-hgi-copy-01"></i></button></div><div class="nds-expandable-content"><code class="lang-#{lang} code">
       #{CGI.escapeHTML(src)}
       </code></div></div>
     HTML
@@ -313,23 +334,23 @@ module DocsCanon
   # A Structure canon's own `data-demo-width` wins while it is chosen (nds-docs.js render()).
   # `data-demo-size` sets the slot's font-size, for parts that size in em (icons).
   def self.harness(src, kind, run = nil, width = nil, size = nil)
-    return %(<div class="nds-flex" data-demo-run><button type="button" class="nds-btn nds-primary nds-md" data-run><span class="nds-label">#{run}</span></button><button type="button" class="nds-btn nds-subtle nds-md" data-run-clear><span class="nds-label">Clear</span></button></div><div data-demo-held></div>) if run
+    return %(<div class="nds-flex" data-demo-run><button type="button" class="nds-btn nds-primary nds-md" data-run><span class="nds-label">#{run}</span></button><button type="button" class="nds-btn nds-subtle nds-md" data-run-clear><span class="nds-label">#{t('Clear')}</span></button></div><div data-demo-held></div>) if run
     style = [("width:#{width};max-width:100%" if width), ("font-size:#{size}" if size)].compact.join(';')
     slot = %(<div data-demo-slot#{' class="nds-flex nds-col"' if width}#{%( style="#{style}") unless style.empty?}>)
     # data-harness="stepper": Back and Next under the preview move the canon's root id. Preview only.
     # nds-docs.js hides them while the stepper is static, which has no step to move.
     if kind == 'stepper'
       ctl = ->(act, cls, label) { %(<button type="button" class="nds-btn #{cls} nds-md" data-stepper-control="#{act}" data-stepper-target="#{src[/\sid="([^"]+)"/, 1]}"><span class="nds-label">#{label}</span></button>) }
-      return %(#{slot}\n#{src}\n</div><div class="nds-form-actions" data-demo-steps>#{ctl['previous', 'nds-secondary-outline', 'Back']}#{ctl['next', 'nds-primary', 'Next']}</div>)
+      return %(#{slot}\n#{src}\n</div><div class="nds-form-actions" data-demo-steps>#{ctl['previous', 'nds-secondary-outline', t('Back')]}#{ctl['next', 'nds-primary', t('Next')]}</div>)
     end
     # data-harness="counter": Replay under the preview counts again, for a reader who scrolled past the first count.
     # nds-docs.js shows it while the preview holds a counter.
     if kind == 'counter'
-      return %(#{slot}\n#{src}\n</div><div class="nds-form-actions" data-demo-replay#{' hidden' unless src.include?('data-counter')}><button type="button" class="nds-btn nds-secondary-outline nds-md"><span class="nds-label">Replay</span></button></div>)
+      return %(#{slot}\n#{src}\n</div><div class="nds-form-actions" data-demo-replay#{' hidden' unless src.include?('data-counter')}><button type="button" class="nds-btn nds-secondary-outline nds-md"><span class="nds-label">#{t('Replay')}</span></button></div>)
     end
     return %(#{slot}\n#{src}\n</div>) unless kind == 'form'
 
-    %(<form class="nds-form" data-ajax>#{slot}\n#{src}\n</div><div class="nds-form-actions" data-demo-actions#{' hidden' unless src.match?(RULE_RE)}><button type="submit" class="nds-btn nds-primary nds-md"><span class="nds-label">Validate</span></button><button type="reset" class="nds-btn nds-subtle nds-md"><span class="nds-label">Reset</span></button></div></form>)
+    %(<form class="nds-form" data-ajax>#{slot}\n#{src}\n</div><div class="nds-form-actions" data-demo-actions#{' hidden' unless src.match?(RULE_RE)}><button type="submit" class="nds-btn nds-primary nds-md"><span class="nds-label">#{t('Validate')}</span></button><button type="reset" class="nds-btn nds-subtle nds-md"><span class="nds-label">#{t('Reset')}</span></button></div></form>)
   end
 
   # data-preview="panel": the markup needs a page around it (a TOC over a long article), so the card
@@ -338,8 +359,8 @@ module DocsCanon
   # nds-flush, for markup that brings its own padding (a section).
   def self.stage(id, label, flush)
     btn = ->(attr, label, icon) { %(<button type="button" class="nds-btn nds-subtle nds-md nds-icon-only" #{attr} aria-label="#{label}"><i class="nds-icon nds-hgi-#{icon}" aria-hidden="true"></i></button>) }
-    action = btn['data-panel-resize="shrink"', 'Make preview smaller', 'minus-sign'] + btn['data-panel-resize="grow"', 'Make preview larger', 'plus-sign'] + btn['data-panel-close', 'Close preview', 'cancel-01']
-    panel = %(<dialog id="#{id}-stage" class="nds-panel" data-panel-side="bottom" data-panel-modal style="--panel-height: 80svh" aria-label="Preview"><div class="nds-panel-header"><span class="nds-featured-icon nds-circle"><i class="hgi hgi-stroke hgi-eye" aria-hidden="true"></i></span><div class="nds-panel-text"><span class="nds-panel-title">Preview</span></div><div class="nds-panel-action"><div class="nds-btn-group nds-seamless">#{action}</div></div></div><div class="nds-panel-body#{' nds-flush' if flush}" data-demo-stage style="--nds-nav-height: 0px"></div></dialog>)
+    action = btn['data-panel-resize="shrink"', t('Make preview smaller'), 'minus-sign'] + btn['data-panel-resize="grow"', t('Make preview larger'), 'plus-sign'] + btn['data-panel-close', t('Close preview'), 'cancel-01']
+    panel = %(<dialog id="#{id}-stage" class="nds-panel" data-panel-side="bottom" data-panel-modal style="--panel-height: 80svh" aria-label="#{t('Preview')}"><div class="nds-panel-header"><span class="nds-featured-icon nds-circle"><i class="hgi hgi-stroke hgi-eye" aria-hidden="true"></i></span><div class="nds-panel-text"><span class="nds-panel-title">#{t('Preview')}</span></div><div class="nds-panel-action"><div class="nds-btn-group nds-seamless">#{action}</div></div></div><div class="nds-panel-body#{' nds-flush' if flush}" data-demo-stage style="--nds-nav-height: 0px"></div></dialog>)
     [%(<button type="button" class="nds-btn nds-primary nds-lg" data-panel-toggle="#{id}-stage"><span class="nds-label">#{label}</span></button>), panel]
   end
 
@@ -356,17 +377,17 @@ module DocsCanon
     btn = lambda do |attr, label, icon, on|
       %(<button type="button" class="nds-btn nds-secondary-outline nds-icon-only nds-md nds-tooltip" #{attr} aria-pressed="#{on}"#{' data-state="selected"' if on} aria-label="#{label}" data-tooltip-message="#{label}" data-tooltip-hover="500"><i class="#{icon}" aria-hidden="true"></i></button>)
     end
-    view = btn['data-preview-dark', 'Dark mode', 'nds-icon nds-hgi-moon-02', false] + btn['data-preview-oncolor', 'On color', 'hgi hgi-stroke hgi-paint-board', false] + btn['data-preview-grid', 'Grid lines', 'hgi hgi-stroke hgi-grid-off', true]
-    sizes = [['', 'Desktop', 'computer'], ['768x720', 'Tablet', 'tablet-01'], ['390x720', 'Phone', 'smart-phone-01']].map { |w, label, icon| btn[%(data-preview-screen="#{w}"), label, "hgi hgi-stroke hgi-#{icon}", w.empty?] }.join
+    view = btn['data-preview-dark', t('Dark mode'), 'nds-icon nds-hgi-moon-02', false] + btn['data-preview-oncolor', t('On color'), 'hgi hgi-stroke hgi-paint-board', false] + btn['data-preview-grid', t('Grid lines'), 'hgi hgi-stroke hgi-grid-off', true]
+    sizes = [['', 'Desktop', 'computer'], ['768x720', 'Tablet', 'tablet-01'], ['390x720', 'Phone', 'smart-phone-01']].map { |w, label, icon| btn[%(data-preview-screen="#{w}"), t(label), "hgi hgi-stroke hgi-#{icon}", w.empty?] }.join
     %(<div class="nds-doc-view">#{%(<div class="nds-btn-group">#{sizes}</div>) if screens}<div class="nds-btn-group">#{view}</div></div>)
   end
 
   # The Options button floats beside the section title (layout/section.md), icon only on a phone
   # (its label's data-hidden="sm sr"), with Reset beside it, one button group on the action itself.
   def self.actions(id, panel)
-    reset = %(<button type="button" class="nds-btn nds-secondary-outline nds-icon-only nds-md" data-builder-reset aria-label="Reset"><i class="nds-icon nds-hgi-refresh" aria-hidden="true"></i></button>)
+    reset = %(<button type="button" class="nds-btn nds-secondary-outline nds-icon-only nds-md" data-builder-reset aria-label="#{t('Reset')}"><i class="nds-icon nds-hgi-refresh" aria-hidden="true"></i></button>)
     toggle = panel ? %(data-panel-toggle="#{id}-options") : %(data-builder-toggle aria-controls="#{id}-options" aria-expanded="false")
-    options = %(<button type="button" class="nds-btn nds-neutral nds-md" #{toggle}><i class="hgi hgi-stroke hgi-filter-horizontal" aria-hidden="true"></i><span class="nds-label" data-hidden="sm sr">Options</span></button>)
+    options = %(<button type="button" class="nds-btn nds-neutral nds-md" #{toggle}><i class="hgi hgi-stroke hgi-filter-horizontal" aria-hidden="true"></i><span class="nds-label" data-hidden="sm sr">#{t('Options')}</span></button>)
     %(<div class="nds-section-action nds-btn-group nds-horizontal" data-builder-for="#{id}">#{options}#{reset}</div>)
   end
 
@@ -390,6 +411,7 @@ module DocsCanon
     # aria-disabled, not disabled: a disabled button gets no hover, focus or tap.
     chip = lambda do |group, r, sel, tone = 'neutral'|
       tip = hint(r[:option]).to_s
+      tip = t(tip) unless tip.empty?
       need = needs(r, rows, canons, src, js)
       # `(limit: 2 widgets)`: once that many chips sharing it start on, the others start off.
       lim = r[:option][/\(limit:\s*([^)]+)\)/, 1]
@@ -399,12 +421,11 @@ module DocsCanon
       if lim
         others = rows.select { |x| [x[:group], x[:option]] != [r[:group], r[:option]] && rival[x] }.uniq { |x| [x[:group], x[:option]] }
         others = others.group_by { |x| x[:group] }.map do |group, xs|
-          names = xs.map { |x| label(x[:option]) }
+          names = xs.map { |x| t(label(x[:option])) }
           next names.first if rows.count { |y| y[:group] == group } == 1
-          list = names.size > 1 ? "#{names[0..-2].join(', ')} or #{names[-1]}" : names.first
-          "#{group.delete_suffix(' (any)')}: #{list}"
+          "#{t(group.delete_suffix(' (any)'))}: #{list(names)}"
         end
-        limit = lim.to_i == 1 ? ("Not with #{others.join(' or ')}" unless others.empty?) : "Up to #{lim}"
+        limit = lim.to_i == 1 ? ("#{t('Not with')} #{list(others, comma: false)}" unless others.empty?) : t("Up to #{lim}")
         need = need.empty? ? limit : "#{need}. #{limit}" if limit
       end
       full = lim && !sel && rows.count { |x| rival[x] && x[:option].include?('(default)') } >= lim.to_i
@@ -416,10 +437,10 @@ module DocsCanon
       state = [('selected' if sel), ('disabled' if off)].compact.join(' ')
       msg = off && !need.empty? ? need : (tip.empty? ? need : tip)
       tooltip = msg.empty? ? '' : %( data-tooltip-hover="#{off ? 0 : 500}" data-tooltip-message="#{esc[msg]}"#{%( data-hint="#{esc[tip]}") unless tip.empty?}#{%( data-reason="#{esc[need]}") unless need.empty?})
-      %(<button type="button" class="nds-chip nds-#{tone} nds-rounded#{' nds-tooltip' unless msg.empty?}" aria-pressed="#{sel}"#{%( data-state="#{state}") unless state.empty?}#{' aria-disabled="true"' if off}#{tooltip} data-builder-option="#{esc["#{group}|#{r[:option]}"]}"><span class="nds-label">#{esc[label(r[:option])]}</span></button>)
+      %(<button type="button" class="nds-chip nds-#{tone} nds-rounded#{' nds-tooltip' unless msg.empty?}" aria-pressed="#{sel}"#{%( data-state="#{state}") unless state.empty?}#{' aria-disabled="true"' if off}#{tooltip} data-builder-option="#{esc["#{group}|#{r[:option]}"]}"><span class="nds-label">#{esc[t(label(r[:option]))]}</span></button>)
     end
     row = lambda do |name, chips|
-      %(<div class="nds-divider nds-4xl" data-builder-group="#{esc[name]}">#{esc[name]}</div><div class="nds-chips">#{chips.join}</div>)
+      %(<div class="nds-divider nds-4xl" data-builder-group="#{esc[name]}">#{esc[t(name)]}</div><div class="nds-chips">#{chips.join}</div>)
     end
     body = (groups.to_a - single.to_a).map do |group, list|
       next row[group.delete_suffix(' (any)'), list.map { |r| chip[group, r, r[:option].include?('(default)')] }] if group.end_with?(' (any)')
@@ -432,13 +453,16 @@ module DocsCanon
     end
     body << row['More', single.map { |group, (r)| chip[group, r, r[:option].include?('(default)')] }] if single.any?
     panel = side || (mode ? mode == 'panel' : body.size > 3)
-    return [%(<div id="#{id}-options" class="nds-builder-options" role="group" aria-label="Options" hidden>#{body.join}</div>\n), false] unless panel
+    return [%(<div id="#{id}-options" class="nds-builder-options" role="group" aria-label="#{t('Options')}" hidden>#{body.join}</div>\n), false] unless panel
 
     # No backdrop, so the preview stays live above it.
-    [%(<dialog id="#{id}-options" class="nds-panel nds-doc-options" data-panel-side="#{side || 'bottom'}" data-panel-static aria-label="Options"><div class="nds-panel-header"><span class="nds-featured-icon nds-circle"><i class="hgi hgi-stroke hgi-filter-horizontal" aria-hidden="true"></i></span><div class="nds-panel-text"><span class="nds-panel-title">Options</span></div><div class="nds-panel-action"><div class="nds-btn-group nds-seamless"><button class="nds-btn nds-subtle nds-md nds-icon-only" type="button" data-panel-resize="shrink" aria-label="Make options smaller"><i class="nds-icon nds-hgi-minus-sign" aria-hidden="true"></i></button><button class="nds-btn nds-subtle nds-md nds-icon-only" type="button" data-panel-resize="grow" aria-label="Make options larger"><i class="nds-icon nds-hgi-plus-sign" aria-hidden="true"></i></button><button class="nds-btn nds-subtle nds-md nds-icon-only" type="button" data-panel-close aria-label="Close options"><i class="nds-icon nds-hgi-cancel-01" aria-hidden="true"></i></button></div></div></div><div class="nds-panel-body nds-scroll-more"><div class="nds-scroll-more-content">#{body.join}</div><button type="button" class="nds-btn nds-subtle nds-md nds-show-more"><span class="nds-label">Show more</span><i class="nds-icon nds-hgi-arrow-down-01" aria-hidden="true"></i></button></div></dialog>\n), true]
+    [%(<dialog id="#{id}-options" class="nds-panel nds-doc-options" data-panel-side="#{side || 'bottom'}" data-panel-static aria-label="#{t('Options')}"><div class="nds-panel-header"><span class="nds-featured-icon nds-circle"><i class="hgi hgi-stroke hgi-filter-horizontal" aria-hidden="true"></i></span><div class="nds-panel-text"><span class="nds-panel-title">#{t('Options')}</span></div><div class="nds-panel-action"><div class="nds-btn-group nds-seamless"><button class="nds-btn nds-subtle nds-md nds-icon-only" type="button" data-panel-resize="shrink" aria-label="#{t('Make options smaller')}"><i class="nds-icon nds-hgi-minus-sign" aria-hidden="true"></i></button><button class="nds-btn nds-subtle nds-md nds-icon-only" type="button" data-panel-resize="grow" aria-label="#{t('Make options larger')}"><i class="nds-icon nds-hgi-plus-sign" aria-hidden="true"></i></button><button class="nds-btn nds-subtle nds-md nds-icon-only" type="button" data-panel-close aria-label="#{t('Close options')}"><i class="nds-icon nds-hgi-cancel-01" aria-hidden="true"></i></button></div></div></div><div class="nds-panel-body nds-scroll-more"><div class="nds-scroll-more-content">#{body.join}</div><button type="button" class="nds-btn nds-subtle nds-md nds-show-more"><span class="nds-label">#{t('Show more')}</span><i class="nds-icon nds-hgi-arrow-down-01" aria-hidden="true"></i></button></div></dialog>\n), true]
   end
 
-  def self.stamp(html)
+  # words: { English => this page's language }. Returns the page; `untranslated` then holds what had no word.
+  def self.stamp(html, words = {})
+    @words = words
+    @untranslated = []
     builder_only = {}
     canons = {}
     html.scan(CANON_RE) do |attrs, body|
@@ -503,9 +527,9 @@ module DocsCanon
         out << sheet
       end
       if preview
-        out << %(<div class="nds-divider nds-xl nds-doc-divider">Preview</div>\n) if table
-        demo = harness(src, attr(attrs, 'data-harness'), attr(attrs, 'data-preview') == 'run' && (attr(attrs, 'data-run-label') || 'Run'), attr(attrs, 'data-demo-width'), attr(attrs, 'data-demo-size'))
-        demo, stage_panel = stage(id, attr(attrs, 'data-run-label') || 'Preview', attrs.include?('data-preview-flush')) if attr(attrs, 'data-preview') == 'panel'
+        out << %(<div class="nds-divider nds-xl nds-doc-divider">#{t('Preview')}</div>\n) if table
+        demo = harness(src, attr(attrs, 'data-harness'), attr(attrs, 'data-preview') == 'run' && t(attr(attrs, 'data-run-label') || 'Run'), attr(attrs, 'data-demo-width'), attr(attrs, 'data-demo-size'))
+        demo, stage_panel = stage(id, t(attr(attrs, 'data-run-label') || 'Preview'), attrs.include?('data-preview-flush')) if attr(attrs, 'data-preview') == 'panel'
         # data-preview="page": the code is a whole <body> (or a part of one), previewed as a page of its own in a frame (nds-docs.js).
         page = attr(attrs, 'data-preview') == 'page'
         demo = '' if page
@@ -537,5 +561,10 @@ end
 Jekyll::Hooks.register [:pages, :documents], :post_render do |doc|
   next unless doc.output_ext == '.html' && doc.output&.include?('data-canon')
 
-  doc.output = DocsCanon.stamp(doc.output)
+  arabic = doc.data['lang'] == 'ar'
+  words = arabic ? (doc.site.data.dig('ar', 'options') || {}).merge(doc.data['options'] || {}).transform_keys(&:to_s) : {}
+  doc.output = DocsCanon.stamp(doc.output, words)
+  if arabic && DocsCanon.untranslated.any?
+    Jekyll.logger.info 'Arabic docs:', "#{doc.relative_path} shows in English, not in _data/ar/options.yml: #{DocsCanon.untranslated.join(' · ')}"
+  end
 end
