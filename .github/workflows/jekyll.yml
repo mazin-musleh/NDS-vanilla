@@ -71,6 +71,9 @@ jobs:
       # Site chrome, guides and articles, not template content: the live site takes these from main, so an edit
       # needs no release. A path with a slash at its end is the whole folder, new and deleted files too.
       # Keep each one free of anything that exists only on main, or the release build breaks.
+      # Doc pages are not listed: .github/live-pages.py picks the ones that are safe ahead of a release.
+      # A bridge until v2.5.0 is published: the -ar.md names clear v2.4.0's old files, and mainnav.html,
+      # sidemenu.html and docs_canon.rb know the ar/ folder. Drop these right after that release; the rest stay.
       # index.md: its lists come from the release's _data; only its bundle_sizes go live early.
       SITE_FILES: >-
         _includes/footer.html
@@ -83,14 +86,33 @@ jobs:
         _includes/seo-meta.html
         _includes/website-jsonld.html
         _includes/breadcrumb-jsonld.html
+        404.html
         robots.txt
         sitemap.xml
         index.md
         index-ar.md
+        ar/index.md
+        ar/search.md
+        search-ar.md
+        ar/components/index.md
+        components/index-ar.md
+        ar/templates/index.md
+        templates/index-ar.md
+        ar/examples/index.md
+        examples/index-ar.md
         privacy.md
+        ar/privacy.md
         privacy-ar.md
         guides/
+        ar/guides/
         articles/
+        ar/articles/
+        _includes/mainnav.html
+        _includes/sidemenu.html
+        _plugins/arabic_docs.rb
+        _plugins/docs_canon.rb
+        _data/ar/labels.yml
+        _data/ar/options.yml
         docs-assets/img/articles/
     steps:
       - name: Checkout main
@@ -114,10 +136,18 @@ jobs:
         # Before the key: the saved site holds absolute URLs, so a domain change must miss it.
         id: pages
         uses: actions/configure-pages@v5
+      - name: Pick the doc pages that go live ahead of a release
+        # The plus: on a release event, checkout has already made its own lightweight copy of the tag.
+        run: |
+          git fetch --depth=1 origin "+refs/tags/$TAG:refs/tags/$TAG"
+          python3 .github/live-pages.py "$TAG" > "$RUNNER_TEMP/live-pages"
+          cat "$RUNNER_TEMP/live-pages"
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
       - name: Name the saved release site
-        # One saved build per release + NDS IQ tag + SITE_FILES content; any of them changing, or a forced rebuild, misses it.
+        # One saved build per release + NDS IQ tag + content of SITE_FILES and the picked doc pages; any of them changing, or a forced rebuild, misses it.
         id: key
-        run: echo "prefix=release-site-${{ steps.release.outputs.tag }}-${{ steps.iq.outputs.tag }}-$({ echo "${{ steps.pages.outputs.origin }}"; git ls-files -s -- $SITE_FILES; } | sha256sum | cut -c1-12)-" >> "$GITHUB_OUTPUT"
+        run: echo "prefix=release-site-${{ steps.release.outputs.tag }}-${{ steps.iq.outputs.tag }}-$({ echo "${{ steps.pages.outputs.origin }}"; git ls-files -s -- $SITE_FILES $(cat "$RUNNER_TEMP/live-pages"); } | sha256sum | cut -c1-12)-" >> "$GITHUB_OUTPUT"
       - name: Restore the saved release site
         id: saved
         if: ${{ !inputs.rebuild_release }}
@@ -147,15 +177,20 @@ jobs:
         if: ${{ !steps.saved.outputs.cache-matched-key }}
         run: |
           (cd _release && git ls-files -z -- $SITE_FILES | xargs -0 -r rm -f)
-          git ls-files -z -- $SITE_FILES | xargs -0 cp --parents -t _release
+          git ls-files -z -- $SITE_FILES $(cat "$RUNNER_TEMP/live-pages") | xargs -0 cp --parents -t _release
       - name: Take NDS IQ from its published tag
         # IQ versions apart from the template: the site shows the published rules and their history.
         # After the site-only files: guides/ holds its two pages, and main's can be ahead of the tag.
         if: ${{ !steps.saved.outputs.cache-matched-key }}
         run: |
-          for f in _includes/NDS-IQ.md guides/integration-quality.md guides/integration-quality-ar.md; do
-            git show "${{ steps.iq.outputs.tag }}:$f" > "_release/$f"
+          tag="${{ steps.iq.outputs.tag }}"
+          for f in _includes/NDS-IQ.md guides/integration-quality.md; do
+            git show "$tag:$f" > "_release/$f"
           done
+          # Tags up to IQv4.2 hold the Arabic page under its old name.
+          ar=ar/guides/integration-quality.md
+          git cat-file -e "$tag:$ar" 2>/dev/null && old=$ar || old=guides/integration-quality-ar.md
+          git show "$tag:$old" > "_release/$ar"
       - name: Setup Ruby (release)
         if: ${{ !steps.saved.outputs.cache-matched-key }}
         uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8
