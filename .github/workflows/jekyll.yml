@@ -73,7 +73,7 @@ jobs:
       # Keep each one free of anything that exists only on main, or the release build breaks.
       # Doc pages are not listed: .github/live-pages.py picks the ones that are safe ahead of a release.
       # A bridge until v2.5.0 is published: the -ar.md names clear v2.4.0's old files, and mainnav.html,
-      # sidemenu.html and docs_canon.rb know the ar/ folder. Drop these right after that release; the rest stay.
+      # sidemenu.html, library-list.html, search-list.html and docs_canon.rb know the ar/ folder. Drop these right after that release; the rest stay.
       # index.md: its lists come from the release's _data; only its bundle_sizes go live early.
       SITE_FILES: >-
         _includes/footer.html
@@ -109,8 +109,11 @@ jobs:
         ar/articles/
         _includes/mainnav.html
         _includes/sidemenu.html
+        _includes/library-list.html
+        _includes/search-list.html
         _plugins/arabic_docs.rb
         _plugins/docs_canon.rb
+        _data/ar/catalog.yml
         _data/ar/labels.yml
         _data/ar/options.yml
         docs-assets/img/articles/

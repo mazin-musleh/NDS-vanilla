@@ -1,341 +1,459 @@
-# Arabic titles/descriptions for _data/catalog.yml, matched by url. Library entries keep their English title.
+# The Arabic title and description of every entry in _data/catalog.yml, matched by url, in the same order.
+# `url` is the entry's ID, not its link: keep it the same as in _data/catalog.yml, with no /ar.
+# A library title stays in English until its page is in Arabic; translate it here then.
+# There is no link to change: once ar/<same path>.md exists, the lists open it, and its own title and description win.
+# Everything else (tags, category, use_when) is read from _data/catalog.yml, with its words in labels.yml.
+# The build log names an entry that is missing here.
 - url: "/foundations/icons.html"
+  title: "Icons"
   description: "أيقونات خطية من مكتبة HugeIcons، بخط يضم المكتبة كاملة لمحتوى الصفحة، ومجموعة مدمجة أصغر لعناصر الواجهة"
 
 - url: "/foundations/themes.html"
+  title: "Themes"
   description: "الوضعان الفاتح والداكن، وتخصيص الهوية البصرية: توليد لوحة ألوان كاملة من ألوان أساسية بنظام OKLCH، أو تعديل متغيرات التصميم بملف أنماط"
 
 - url: "/foundations/tokens.html"
+  title: "Tokens"
   description: "خصائص CSS المخصصة التي يقوم عليها القالب: لوحة الألوان، ومقاييس الأحجام، والدلالات، ومتغيرات المكونات، مع معاينة لكل منها"
 
 - url: "/layout/block.html"
+  title: "Block"
   description: "وحدة تباعد للمحتوى والمكونات، مع عنوان اختياري"
 
 - url: "/layout/flex.html"
+  title: "Flex"
   description: "محاذاة واتجاه والتفاف سريع، مع إمكانية التعديل عبر الخصائص المخصصة"
 
 - url: "/layout/grid.html"
+  title: "Grid"
   description: "نظام أعمدة متجاوب بنقاط توقف مرنة"
 
 - url: "/layout/page-layout.html"
+  title: "Page Layout"
   description: "بنية الصفحة التي تتشاركها كل الصفحات، مع أسماء classes التي تبدّل شكل الهيكل"
 
 - url: "/layout/prose.html"
+  title: "Prose"
   description: "تنسيق جاهز للنصوص الطويلة التي تأتي من المحررات وأنظمة إدارة المحتوى دون أي classes"
 
 - url: "/layout/section.html"
+  title: "Section"
   description: "أقسام محتوى الصفحة بمناطق للرأس والمحتوى والإجراءات"
 
 - url: "/layout/status-section.html"
+  title: "Status Section"
   description: "رسالة نتيجة لصفحة كاملة أو ضمن الصفحة، بأيقونة حالة وعنوان وإجراء واحد"
 
 - url: "/ui-shell/accessibility.html"
+  title: "Accessibility Tools"
   description: "لوحة على مستوى الموقع لإعدادات إمكانية الوصول المسبقة، وضبط الخطوط، والمرشحات البصرية"
 
 - url: "/ui-shell/cookies.html"
+  title: "Cookies"
   description: "لوحة موافقة تحفظ اختيار الزائر لملفات تعريف الارتباط حسب الفئة"
 
 - url: "/ui-shell/digital-stamp.html"
+  title: "DGA Digital Stamp"
   description: "لوحة التحقق من الجهة الحكومية"
 
 - url: "/ui-shell/head.html"
+  title: "Document Head"
   description: "ما تحمّله كل صفحة في رأسها: CSS الأساسي، وملفات الكود المؤجلة، والكود الذي يُظهر الصفحة عند اكتمالها"
 
 - url: "/ui-shell/footer.html"
+  title: "Footer"
   description: "تذييل متعدد الأعمدة على سطح الهوية أو فاتح"
 
 - url: "/ui-shell/header.html"
+  title: "Header"
   description: "المنطقة في أعلى الصفحة التي يجتمع فيها الشريط العلوي ولوحة الختم الرقمي والتنقل الرئيسي"
 
 - url: "/ui-shell/hero.html"
+  title: "Hero"
   description: "لافتات بعرض الصفحة كاملة، مع شرائح ودعوة لاتخاذ إجراء"
 
 - url: "/ui-shell/main-nav.html"
+  title: "Main Navigation"
   description: "شريط التنقل الرئيسي بالشعار والقوائم المنسدلة الكبيرة وإجراءات البحث واللغة، مع درج للجوال"
 
 - url: "/ui-shell/session-timeout.html"
+  title: "Session Timeout"
   description: "تنبيه قبل انتهاء الجلسة الخاملة، مع عدّاد تنازلي وطريقة لإبقاء المستخدم مسجلًا للدخول"
 
 - url: "/ui-shell/sideinfo.html"
+  title: "Side Info"
   description: "عمود مرافق لتفاصيل الخدمة والتقدم والتنقل داخل الصفحة"
 
 - url: "/ui-shell/sidemenu.html"
+  title: "Side Menu"
   description: "قائمة جانبية قابلة للطي ومتداخلة للتنقل"
 
 - url: "/ui-shell/topbar.html"
+  title: "Top Bar"
   description: "الشريط الذي يعلو الرأس: الختم الرقمي، وشرائط تنزلق أسفله، وتاريخ اليوم، والوقت أو الطقس، وزر الوضع الداكن"
 
 - url: "/components/button.html"
+  title: "Buttons"
   description: "إجراءات تفاعلية بأنماط وأحجام وحالات متعددة"
 
 - url: "/components/chips.html"
+  title: "Chips"
   description: "وسوم مدمجة للتصنيفات والمرشحات والاختيارات"
 
 - url: "/components/cooldown.html"
+  title: "Cooldown Button"
   description: "زر يتعطل بعد النقر ويعدّ تنازليًا، لإعادة الإرسال وإعادة المحاولة والإجراءات المقيدة بعدد المرات"
 
 - url: "/components/dropmenu.html"
+  title: "القائمة المنسدلة (Dropmenu)"
   description: "طبقة تفتح بزر للإجراءات والتنقل"
 
 - url: "/components/fab.html"
+  title: "Floating Action Button"
   description: "زر عائم يثبت عند حافة الشاشة ويتراص مع أمثاله"
 
 - url: "/components/link.html"
+  title: "Link"
   description: "رابط ضمن النص بأنماط ألوان، مع اكتشاف الروابط الخارجية تلقائيًا"
 
 - url: "/components/share.html"
+  title: "Share"
   description: "أزرار المشاركة عبر X وLinkedIn وWhatsApp ومواقع أخرى وقائمة المشاركة في الجهاز ونسخ الرابط، في قائمة أو في صف"
 
 - url: "/components/breadcrumb.html"
+  title: "Breadcrumb"
   description: "مسار هرمي يبين موقع الصفحة الحالية"
 
 - url: "/components/content-switcher.html"
+  title: "Content Switcher"
   description: "التبديل بين أقسام المحتوى في المساحة نفسها من الشاشة"
 
 - url: "/components/drawer.html"
+  title: "Drawer"
   description: "قوائم تنقل قابلة للطي بمجموعات أكورديون"
 
 - url: "/components/pagination.html"
+  title: "Pagination"
   description: "تنقل بين الصفحات لمجموعات البيانات الكبيرة"
 
 - url: "/components/stepper.html"
+  title: "Stepper"
   description: "مؤشرات خطوات متسلسلة لسير العمل متعدد المراحل"
 
 - url: "/components/tabs.html"
+  title: "Tabs"
   description: "لوحات محتوى قابلة للتبديل بتنقل أفقي بين التبويبات"
 
 - url: "/components/toc.html"
+  title: "TOC"
   description: "فهرس محتويات داخل الصفحة يملأ تلقائيًا ويتتبع القسم النشط"
 
 - url: "/components/ipv.html"
+  title: "Image Popup Viewer"
   description: "يفتح الصورة المصغرة بملء الشاشة، مع التكبير والتحريك والتنقل بين الصور"
 
 - url: "/components/modal.html"
+  title: "Modal"
   description: "نوافذ حوار مركّزة للتأكيدات والنماذج"
 
 - url: "/components/panel.html"
+  title: "Panels"
   description: "سطح غير مرتبط بمحتوى معين ينزلق من أي حافة من حواف الشاشة"
 
 - url: "/components/tooltip.html"
+  title: "Tooltip"
   description: "بالون مساعدة سياقية بجانب مصطلح أو حقل أو زر، يفتح بالنقر أو بالتمرير"
 
 - url: "/components/alert.html"
+  title: "Alert"
   description: "رسائل سياقية للحالة والتحذيرات والإشعارات، ضمن الصفحة أو كإشعار منبثق"
 
 - url: "/components/countdown.html"
+  title: "Countdown"
   description: "عدّ حي للوقت المتبقي حتى موعد نهائي أو نهاية مدة، بصيغة نص أو بطاقات"
 
 - url: "/components/empty.html"
+  title: "Empty"
   description: "عنصر نائب يتكيف مع الحاوية الأم عند خلوها من المحتوى"
 
 - url: "/components/feedback.html"
+  title: "Feedback Icons"
   description: "أيقونات حالة دلالية للنجاح والخطأ والمعلومة"
 
 - url: "/components/loading.html"
+  title: "Loading"
   description: "مؤشرات دوّارة وعناصر هيكلية نائبة لحالات التحميل"
 
 - url: "/components/progress.html"
+  title: "Progress"
   description: "دائرة أو شريط يبين مقدار ما أنجز من مهمة"
 
 - url: "/components/accordion.html"
+  title: "Accordion"
   description: "لوحات محتوى قابلة للتوسيع، مع دعم المجموعات المتداخلة"
 
 - url: "/components/avatar.html"
+  title: "Avatar"
   description: "صور الملفات الشخصية والأحرف الأولى ومجموعات الصور المتراصة"
 
 - url: "/components/calendar.html"
+  title: "Calendar"
   description: "فعاليات أسبوع واحد بسبعة أعمدة للأيام أو بقائمة صفوف، أو فعاليات شهر واحد أسفل أيامه"
 
 - url: "/components/card.html"
+  title: "Cards"
   description: "حاويات محتوى متعددة الاستخدامات للمقالات والملفات الشخصية والإجراءات"
 
 - url: "/components/code.html"
+  title: "Code"
   description: "كتل كود منسقة مع تلوين الصيغة والنسخ"
 
 - url: "/components/content-placeholder.html"
+  title: "Content Placeholder"
   description: "عنصر نائب منقط يشير إلى منطقة سيحل محلها مكوّن فعلي"
 
 - url: "/components/clock.html"
+  title: "Clock"
   description: "الوقت الحالي بحسب المنطقة الزمنية للموقع، ويتغير كل دقيقة"
 
 - url: "/components/date.html"
+  title: "Date"
   description: "عرض التواريخ وتحليلها وطباعتها وتحويلها بين الميلادي والهجري (أم القرى)، بحسب المنطقة الزمنية وصيغة التاريخ في الموقع"
 
 - url: "/components/date-tile.html"
+  title: "Date Tile"
   description: "تاريخ واحد في مربع صغير، مع اليوم من الأسبوع ورقم اليوم والشهر"
 
 - url: "/components/weather.html"
+  title: "Weather"
   description: "الطقس الحالي لمكان واحد أو أكثر، بحسب إحداثياتها"
 
 - url: "/components/definition-list.html"
+  title: "Definition List"
   description: "أزواج مفتاح وقيمة منظمة بتخطيط شبكة أو قائمة"
 
 - url: "/components/divider.html"
+  title: "Divider"
   description: "خط أفقي أو عمودي، مع تسمية مركزية اختيارية"
 
 - url: "/components/featured-icon.html"
+  title: "Featured Icons"
   description: "حاويات أيقونات زخرفية بخيارات الشكل واللون"
 
 - url: "/components/image.html"
+  title: "Image"
   description: "صورة تقص لتملأ شكلًا محددًا، مع نقطة تركيز وطبقة تعتيم اختيارية"
 
 - url: "/components/list.html"
+  title: "List"
   description: "مجموعة عناصر متشابهة في شبكة أو في صفوف تمتلئ، كل عنصر بطاقة تشارك القائمة مظهرها"
 
 - url: "/components/meta.html"
+  title: "Meta"
   description: "سطر من حقائق قصيرة، لكل منها أيقونة، مثل الوقت والمكان والشخص"
 
 - url: "/components/persona.html"
+  title: "Persona"
   description: "كتلة هوية بصورة واسم ودور وصف إجراءات اختياري"
 
 - url: "/components/quote.html"
+  title: "Quote"
   description: "كتلة اقتباس دلالية، مع عنوان اختياري ونسبة إلى المؤلف"
 
 - url: "/components/rating.html"
+  title: "Rating"
   description: "عرض وإدخال تقييمات المستخدمين بالنجوم"
 
 - url: "/components/scroll-more.html"
+  title: "Scroll More"
   description: "غلاف للمحتوى الزائد عن حاويته، بحواف متلاشية وزر عرض المزيد ثابت"
 
 - url: "/components/swiper.html"
+  title: "Swiper"
   description: "شريط عرض يدعم اللمس للصور وشرائح المحتوى"
 
 - url: "/components/tag.html"
+  title: "Tags"
   description: "وسوم صغيرة للقراءة فقط للتصنيفات والحالات والبيانات الوصفية"
 
 - url: "/components/timeline.html"
+  title: "Timeline"
   description: "أحداث مؤرخة بالترتيب، مثل سجل طلب، مع الأحداث المنجزة والحدث الحالي والقادمة"
 
 - url: "/components/autocomplete.html"
+  title: "Autocomplete"
   description: "بحث بالكتابة مع اقتراحات مصفّاة"
 
 - url: "/components/checkbox.html"
+  title: "Checkbox"
   description: "مفاتيح متعددة الاختيار للخيارات والتفضيلات"
 
 - url: "/components/custom-select.html"
+  title: "Custom Select"
   description: "قائمة منسدلة منسقة لاختيار واحد، بمحتوى خيارات مخصص وواجهة JS، مبنية على dropmenu"
 
 - url: "/components/date-picker.html"
+  title: "Date Picker"
   description: "تقويم هجري وميلادي مع تحويل مزدوج بين التاريخين"
 
 - url: "/components/editor.html"
+  title: "Editor"
   description: "حقل نص منسق يرسل كود القالب نظيفًا، ويحوّل ما يلصق من Word وGoogle Docs وصفحات الويب، ويحافظ على مكونات القالب الملصوقة"
 
 - url: "/components/upload.html"
+  title: "File Upload"
   description: "حقل ملفات بمنطقة إفلات وفحوصات للملفات وحالة الرفع"
 
 - url: "/components/formatted-input.html"
+  title: "Formatted Input"
   description: "حقول رقم الهاتف والهوية الوطنية وIBAN ولوحة المركبة السعودية والرقم الضريبي وصيغ مخصصة، تحافظ على شكل القيمة"
 
 - url: "/components/multiselect.html"
+  title: "Multiselect"
   description: "قائمة اختيار متعدد فوق مجموعة خانات اختيار أصلية: وسوم قابلة للإزالة، وخيارات تملأ من JSON، واعتماد مرحلي أو فوري"
 
 - url: "/components/form.html#number-input"
+  title: "Number Input"
   description: "حقل رقمي بأزرار زيادة ونقصان، مع حد أدنى وأقصى وخطوة"
 
 - url: "/components/otp.html"
+  title: "OTP Input"
   description: "حقول مجزأة لكلمة المرور لمرة واحدة مع انتقال تلقائي"
 
 - url: "/components/password.html"
+  title: "Password"
   description: "حقل كلمة مرور بقواعد قوة حية وفحص تطابق التأكيد"
 
 - url: "/components/radio.html"
+  title: "Radio"
   description: "اختيار واحد ضمن مجموعة"
 
 - url: "/components/form.html#select"
+  title: "Selects"
   description: "قوائم منسدلة أصلية للاختيار من قائمة"
 
 - url: "/components/slider.html"
+  title: "Slider"
   description: "مدخل نطاق رقمي بمقبض واحد أو بمقبضين لاختيار قيمة أو مدى بين حدين أدنى وأقصى"
 
 - url: "/components/switch.html"
+  title: "Switch"
   description: "مفاتيح ثنائية للتشغيل والإيقاف للإعدادات والتفضيلات"
 
 - url: "/components/taginput.html"
+  title: "Tag Input"
   description: "وسوم نصية حرة تعتمد كوسوم قابلة للإزالة أثناء الكتابة، وترسل بصيغة مصفوفة أصلية"
 
 - url: "/components/form.html"
+  title: "Text Inputs"
   description: "حقول أحادية السطر بتسميات وأيقونات وتحقق"
 
 - url: "/components/form.html#textarea"
+  title: "Textareas"
   description: "حقول نص متعددة الأسطر قابلة لتغيير الحجم"
 
 - url: "/components/time-picker.html"
+  title: "Time Picker"
   description: "حقل وقت بمنتقيات للساعة والدقيقة والثانية في لوحة منسدلة"
 
 - url: "/components/user-feedback.html"
+  title: "User Feedback"
   description: "استبيانات رضا ونماذج تقييم ضمن الصفحة"
 
 - url: "/components/voice-input.html"
+  title: "Voice Input"
   description: "زر ميكروفون يكتب ما يقوله المستخدم في حقل نص، بلغة الصفحة"
 
 - url: "/components/chart.html"
+  title: "Chart"
   description: "مخططات SVG خفيفة: أعمدة وخطوط ودائرية وحلقية"
 
 - url: "/components/export.html"
+  title: "Export"
   description: "تنزيلات CSV وExcel وPDF تصريحية من أي جدول أو قائمة بطاقات أو حاوية موسومة"
 
 - url: "/components/filter.html"
+  title: "Filter"
   description: "مرشحات مطبّقة مع بحث ومزامنة مع الرابط وبيانات بعيدة"
 
 - url: "/components/metric.html"
+  title: "Metric"
   description: "بطاقة للوحات المعلومات تجمع إحصائية رئيسية مع خط بياني مصغر مضمّن"
 
 - url: "/components/selection.html"
+  title: "Selection"
   description: "يتيح للمستخدمين اختيار عناصر في أي قائمة، ليطبّق إجراء واحد عليها جميعًا"
 
 - url: "/components/sort.html"
+  title: "Sort"
   description: "محرك إعادة ترتيب DOM للقوائم والشبكات والجداول، مع اكتشاف النوع تلقائيًا ومزامنة مع الرابط"
 
 - url: "/components/table.html"
+  title: "Tables"
   description: "شبكات بيانات مع الفرز والترقيم وصفوف قابلة للتوسيع"
 
 - url: "/components/toolbar.html"
+  title: "Toolbar"
   description: "شريط تحكم أعلى جدول أو قائمة أو شبكة: تتصدره أعداد النتائج والمرشحات المطبّقة، وتلحقها أزرار التصدير والإجراءات"
 
 - url: "/utilities/copy.html"
+  title: "Copy"
   description: "نسخ إلى الحافظة بنقرة واحدة مع علامة تأكيد وإعلان لقارئ الشاشة"
 
 - url: "/utilities/numbers.html#counter"
+  title: "Counter Animation"
   description: "عدّادات متحركة تشغّل بالتمرير وتعدّ تصاعديًا حتى قيمة مستهدفة"
 
 - url: "/utilities/numbers.html#sar"
+  title: "Currency"
   description: "رموز الريال السعودي والعملات الدولية تضاف تلقائيًا عبر سمة data"
 
 - url: "/utilities/expandable.html"
+  title: "Expandable Content"
   description: "زر عرض المزيد وعرض أقل للكتل الطويلة من المحتوى"
 
 - url: "/utilities/helpers.html"
+  title: "Helper Classes"
   description: "أسماء classes جاهزة، لكل منها عمل واحد: التوسيط، وإعادة ضبط التباعد، وعزل الاتجاه، ولون نص الهوية، والملاحظات"
 
 - url: "/utilities/hidden.html"
+  title: "Hidden"
   description: "أدوات CSS تخفي عنصرًا دائمًا، أو عند عروض شاشة محددة، أو على الشاشة فقط مع بقائه مقروءًا لقارئات الشاشة"
 
 - url: "/utilities/numbers.html"
+  title: "Numbers"
   description: "فواصل آلاف بحسب اللغة لأي رقم في الصفحة"
 
 - url: "/utilities/print.html"
+  title: "Print"
   description: "كيف تطبع الصفحة، وزر يطبع جزءًا واحدًا منها وحده"
 
 - url: "/utilities/truncate-text.html"
+  title: "Truncate Text"
   description: "يقصّ النص الطويل عند عدد محدد من الأسطر"
 
 - url: "/core/audit.html"
+  title: "Audit"
   description: "فحص تجريه على صفحة مبنية، يسرد كود القالب وCSS الذي يفشل دون أي خطأ، وكل اسم غيّره إصدار من القالب"
 
 - url: "/core/helpers.html"
+  title: "Helpers"
   description: "الدوال المشتركة التي يمكن لكود الصفحة استدعاؤها: الحالات وARIA والمراقبات والمؤقتات والتمرير والتركيز والنصوص وقواعد التحقق"
 
 - url: "/core/init.html"
+  title: "Init"
   description: "يشغّل كل مكوّن عند التحميل، والاستدعاءات التي تعلمها بتغيّر حاوية"
 
 - url: "/core/i18n.html"
+  title: "Internationalization"
   description: "النصوص التي تكتبها مكونات القالب، في ملف لكل لغة تحمّله الصفحة، ويمكن للموقع تغييرها أو توسيعها"
 
 - url: "/core/request.html"
+  title: "Request"
   description: "يضيف إلى fetch مهلة وحدًا لحجم الاستجابة، ويحدد نوع الخطأ عند الفشل"
 
 - url: "/guides/migration.html"
+  title: "Migration"
   description: "كل اسم غيّره إصدار من القالب أو أزاله، مثل classes والخصائص والأحداث والإعدادات، مع ما تكتبه بدلًا منه"
 
 - url: "/templates/life-journey-template.html"

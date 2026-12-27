@@ -35,9 +35,18 @@ class ArabicDocs < Jekyll::Generator
       @pages.delete(path)
       docs.delete(path)
     end
+    # The Library and the site search name and link an entry that has an Arabic page (library-list.html, search-list.html).
+    (site.data['ar'] ||= {})['twins'] = docs.to_h do |path, page|
+      [@pages[path.delete_prefix('ar/')].url, { 'url' => page.url, 'title' => page.data['hero_title'] || page.data['title'],
+                                                'description' => page.data['hero_description'], 'last_edit' => page.data['last_edit'] }]
+    end
+    arabic = site.data.dig('ar', 'catalog') || []
+    missing = (site.data['catalog'] || []).map { |entry| entry['url'] } - arabic.map { |entry| entry['url'] }
+    Jekyll.logger.warn 'Arabic docs:', "_data/ar/catalog.yml has no #{missing.join(', ')}" if missing.any?
     if (items = site.data.dig('sidemenu', 'sidemenu'))
       @labels = site.data.dig('ar', 'labels') || {}
-      @titles = (site.data.dig('ar', 'catalog') || []).to_h { |entry| [entry['url'], entry['title']] }
+      # A title still in English there is no better than the menu's own label.
+      @titles = arabic.select { |entry| entry['title'].to_s.match?(/\p{Arabic}/) }.to_h { |entry| [entry['url'], entry['title']] }
       site.data['sidemenu']['sidemenu-ar'] = menu(items)
     end
     docs.each do |path, page|
@@ -123,7 +132,7 @@ class ArabicDocs < Jekyll::Generator
     items.map do |item|
       path = item['href'] && "ar#{item['href'].sub(%r{/\z}, '/index').delete_suffix('.html')}.md"
       twin = @pages[path]
-      label = @labels[item['label']] || @titles[item['href']] || (twin && twin.data['title']) || item['label']
+      label = @labels[item['label']] || (twin && twin.data['title']) || @titles[item['href']] || item['label']
       item = item.merge('label' => label)
       item = item.merge('href' => twin.url, 'url' => twin.url.delete_suffix('.html')) if twin
       item['children'] ? item.merge('children' => menu(item['children'])) : item

@@ -6,9 +6,8 @@ Cleaned 2026-12-26 at v2.4.0: the version sweep and the size count are done; the
 
 ## Open
 
-- **Right after v2.5.0 is published, not before: drop the bridge to v2.4.0's `-ar.md` names.** Every `-ar.md` name, `_includes/mainnav.html`, `_includes/sidemenu.html` and `_plugins/docs_canon.rb` in `SITE_FILES`, and every `-ar.md` branch in `_includes/mainnav.html` and `_includes/seo-meta.html`. Earlier, the live build has two files for one URL; later, unreleased nav markup goes live. The IQ step keeps its old name until an IQ tag newer than v4.2.
+- **Right after v2.5.0 is published, not before: drop the bridge to v2.4.0's `-ar.md` names.** Every `-ar.md` name, `mainnav.html`, `sidemenu.html`, `library-list.html` and `search-list.html` from `_includes/`, and `_plugins/docs_canon.rb`, in `SITE_FILES`, and every `-ar.md` branch in `_includes/mainnav.html` and `_includes/seo-meta.html`. Earlier, the live build has two files for one URL; later, unreleased nav markup goes live. The IQ step keeps its old name until an IQ tag newer than v4.2.
 - **Arabic docs are on trial until v2.5.0** (owner, 2026-12-28): polish the setup page by page. Known limit: `.github/live-pages.py` does not check `#anchors` or new Liquid tags.
-  - **After the first push:** watch the Actions run. The deploy steps were rehearsed locally only.
   - **Pages:** Dropmenu is done. Next, the 10 to 15 most visited doc pages; `ar/components/dropmenu.md` is the pattern.
   - **Option words:** fill `_data/ar/options.yml` page by page; the build log names the missing ones. Owner to confirm «البنية» (Structure), «على خلفية ملونة» (On color), «عناصر عند الطلب» (Lazy menu).
   - **Swiper on an Arabic page:** check its arrows and drag in a browser. Only its code was read.

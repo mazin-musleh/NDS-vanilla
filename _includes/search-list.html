@@ -110,8 +110,9 @@
                 {%- assign _shelf = item.url | split: "/" %}{%- assign _shelf = _shelf[1] | capitalize %}
                 {%- if _shelf == "Ui-shell" %}{%- assign _shelf = "UI Shell" %}{%- endif %}
                 {%- endif %}
-                {%- assign _arc = nil %}{%- if _L and item.path == nil %}{%- assign _arc = site.data.ar.catalog | where: 'url', item.url | first %}{%- endif %}
-                {%- assign item_title = _arc.title | default: item.title %}
+                {%- assign _arc = nil %}{%- assign _twin = nil %}{%- if _L and item.path == nil %}{%- assign _arc = site.data.ar.catalog | where: 'url', item.url | first %}{%- assign _twin = site.data.ar.twins[item.url] %}{%- endif %}
+                {%- if _twin %}{%- assign item_page = _twin %}{%- endif %}
+                {%- assign item_title = _twin.title | default: _arc.title | default: item.title %}
                 {%- assign item_iso = "" %}
                 {%- if item_page.last_edit %}
                 {%- assign item_date = item_page.last_edit | split: " - " | first | split: "/" %}
@@ -121,7 +122,7 @@
                     <div class="nds-card-content">
                         <div class="nds-card-text">
                             <span class="nds-card-title">{{ item_title }}</span>
-                            <span class="nds-card-description">{{ _arc.description | default: item.description | default: item.hero_description }}</span>
+                            <span class="nds-card-description">{{ _twin.description | default: _arc.description | default: item.description | default: item.hero_description }}</span>
                         </div>
                         <div class="nds-card-meta">
                             <div class="nds-card-tags">
@@ -145,7 +146,7 @@
                         </div>
                     </div>
                     <div class="nds-card-actions">
-                        <a href="{{ item.url | remove: '.html' | relative_url }}" class="nds-btn nds-primary">
+                        <a href="{{ _twin.url | default: item.url | remove: '.html' | relative_url }}" class="nds-btn nds-primary">
                             <span class="nds-label">{{ _L['View Page'] | default: 'View Page' }}</span>
                         </a>
                     </div>

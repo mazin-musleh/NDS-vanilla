@@ -1,5 +1,11 @@
 {%- comment %} The library browse list: every catalog entry outside templates, examples and events, with search, a Type (shelf) filter, and paging. Shared by index.md, components/index.md and their Arabic twins (params: title, description). The shelf is the first folder of the entry's url; a doc page's breadcrumb links here as ?shelf=<label>. {%- endcomment %}
 {%- assign library = site.data.catalog | where_exp: "e", "e.url contains '/foundations/' or e.url contains '/layout/' or e.url contains '/ui-shell/' or e.url contains '/components/' or e.url contains '/utilities/' or e.url contains '/core/' or e.url contains '/guides/'" | sort_natural: "title" %}
+{%- comment %} An Arabic list starts with the pages that are in Arabic. {%- endcomment %}
+{%- if page.lang == 'ar' and site.data.ar.twins %}
+{%- assign _translated = "" | split: "" %}{%- assign _rest = "" | split: "" %}
+{%- for comp in library %}{%- if site.data.ar.twins[comp.url] %}{%- assign _translated = _translated | push: comp %}{%- else %}{%- assign _rest = _rest | push: comp %}{%- endif %}{%- endfor %}
+{%- assign library = _translated | concat: _rest %}
+{%- endif %}
         <div class="nds-section-head">
             <h2 class="nds-section-title">{{ include.title }}</h2>
             <p class="nds-section-description">{{ include.description }}</p>
@@ -69,15 +75,15 @@
 
                 {%- if page.lang == 'ar' %}{%- assign _L = site.data.ar.labels %}{%- else %}{%- assign _L = nil %}{%- endif %}
                 {% for comp in library %}
-                {%- if _L %}{%- assign _arc = site.data.ar.catalog | where: 'url', comp.url | first %}{%- else %}{%- assign _arc = nil %}{%- endif %}
+                {%- if _L %}{%- assign _arc = site.data.ar.catalog | where: 'url', comp.url | first %}{%- assign _twin = site.data.ar.twins[comp.url] %}{%- else %}{%- assign _arc = nil %}{%- assign _twin = nil %}{%- endif %}
                 {%- assign _shelf = comp.url | split: "/" %}
                 {%- assign _shelf = _shelf[1] %}
                 {%- if _shelf == "ui-shell" %}{% assign _shelf = "UI Shell" %}{% else %}{% assign _shelf = _shelf | capitalize %}{% endif %}
                 <li class="nds-page-item nds-card nds-sm"{% if site.data.search[comp.url] %} data-search-value="{{ site.data.search[comp.url] }}"{% endif %}>
                     <div class="nds-card-content">
                         <div class="nds-card-text">
-                            <span class="nds-card-title">{{ comp.title }}</span>
-                            <p class="nds-card-description">{{ _arc.description | default: comp.description }}</p>
+                            <span class="nds-card-title">{{ _twin.title | default: _arc.title | default: comp.title }}</span>
+                            <p class="nds-card-description">{{ _twin.description | default: _arc.description | default: comp.description }}</p>
                         </div>
                         <div class="nds-card-tags">
                             <span class="nds-tag nds-blue">
@@ -114,7 +120,7 @@
                     </div>
                     {% if comp.url %}
                     <div class="nds-card-actions">
-                        <a href="{{ comp.url | remove: '.html' | relative_url }}" class="nds-btn nds-primary">
+                        <a href="{{ _twin.url | default: comp.url | remove: '.html' | relative_url }}" class="nds-btn nds-primary">
                             <span class="nds-label">{{ _L['View Docs'] | default: 'View Docs' }}</span>
                         </a>
                     </div>
