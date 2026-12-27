@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 - **Custom Select** — The description of a picked or hovered option is easier to read, in light and dark.
+- **Drawer, Dropmenu, Pagination** — The search and page number fields they add have an `id`, so Chrome no longer lists an issue for them.
+- **Templates** — The 404 page title now says "Page not found", and its picture has an empty `alt`.
 
 ## [2.4.0] - 2026-12-26
 

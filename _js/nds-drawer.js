@@ -325,7 +325,7 @@
         listTop.insertAdjacentHTML('beforebegin', NDS.toTrustedHtml(`<div class="nds-form-container${style} nds-drawer-search">
                 <div class="nds-form-control">
                     <i class="nds-icon nds-hgi-search-01" aria-hidden="true"></i>
-                    <input type="text" class="nds-search-input">
+                    <input type="text" id="${NDS.getUniqueId('nds-search-')}" class="nds-search-input">
                     <div class="nds-form-action">
                         <button type="button" class="nds-btn nds-subtle nds-clear nds-icon-only" hidden>
                             <i class="nds-icon nds-hgi-cancel-01" aria-hidden="true"></i>

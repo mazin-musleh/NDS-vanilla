@@ -1096,7 +1096,7 @@
         if (!menu || menu.querySelector('.nds-pagination-jump')) return;
         menu.insertAdjacentHTML('afterbegin', NDS.toTrustedHtml(`<div class="nds-form-container nds-dropmenu-search nds-pagination-jump">
             <div class="nds-form-control">
-                <input type="text" inputmode="numeric" dir="ltr" aria-label="${getLabelHtml('jump')}" data-i18n-aria-label="pagination.jump" placeholder="${lazyRanges.get(scroll).to + 1}">
+                <input type="text" id="${NDS.getUniqueId('nds-jump-')}" inputmode="numeric" dir="ltr" aria-label="${getLabelHtml('jump')}" data-i18n-aria-label="pagination.jump" placeholder="${lazyRanges.get(scroll).to + 1}">
             </div>
         </div>`));
         const box = menu.firstElementChild;
