@@ -6,7 +6,8 @@ direction: rtl
 breadcrumb_root_url: /ar/
 mainnav: docs-ar
 footer: docs-ar
-siteTitle: "NDS-vanilla - قالب كود المنصات"
+title: "قالب كود المنصات مفتوح المصدر"
+siteTitle: NDS-vanilla
 brandSlogan: قالب كود المنصات
 herosliders: herosliders-ar
 permalink: /ar/
