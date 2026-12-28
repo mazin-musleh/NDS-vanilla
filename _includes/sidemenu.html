@@ -15,6 +15,8 @@
     {%- endunless %}
         {%- assign sidemenu_data_file = page.sidemenu | default: site.sidemenu | default: "sidemenu" %}
         {%- assign sidemenu_items = site.data.sidemenu[sidemenu_data_file] %}
+        {%- comment %} Arabic labels: the menu search also finds a page by its other names (_data/search.yml). {%- endcomment %}
+        {%- assign sidemenu_words = false %}{%- if page.lang == 'ar' %}{%- assign sidemenu_words = true %}{%- endif %}
         <div class="nds-scroll-more nds-divided">
             <ul class="nds-drawer-list nds-scroll-more-content">
                 {%- for item in sidemenu_items %}
@@ -45,7 +47,7 @@
                             </button>
                             <ul>
                                 {%- for grandchild in child.children %}
-                                <li{%- if page.url == grandchild.href %} data-state="active"{%- endif %}>
+                                <li{%- if page.url == grandchild.href %} data-state="active"{%- endif %}{%- if sidemenu_words %}{%- assign _key = grandchild.href | replace_first: '/ar/', '/' %}{%- if site.data.search[_key] %} data-search-value="{{ site.data.search[_key] }}"{%- endif %}{%- endif %}>
                                     <a class="nds-btn nds-subtle nds-indicator" href="{{ grandchild.url | default: grandchild.href | relative_url }}">
                                         <span class="nds-label">{{ grandchild.label }}</span>
                                     </a>
@@ -54,7 +56,7 @@
                             </ul>
                         </li>
                         {%- else %}
-                        <li{%- if page.url == child.href %} data-state="active"{%- endif %}>
+                        <li{%- if page.url == child.href %} data-state="active"{%- endif %}{%- if sidemenu_words %}{%- assign _key = child.href | replace_first: '/ar/', '/' %}{%- if site.data.search[_key] %} data-search-value="{{ site.data.search[_key] }}"{%- endif %}{%- endif %}>
                             <a class="nds-btn nds-subtle nds-indicator" href="{{ child.url | default: child.href | relative_url }}">
                                 <span class="nds-label">{{ child.label }}</span>
                             </a>

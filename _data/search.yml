@@ -23,7 +23,7 @@
 "/ui-shell/sideinfo.html": "المعلومات الجانبية العمود الجانبي sidebar aside"
 "/ui-shell/sidemenu.html": "القوائم الجانبية sidebar"
 "/ui-shell/topbar.html": "شريط علوي"
-"/components/button.html": "الأزرار الزر btn cta"
+"/components/button.html": "الأزرار الزر button btn cta"
 "/components/chips.html": "الرقائق الشرائح"
 "/components/cooldown.html": "الأزرار المؤقت إعادة إرسال الرمز resend timer"
 "/components/dropmenu.html": "القائمة المنسدلة dropmenu dropdown قائمة منسدلة القوائم المنسدلة قوائم منسدلة menu popover"
