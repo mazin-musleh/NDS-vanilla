@@ -5,7 +5,7 @@ hero_title: Privacy
 hero_description: "What this site collects, why, and how to turn it off."
 lang: en
 direction: ltr
-last_edit: "25/12/2026 - 08:50 PM"
+last_edit: "28/12/2026 - 01:52 PM"
 sidemenu_mode: false
 hero_style: nds-flat
 ---
@@ -15,7 +15,7 @@ hero_style: nds-flat
         <div class="nds-section-body">
             <div class="nds-block nds-prose">
 <h2 id="overview">Overview</h2>
-<p>This site documents NDS-vanilla, an independent open-source project run by Mazin Musleh. It shows a government design system, but it is not a government website.</p>
+<p>This site documents NDS Vanilla, an independent open-source project run by Mazin Musleh. It shows a government design system, but it is not a government website.</p>
 <p>You can read every page without an account or any personal details. The site does count visits, and this page explains what that means for you and how to turn it off.</p>
 
 <h2 id="analytics">Visitor Statistics</h2>

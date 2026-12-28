@@ -18,7 +18,7 @@
 # Full docs: FORKING.md → "Re-brand a fork without merge conflicts"
 # ============================================================================
 
-title: "NDS-vanilla - Platforms Code Template"
+title: "NDS Vanilla - Platforms Code"
 description: "An open-source, vanilla implementation of Platforms Code, Saudi Arabia's National Design System. Production-ready HTML, CSS, and JavaScript built from scratch with zero dependencies."
 
 version: 2.4.x-dev     # build stamp: released line + .x-dev during development (never the guessed next number); finalized in the release commit, which also sweeps the X.Y.x since/updated doc stamps to the real number
@@ -81,9 +81,9 @@ headerBrandW: 40
 headerBrandH: 40
 
 # Brand Name
-brandName: "NDS-vanilla" #comment this to remove text from brand
+brandName: "NDS Vanilla" #comment this to remove text from brand
 # brandNameColor: "#0a3d62" # optional; the CSS default is --text-display
-brandSlogan: Platforms Code Template
+brandSlogan: Platforms Code
 # brandSloganColor: "#6c727e" # optional; the CSS default is --text-secondary-paragraph
 
 hero_image: assets/img/riyadhcenter_ai.webp

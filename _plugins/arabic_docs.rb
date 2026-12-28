@@ -19,7 +19,7 @@ class ArabicDocs < Jekyll::Generator
   DOC = %r{\Aar/(?:foundations|components|ui-shell|layout|utilities|core)/(?!index\.md)[^/]+\.md\z}
   # A page's own front matter wins.
   SHARED = { 'lang' => 'ar', 'direction' => 'rtl', 'breadcrumb_root_url' => '/ar/', 'mainnav' => 'docs-ar', 'footer' => 'docs-ar',
-             'siteTitle' => 'NDS-vanilla - قالب كود المنصات', 'brandSlogan' => 'قالب كود المنصات' }.freeze
+             'siteTitle' => 'NDS Vanilla - قالب كود المنصات', 'brandSlogan' => 'قالب كود المنصات' }.freeze
   LINK = /(\{\{-?\s*)(["'])([^"'#?]*)([^"']*)\2(?=\s*\|\s*(?:relative|absolute)_url)/
   PULL = /^\{%-?\s*en\s+(#?[\w-]+)(?:\s+(["'])(.+?)\2)?\s*-?%\}[ \t]*$/
   HEAD = /^## (.+?) \{#([\w-]+)\}[ \t]*$/

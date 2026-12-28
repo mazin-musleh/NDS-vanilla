@@ -1,4 +1,4 @@
-# NDS-vanilla: Platforms Code Template
+# NDS Vanilla: Platforms Code
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Pages](https://img.shields.io/github/deployments/mazin-musleh/NDS-vanilla/github-pages?label=pages)](https://ndsvanilla.dev/)
@@ -12,7 +12,7 @@
 
 The Saudi [Digital Government Authority (DGA)](https://dga.gov.sa/) publishes Platforms Code (كود المنصات), the National Design System, as [Figma files](https://www.figma.com/@sdga). Its own code is a React and Storybook component library.
 
-NDS-vanilla is an independent, open-source implementation of Platforms Code in plain HTML, CSS, and JavaScript. Plain web code works in any stack: static sites, server-rendered pages, or apps built with React or another framework. It brings no framework or dependencies of its own.
+NDS Vanilla is an independent, open-source implementation of Platforms Code in plain HTML, CSS, and JavaScript. Plain web code works in any stack: static sites, server-rendered pages, or apps built with React or another framework. It brings no framework or dependencies of its own.
 
 ### → [**Live demo & full documentation**](https://ndsvanilla.dev/)
 

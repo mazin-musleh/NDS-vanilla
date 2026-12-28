@@ -2,7 +2,7 @@
 layout: home
 
 title: "قالب كود المنصات مفتوح المصدر"
-siteTitle: NDS-vanilla
+siteTitle: NDS Vanilla
 herosliders: herosliders-ar
 permalink: /ar/
 description: "مشروع مفتوح المصدر لتطبيق نظام التصميم الموحد في المملكة العربية السعودية، مبني بلغة HTML وCSS وJavaScript دون أي اعتماديات خارجية، وجاهز للاستخدام في المشاريع الفعلية."
@@ -584,7 +584,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">الصفحات التي يولّدها الخادم</span>
-                                <p class="nds-card-description">يعمل القالب مع Next.js وNuxt؛ فعند إضافة الخاصية <code class="nds-inline-code lang-html">data-no-auto-init</code> إلى العنصر <code class="nds-inline-code lang-html">&lt;html&gt;</code>، ينتظر القالب حتى ينتهي إطار العمل من تجهيز الصفحة (Hydration)، ثم يشغّل مكوناته.</p>
+                                <p class="nds-card-description">يعمل القالب مع Next.js وNuxt؛ فعند إضافة الخاصية <code class="nds-inline-code lang-html">data-no-auto-init</code> إلى الوسم <code class="nds-inline-code lang-html">&lt;html&gt;</code>، ينتظر القالب حتى ينتهي إطار العمل من تجهيز الصفحة (Hydration)، ثم يشغّل مكوناته.</p>
                             </div>
                         </div>
                     </li>
