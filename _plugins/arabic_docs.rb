@@ -15,7 +15,7 @@ require 'digest'
 
 class ArabicDocs < Jekyll::Generator
   priority :lowest
-  # .github/live-pages.py holds the same folders and the same pull pattern.
+  # .github/live-site.py holds the same pull pattern.
   DOC = %r{\Aar/(?:foundations|components|ui-shell|layout|utilities|core)/(?!index\.md)[^/]+\.md\z}
   # A page's own front matter wins.
   SHARED = { 'lang' => 'ar', 'direction' => 'rtl', 'breadcrumb_root_url' => '/ar/', 'mainnav' => 'docs-ar', 'footer' => 'docs-ar',
