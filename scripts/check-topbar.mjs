@@ -28,7 +28,7 @@ const settle = (page) => page.waitForTimeout(600);
 
 // Expander: the stamp opens, closes, Escape, outside click; a second expander added later swaps with it.
 {
-    const page = await open('components/button.html');
+    const page = await open('templates/content-template.html');
     await page.evaluate(() => {
         window.__events = [];
         ['nds:topbar:opened', 'nds:topbar:closed'].forEach((name) => document.addEventListener(name, (e) => __events.push(`${name}:${e.detail.expander.id}`)));
@@ -123,7 +123,7 @@ const settle = (page) => page.waitForTimeout(600);
 // The strip beside other parts: a page button that toggles it, a panel or modal opened from inside it,
 // and the side menu's list, which gives up the strip's height while it is open.
 {
-    const page = await open('components/button.html');
+    const page = await open('examples/manage-records.html');
     const isOpen = () => page.evaluate(() => NDS.Topbar.isOpen('nds-digital-stamp'));
     const show = async () => { await page.evaluate(() => NDS.Topbar.open('nds-digital-stamp')); await settle(page); };
     const readList = () => page.evaluate(() => {
@@ -217,7 +217,7 @@ for (const mode of ['slow pack', 'data-no-init-all']) {
 
 // Today and Clock: written on a desktop, skipped where data-hidden hides them, written once shown.
 {
-    const page = await open('components/button.html');
+    const page = await open('templates/content-template.html');
     const read = () => page.evaluate(() => {
         const today = document.querySelector('time[data-date-today]');
         const clock = document.querySelector('time.nds-clock');
@@ -236,7 +236,7 @@ for (const mode of ['slow pack', 'data-no-init-all']) {
     check(switched && switched !== r.todayText, `today: an in-place switch to ${other} writes it again ("${switched}")`);
     await page.context().close();
 
-    const phone = await open('components/button.html', 390);
+    const phone = await open('templates/content-template.html', 390);
     r = await phone.evaluate(() => ({ today: document.querySelector('time[data-date-today]').textContent, clock: document.querySelector('time.nds-clock').textContent }));
     check(!r.today && !r.clock, 'phone: the hidden date and clock are not written');
     await phone.setViewportSize({ width: 1280, height: 900 });
@@ -249,7 +249,7 @@ for (const mode of ['slow pack', 'data-no-init-all']) {
 // Weather: two items on one place make one request; day and night come from the API; a failure hides.
 {
     const requests = [];
-    const page = await open('components/button.html', 1280, (route) => {
+    const page = await open('templates/content-template.html', 1280, (route) => {
         const url = new URL(route.request().url());
         const isFahrenheit = url.searchParams.get('temperature_unit') === 'fahrenheit';
         requests.push(url.searchParams.get('latitude') + (isFahrenheit ? 'F' : ''));

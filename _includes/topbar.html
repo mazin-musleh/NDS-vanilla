@@ -1,4 +1,25 @@
+{%- comment %} This site is not a government website: its own pages say so and show the versions, its templates and examples a demo stamp, the date and the time. A fork keeps the stamp. footer.html reads versions_in_topbar too. {%- endcomment %}
+{%- assign versions_in_topbar = false %}
+{%- if site.brandLogo == 'assets/img/palm_swords.svg' %}
+{%- assign versions_in_topbar = true %}
+{%- if page.path contains 'templates/' or page.path contains 'examples/' %}
+{%- unless page.footer == 'docs' or page.footer == 'docs-ar' %}{% assign versions_in_topbar = false %}{% endunless %}
+{%- endif %}
+{%- endif %}
+{%- comment %} IQ revision: version parsed from the block's own heading so it can never desync {%- endcomment %}
+{%- capture _iq_instr %}{% include NDS-IQ.md %}{% endcapture %}
+{%- assign _iq_parts = _iq_instr | split: 'instructions v' %}
+{%- assign _iq_v = _iq_parts[1] | split: ')' | first %}
 <div class="nds-topbar nds-content-wrapper" role="region" aria-label="Top bar utilities" data-i18n-aria-label="topbar.top_bar_utilities">
+    {%- if versions_in_topbar %}
+    <button type="button" class="nds-btn nds-menu-btn" aria-expanded="false" aria-controls="about-site" data-topbar-toggle
+        style="padding-inline: 0; gap: var(--spacing-xs); font-size: var(--typo-text-clamp-sm-FS); line-height: var(--typo-text-clamp-sm-LH); font-weight: var(--font-weight-medium); text-align: start">
+        <img class="nds-flag" src="{{ 'assets/icon/SAflag.min.svg' | relative_url }}" width="20" height="14" loading="lazy" alt="" style="margin-inline-end: var(--spacing-xs)">
+        <span class="nds-truncate" data-hidden="sm md">{% if page.lang == 'ar' %}قالب مستقل مفتوح المصدر للمواقع الحكومية في المملكة العربية السعودية.{% else %}An independent, open-source template for Saudi government websites.{% endif %}</span>
+        <span class="nds-truncate" data-hidden="lg">{% if page.lang == 'ar' %}قالب مستقل مفتوح المصدر{% else %}Independent open-source template{% endif %}</span>
+        <span class="nds-link" style="--link-color: var(--text-primary-strong); line-height: normal">{% if page.lang == 'ar' %}عن القالب{% else %}About{% endif %}</span>
+    </button>
+    {%- else %}
     <button type="button" class="nds-btn nds-menu-btn nds-digital-stamp-tab" aria-expanded="false" aria-controls="nds-digital-stamp" data-topbar-toggle>
         <img class="nds-flag" src="{{ 'assets/icon/SAflag.min.svg' | relative_url }}" width="20" height="14"
             loading="lazy" alt="Saudi Arabia flag" data-i18n-alt="digital-stamp.flag">
@@ -12,9 +33,29 @@
         {%- endif %}
         <span id="nds-digital-stamp-verify-text" class="nds-link nds-primary" data-i18n="digital-stamp.verify">How you know?</span>
     </button>
+    {%- endif %}
     <div class="nds-topbar-info">
+        {%- if versions_in_topbar %}
+        <div class="nds-tags" data-hidden="sm">
+            {%- if site.version == site.latest_release %}
+            <span class="nds-tag nds-gray nds-xs"><span class="nds-label" dir="ltr">v{{ site.version }}</span></span>
+            {%- else %}
+            <span class="nds-tag nds-gray nds-xs nds-tooltip nds-term"
+                data-tooltip-message="{% if page.lang == 'ar' %}معاينة تسبق الإصدار الحالي v{{ site.latest_release }}{% else %}Documentation preview: ahead of current release v{{ site.latest_release }}{% endif %}"
+                data-tooltip-hover="500">
+                <span class="nds-label" dir="ltr">v{{ site.version }}</span>
+            </span>
+            {%- endif %}
+            <span class="nds-tag nds-gray nds-xs nds-tooltip nds-term"
+                data-tooltip-message="{% if page.lang == 'ar' %}التعليمات التي يتبعها وكلاء البرمجة الذكية للبناء بقالب كود المنصات{% else %}{{ site.nds_iq.description }}{% endif %}"
+                data-tooltip-hover="500">
+                <span class="nds-label" dir="ltr">{{ site.nds_iq.title }} v{{ _iq_v }}</span>
+            </span>
+        </div>
+        {%- else %}
         <span class="nds-meta" data-hidden="sm md"><span class="nds-meta-item"><i class="nds-icon nds-hgi-calendar-03" aria-hidden="true"></i><time data-date-today data-calendar="hijri" data-date-format="long" data-date-era></time></span></span>
         <span class="nds-meta" data-hidden="sm"><span class="nds-meta-item"><i class="nds-icon nds-hgi-clock-01" aria-hidden="true"></i><time class="nds-clock"></time></span></span>
+        {%- endif %}
         {%- comment %} Weather: DGA allows two of these items, so it replaces one of the above.
         <span class="nds-meta" data-hidden="sm"><span class="nds-meta-item nds-weather" data-latitude="{{ site.city_latitude | default: '24.7136' }}"
             data-longitude="{{ site.city_longitude | default: '46.6753' }}"><i class="nds-icon nds-weather-icon" aria-hidden="true"></i>
@@ -53,6 +94,56 @@
         {% endif %}
     </div>
 </div>
+{%- if versions_in_topbar %}
+<div id="about-site" class="nds-topbar-expander" role="region" aria-label="{% if page.lang == 'ar' %}عن القالب{% else %}About this template{% endif %}" hidden>
+    <div class="nds-content-wrapper">
+        <div class="nds-topbar-expander-content">
+            <ul class="nds-list nds-grid nds-sm nds-horizontal" style="--max-col: 3; --mid-col: 1; --min-col: 1; --card-text-color: var(--text-default); --link-color: var(--text-primary-strong)">
+                <li class="nds-card">
+                    <div class="nds-card-header">
+                        <div class="nds-card-featured-icon">
+                            <span class="nds-featured-icon"><i class="hgi hgi-stroke hgi-information-circle" aria-hidden="true"></i></span>
+                        </div>
+                    </div>
+                    <div class="nds-card-content">
+                        <div class="nds-card-text">
+                            <span class="nds-card-title">{% if page.lang == 'ar' %}مشروع مستقل{% else %}An independent project{% endif %}</span>
+                            <p class="nds-card-description">{% if page.lang == 'ar' %}هذا الموقع ليس موقعًا حكوميًا، ولا يرتبط بهيئة الحكومة الرقمية.{% else %}This is not a government website, and it is not affiliated with the DGA.{% endif %}</p>
+                        </div>
+                    </div>
+                </li>
+                <li class="nds-card">
+                    <div class="nds-card-header">
+                        <div class="nds-card-featured-icon">
+                            <span class="nds-featured-icon"><i class="hgi hgi-stroke hgi-source-code" aria-hidden="true"></i></span>
+                        </div>
+                    </div>
+                    <div class="nds-card-content">
+                        <div class="nds-card-text">
+                            <span class="nds-card-title">{% if page.lang == 'ar' %}مفتوح المصدر{% else %}Open source{% endif %}</span>
+                            <p class="nds-card-description">{% if page.lang == 'ar' %}مبني باستخدام HTML وCSS وJavaScript دون أي إطار عمل، بموجب <a class="nds-link nds-underline" href="{{ site.repository_url }}/blob/main/LICENSE" target="_blank">رخصة MIT</a>.{% else %}Plain HTML, CSS, and JavaScript, with no framework, under the <a class="nds-link nds-underline" href="{{ site.repository_url }}/blob/main/LICENSE" target="_blank">MIT license</a>.{% endif %}</p>
+                        </div>
+                    </div>
+                </li>
+                <li class="nds-card">
+                    <div class="nds-card-header">
+                        <div class="nds-card-featured-icon">
+                            <span class="nds-featured-icon"><i class="hgi hgi-stroke hgi-tag-01" aria-hidden="true"></i></span>
+                        </div>
+                    </div>
+                    <div class="nds-card-content">
+                        <div class="nds-card-text">
+                            <span class="nds-card-title">{% if page.lang == 'ar' %}الإصدارات{% else %}Versions{% endif %}</span>
+                            <p class="nds-card-description"><bdi>v{{ site.version }}</bdi>: <a class="nds-link nds-underline" href="{{ site.repository_url }}/blob/main/CHANGELOG.md" target="_blank">{% if page.lang == 'ar' %}سجل التغييرات{% else %}Changelog{% endif %}</a><br>
+                                <bdi>{{ site.nds_iq.title }} v{{ _iq_v }}</bdi>: <a class="nds-link nds-underline" href="{% if page.lang == 'ar' %}{{ 'ar/guides/integration-quality/' | relative_url }}{% else %}{{ 'guides/integration-quality' | relative_url }}{% endif %}">{% if page.lang == 'ar' %}الدليل{% else %}Guide{% endif %}</a></p>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{%- else %}
 <div id="nds-digital-stamp" class="nds-topbar-expander" role="region" aria-label="Digital government stamp" data-i18n-aria-label="digital-stamp.label" hidden>
     <div class="nds-content-wrapper">
         <div class="nds-topbar-expander-content">
@@ -92,3 +183,4 @@
         </div>
     </div>
 </div>
+{%- endif %}

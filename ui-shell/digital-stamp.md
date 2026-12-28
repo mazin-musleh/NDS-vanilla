@@ -22,7 +22,7 @@ The digital stamp tells people that the site is a government website registered 
 
 The stamp is a top bar expander: the top bar opens and closes it. This page covers its content and its text.
 
-The stamp is a page shell part. The preview shows it open, in a frame of its own, so it does not clash with this page's own stamp. The tab's markup is in the [Top Bar](../ui-shell/topbar) canon.
+The stamp is a page shell part. The preview shows it open, in a frame of its own. The tab's markup is in the [Top Bar](../ui-shell/topbar) canon.
 
 </div>
   </div>

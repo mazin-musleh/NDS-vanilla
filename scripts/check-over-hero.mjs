@@ -43,7 +43,7 @@ const settle = (page, solid) => page.waitForFunction((want) => document.querySel
 
 // 1. Home page, light page: see-through at the top, solid on scroll, back at the top
 {
-    const page = await open('/');
+    const page = await open('/templates/home-template'); // it has the stamp
     await settle(page, null);
     let s = await read(page);
     ok('top: dark and see-through', s.theme.split(' ').includes('dark') && s.navBg === clear && s.topBg === clear, JSON.stringify(s));
