@@ -151,9 +151,10 @@
     }
 
     // The divider (which owns bare <hr>, _base.scss) gets editorial spacing
-    // here via its own knob — context sets the dial, the component keeps the look
+    // here as its default. Not the `--divider` knob: set on the hr, it would beat
+    // the one a parent sets (a menu, a panel).
     :where(hr) {
-        --divider: var(--spacing-3xl);
+        --_divider-base: var(--spacing-3xl);
     }
 
 }

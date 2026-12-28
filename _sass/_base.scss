@@ -61,7 +61,7 @@ mark {
 // rule everywhere, classless CMS output included; any classed hr overrides.
 .nds-divider,
 :where(hr) {
-    --_divider: var(--divider, var(--spacing-xs));
+    --_divider: var(--divider, var(--_divider-base, var(--spacing-xs)));
     --_divider-size: var(--divider-size, 1px);
     --_divider-color: var(--divider-color);
 
