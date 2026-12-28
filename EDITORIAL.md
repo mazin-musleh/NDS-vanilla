@@ -10,7 +10,7 @@ Write the way one person explains something to another. Many readers are not nat
 - **Let sentences connect.** Use "because", "so", "but", and "when" to show how facts relate, and mix the lengths. Steps, tables, and API text stay short and flat.
 - **Do not argue against yourself.** Say what works, and leave out a weakness that changes nothing for the reader (Strengths and Limits, below).
 - **Be specific.** "A submit button that works only with a mouse", not "interaction barriers".
-- **Talk to the reader as "you".** In a guide, keep "you" (the developer) and "the agent" distinct.
+- **Talk to the reader as "you" in English.** Arabic is neutral (section 6). In a guide, keep "you" (the developer) and "the agent" distinct. On a doc page, use a command or name the part, and keep "you" for a sentence that needs it: "Add an icon", not "You can add an icon".
 - **No "we", "our", or "us", in English or Arabic.** Name the thing that acts: "The site uses Google Analytics", not "We use Google Analytics". Both versions of a page keep the same tone.
 - **Say what a thing does, not how good it is.** The reader is already on the site: no sales words, no boasts, no closing summary.
 - **Read it aloud.** Rewrite any sentence you would not say to a colleague.
@@ -117,10 +117,11 @@ Arabic pages are written, not translated. When the English exists first, read it
 
 This paragraph from the Arabic Get Started guide is the owner's reference for tone:
 
-> يشرح هذا الدليل كيف تبني صفحات موقعك بقالب كود المنصات، بمساعدة وكيل برمجة ذكي. تبدأ بلصق أمر واحد، فيكتب الوكيل خطة العمل ويعرضها عليك، ثم يبني الصفحات ويفحص كل صفحة منها في المتصفح. ويلتزم في كل خطوة بقواعد NDS IQ، سواء كان يبني صفحة جديدة أو ينقل صفحة قائمة إلى القالب.
+> يشرح هذا الدليل طريقة بناء صفحات الموقع بقالب كود المنصات، بمساعدة وكيل برمجة ذكي. يبدأ العمل بلصق أمر واحد، فيكتب الوكيل خطة العمل ويعرضها على المطور، ثم يبني الصفحات ويفحص كل صفحة منها في المتصفح. ويلتزم في كل خطوة بقواعد NDS IQ، سواء كان يبني صفحة جديدة أو ينقل صفحة قائمة إلى القالب.
 
+- **Arabic text is neutral, on every surface:** no «ك» for the reader and no commands, in prose, steps, headings, and labels. «يمكن إضافة أيقونة», not «يمكنك أن تضيف أيقونة» or «أضف أيقونة». «حفظ المسودة», not «احفظ المسودة». Offer a step with «يمكن» and a verbal noun: «إذا لم يكتب الوكيل الخطة، فيمكن استخدام هذا الأمر», not «فهذا الأمر يطلبها منه». A prompt the reader pastes to an agent keeps its commands.
 - **Use a direct verb.** «يحفظ الموقع اختيارك», not «يتم حفظ اختيارك» or «يقوم الموقع بحفظ اختيارك». «تم» is fine in a short status message: «تم الحفظ».
-- **Open with what the page is for,** then tell the steps in the order they happen. «يشرح هذا الدليل كيف…», then «تبدأ بـ…، فيكتب الوكيل…، ثم يبني…».
+- **Open with what the page is for,** then tell the steps in the order they happen. «يشرح هذا الدليل كيف…», then «يبدأ العمل بـ…، فيكتب الوكيل…، ثم يبني…».
 - **Say who does it.** Arabic pages have no vowel marks, so a passive verb can read as an active one or as an order: «يختبر», «أعد», «بني». Write «يفحص الوكيل», «الكود مهيأ».
 - **No "we" voice (ضمير المتكلم «نحن»), also when it hides in the verb.** Make the thing the subject: «لكل خطأ سيناريو اختبار», not «نكتب لكل خطأ سيناريو اختبار»; «يمر كل إصدار بالاختبار», not «نختبر كل إصدار».
 - **Verbs, not chains of nouns.** «عندما يجد الوكيل خللًا», not «عند اكتشاف خلل». Two nouns in a row are fine, four are not.
@@ -136,7 +137,7 @@ This paragraph from the Arabic Get Started guide is the owner's reference for to
 | القيام بـ، عملية الـ | the verb itself |
 | من قِبل | name who acts: «يدير المشروع مازن», not «يُدار من قبل» |
 | حيث (as a loose link) | لأن، و، فـ |
-| هذا الـ… يوفر لك إمكانية | يمكنك |
+| هذا الـ… يوفر لك إمكانية | يمكن |
 
 - **Reread the finished page without the English beside it.** This holds on every surface: home page, guides, articles, doc pages, alerts, and demo copy. Any line an Arabic writer would not say is a translation, so write it again from the meaning. Headings, buttons, and card titles slip the most. Name what the reader gets or needs, not the English label:
 
@@ -148,11 +149,11 @@ This paragraph from the Arabic Get Started guide is the owner's reference for to
 
 - **A component keeps its English name on every page:** «Custom Select», not «القائمة المخصصة». Only its own doc page gives it an Arabic name, with no English beside it in the title or heading: «القائمة المنسدلة».
 - **Check the facts again after a rewrite.** Compare each sentence with the English page: a smoother line can say something else.
-- **Modern, simple فصحى.** No dialect, and no rare word where a common one works. One form of address on a page: «يمكنك» and «افتح», or neutral third person.
+- **Modern, simple فصحى.** No dialect, and no rare word where a common one works.
 - **Keep a technical name in English** when developers say it in English (Swiper, CSS). Explain it in Arabic the first time: «شريط عرض (Swiper)».
 - **«و» joins the next word with no space,** also before English: «HTML وCSS». Use «،» and «؛» and «؟», and «» for quotes.
 - **Tanwin goes before the alef:** «تلقائيًا», not «تلقائياً».
-- **Terms stay the same across pages:** كود (not شيفرة), كود المنصات, قالب كود المنصات, مكوّن, متغيرات التصميم, وكيل البرمجة الذكي, إمكانية الوصول, أداة الوصول, ملفات تعريف الارتباط, المناسبات (event themes), أدلة الاستخدام (Guides; «الأدلة» alone also means "evidence"). A CSS class is «class», not «صنف».
+- **Terms stay the same across pages:** كود (not شيفرة), كود المنصات, قالب كود المنصات, مكوّن, متغيرات التصميم, وكيل البرمجة الذكي, إمكانية الوصول, أداة الوصول, ملفات تعريف الارتباط, المناسبات (event themes), أدلة الاستخدام (Guides; «الأدلة» alone also means "evidence"). A CSS class is «class», plural «classes», not «صنف».
 - **UI strings drop short vowel marks** (fatha, damma, kasra, sukun): «عسر», not «عُسْر». Keep tanwin («رأسيًا», «ثوانٍ»), and keep shadda on verbs where it carries the form («يحسّن», «أكّد»).
 - **A demo in another RTL language uses Persian (فارسی) or Urdu (اردو).** Never Hebrew.
 
