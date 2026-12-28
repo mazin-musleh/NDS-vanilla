@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 - **Prose, Editor** — Headings from `h2` to `h6` are larger on small screens, so an `h4` no longer has the size of the text. Desktop sizes stay the same.
+- **Dark mode** — Headings and titles are pure white, so they stand out more from the text (`--text-display`).
 
 ### Fixed
 - **Custom Select** — The description of a picked or hovered option is easier to read, in light and dark.
