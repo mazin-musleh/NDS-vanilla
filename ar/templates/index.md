@@ -10,6 +10,6 @@ permalink: /ar/templates/
 
 <section id="templates" class="nds-content-section">
     <div class="nds-section-wrapper">
-{% include page-list.html folder="templates" title="جميع القوالب" description="قالبًا، يمكنك البحث فيها أو تصفيتها حسب الفئة. محتوى القوالب بالإنجليزية." search_id="template-search" placeholder="ابحث في القوالب..." action="عرض القالب" %}
+{% include page-list.html folder="templates" title="جميع القوالب" description="قالبًا، يمكن البحث فيها أو تصفيتها حسب الفئة. محتوى القوالب بالإنجليزية." search_id="template-search" placeholder="البحث في القوالب..." action="عرض القالب" %}
     </div>
 </section>

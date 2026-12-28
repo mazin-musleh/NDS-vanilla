@@ -11,7 +11,7 @@ permalink: /ar/guides/
     <div class="nds-section-wrapper">
         <div class="nds-section-head">
             <h2 class="nds-section-title">جميع أدلة الاستخدام</h2>
-            <p class="nds-section-description">اقرأ دليل البدء أولًا، ثم انتقل إلى ما تحتاجه.</p>
+            <p class="nds-section-description">دليل البدء هو الخطوة الأولى، وبقية الأدلة حسب حاجة المشروع.</p>
         </div>
         <div class="nds-section-body">
             <ul class="nds-list nds-grid nds-stroke" style="--max-col: 2; --mid-col: 2; --min-col: 1;">
@@ -37,7 +37,7 @@ permalink: /ar/guides/
                     </div>
                     <div class="nds-card-actions">
                         <a href="{{ 'ar/guides/get-started/' | relative_url }}" class="nds-btn nds-primary">
-                            <span class="nds-label">اقرأ الدليل</span>
+                            <span class="nds-label">قراءة الدليل</span>
                         </a>
                     </div>
                 </li>
@@ -63,7 +63,7 @@ permalink: /ar/guides/
                     </div>
                     <div class="nds-card-actions">
                         <a href="{{ 'ar/guides/integration-quality/' | relative_url }}" class="nds-btn nds-primary">
-                            <span class="nds-label">اقرأ الدليل</span>
+                            <span class="nds-label">قراءة الدليل</span>
                         </a>
                     </div>
                 </li>
@@ -79,7 +79,7 @@ permalink: /ar/guides/
                     <div class="nds-card-content">
                         <div class="nds-card-text">
                             <span class="nds-card-title">الترحيل</span>
-                            <p class="nds-card-description">ترقية الموقع إلى إصدار أحدث: ما تغيّر في كل إصدار بعد إصدارك، وما تكتبه بدلًا منه.</p>
+                            <p class="nds-card-description">ترقية الموقع إلى إصدار أحدث: ما تغيّر في كل إصدار بعد إصدار الموقع، وما يحل محله.</p>
                         </div>
                         <div class="nds-card-tags">
                             <span class="nds-tag nds-blue"><span class="nds-label">مرجع</span></span>
@@ -88,7 +88,7 @@ permalink: /ar/guides/
                     </div>
                     <div class="nds-card-actions">
                         <a href="{{ 'guides/migration' | relative_url }}" class="nds-btn nds-primary">
-                            <span class="nds-label">اقرأ الدليل</span>
+                            <span class="nds-label">قراءة الدليل</span>
                         </a>
                     </div>
                 </li>
@@ -113,7 +113,7 @@ permalink: /ar/guides/
                     </div>
                     <div class="nds-card-actions">
                         <a href="{{ 'ui-shell/head' | relative_url }}#csp" class="nds-btn nds-primary">
-                            <span class="nds-label">اقرأ القسم</span>
+                            <span class="nds-label">قراءة القسم</span>
                         </a>
                     </div>
                 </li>

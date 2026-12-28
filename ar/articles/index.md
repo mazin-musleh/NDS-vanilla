@@ -36,7 +36,7 @@ permalink: /ar/articles/
                     </div>
                     <div class="nds-card-actions">
                         <a href="{{ 'ar/articles/accessibility/' | relative_url }}" class="nds-btn nds-primary">
-                            <span class="nds-label">اقرأ المقال</span>
+                            <span class="nds-label">قراءة المقال</span>
                         </a>
                     </div>
                 </li>

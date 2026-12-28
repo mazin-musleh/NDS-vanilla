@@ -4,7 +4,7 @@ columns:
     links:
       - label: "الرئيسية"
         url: "/ar/"
-      - label: "ابدأ الآن"
+      - label: "دليل البدء"
         url: "/ar/guides/get-started/"
       - label: "المكونات"
         url: "/ar/components/"

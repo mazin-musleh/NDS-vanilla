@@ -10,6 +10,6 @@ permalink: /ar/examples/
 
 <section id="examples" class="nds-content-section">
     <div class="nds-section-wrapper">
-{% include page-list.html folder="examples" title="جميع الأمثلة" description="مثالًا، يمكنك البحث فيها أو تصفيتها حسب الفئة. محتوى الأمثلة بالإنجليزية." search_id="example-search" placeholder="ابحث في الأمثلة..." action="عرض الصفحة" %}
+{% include page-list.html folder="examples" title="جميع الأمثلة" description="مثالًا، يمكن البحث فيها أو تصفيتها حسب الفئة. محتوى الأمثلة بالإنجليزية." search_id="example-search" placeholder="البحث في الأمثلة..." action="عرض الصفحة" %}
     </div>
 </section>

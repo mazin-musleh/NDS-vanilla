@@ -152,7 +152,7 @@
                                 if(!ar&&document.getElementById('ar-soon'))NDS.Alert.dismiss('#ar-soon');
                                 if(!ar||b.dataset.langToggle!=='soon')return;
                                 try{if(sessionStorage.getItem('docs-ar-soon'))return;sessionStorage.setItem('docs-ar-soon','1');}catch(e){}
-                                NDS.Alert.create({display:'toast',id:'ar-soon',duration:5000,title:'جارٍ العمل على النسخة العربية من هذه الصفحة',description:'يمكنك الآن معاينة الأمثلة من اليمين إلى اليسار.'});
+                                NDS.Alert.create({display:'toast',id:'ar-soon',duration:5000,title:'جارٍ العمل على النسخة العربية من هذه الصفحة',description:'يمكن الآن معاينة الأمثلة من اليمين إلى اليسار.'});
                             });
                         })();</script>
                         {%- else %}

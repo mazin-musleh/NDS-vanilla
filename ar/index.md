@@ -357,7 +357,7 @@ bundle_sizes:
 
 <section id="components" class="nds-content-section">
     <div class="nds-section-wrapper">
-{% include library-list.html title="المكتبة" description="استعرض جميع موارد قالب كود المنصات، بدءًا من متغيرات التصميم وصولًا إلى واجهات JavaScript البرمجية. يمكنك تصفية العناصر حسب النوع أو البحث بالاسم." %}
+{% include library-list.html title="المكتبة" description="جميع موارد قالب كود المنصات، بدءًا من متغيرات التصميم وصولًا إلى واجهات JavaScript البرمجية. ويمكن تصفية العناصر حسب النوع أو البحث بالاسم." %}
     </div>
 </section>
 
@@ -447,7 +447,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">السمات والوضع الداكن</span>
-                                <p class="nds-card-description">يدعم النظام الوضعين الفاتح والداكن، ويمكنك تخصيص الهوية البصرية بالكامل. ويمكن توليد لوحة ألوان كاملة من لون واحد، أو اختيار سمة جاهزة، أو تحميل سمة من ملف CSS. ويكفي تغيير خاصية واحدة في HTML للتبديل بين السمات، دون إعادة بناء الموقع.</p>
+                                <p class="nds-card-description">يدعم النظام الوضعين الفاتح والداكن، مع إمكان تخصيص الهوية البصرية بالكامل. ويمكن توليد لوحة ألوان كاملة من لون واحد، أو اختيار سمة جاهزة، أو تحميل سمة من ملف CSS. ويكفي تغيير خاصية واحدة في HTML للتبديل بين السمات، دون إعادة بناء الموقع.</p>
                             </div>
                         </div>
                     </li>
@@ -571,7 +571,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">تحديث جزء من الصفحة</span>
-                                <p class="nds-card-description">تستبدل أدوات مثل Turbo وhtmx وLivewire جزءًا من الصفحة دون إعادة تحميلها. ولكي تعمل المكونات في الجزء الجديد، استدع <code class="nds-inline-code lang-js">NDS.init.destroy()</code> على الجزء القديم قبل استبداله، ثم <code class="nds-inline-code lang-js">NDS.init.mount()</code> على الجزء الجديد بعد وصوله.</p>
+                                <p class="nds-card-description">تستبدل أدوات مثل Turbo وhtmx وLivewire جزءًا من الصفحة دون إعادة تحميلها. ولكي تعمل المكونات في الجزء الجديد، يلزم استدعاء <code class="nds-inline-code lang-js">NDS.init.destroy()</code> على الجزء القديم قبل استبداله، ثم <code class="nds-inline-code lang-js">NDS.init.mount()</code> على الجزء الجديد بعد وصوله.</p>
                             </div>
                         </div>
                     </li>
@@ -584,7 +584,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">الصفحات التي يولّدها الخادم</span>
-                                <p class="nds-card-description">يعمل القالب مع Next.js وNuxt؛ أضف الخاصية <code class="nds-inline-code lang-html">data-no-auto-init</code> إلى العنصر <code class="nds-inline-code lang-html">&lt;html&gt;</code>، فينتظر القالب حتى ينتهي إطار العمل من تجهيز الصفحة (Hydration)، ثم يشغّل مكوناته.</p>
+                                <p class="nds-card-description">يعمل القالب مع Next.js وNuxt؛ فعند إضافة الخاصية <code class="nds-inline-code lang-html">data-no-auto-init</code> إلى العنصر <code class="nds-inline-code lang-html">&lt;html&gt;</code>، ينتظر القالب حتى ينتهي إطار العمل من تجهيز الصفحة (Hydration)، ثم يشغّل مكوناته.</p>
                             </div>
                         </div>
                     </li>

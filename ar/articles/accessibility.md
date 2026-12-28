@@ -1,7 +1,7 @@
 ---
 layout: page
 title: إمكانية الوصول
-last_edit: "28/12/2026 - 01:50 AM"
+last_edit: "28/12/2026 - 01:07 PM"
 permalink: /ar/articles/accessibility/
 hero_title: إمكانية الوصول
 hero_style: nds-flat
@@ -76,7 +76,7 @@ sidemenu_mode: false
                 <p>ويمكن أيضًا تغيير كل خيار وحده، مثل حجم النص أو فلتر الألوان. وهذا الزر يفتح الأداة لتجربتها على هذه الصفحة:</p>
                 <button type="button" class="nds-btn nds-primary" data-accessibility-toggle data-panel-toggle="nds-accessibility-panel">
                     <i class="nds-icon nds-hgi-accessibility" aria-hidden="true"></i>
-                    <span class="nds-label">افتح أداة الوصول</span>
+                    <span class="nds-label">فتح أداة الوصول</span>
                 </button>
 
                 <h2 id="fit">ما الفرق بين أداة الوصول والأدوات الأخرى؟</h2>
@@ -105,8 +105,8 @@ sidemenu_mode: false
                 <h2 id="credits">شكر وتقدير</h2>
                 <p><a class="nds-color" href="https://www.omantel.om/ar/csr/maqroo">خط مقروء (Maqroo)</a> هو خط تتيح شركة عمانتل استخدامه، وتصفه بأنه أول خط عربي مصمم خصيصًا لذوي عسر القراءة (الديسلكسيا). ويستخدمه القالب للنصوص العربية في إعداد «خط لعسر القراءة»، فالشكر لكل من أسهم فيه.</p>
 
-                <h2 id="feedback">شارك تجربتك</h2>
-                <p>يخضع القالب للفحص بأدوات آلية وبلوحة المفاتيح، وتساعد ملاحظاتك على تحسينه، وخاصة إذا كنت تستخدم قارئ الشاشة يوميًا. جرّب أداة الوصول في هذه الصفحة، ثم اكتب ملاحظاتك في <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/issues">GitHub Issues</a>، أو أرسلها عبر <a class="nds-color" href="{{ site.author_profile }}">LinkedIn</a>، مع ذكر الجهاز والمتصفح. وستجد في هذه الصفحة ما عولج منها.</p>
+                <h2 id="feedback">الملاحظات والتجارب</h2>
+                <p>يخضع القالب للفحص بأدوات آلية وبلوحة المفاتيح، وتساعد الملاحظات على تحسينه، وخاصة ملاحظات من يستخدم قارئ الشاشة يوميًا. وبعد تجربة أداة الوصول في هذه الصفحة، يمكن كتابة الملاحظات في <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/issues">GitHub Issues</a>، أو إرسالها عبر <a class="nds-color" href="{{ site.author_profile }}">LinkedIn</a>، مع ذكر الجهاز والمتصفح. وتعرض هذه الصفحة ما عولج منها.</p>
 
             </article>
         </div>

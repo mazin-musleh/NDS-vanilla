@@ -9,6 +9,6 @@ permalink: /ar/components/
 
 <section id="components" class="nds-content-section nds-demo-section">
     <div class="nds-section-wrapper">
-{% include library-list.html title="القائمة الكاملة" description="استخدم التصفية حسب النوع، أو ابحث بالاسم. تأتي الصفحات المكتوبة بالعربية أولًا، والبقية بالإنجليزية." %}
+{% include library-list.html title="القائمة الكاملة" description="يمكن التصفية حسب النوع أو البحث بالاسم. تأتي الصفحات المكتوبة بالعربية أولًا، والبقية بالإنجليزية." %}
     </div>
 </section>
