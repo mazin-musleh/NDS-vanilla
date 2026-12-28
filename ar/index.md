@@ -1,14 +1,8 @@
 ---
 layout: home
 
-lang: ar
-direction: rtl
-breadcrumb_root_url: /ar/
-mainnav: docs-ar
-footer: docs-ar
 title: "قالب كود المنصات مفتوح المصدر"
 siteTitle: NDS-vanilla
-brandSlogan: قالب كود المنصات
 herosliders: herosliders-ar
 permalink: /ar/
 description: "مشروع مفتوح المصدر لتطبيق نظام التصميم الموحد في المملكة العربية السعودية، مبني بلغة HTML وCSS وJavaScript دون أي اعتماديات خارجية، وجاهز للاستخدام في المشاريع الفعلية."

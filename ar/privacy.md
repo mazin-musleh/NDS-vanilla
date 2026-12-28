@@ -3,13 +3,6 @@ layout: page
 title: الخصوصية
 hero_title: الخصوصية
 hero_description: "البيانات التي يجمعها الموقع، والغرض منها، وطريقة إيقافها."
-lang: ar
-direction: rtl
-breadcrumb_root_url: /ar/
-mainnav: docs-ar
-footer: docs-ar
-siteTitle: "NDS-vanilla - قالب كود المنصات"
-brandSlogan: قالب كود المنصات
 permalink: /ar/privacy/
 last_edit: "28/12/2026 - 01:50 AM"
 sidemenu_mode: false

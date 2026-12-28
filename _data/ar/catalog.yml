@@ -105,7 +105,7 @@
   description: "زر يتعطل بعد النقر ويعدّ تنازليًا، لإعادة الإرسال وإعادة المحاولة والإجراءات المقيدة بعدد المرات"
 
 - url: "/components/dropmenu.html"
-  title: "القائمة المنسدلة (Dropmenu)"
+  title: "القائمة المنسدلة"
   description: "طبقة تفتح بزر للإجراءات والتنقل"
 
 - url: "/components/fab.html"

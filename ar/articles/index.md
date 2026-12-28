@@ -3,13 +3,6 @@ layout: page
 title: المقالات
 hero_title: المقالات
 hero_description: "مقالات عن تصميم المواقع والخدمات الحكومية وتطويرها."
-lang: ar
-direction: rtl
-breadcrumb_root_url: /ar/
-mainnav: docs-ar
-footer: docs-ar
-siteTitle: "NDS-vanilla - قالب كود المنصات"
-brandSlogan: قالب كود المنصات
 sidemenu_mode: false
 permalink: /ar/articles/
 ---

@@ -116,6 +116,7 @@ jobs:
         _data/ar/catalog.yml
         _data/ar/labels.yml
         _data/ar/options.yml
+        _data/search.yml
         docs-assets/img/articles/
     steps:
       - name: Checkout main

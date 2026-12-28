@@ -2,13 +2,6 @@
 layout: page
 title: إمكانية الوصول
 last_edit: "28/12/2026 - 01:50 AM"
-lang: ar
-direction: rtl
-breadcrumb_root_url: /ar/
-mainnav: docs-ar
-footer: docs-ar
-siteTitle: "NDS-vanilla - قالب كود المنصات"
-brandSlogan: قالب كود المنصات
 permalink: /ar/articles/accessibility/
 hero_title: إمكانية الوصول
 hero_style: nds-flat

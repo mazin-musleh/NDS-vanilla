@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# Every page in ar/ gets the front matter in SHARED, and its links: write the English path, `../../components/modal` on
+# a doc page or {{ 'components/modal' | relative_url }} anywhere, and it opens the Arabic page once there is one.
 # An Arabic doc page (ar/components/foo.md) is written freely; the technical parts come from components/foo.md.
 #   ## Title {#id}          starts a section, wrapped in the doc markup; the id matches the English one
 #   {% en markup "Title" %} on a line of its own pulls that whole section from foo.md, in English, with an Arabic title
@@ -7,7 +9,7 @@
 # The words on a demo's options and buttons are in _data/ar/options.yml (docs_canon.rb); `options:` in the front matter wins.
 #   - {menu-11} **Title:** text   in the features section, one card with that icon
 # The version tags come from foo.md, and the side menu from sidemenu.yml, named and linked in Arabic.
-# Front matter `read:` holds the English version each written section was checked against.
+# Front matter `read:` holds the English version each written section was checked against; the log gives the value to add.
 # A page that cannot build is left out with an error in the log: one bad page never stops a deploy.
 require 'digest'
 
@@ -15,6 +17,10 @@ class ArabicDocs < Jekyll::Generator
   priority :lowest
   # .github/live-pages.py holds the same folders and the same pull pattern.
   DOC = %r{\Aar/(?:foundations|components|ui-shell|layout|utilities|core)/(?!index\.md)[^/]+\.md\z}
+  # A page's own front matter wins.
+  SHARED = { 'lang' => 'ar', 'direction' => 'rtl', 'breadcrumb_root_url' => '/ar/', 'mainnav' => 'docs-ar', 'footer' => 'docs-ar',
+             'siteTitle' => 'NDS-vanilla - قالب كود المنصات', 'brandSlogan' => 'قالب كود المنصات' }.freeze
+  LINK = /(\{\{-?\s*)(["'])([^"'#?]*)([^"']*)\2(?=\s*\|\s*(?:relative|absolute)_url)/
   PULL = /^\{%-?\s*en\s+(#?[\w-]+)(?:\s+(["'])(.+?)\2)?\s*-?%\}[ \t]*$/
   HEAD = /^## (.+?) \{#([\w-]+)\}[ \t]*$/
   # A quoted attribute can hold a `>`.
@@ -23,20 +29,23 @@ class ArabicDocs < Jekyll::Generator
 
   def generate(site)
     @pages = site.pages.to_h { |page| [page.path, page] }
-    docs = @pages.select { |path, _| path.match?(DOC) }
-    return if docs.empty?
+    pages = @pages.select { |path, _| path.start_with?('ar/') && path.end_with?('.md') }
+    return if pages.empty?
 
-    # Checked first, all of them: a link in one page must not point at another that is left out.
-    docs.each do |path, page|
-      next unless (problem = problem(page, path))
-
-      Jekyll.logger.error 'Arabic docs:', "#{path} is left out of the site: #{problem}"
-      site.pages.delete(page)
-      @pages.delete(path)
-      docs.delete(path)
+    pages.each_value { |page| page.data = SHARED.merge(page.data) }
+    docs = pages.select { |path, _| path.match?(DOC) }
+    # Built again after each failure: a link in one page must not point at another that is left out.
+    built = {}
+    until (failed = docs.reject { |path, page| built[path] = attempt(page, path) }).empty?
+      failed.each do |path, page|
+        site.pages.delete(page)
+        [@pages, pages, docs, built].each { |list| list.delete(path) }
+      end
     end
+    built.each { |path, (data, content)| docs[path].data, docs[path].content = data, content }
+    pages.each_value { |page| page.content = own_links(page.content) }
     # The Library and the site search name and link an entry that has an Arabic page (library-list.html, search-list.html).
-    (site.data['ar'] ||= {})['twins'] = docs.to_h do |path, page|
+    (site.data['ar'] ||= {})['twins'] = pages.select { |path, _| @pages.key?(path.delete_prefix('ar/')) }.to_h do |path, page|
       [@pages[path.delete_prefix('ar/')].url, { 'url' => page.url, 'title' => page.data['hero_title'] || page.data['title'],
                                                 'description' => page.data['hero_description'], 'last_edit' => page.data['last_edit'] }]
     end
@@ -49,15 +58,19 @@ class ArabicDocs < Jekyll::Generator
       @titles = arabic.select { |entry| entry['title'].to_s.match?(/\p{Arabic}/) }.to_h { |entry| [entry['url'], entry['title']] }
       site.data['sidemenu']['sidemenu-ar'] = menu(items)
     end
-    docs.each do |path, page|
-      build(page, path)
-    rescue StandardError => e
-      Jekyll.logger.error 'Arabic docs:', "#{path} is left out of the site: #{e.message}"
-      site.pages.delete(page)
-    end
   end
 
   private
+
+  # [front matter, content], or nil with an error in the log.
+  def attempt(page, path)
+    trouble = problem(page, path) or return build(page, path)
+    Jekyll.logger.error 'Arabic docs:', "#{path} is left out of the site: #{trouble}"
+    nil
+  rescue StandardError => e
+    Jekyll.logger.error 'Arabic docs:', "#{path} is left out of the site: #{e.message}"
+    nil
+  end
 
   def problem(page, path)
     english = @pages[path.delete_prefix('ar/')] or return 'no English page'
@@ -104,16 +117,18 @@ class ArabicDocs < Jekyll::Generator
     all = samples(english)
     pulled = []
     folder = File.dirname(english.path)
-    page.data = { 'since' => english.data['since'], 'updated' => english.data['updated'], 'sidemenu' => 'sidemenu-ar' }.merge(page.data)
+    data = { 'since' => english.data['since'], 'updated' => english.data['updated'], 'sidemenu' => 'sidemenu-ar' }.merge(page.data)
     used = []
+    written = []
     place = ->(text) { text.gsub(PULL) { links(sample($1.delete_prefix('#'), english, all, pulled), folder) } }
-    page.content = page.content.gsub("\r", '').split(/(?=^## .+\{#)|(?=^\{%-?\s*en\s+[\w])/).map do |chunk|
+    content = page.content.gsub("\r", '').split(/(?=^## .+\{#)|(?=^\{%-?\s*en\s+[\w])/).map do |chunk|
       if (pull = chunk.match(/\A#{PULL}/))
         used << pull[1]
         pulled.concat(samples_in(parts[pull[1]]))
         links(english_part(parts[pull[1]], pull[3]), folder) + place[pull.post_match]
       elsif (head = chunk.match(HEAD))
         used << head[2]
+        written << head[2]
         section("#{prefix}#{head[2]}", head[2], head[1], place[head.post_match], parts[head[2]])
       else
         place[chunk]
@@ -122,9 +137,12 @@ class ArabicDocs < Jekyll::Generator
     # The options of a demo pulled alone come from the hidden Variants section.
     if parts['variants'] && !used.include?('variants') && pulled.any? { |id| all[id].to_s[TAG].to_s.include?('data-variants=') }
       used << 'variants'
-      page.content += "\n#{links(english_part(parts['variants'], nil), folder)}\n"
+      content += "\n#{links(english_part(parts['variants'], nil), folder)}\n"
     end
-    report(path, parts, used, pulled, page.data)
+    # An Arabic page is one folder deeper; the pulled parts are done already and stay as they are.
+    content = content.gsub(%r{(\]\(|["'(]|,\s*)\.\./\.\./([^)"'#\s,]*)}) { twin($2) ? "#{$1}../#{$2}" : $& }
+    report(path, parts, used, written, pulled, data)
+    [data, content]
   end
 
   # An Arabic name for a group, a template or a page with an Arabic twin; the rest keep the English name.
@@ -171,17 +189,25 @@ class ArabicDocs < Jekyll::Generator
   def links(source, folder)
     source.gsub(%r{(\]\(|["'(]|,\s*)\.\./([^)"'#\s,]*)}) do
       start, target = $1, $2
-      "#{start}#{arabic?(target) ? '../' : '../../'}#{target}"
+      "#{start}#{twin(target) ? '../' : '../../'}#{target}"
     end.gsub(/\]\(([a-z][\w-]*)(?=[#)])/) do
-      arabic?("#{folder}/#{$1}") ? $& : "](../../#{folder}/#{$1}"
+      twin("#{folder}/#{$1}") ? $& : "](../../#{folder}/#{$1}"
     end
   end
 
-  def arabic?(target) = @pages.key?("ar/#{target.delete_suffix('.html')}.md")
+  def own_links(text)
+    text.gsub(LINK) { (page = twin($3)) ? "#{$1}#{$2}#{page.url.delete_suffix('.html')}#{$4}#{$2}" : $& }
+  end
+
+  # The Arabic page of an English path, a folder's index too.
+  def twin(target)
+    path = target.delete_prefix('/').delete_suffix('/').delete_suffix('.html')
+    @pages["ar/#{path}.md"] || @pages[path.empty? ? 'ar/index.md' : "ar/#{path}/index.md"]
+  end
 
   def samples_in(part) = part.scan(TAG).map { |tag| tag[/\sid="([^"]+)"/, 1] }
 
-  def report(path, parts, used, pulled, data)
+  def report(path, parts, used, written, pulled, data)
     read = data['read'] || {}
     skip = Array(data['skip'])
     parts.each do |name, source|
@@ -191,6 +217,8 @@ class ArabicDocs < Jekyll::Generator
       Jekyll.logger.warn 'Arabic docs:', "#{path} leaves out #{missing.map { |id| "##{id}" }.join(', ')} of '#{name}'" if missing.any? && !skip.include?(name)
       if !used.include?(name) && !skip.include?(name)
         Jekyll.logger.warn 'Arabic docs:', "#{path} leaves out '#{name}'. Add it, or list it in skip:"
+      elsif written.include?(name) && !read.key?(name)
+        Jekyll.logger.warn 'Arabic docs:', "#{path} '#{name}' is not in read:. Check it against the English, then add #{name}: \"#{now}\""
       elsif read.key?(name) && read[name].to_s != now
         Jekyll.logger.warn 'Arabic docs:', "#{path} '#{name}' is older than the English (now #{now})"
       end

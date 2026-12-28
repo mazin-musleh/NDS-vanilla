@@ -3,13 +3,6 @@ layout: page
 title: أدلة الاستخدام
 hero_title: أدلة الاستخدام
 hero_description: "إرشادات عملية لبناء المواقع والخدمات الحكومية باستخدام قالب كود المنصات، ودمجه في المشاريع الفعلية."
-lang: ar
-direction: rtl
-breadcrumb_root_url: /ar/
-mainnav: docs-ar
-footer: docs-ar
-siteTitle: "NDS-vanilla - قالب كود المنصات"
-brandSlogan: قالب كود المنصات
 sidemenu_mode: false
 permalink: /ar/guides/
 ---

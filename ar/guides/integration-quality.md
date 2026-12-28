@@ -3,13 +3,6 @@ layout: page
 title: NDS IQ
 since: "1.7.0"
 last_edit: "25/12/2026 - 09:07 PM"
-lang: ar
-direction: rtl
-breadcrumb_root_url: /ar/
-siteTitle: "NDS-vanilla - قالب كود المنصات"
-brandSlogan: قالب كود المنصات
-mainnav: docs-ar
-footer: docs-ar
 permalink: /ar/guides/integration-quality/
 hero_title: NDS IQ
 hero_style: nds-flat

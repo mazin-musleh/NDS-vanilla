@@ -3,13 +3,6 @@ layout: page
 title: الأمثلة
 hero_title: الأمثلة
 hero_description: "أمثلة لصفحات كاملة مبنية بمكونات قالب كود المنصات."
-lang: ar
-direction: rtl
-breadcrumb_root_url: /ar/
-mainnav: docs-ar
-footer: docs-ar
-siteTitle: "NDS-vanilla - قالب كود المنصات"
-brandSlogan: قالب كود المنصات
 sidemenu_mode: false
 hideFeedback: true
 permalink: /ar/examples/

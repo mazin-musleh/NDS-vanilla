@@ -75,8 +75,6 @@ module DocsCanon
   PLAIN_CODE_RE = %r{<code class="language-plaintext highlighter-rouge">(.*?)</code>}m
   TABLE_LANG = { 'Method' => 'js', 'Option' => 'js', 'Event' => 'js', 'Action key' => 'js', 'Property' => 'css' }.freeze
 
-  # ponytail: a guess from the code's shape; a code that reads as neither takes its table's
-  # language, else HTML. Upgrade to an explicit `{: .lang-x}` if a page needs one.
   # The words a reader sees, in the page's language (_data/ar/options.yml, or `options:` in the page's front matter).
   # Only what shows is translated: a chip's data-builder-option keeps the English table text, which nds-docs.js reads.
   def self.t(word)
@@ -94,6 +92,8 @@ module DocsCanon
     "#{names[0..-2].join("#{t(',')} ")} #{t('or')} #{names[-1]}"
   end
 
+  # ponytail: a guess from the code's shape; a code that reads as neither takes its table's
+  # language, else HTML. Upgrade to an explicit `{: .lang-x}` if a page needs one.
   def self.code_lang(code, kind = nil)
     c = CGI.unescapeHTML(code)
     return 'html' if c.match?(/\A(<|\.|\[|data-|aria-|nds-|canon )|\A[\w-]+="/)

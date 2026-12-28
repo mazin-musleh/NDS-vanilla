@@ -3,13 +3,6 @@ layout: page
 title: دليل البدء
 since: "1.6.0"
 last_edit: "25/12/2026 - 09:27 PM"
-lang: ar
-direction: rtl
-breadcrumb_root_url: /ar/
-mainnav: docs-ar
-footer: docs-ar
-siteTitle: "NDS-vanilla - قالب كود المنصات"
-brandSlogan: قالب كود المنصات
 permalink: /ar/guides/get-started/
 hero_title: البدء في تطبيق كود المنصات
 hero_style: nds-flat

@@ -1,16 +1,9 @@
 ---
 layout: page
 title: القائمة المنسدلة
-hero_title: القائمة المنسدلة (Dropmenu)
+hero_title: القائمة المنسدلة
 hero_description: زر يفتح قائمة صغيرة فيها إجراءات أو روابط أو إعدادات أو خيارات.
 breadcrumb: [["المكونات", "/ar/components"]]
-lang: ar
-direction: rtl
-breadcrumb_root_url: /ar/
-mainnav: docs-ar
-footer: docs-ar
-siteTitle: NDS-vanilla
-brandSlogan: قالب كود المنصات
 last_edit: "28/12/2026 - 02:19 AM"
 read: { markup: "186b0b", overview: "338738", behavior: "8917e1", features: "31f200", practices: "c52306", related: "337af3" }
 ---
