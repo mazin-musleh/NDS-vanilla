@@ -136,16 +136,31 @@
                         {%- if lang_twin.lang == 'ar' %}{%- assign twin_label = 'العربية' %}{%- else %}{%- assign twin_label = 'English' %}{%- endif %}
                         <a href="{{ lang_twin.url | remove: '.html' | relative_url }}" class="{{ action_class }}"{{ action_tip }} title="{{ twin_label }}" hreflang="{{ lang_twin.lang }}" lang="{{ lang_twin.lang }}">
                             <i class="nds-icon {{ item.icon }}" aria-hidden="true"></i><span class="nds-label" data-hidden="sm md sr">{{ twin_label }}</span></a>
+                        {%- elsif item.data_attr == 'data-lang-toggle' %}
+                        {%- comment %} Direction preview: flips <html lang/dir> in place, translates nothing. A doc page says so once per visit; it will get its Arabic version. {%- endcomment %}
+                        {%- assign doc_folder = page.path | split: '/' | first %}
+                        {%- assign doc_folders = 'foundations,components,ui-shell,layout,utilities,core' | split: ',' %}
+                        <button type="button" class="{{ action_class }}"{{ action_tip }} data-tooltip-message="Preview right to left" aria-label="Preview right to left" data-lang-toggle{% if doc_folders contains doc_folder %}="soon"{% endif %}>
+                            <i class="nds-icon {{ item.icon }}" aria-hidden="true"></i></button>
+                        <script>(function(){
+                            var b=document.currentScript.previousElementSibling,h=document.documentElement;
+                            b.addEventListener('click',function(){
+                                var ar=h.lang!=='ar',tip=ar?'Back to left to right':'Preview right to left',box=document.getElementById(b.getAttribute('aria-describedby'));
+                                h.lang=ar?'ar':'en';h.dir=ar?'rtl':'ltr';
+                                b.setAttribute('aria-label',tip);b.dataset.tooltipMessage=tip;
+                                box=box&&box.querySelector('.nds-tooltip-message');if(box)box.textContent=tip;
+                                if(!ar&&document.getElementById('ar-soon'))NDS.Alert.dismiss('#ar-soon');
+                                if(!ar||b.dataset.langToggle!=='soon')return;
+                                try{if(sessionStorage.getItem('nds-docs-ar-soon'))return;sessionStorage.setItem('nds-docs-ar-soon','1');}catch(e){}
+                                NDS.Alert.create({display:'toast',id:'ar-soon',duration:5000,title:'جارٍ العمل على النسخة العربية من هذه الصفحة',description:'يمكنك الآن معاينة الأمثلة من اليمين إلى اليسار.'});
+                            });
+                        })();</script>
                         {%- else %}
                         <button type="button" class="{{ action_class }}"{{ action_tip }}
                             {%- if item.type == 'modal' %} data-modal-target="{{ modal_target }}"{%- endif %}
                             title="{{ item.label }}"
                             {%- if item.id %} id="{{ item.id }}"{%- endif %}
                             {%- if item.data_attr %} {{ item.data_attr }}{%- endif %}>{{ action_inner }}</button>
-                        {%- if item.data_attr == 'data-lang-toggle' %}
-                        {%- comment %} Demo-only direction preview. Flips <html lang/dir> in place — does NOT translate content. Remove the data_attr above (or this whole nav item) to disable. {%- endcomment %}
-                        <script>(function(){var b=document.currentScript.previousElementSibling,h=document.documentElement;b.addEventListener('click',function(){var ar=h.lang!=='ar';h.lang=ar?'ar':'en';h.dir=ar?'rtl':'ltr';var l=b.querySelector('.nds-label');if(l)l.textContent=ar?'العربية':'English';});})();</script>
-                        {%- endif %}
                         {%- endif %}
                         {%- endif %}
                         {%- if item.type == 'dropdown' %}
