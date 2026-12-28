@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.7.0"
 updated: "2.4.x"
-last_edit: "16/11/2026 - 09:13 PM"
+last_edit: "29/12/2026 - 01:01 AM"
 ---
 
 <section id="prose-overview" class="nds-content-section nds-doc-overview">
@@ -265,7 +265,7 @@ Some elements are styled on every page, with or without `nds-prose`. Others are 
 
 | Element | Effect |
 |---|---|
-| `h1` to `h6` | Everywhere: size, weight and color. Inside prose: a larger gap above `h2` to `h6` |
+| `h1` to `h6` | Everywhere: size, weight and color. Inside prose: a larger gap above `h2` to `h6`, and a larger size on small screens (on a phone, 24px for `h2`, 20px for `h3`, 18px for `h4` to `h6`). A heading with a title class, such as `nds-block-title`, keeps its own size |
 | `ul`, `ol` | Everywhere: indent. Inside prose: a gap below, space between items, and 1., a., i. markers on nested `ol` |
 | `img` | Everywhere: full width at most. Inside prose: rounded corners (`--radius-md`), and a gap above and below a direct child `img` or `picture`. A component's own image, such as an avatar, keeps its shape |
 | `a` | Everywhere: the [Link](../components/link) style |
