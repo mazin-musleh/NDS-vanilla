@@ -8,7 +8,7 @@
 
 <p dir="rtl"><strong>قالب كود المنصات</strong>: مشروع مفتوح المصدر لتطبيق نظام التصميم الموحد (كود المنصات) في المملكة العربية السعودية، بلغة HTML وCSS وJavaScript فقط، دون إطار عمل أو مكتبات إضافية. <a href="https://ndsvanilla.dev/ar/">الموقع بالعربية</a></p>
 
-[![قالب كود المنصات: أكثر من 110 مكونات جاهزة لأي بيئة تطوير](docs-assets/img/nds-cover-ar.webp)](https://ndsvanilla.dev/ar/)
+[![قالب كود المنصات: أكثر من 110 مكونات جاهزة لأي بيئة تطوير](docs-assets/img/nds-cover.webp)](https://ndsvanilla.dev/ar/)
 
 The Saudi [Digital Government Authority (DGA)](https://dga.gov.sa/) publishes Platforms Code (كود المنصات), the National Design System, as [Figma files](https://www.figma.com/@sdga). Its own code is a React and Storybook component library.
 
