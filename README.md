@@ -6,7 +6,7 @@
 [![Issues](https://img.shields.io/github/issues/mazin-musleh/NDS-vanilla)](https://github.com/mazin-musleh/NDS-vanilla/issues)
 [![Release](https://img.shields.io/github/v/release/mazin-musleh/NDS-vanilla?display_name=tag&sort=semver)](https://github.com/mazin-musleh/NDS-vanilla/releases/latest)
 
-<p dir="rtl"><strong>قالب كود المنصات</strong>: مشروع مفتوح المصدر لتطبيق نظام التصميم الموحد (كود المنصات) في المملكة العربية السعودية، بلغة HTML وCSS وJavaScript فقط، دون إطار عمل أو مكتبات إضافية. <a href="https://ndsvanilla.dev/ar/">الموقع بالعربية</a></p>
+<p dir="rtl"><strong>قالب كود المنصات</strong>: مشروع مفتوح المصدر لتطبيق نظام التصميم الموحد (كود المنصات) في المملكة العربية السعودية، باستخدام HTML وCSS وJavaScript فقط، دون إطار عمل أو مكتبات إضافية. <a href="https://ndsvanilla.dev/ar/">الموقع بالعربية</a></p>
 
 [![قالب كود المنصات: أكثر من 110 مكونات جاهزة لأي بيئة تطوير](docs-assets/img/nds-cover.webp)](https://ndsvanilla.dev/ar/)
 

@@ -5,7 +5,7 @@ title: "قالب كود المنصات مفتوح المصدر"
 siteTitle: NDS Vanilla
 herosliders: herosliders-ar
 permalink: /ar/
-description: "مشروع مفتوح المصدر لتطبيق نظام التصميم الموحد في المملكة العربية السعودية، مبني بلغة HTML وCSS وJavaScript دون أي اعتماديات خارجية، وجاهز للاستخدام في المشاريع الفعلية."
+description: "مشروع مفتوح المصدر لتطبيق نظام التصميم الموحد في المملكة العربية السعودية، مبني باستخدام HTML وCSS وJavaScript دون أي اعتماديات خارجية، وجاهز للاستخدام في المشاريع الفعلية."
 
 # Bundle sizes shown in the Architecture section (gzipped KB). Update when bundles change:
 # gzip -c <file> | wc -c, divided by 1024: nds-main.min.js, every other bundle but nds-audit, _site/.../nds.critical.min.css
@@ -531,7 +531,7 @@ bundle_sizes:
                 </a>
             </div>
             <h2 class="nds-section-title">التوافق مع أطر العمل</h2>
-            <p class="nds-section-description">صُمم قالب كود المنصات ليعمل مع أي إطار عمل، لأنه مبني بلغة HTML وCSS وJavaScript فقط؛ فلا حاجة إلى تغيير التقنيات المستخدمة في المشروع.</p>
+            <p class="nds-section-description">صُمم قالب كود المنصات ليعمل مع أي إطار عمل، لأنه مبني باستخدام HTML وCSS وJavaScript فقط؛ فلا حاجة إلى تغيير التقنيات المستخدمة في المشروع.</p>
         </div>
         <div class="nds-section-body">
             <div class="nds-block">
