@@ -525,7 +525,7 @@ bundle_sizes:
     <div class="nds-section-wrapper">
         <div class="nds-section-head">
             <div class="nds-section-action nds-wrap">
-                <a href="{{ '/core/init.html#init-frameworks' | relative_url }}" class="nds-btn nds-secondary-outline">
+                <a href="{{ '/core/init#init-frameworks' | relative_url }}" class="nds-btn nds-secondary-outline">
                     <span class="nds-label">Frameworks guide</span>
                 </a>
             </div>
