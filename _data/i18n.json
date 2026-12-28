@@ -1789,6 +1789,12 @@
  },
  {
   "section": "pagination",
+  "key": "more_current",
+  "en": "Page {n}, More pages",
+  "ar": "الصفحة {n}، المزيد من الصفحات"
+ },
+ {
+  "section": "pagination",
   "key": "jump",
   "en": "Jump to page",
   "ar": "الانتقال إلى صفحة"

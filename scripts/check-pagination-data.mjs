@@ -126,6 +126,39 @@ const gaps = await page.evaluate(async () => {
 });
 check('ellipsis menu: the first and last pages are drawn at each end', !gaps.length, gaps.join('; '));
 
+// The "…" button's accessible name and current state follow the page it shows, in both languages (#42).
+const li = (n) => `<li class="nds-pagination-item"><button type="button" class="nds-btn nds-subtle nds-indicator" aria-label="Page ${n}"><span class="nds-label">${n}</span></button></li>`;
+await page.evaluate((items) => {
+  document.querySelector('main').insertAdjacentHTML('beforeend', `
+    <nav id="t-sr-built" class="nds-pagination" data-total-pages="12" aria-label="t"></nav>
+    <nav id="t-sr-written" class="nds-pagination" aria-label="t"><ul class="nds-pagination-list">${items}</ul></nav>`);
+  NDS.Pagination.init();
+}, [1, 2, 3, 4, 5, 6, 7, 8, 9].map(li).join(''));
+const more = (id, n) => page.evaluate(([id, n]) => {
+  const nav = document.getElementById(id);
+  if (n) NDS.Pagination.setPage(nav, n);
+  const t = nav.querySelector('.nds-pagination-ellipsis .nds-dropmenu-trigger');
+  return `${t.getAttribute('aria-label')}|${t.getAttribute('aria-current')}`;
+}, [id, n]);
+const setLang = (lang) => page.evaluate((lang) => new Promise((done) => {
+  document.addEventListener('nds:language:change', () => done(), { once: true });
+  document.documentElement.lang = lang;
+}), lang);
+for (const id of ['t-sr-built', 't-sr-written']) {
+  for (const [n, want] of [[4, 'Page 4, More pages|page'], [5, 'Page 5, More pages|page'], [2, 'More pages|null'], [4, 'Page 4, More pages|page']]) {
+    const got = await more(id, n);
+    check(`${id}: "…" on page ${n} reads "${want}"`, got === want, got);
+  }
+}
+await setLang('ar');
+for (const id of ['t-sr-built', 't-sr-written']) {
+  for (const [n, want] of [[0, 'الصفحة 4، المزيد من الصفحات|page'], [5, 'الصفحة 5، المزيد من الصفحات|page'], [2, 'المزيد من الصفحات|null']]) {
+    const got = await more(id, n);
+    check(`${id}: Arabic "…" ${n ? `on page ${n}` : 'after the switch'}`, got === want, got);
+  }
+}
+await setLang('en');
+
 // 5. ?per-page= on a per-page picker (data-per-page-param): read before the split, so nothing jumps.
 const fixture = (p) => `<div id="${p}-wrap">
   <div class="nds-dropmenu" data-select-name="perPage" data-select-value="3" data-per-page-target="${p}-grid" data-per-page-param>

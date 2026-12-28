@@ -517,11 +517,8 @@
             }
         });
 
-        // Reset all ellipsis trigger labels (icon is CSS ::after, just clear the
-        // page number). Bounded — one label per ellipsis.
-        pagination.querySelectorAll('.nds-ellipsis .nds-label').forEach(label => {
-            label.textContent = '';
-        });
+        const ellipsisTrigger = pagination.querySelector('.nds-pagination-ellipsis .nds-dropmenu-trigger');
+        if (ellipsisTrigger) setTriggerPage(ellipsisTrigger, null);
 
         if (!target) {
             // Lazy nav: the page's row isn't rendered — the trigger carries it.
@@ -539,12 +536,7 @@
         if (target.classList.contains('nds-dropmenu-item')) {
             // Without it the trigger never carries the active page, and once the
             // menu closes and drops its rows nothing holds it at all.
-            const ellipsisTrigger = target.closest('.nds-dropmenu')?.querySelector('.nds-dropmenu-trigger');
-            if (ellipsisTrigger) {
-                NDS.state.set(ellipsisTrigger, 'active');
-                const ellipsisLabel = ellipsisTrigger.querySelector('.nds-label');
-                if (ellipsisLabel) ellipsisLabel.textContent = pageNumber;
-            }
+            stampTriggerActive(pagination, pageNumber);
         }
     }
 
@@ -784,6 +776,7 @@
         next: 'Next page',
         page: 'Page {n}',
         more: 'More pages',
+        more_current: 'Page {n}, More pages',
         jump: 'Jump to page',
     });
     // Escaped: the pack is site-editable, and these land in innerHTML.
@@ -890,8 +883,17 @@
         const trigger = host.querySelector('.nds-pagination-ellipsis .nds-dropmenu-trigger');
         if (!trigger) return;
         NDS.state.set(trigger, 'active');
+        setTriggerPage(trigger, pageNumber);
+    }
+
+    // The page the ellipsis trigger stands for, or null for none. The aria-label
+    // hides the visible number from a screen reader, so it carries the number too.
+    function setTriggerPage(trigger, pageNumber) {
         const label = trigger.querySelector('.nds-label');
-        if (label) label.textContent = pageNumber;
+        if (label) label.textContent = pageNumber ?? '';
+        NDS.aria.current(trigger, pageNumber === null ? null : 'page');
+        if (pageNumber === null) strings.set(trigger, 'aria-label', 'more');
+        else strings.set(trigger, 'aria-label', 'more_current', { n: pageNumber });
     }
 
     // The lazily-windowed page range stamped on a generated ellipsis menu's

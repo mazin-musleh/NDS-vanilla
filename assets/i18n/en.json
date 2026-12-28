@@ -376,6 +376,7 @@
   "next": "Next page",
   "page": "Page {n}",
   "more": "More pages",
+  "more_current": "Page {n}, More pages",
   "jump": "Jump to page",
   "pagination": "Pagination"
  },
