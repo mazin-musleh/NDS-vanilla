@@ -1,7 +1,7 @@
 @use '../mixins' as *;
 
-// Primary by default; .nds-neutral opts out. Buttons, cards and avatars that are links keep their own look.
-:where(.nds-link, a):not(.nds-btn, .nds-card, .nds-avatar) {
+// Primary by default; .nds-neutral opts out. Buttons, cards, avatars, tags and chips that are links keep their own look.
+:where(.nds-link, a):not(.nds-btn, .nds-card, .nds-avatar, .nds-tag, .nds-chip) {
     color: var(--link-color, var(--link-primary));
     text-decoration: var(--link-decoration, none);
     word-wrap: break-word;

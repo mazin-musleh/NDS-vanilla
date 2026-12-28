@@ -43,6 +43,11 @@
   color: var(--_text);
   border: 1px solid var(--_border);
 
+  // A link keeps the tag's color; the underline marks it.
+  &:is(a):hover {
+    text-decoration: underline;
+  }
+
   // Chip-style truncation, fixed at one line: a tag is nowrap at a fixed
   // height, so it has no second line for a clamp to use — chips take the
   // --truncate knob, a tag would only ignore it.

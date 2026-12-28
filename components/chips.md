@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.0.0"
-last_edit: "20/11/2026 - 07:56 PM"
+updated: "2.4.x"
+last_edit: "28/12/2026 - 11:07 PM"
 ---
 
 <section id="chip-overview" class="nds-content-section nds-doc-overview">
