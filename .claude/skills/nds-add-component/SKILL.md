@@ -17,7 +17,7 @@ description: Use when adding a new NDS component or creating a new page - build 
 2. Add `@use 'components/[name]';` to `assets/css/nds-main.min.scss`
 3. Add JS in `_js/nds-[name].js` if needed — follow the canonicals in `.claude/skills/nds-js-audit/PERSONA.md` (controller naming, `destroy()` teardown, lifecycle pair by concept, console prefix, init sentinel, `{ signal }` listeners) — then run `ruby _plugins/js_processor.rb`
 4. Test the component in `playground.md` until behavior is correct
-5. Run `/nds-web-audit [name]` for platform and accessibility gaps (add its `MAP.md` row first), and fix the real ones before the doc page
+5. Run `/nds-web-audit [name]` for platform and accessibility gaps (add its `MAP.md` row first), and fix the real ones before the doc page. Then run `/nds-sr [name]`: how it reads in English and Arabic
 
 **Phase 2: Document & register** — only after Phase 1 verifies behavior.
 

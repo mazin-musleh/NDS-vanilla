@@ -84,6 +84,10 @@ not the obvious thing. Match the density of the file you are in; do not out-comm
 **Prefer CSS Logical Properties** (`margin-inline-start`, `padding-inline`, `inset-inline-start`, `text-align: start`) — they auto-adapt to text direction.
 **Use `@include ltr` ONLY** for transforms, gradients, or properties logical props don't cover.
 
+## Screen Readers
+
+**Changed what a component says, shows, hides or reorders, in HTML, CSS, JS or `_i18n/`? Run the `nds-sr` skill on each state you touched before you call it done**, in English and Arabic. Pure looks, such as a color or a gap, do not need it.
+
 ## SCSS and Tokens
 
 SCSS standards and design tokens: `_sass/sass.md`. Read it before you edit anything in `_sass/`.

@@ -1,6 +1,6 @@
 ---
 name: nds-web-audit
-description: Check an NDS component, shell part or the whole source against Google's modern-web-guidance guides (accessibility, forms, overlays, dark mode, carousels, dates, platform features), filtered through NDS house rules so only real gaps come back. Runs the guides at a pinned version through scripts/web-guidance.mjs — nothing installed, telemetry off. Use for "web audit tabs", "check X against modern web guidance", "what platform/a11y gaps does X have", "legacy scan", "update the web guides", and as the platform step when adding a new component. NOT for NDS token/selector rules (nds-css-audit), JS rules (nds-js-audit), doc pages (nds-doc) or performance numbers (nds-perf).
+description: Check an NDS component, shell part or the whole source against Google's modern-web-guidance guides (accessibility, forms, overlays, dark mode, carousels, dates, platform features), filtered through NDS house rules so only real gaps come back. Runs the guides at a pinned version through scripts/web-guidance.mjs — nothing installed, telemetry off. Use for "web audit tabs", "check X against modern web guidance", "what platform/a11y gaps does X have", "legacy scan", "update the web guides", and as the platform step when adding a new component. NOT for NDS token/selector rules (nds-css-audit), JS rules (nds-js-audit), doc pages (nds-doc), how a screen reader reads a part (nds-sr) or performance numbers (nds-perf).
 argument-hint: "[<component> | scan | sweep | update]"
 ---
 
