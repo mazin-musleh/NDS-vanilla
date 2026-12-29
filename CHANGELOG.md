@@ -22,7 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Tags, Chips** — A tag or chip that is a link keeps its color and size when hovered, focused or visited.
 - **Templates** — The 404 page title now says "Page not found", and its picture has an empty `alt`.
 - **Tooltip** — A click on a text term with a hover tooltip shows the balloon at once. Before, a click during the wait canceled it. Enter and Space show it too.
-- **Tooltip** — A screen reader now reads a text term with a hover tooltip as a button, reads its help once, and reads it again when a press opens the balloon.
+- **Tooltip** — A screen reader now reads a text term with a hover tooltip as a button, reads its help once, and reads it again when a press opens the balloon. An icon button whose tooltip repeats its name is read once too, and a `title` that says more than the name is read before the balloon opens.
 
 ## [2.4.0] - 2026-12-26
 

@@ -14,7 +14,7 @@
  *   data-tooltip-title · data-tooltip-message   build the balloon from attributes
  *   title                                       fallback message when data-tooltip-message
  *                                               is absent; stripped at init, balloon built
- *                                               on first open
+ *                                               on first open when it only repeats the name
  *   data-tooltip-status                         chip status; none = the help look (CSS)
  *   data-position="start|end"                   the balloon beside the trigger, on that
  *                                               inline side; the other side when it does not fit
@@ -34,7 +34,7 @@
  *   - While open the balloon is a [popover] in the top layer: nothing clips it, and it
  *     stays inside the tooltip root in the DOM.
  *   - The instance lives on the root as el.ndsTooltip.
- *   - A title-sourced balloon does not exist until the first open — query
+ *   - A title-sourced balloon that only repeats the name does not exist until the first open — query
  *     .nds-tooltip-balloon after nds:tooltip:opened, not at init.
  */
 /**
@@ -116,7 +116,7 @@
          *  National ID</span>`), that content IS the trigger — no chip is
          *  inserted. Only an empty root gets the auto-generated chip button.
          *
-         *  A balloon whose text came from `title` is built on first open: the
+         *  A balloon whose `title` only repeats the name is built on first open: the
          *  control names itself, so a row of icon buttons would otherwise hold
          *  a hidden balloon each from init. Authored data-tooltip-* text builds
          *  now — assistive tech reads the hidden balloon as the trigger's
@@ -170,7 +170,8 @@
             }
 
             if (hasBalloon) return;
-            if (fromTitle) this._lazyBalloon = true;
+            // A title that says more than the name is a description, so it is built now, for a screen reader.
+            if (fromTitle && this._isHelpTheName(this._root)) this._lazyBalloon = true;
             else this._root.appendChild(this._buildBalloon());
         }
 
@@ -244,7 +245,7 @@
 
             this._isTextTrigger = !this._trigger.matches('a, button, input, select, textarea');
             // Help that is the name is not the description too: it would be read twice.
-            const isNamedByHelp = this._isTextTrigger && this._nameByHelp();
+            const isNamedByHelp = this._isTextTrigger ? this._nameByHelp() : this._isHelpTheName(this._trigger);
             const existing = this._trigger.getAttribute('aria-describedby');
             if (!isNamedByHelp && (!existing || !existing.split(/\s+/).includes(id))) {
                 this._trigger.setAttribute('aria-describedby',
@@ -275,6 +276,15 @@
 
             this._root.ndsTooltip = this;
             this._root.setAttribute('data-nds-tooltip-initialized', 'true');
+        }
+
+        // An icon button's tooltip often shows its name and nothing more.
+        _isHelpTheName(trigger) {
+            const { tooltipTitle: title, tooltipMessage: message } = this._root.dataset;
+            const clean = (text) => (text || '').replace(/\s+/g, ' ').trim();
+            // ponytail: a name from aria-labelledby is not read, so its help may repeat it.
+            return !title && !trigger.hasAttribute('aria-labelledby') && clean(message) !== ''
+                && clean(message) === clean(trigger.getAttribute('aria-label') || trigger.textContent.replace(this.balloon?.textContent || '', ''));
         }
 
         // A trigger with nothing to read (a color dot, an icon) takes the help as its name.

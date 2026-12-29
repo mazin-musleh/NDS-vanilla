@@ -102,7 +102,7 @@ await run('a term for a screen reader', async (page, wait) => {
         const client = await cdp(page);
         const { result } = await client.send('Runtime.evaluate', { expression: 'document.getElementById("tt")' });
         const { nodes: [node] } = await client.send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: false });
-        return [node.role.value, node.name.value.trim(), node.description?.value].join(' | ');
+        return [node.role.value, node.name.value.trim(), node.description?.value ?? ''].join(' | ');
     };
     const want = 'button | Term | Some help text here';
     for (const [mode, html] of [['hover', TERM], ['click', TERM.replace(' data-tooltip-hover="0"', '')]]) {
@@ -116,7 +116,15 @@ await run('a term for a screen reader', async (page, wait) => {
         await page.evaluate(() => NDS.Tooltip.destroy(document.getElementById('tt')));
         ok(`${mode}: destroy takes the button role back`, await page.evaluate(() => !document.getElementById('tt').hasAttribute('role')));
     }
-    await page.evaluate(() => { document.getElementById('tt').remove(); return mount('<span class="nds-tooltip" id="tt" data-tooltip-hover data-tooltip-message="Help"><button type="button">Own</button></span>'); });
+    for (const [title, want] of [['Print', 'button | Print | '], ['Print this page', 'button | Print | Print this page']]) {
+        await page.evaluate((title) => { document.getElementById('tt')?.remove(); return mount(`<button type="button" class="nds-btn nds-icon-only nds-tooltip" id="tt" data-tooltip-hover="0" aria-label="Print" title="${title}"><i class="nds-icon nds-hgi-printer" aria-hidden="true"></i></button>`); }, title); await wait();
+        const before = ENGINE === 'chromium' ? await read() : '';
+        await page.keyboard.press('Shift'); await page.focus('#tt'); await wait(200);
+        ok(`icon button, title "${title}": the balloon opens`, await page.evaluate(() => look().shown));
+        if (ENGINE === 'chromium') ok(`icon button, title "${title}": no word is read twice, none is lost`, before === want && await read() === want, [before, await read()]);
+        await page.evaluate(() => document.getElementById('tt').remove());
+    }
+    await page.evaluate(() => { document.getElementById('tt')?.remove(); return mount('<span class="nds-tooltip" id="tt" data-tooltip-hover data-tooltip-message="Help"><button type="button">Own</button></span>'); });
     ok('a trigger with no text is named by its help, once', await page.evaluate(async () => {
         await mount('<span class="nds-tooltip" id="dot" data-tooltip-hover data-tooltip-message="Light mode"><i aria-hidden="true"></i></span>');
         const dot = document.getElementById('dot'), got = [dot.getAttribute('aria-label'), dot.hasAttribute('aria-describedby')].join();

@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.x"
-last_edit: "29/12/2026 - 09:48 PM"
+last_edit: "29/12/2026 - 10:19 PM"
 ---
 
 <section id="tooltip-overview" class="nds-content-section nds-doc-overview">
@@ -133,7 +133,7 @@ A term is a `.nds-tooltip` with text inside, and `nds-term` adds a dotted underl
 ### Title Attribute
 {: .nds-block-title}
 
-With no `data-tooltip-message`, the root's `title` is the message. Until the script loads, the browser shows `title` as its own tooltip. Then the script removes `title`, so the two never show together. An element with no other name keeps the text as its `aria-label`. The balloon is built on the first open, so a row of icon buttons adds no hidden balloons to the page.
+With no `data-tooltip-message`, the root's `title` is the message. Until the script loads, the browser shows `title` as its own tooltip. Then the script removes `title`, so the two never show together. An element with no other name keeps the text as its `aria-label`. When the message only repeats the name, a screen reader reads it once, and the balloon is built on the first open, so a row of icon buttons adds no hidden balloons to the page.
 
 </div>
   </div>
