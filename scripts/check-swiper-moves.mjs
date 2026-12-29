@@ -86,15 +86,59 @@ const cases = {
             await page.close();
         }
     },
-    // Tab onto a slide that only peeks in brings in the whole slide, both ways and in both directions.
+    // Tab stops at the slides on screen, then the buttons, once at the bullets, and out.
+    async tabStops() {
+        const three = '--max-slides: 3; --mid-slides: 3; --min-slides: 3; --peek: 60px';
+        const body = (i) => `<button type="button" id="b${i}">b${i}</button>`;
+        const at = (page) => page.evaluate(() => { const el = document.activeElement; return el.id || (el.matches('.nds-bullet') ? `dot${el.dataset.page}` : el.matches('.nds-prev') ? 'prev' : el.matches('.nds-next') ? 'next' : el.tagName); });
+        const walk = async (page, key, count) => { const got = []; for (let i = 0; i < count; i++) { await page.keyboard.press(key); await wait(40); got.push(await at(page)); } return got.join(' '); };
+        const swiper = (attrs) => `<button type="button" id="before">x</button>${fixture(attrs, { slides: 9, style: three, body })}<button type="button" id="after">x</button>`;
+        for (const dir of ['ltr', 'rtl']) {
+            const page = await open(swiper('')), next = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight', name = (text) => `tab stops, ${dir}: ${text}`;
+            await page.evaluate((dir) => { document.documentElement.dir = dir; }, dir); await wait(500);
+            await page.focus('#before');
+            same(name('first page'), await walk(page, 'Tab', 7), 'sw b0 b1 b2 next dot0 after');
+            same(name('and back'), await walk(page, 'Shift+Tab', 7), 'dot0 next b2 b1 b0 sw before');
+            await walk(page, 'Tab', 3);
+            await page.keyboard.press(next);
+            same(name('an arrow key from a slide that leaves goes to the swiper'), await at(page), 'sw');
+            await wait(900);
+            same(name('second page'), await walk(page, 'Tab', 7), 'b3 b4 b5 prev next dot1 after');
+            await walk(page, 'Shift+Tab', 1);
+            await page.keyboard.press(next);
+            same(name('an arrow key on a dot goes to the next dot'), await at(page), 'dot2');
+            await wait(900);
+            same(name('and moves the row'), await slide(page), 6);
+            await page.keyboard.press(next);
+            same(name('the last dot stays'), await at(page), 'dot2');
+            same(name('back into the last page'), await walk(page, 'Shift+Tab', 2), 'prev b8');
+            await wait(100);
+            same(name('no slide stays inert'), await page.evaluate(() => document.querySelectorAll('#sw [inert], #sw[inert]').length), 0);
+            await page.close();
+        }
+        const loop = await open(swiper('data-swiper-loop'));
+        await loop.focus('#sw');
+        await loop.keyboard.press('ArrowRight');   // LTR or RTL page: a wrap or a step, both land on a full page
+        await loop.keyboard.press('ArrowRight'); await loop.keyboard.press('ArrowRight');
+        const ids = await walk(loop, 'Tab', 3);
+        const first = await slide(loop);
+        same('tab stops, loop: Tab in the middle of a wrap lands on the slides on screen', ids, [0, 1, 2].map((n) => `b${first + n}`).join(' '));
+        await loop.close();
+        const bare = await open(swiper('').replace(/<div class="nds-swiper-navigation"[\s\S]*?<div class="nds-swiper-pagination"><\/div>\s*<\/div>/, ''));
+        await bare.focus('#after');
+        same('tab stops, no buttons: Shift+Tab from after the row enters the slides on screen', await walk(bare, 'Shift+Tab', 2), 'b2 b1');
+        await bare.close();
+    },
+    // Focus on a slide that only peeks in (a script, a screen reader) brings in the whole slide.
     async tabPeek() {
         for (const attrs of ['', 'data-swiper-loop']) for (const [dir, view] of [['ltr', 1], ['rtl', 1], ['ltr', 3]]) {
             const page = await open(fixture(attrs, { slides: 8, style: `--max-slides: ${view}; --mid-slides: ${view}; --min-slides: ${view}; --peek: 200px`, body: (i) => `<button type="button" id="b${i}">b${i}</button>` }));
             if (dir === 'rtl') { await page.evaluate(() => { document.documentElement.dir = 'rtl'; }); await wait(500); }
             await page.focus('#sw .nds-swiper-slide:not(.nds-swiper-clone) button');
             const cut = [];
-            for (const key of [...Array(7).fill('Tab'), ...Array(7).fill('Shift+Tab')]) {
-                await page.keyboard.press(key);
+            for (const key of [1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0]) {
+                await page.keyboard.press('Shift'); // keyboard modality, so focus() is focus-visible
+                await page.focus(`#sw .nds-swiper-slide:not(.nds-swiper-clone) #b${key}`);
                 await wait(900);
                 const got = await page.evaluate(() => {
                     const el = document.activeElement, slide = el.closest('.nds-swiper-slide')?.getBoundingClientRect(), row = document.querySelector('#sw .nds-swiper-wrapper').getBoundingClientRect();

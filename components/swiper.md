@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.x"
-last_edit: "29/12/2026 - 09:03 PM"
+last_edit: "29/12/2026 - 09:20 PM"
 ---
 
 <section id="swiper-overview" class="nds-content-section nds-doc-overview">
@@ -393,7 +393,7 @@ A Per view choice has one row for each knob it changes: write them all in the sw
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Keyboard Navigation</span>
-              <p class="nds-card-description">The swiper takes focus. The arrow keys move one page, in the reading direction. Home goes to the first page and End to the last. Tab to a control in a slide that is partly hidden, and the whole slide moves into view.</p>
+              <p class="nds-card-description">The swiper takes focus. The arrow keys move one page, in the reading direction. Home goes to the first page and End to the last. Tab stops only at the slides on screen, then at the buttons, and once at the bullets. On a bullet, the arrow keys go to the next one. A screen reader still finds every slide.</p>
             </div>
           </div>
         </li>

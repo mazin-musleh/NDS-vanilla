@@ -75,6 +75,7 @@
  *   - The markup is .nds-swiper-wrapper holding .nds-swiper-slide items, plus optional
  *     .nds-swiper-navigation (with .nds-prev / .nds-next) and .nds-swiper-pagination.
  *   - The instance lives on the element as el.ndsSwiper.
+ *   - Tab stops only in the slides on screen, and once on the bullets; the arrow keys move the row.
  *   - A swiper in a section nobody has scrolled to sets up when the section first draws
  *     (NDS.whenDrawn): until then it has no data-nds-swiper-initialized, bullets or clones.
  *     A method call sets it up at once.
@@ -121,6 +122,7 @@
         if (sharedKeydownAttached) return;
         sharedKeydownAttached = true;
         document.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab' && !e.defaultPrevented && !e.ctrlKey && !e.metaKey) activeSwipers.forEach(swiper => swiper._skipUnseen());
             if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' &&
                 e.key !== 'Home' && e.key !== 'End') return;
             // Alt+Left is the browser's Back, Ctrl+Home the page's top.
@@ -916,25 +918,27 @@
             this._syncPagination();
         }
 
+        // The page whose start is at or before the lead slide. A drifted loop
+        // then skips at most the last bullet on a wrap; the nearest start would
+        // also leap two bullets mid-cycle.
+        _getPage(real) {
+            let page = 0;
+            for (let i = 1; i < this._pageCount; i++) {
+                if (this._getPageStart(i) <= real) page = i;
+            }
+            return page;
+        }
+
         _syncPagination() {
             if (!this._pagination) return;
 
-            const bullets = this._pagination.querySelectorAll('.nds-bullet');
-            const current = this.realIndex;
-
-            // The page whose start is at or before the lead slide. A drifted loop
-            // then skips at most the last bullet on a wrap; the nearest start would
-            // also leap two bullets mid-cycle.
-            let currentPage = 0;
-            for (let i = 1; i < bullets.length; i++) {
-                if (this._getPageStart(i) <= current) currentPage = i;
-            }
-
-            bullets.forEach((bullet, i) => {
+            const currentPage = this._getPage(this.realIndex);
+            this._pagination.querySelectorAll('.nds-bullet').forEach((bullet, i) => {
                 const isActive = i === currentPage;
                 if (isActive) NDS.state.add(bullet, 'active');
                 else NDS.state.remove(bullet, 'active');
                 NDS.aria.current(bullet, isActive ? 'true' : null);
+                bullet.tabIndex = isActive ? 0 : -1; // one Tab stop for all the bullets; the arrow keys move between them
             });
         }
 
@@ -969,6 +973,7 @@
         _handleKeydown(e) {
             if (this._container.contains(e.target) && this._ownsArrows(e.target)) return;
             const rtl = NDS.isRtl;
+            if (this._aim == null) this._aimReal = this.realIndex; // no move from this key: _followMove reads where the row is
             switch (e.key) {
                 case 'ArrowLeft':
                     e.preventDefault();
@@ -987,6 +992,36 @@
                     this.goTo(this._getPageStart(this._pageCount - 1));
                     break;
             }
+            this._followMove();
+        }
+
+        // After a key's move: focus on a bullet goes to the new page's bullet, and focus in a slide that
+        // left the view goes to the swiper, so the next Tab starts at the slides on screen.
+        _followMove() {
+            const active = document.activeElement, first = this._aimReal;
+            if (this._pagination?.contains(active)) {
+                this._pagination.querySelectorAll('.nds-bullet')[this._getPage(first)]?.focus({ preventScroll: true });
+                return;
+            }
+            const index = this._slides.findIndex(slide => slide.contains(active));
+            if (index < 0) return;
+            const real = this.toRealIndex(index);
+            if (real < first || real >= first + this.slidesPerView) this._container.focus({ preventScroll: true });
+        }
+
+        // Tab stops only in the slides on screen. The others are inert just while the browser picks the next
+        // stop: always inert, they would be missing from a screen reader's list and from find in page.
+        _skipUnseen() {
+            const active = document.activeElement;
+            // From outside, Tab enters by the swiper or its buttons; only a row with none is entered by its last slide.
+            if (!this._container.contains(active) && this._navigation) return;
+            // A loop's move may end on a copy, which has no Tab stops: land on its real slide first.
+            if (this._loop && this._aimIndex != null) { this._jumpTo(this._aimIndex); this._clearAim(); this._settleLoop(); }
+            const first = this._aimIndex ?? this.currentIndex;
+            const unseen = this._slides.filter((slide, j) => (j < first || j >= first + this.slidesPerView)
+                && !slide.inert && !slide.contains(active) && !slide.classList.contains('nds-swiper-clone'));
+            unseen.forEach(slide => { slide.inert = true; });
+            setTimeout(() => unseen.forEach(slide => { slide.inert = false; }));
         }
 
         // ==============================================
