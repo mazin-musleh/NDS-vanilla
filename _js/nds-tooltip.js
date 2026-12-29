@@ -19,10 +19,10 @@
  *   data-position="start|end"                   the balloon beside the trigger, on that
  *                                               inline side; the other side when it does not fit
  *   data-tooltip-hover                          opt in to hover; the value is the open
- *                                               delay in ms (bare attribute = 120). A tap
- *                                               toggles a text term only; on a link/button
- *                                               it runs the action and closes the balloon.
- *                                               A click during the delay cancels the open
+ *                                               delay in ms (bare attribute = 120). On a text
+ *                                               term a click opens at once and a tap toggles;
+ *                                               on a link/button both run the action and
+ *                                               close the balloon, or cancel the wait
  *   written by the component: data-position-vertical="top" on the root and the balloon
  *                             when the balloon flips above the trigger;
  *                             data-position-horizontal="left|right" with data-position
@@ -210,15 +210,18 @@
         _adoptBalloon(balloon) {
             this.balloon = balloon;
             // An authored balloon gets its own attributes back; a built one leaves whole.
-            const had = ['role', 'popover', 'id'].filter((attribute) => balloon.hasAttribute(attribute));
+            const had = ['role', 'popover', 'id', 'aria-hidden'].filter((attribute) => balloon.hasAttribute(attribute));
             const style = balloon.getAttribute('style');   // open() places it inline
             this._undo.push(() => {
-                ['role', 'popover', 'id'].forEach((attribute) => { if (!had.includes(attribute)) balloon.removeAttribute(attribute); });
+                ['role', 'popover', 'id', 'aria-hidden'].forEach((attribute) => { if (!had.includes(attribute)) balloon.removeAttribute(attribute); });
                 if (style === null) balloon.removeAttribute('style'); else balloon.setAttribute('style', style);
             });
             balloon.setAttribute('role', 'tooltip');
             balloon.setAttribute('popover', 'manual');
             balloon.id = this._balloonId;
+            // Inside its own trigger the open balloon would join the trigger's name and be read twice. Hidden,
+            // it is still the description.
+            if (this._trigger === this._root && !balloon.querySelector(NDS.focusableSel)) NDS.aria.hidden(balloon, true);
             const { signal } = this.abortController;
             // Something else hid the balloon (a closing modal): close with it, so the state follows.
             balloon.addEventListener('toggle', (e) => { if (e.newState === 'closed' && this._isOpen) this.close(); }, { signal });
@@ -239,8 +242,11 @@
             // exists yet or is built on first open.
             const id = this._balloonId = (this.balloon && this.balloon.id) || NDS.getUniqueId('nds-tooltip-');
 
+            this._isTextTrigger = !this._trigger.matches('a, button, input, select, textarea');
+            // Help that is the name is not the description too: it would be read twice.
+            const isNamedByHelp = this._isTextTrigger && this._nameByHelp();
             const existing = this._trigger.getAttribute('aria-describedby');
-            if (!existing || !existing.split(/\s+/).includes(id)) {
+            if (!isNamedByHelp && (!existing || !existing.split(/\s+/).includes(id))) {
                 this._trigger.setAttribute('aria-describedby',
                     existing ? `${existing} ${id}` : id);
                 this._undo.push(() => {
@@ -250,13 +256,13 @@
             }
 
             // A text trigger (span root) has no native activation — Enter/Space
-            // are handled in _addEventListeners(). Hover mode opens on focus instead.
-            this._isTextTrigger = !this._trigger.matches('a, button, input, select, textarea');
+            // are handled in _addEventListeners().
             if (this._isTextTrigger && !this._trigger.hasAttribute('tabindex')) {
                 this._trigger.setAttribute('tabindex', '0');
                 this._undo.push(() => this._trigger.removeAttribute('tabindex'));
             }
-            if (this._isTextTrigger && !this._hoverMode && !this._trigger.hasAttribute('role')) {
+            // A hover tooltip around a control of its own (a wrapped button) is no button itself.
+            if (this._isTextTrigger && !this._trigger.hasAttribute('role') && !(this._hoverMode && this._hasOwnControl())) {
                 this._trigger.setAttribute('role', 'button');
                 this._undo.push(() => this._trigger.removeAttribute('role'));
             }
@@ -269,6 +275,28 @@
 
             this._root.ndsTooltip = this;
             this._root.setAttribute('data-nds-tooltip-initialized', 'true');
+        }
+
+        // A trigger with nothing to read (a color dot, an icon) takes the help as its name.
+        _nameByHelp() {
+            const trigger = this._trigger, { tooltipTitle: title, tooltipMessage: message } = this._root.dataset;
+            const isNamed = trigger.matches('[aria-label], [aria-labelledby]') || trigger.querySelector('img[alt]:not([alt=""]), [aria-label]')
+                || trigger.textContent.replace(trigger.contains(this.balloon) ? this.balloon.textContent : '', '').trim();
+            const help = [title, message].filter(Boolean).join('. ');
+            if (isNamed || !help) return false;
+            NDS.aria.label(trigger, help);
+            this._undo.push(() => trigger.removeAttribute('aria-label'));
+            return true;
+        }
+
+        _hasOwnControl() {
+            return Array.from(this._trigger.querySelectorAll(NDS.focusableSel)).some((el) => !this.balloon?.contains(el));
+        }
+
+        // Asked for by a press, not by hover or focus: a screen reader hears the text, as nothing else changes for it.
+        _openByPress() {
+            this.open();
+            NDS.announce(this.balloon.innerText.replace(/\s+/g, ' ').trim());
         }
 
         // A trigger that also opens a menu: the balloon would cover the open menu's first item.
@@ -308,20 +336,15 @@
                 this._trigger.addEventListener('pointerleave', this._hoverClose, { signal });
 
                 this._trigger.addEventListener('click', (e) => {
-                    // Only touch taps on a text term toggle. Every click on a
-                    // link/button lets the action proceed and gets the balloon out
-                    // of its way — a tap must not hijack a nav action or a link.
-                    // Mouse clicks, keyboard-synthesized clicks (pointerType "") and
-                    // MouseEvent clicks in browsers without pointer-typed click
-                    // (pointerType undefined) on a term do nothing, so the balloon
-                    // stays as it is. Any click cancels a delayed open still pending.
+                    // Any click ends a wait still pending. On a link/button the action
+                    // proceeds and the balloon gets out of its way. A text term has no
+                    // action: a click shows the balloon at once and never closes it (hover
+                    // may have opened it a moment ago); only a touch tap toggles.
                     clearTimeout(this._hoverTimer);
-                    if (e.pointerType !== 'touch' || !this._isTextTrigger) {
-                        if (!this._isTextTrigger) this.close();
-                        return;
-                    }
+                    if (!this._isTextTrigger) { this.close(); return; }
+                    if (e.pointerType !== 'touch') { this._openByPress(); return; }
                     e.preventDefault();
-                    this._isOpen ? this.close() : this.open();
+                    this._isOpen ? this.close() : this._openByPress();
                 }, { signal });
 
                 // Sighted keyboard users: show on visible focus, drop on blur.
@@ -333,15 +356,15 @@
                 // Default: click-toggle for every input type.
                 this._trigger.addEventListener('click', (e) => {
                     e.preventDefault();
-                    this._isOpen ? this.close() : this.open();
+                    this._isOpen ? this.close() : this._openByPress();
                 }, { signal });
             }
 
             this._trigger.addEventListener('keydown', (e) => {
-                if (this._isTextTrigger && !this._hoverMode && (e.key === 'Enter' || e.key === ' ')) {
-                    e.preventDefault();
-                    this._isOpen ? this.close() : this.open();
-                }
+                if (!this._isTextTrigger || e.target !== this._trigger || (e.key !== 'Enter' && e.key !== ' ')) return;
+                e.preventDefault();
+                // Focus has opened a hover balloon already: a press closing it would take away what it asks for.
+                if (this._isOpen && !this._hoverMode) this.close(); else this._openByPress();
             }, { signal });
         }
 

@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.4.0"
-last_edit: "21/12/2026 - 10:16 PM"
+updated: "2.4.x"
+last_edit: "29/12/2026 - 09:48 PM"
 ---
 
 <section id="tooltip-overview" class="nds-content-section nds-doc-overview">
@@ -118,7 +118,7 @@ By default a click on the trigger opens the balloon, and a second click closes i
 ### Hover Mode
 {: .nds-block-title}
 
-`data-tooltip-hover` opens the balloon when the mouse rests on the trigger, and when the trigger gets focus from the keyboard. The balloon stays open while the mouse moves into it, and closes when the mouse leaves both. A click during the wait cancels the open. On a link or a button, a click or a tap runs the action and closes the balloon. On a text term, a tap opens and closes the balloon, and a mouse click does nothing.
+`data-tooltip-hover` opens the balloon when the mouse rests on the trigger, and when the trigger gets focus from the keyboard. The balloon stays open while the mouse moves into it, and closes when the mouse leaves both. On a link or a button, a click or a tap runs the action and closes the balloon, and a click during the wait cancels the open. On a text term, a click opens the balloon at once, without the wait, and a tap opens and closes it.
 
 ### Auto Markup
 {: .nds-block-title}
@@ -128,7 +128,7 @@ Put `data-tooltip-title`, `data-tooltip-message` or both on `.nds-tooltip`, and 
 ### Text Term
 {: .nds-block-title}
 
-A term is a `.nds-tooltip` with text inside, and `nds-term` adds a dotted underline and the help cursor. The script makes the term reachable with Tab. In click mode it also gives the term `role="button"`, and Enter or Space opens and closes the balloon.
+A term is a `.nds-tooltip` with text inside, and `nds-term` adds a dotted underline and the help cursor. Use it on any word in a text, or on a tag. The script makes the term a help button: Tab reaches it, and it gets `role="button"`. A click, Enter or Space shows the balloon. In click mode, a second one closes it. A trigger with no text, such as a color dot, takes the message as its name.
 
 ### Title Attribute
 {: .nds-block-title}
@@ -194,7 +194,7 @@ With no `data-tooltip-message`, the root's `title` is the message. Until the scr
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Accessibility</span>
-              <p class="nds-card-description">The balloon gets <code class="nds-inline-code lang-html">role="tooltip"</code> and an id. The trigger's <code class="nds-inline-code lang-html">aria-describedby</code> points to it, so a screen reader reads the message when the trigger gets focus.</p>
+              <p class="nds-card-description">The balloon gets <code class="nds-inline-code lang-html">role="tooltip"</code> and an id. The trigger's <code class="nds-inline-code lang-html">aria-describedby</code> points to it, so a screen reader reads the message when the trigger gets focus. When a press opens the balloon, the screen reader reads it again.</p>
             </div>
           </div>
         </li>
@@ -277,7 +277,7 @@ With no `data-tooltip-message`, the root's `title` is the message. Until the scr
 
 | Key | Where | Effect |
 |---|---|---|
-| Enter, Space | trigger | Opens or closes the balloon. On a text term, only in click mode |
+| Enter, Space | trigger | Opens or closes the balloon. In hover mode, opens it on a text term, and runs the action of a link or a button |
 | Tab | trigger | In hover mode, focus opens the balloon and leaving closes it |
 | Escape | anywhere | Closes the open balloon. On the trigger, also returns focus to it |
 {: .nds-table .nds-responsive}

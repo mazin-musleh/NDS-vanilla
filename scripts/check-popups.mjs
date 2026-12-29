@@ -5,7 +5,7 @@
 // Usage: node scripts/check-popups.mjs
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { launch, ENGINE } from './lib/browser.mjs';
+import { cdp, launch, ENGINE } from './lib/browser.mjs';
 
 const URL_ = 'http://localhost:4002/NDS-vanilla/components/modal.html';
 const browser = await launch();
@@ -83,6 +83,47 @@ await run('outside click', async (page, wait, look) => {
     ok('a click elsewhere closes it', !(await look()).tip);
     await page.click('#tt button'); await wait(200); await page.click('#tt button'); await wait(200);
     ok('a second press on the trigger closes it', !(await look()).tip);
+});
+await run('click during the hover wait', async (page, wait, look) => {
+    await page.evaluate((h) => mount(h), TERM.replace('hover="0"', 'hover="500"')); await wait();
+    await page.hover('#tt'); await wait(100); ok('the term waits', !(await look()).tip);
+    await page.click('#tt'); await wait(100); ok('a click on a term shows its balloon at once', (await look()).shown);
+    await page.click('#tt'); await wait(700); ok('a second click leaves it open', (await look()).shown);
+    await page.mouse.move(640, 700); await wait(400); ok('it closes when the mouse leaves', !(await look()).tip);
+    await page.click('#tt'); await wait(100); ok('and a click shows it again', (await look()).shown);
+});
+await run('click during the hover wait, button', async (page, wait, look) => {
+    await page.evaluate((h) => mount(h), '<button type="button" class="nds-btn nds-tooltip" id="tt" data-tooltip-hover="500" data-tooltip-message="Help">Go</button>'); await wait();
+    await page.hover('#tt'); await wait(100); await page.click('#tt'); await wait(800); ok('a click on a button still cancels it', !(await look()).tip);
+});
+await run('a term for a screen reader', async (page, wait) => {
+    const said = () => page.evaluate(() => [...document.querySelectorAll('body > [aria-live]')].map((el) => el.textContent).join(''));
+    const read = async () => { // the name and description the browser hands over, balloon open or not
+        const client = await cdp(page);
+        const { result } = await client.send('Runtime.evaluate', { expression: 'document.getElementById("tt")' });
+        const { nodes: [node] } = await client.send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: false });
+        return [node.role.value, node.name.value.trim(), node.description?.value].join(' | ');
+    };
+    const want = 'button | Term | Some help text here';
+    for (const [mode, html] of [['hover', TERM], ['click', TERM.replace(' data-tooltip-hover="0"', '')]]) {
+        await page.evaluate((h) => { document.getElementById('tt')?.remove(); return mount(h); }, html); await wait();
+        if (ENGINE === 'chromium') ok(`${mode}: a button with its text and its help`, await read() === want, await read());
+        await page.focus('#tt'); await page.keyboard.press('Enter'); await wait(200);
+        ok(`${mode}: Enter opens it and says it`, await page.evaluate(() => look().shown) && await said() === 'Some help text here', await said());
+        if (ENGINE === 'chromium') ok(`${mode}: open, the help is still read once`, await read() === want, await read());
+        await page.keyboard.press('Escape'); await wait(100); ok(`${mode}: Escape closes it, focus stays`, await page.evaluate(() => !look().tip && document.activeElement.id === 'tt'));
+        await page.keyboard.press(' '); await wait(200); ok(`${mode}: Space opens it`, await page.evaluate(() => look().shown));
+        await page.evaluate(() => NDS.Tooltip.destroy(document.getElementById('tt')));
+        ok(`${mode}: destroy takes the button role back`, await page.evaluate(() => !document.getElementById('tt').hasAttribute('role')));
+    }
+    await page.evaluate(() => { document.getElementById('tt').remove(); return mount('<span class="nds-tooltip" id="tt" data-tooltip-hover data-tooltip-message="Help"><button type="button">Own</button></span>'); });
+    ok('a trigger with no text is named by its help, once', await page.evaluate(async () => {
+        await mount('<span class="nds-tooltip" id="dot" data-tooltip-hover data-tooltip-message="Light mode"><i aria-hidden="true"></i></span>');
+        const dot = document.getElementById('dot'), got = [dot.getAttribute('aria-label'), dot.hasAttribute('aria-describedby')].join();
+        NDS.Tooltip.destroy(dot);
+        return got === 'Light mode,false' && !dot.hasAttribute('aria-label');
+    }));
+    ok('a hover tooltip around a control is no button', await page.evaluate(() => !document.getElementById('tt').hasAttribute('role')));
 });
 await run('shared trigger', async (page, wait, look) => {
     await adoptTheme(page);

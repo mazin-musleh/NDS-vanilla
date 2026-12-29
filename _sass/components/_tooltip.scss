@@ -47,6 +47,9 @@
     text-decoration: underline dotted;
     text-underline-offset: 3px;
     vertical-align: unset;
+    // Its role="button" turns selection off (_base.scss); a word in a text stays copyable.
+    -webkit-user-select: text;
+    user-select: text;
   }
 
   // Declarative root ships empty; JS (extras bundle, post-reveal) inserts the
