@@ -54,6 +54,28 @@ const expanded = (page) => page.evaluate((sel) => document.querySelector(sel).ge
     await page.context().close();
 }
 
+// An open drawer or menu dims the page: Tab and Shift+Tab go around inside the nav.
+for (const width of [360, 1280]) {
+    const page = await open('sample-nav.html', width);
+    await page.locator(width < 960 ? '.nds-nav-toggler button' : TRIGGER).first().focus();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(500);
+    for (const key of ['Tab', 'Shift+Tab']) {
+        let left = 0;
+        const stops = new Set();
+        for (let i = 0; i < 40; i++) {
+            await page.keyboard.press(key);
+            const stop = await page.evaluate(() => { const el = document.activeElement; return el.closest('.nds-main-nav') ? [...document.querySelectorAll('.nds-main-nav *')].indexOf(el) : -1; });
+            if (stop < 0) left++; else stops.add(stop);
+        }
+        check(!left && stops.size > 1, `${width}px, open: ${key} stays in the nav (${stops.size} stops, ${left} outside)`);
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    check(await page.evaluate(() => !!document.activeElement.closest('.nds-main-nav')), `${width}px: Escape keeps focus in the nav`);
+    await page.context().close();
+}
+
 // Show More: on a bar too narrow for its links, the button scrolls them.
 {
     let done = false;

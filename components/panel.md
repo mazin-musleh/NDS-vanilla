@@ -5,8 +5,8 @@ hero_title: Panels
 hero_description: A panel is a surface that slides in from an edge of the screen, for settings, filters or details the user opens on demand.
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 since: "1.5.0"
-updated: "2.4.0"
-last_edit: "24/12/2026 - 04:36 PM"
+updated: "2.4.x"
+last_edit: "29/12/2026 - 09:07 PM"
 lang: en
 direction: ltr
 ---
@@ -223,7 +223,7 @@ Every option goes on the `nds-panel` element, except Resizable, which has two ro
 ### Sheet
 {: .nds-block-title}
 
-A top or bottom panel is a sheet: it spans the full width of the screen. The sheet is as tall as its content, up to 60% of the screen, and the body scrolls past that. Its content lines up with the page content at every screen size. Only the two corners that face the page are rounded.
+A top or bottom panel is a sheet: it spans the full width of the screen. The sheet is as tall as its content, up to 60% of the screen, and the body scrolls past that. Its content lines up with the page content at every screen size. Only the two corners that face the page are rounded. While a bottom panel without `data-panel-modal` is open, the page gets extra room at its end, so the panel never covers the control that has focus.
 
 ### Modal
 {: .nds-block-title}

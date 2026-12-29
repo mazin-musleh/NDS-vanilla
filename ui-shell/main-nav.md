@@ -7,8 +7,8 @@ breadcrumb: [["UI Shell", "/components/?shelf=UI%20Shell"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.4.0"
-last_edit: "21/12/2026 - 11:16 PM"
+updated: "2.4.x"
+last_edit: "29/12/2026 - 09:07 PM"
 ---
 
 <section id="mainnav-overview" class="nds-content-section nds-doc-overview">
@@ -636,7 +636,7 @@ Below 960px, the actions move into the drawer, in one row at its bottom. An acti
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Backdrop Overlay</span>
-              <p class="nds-card-description">An open menu or drawer dims the page behind it. A click on the dimmed page closes it.</p>
+              <p class="nds-card-description">An open menu or drawer dims the page behind it. A click on the dimmed page closes it. Tab and Shift + Tab stay in the navigation until it closes.</p>
             </div>
           </div>
         </li>

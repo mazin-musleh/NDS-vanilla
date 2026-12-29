@@ -138,6 +138,8 @@
             panel.show();
         }
 
+        if (!modalPanels.has(panel) && panel.getAttribute('data-panel-side') === 'bottom') keepPageClear(panel, signal);
+
         // Track the sticky-header bottom for EVERY side: inline panels + top
         // sheets pin their block-start below it (the nav paints at a higher
         // z-index), and bottom sheets cap their height against it so a tall
@@ -194,6 +196,31 @@
             else panel.dispatchEvent(new CustomEvent('nds:panel:opened', {
                 detail: { panel }, bubbles: true,
             }));
+        });
+    }
+
+    // The page under a plain sheet stays in use: room at its end, so Tab never rests behind the sheet (WCAG 2.4.11).
+    function keepPageClear(panel, signal) {
+        const { style } = document.documentElement;
+        const uncover = () => {
+            const active = document.activeElement;
+            if (signal.aborted || !active || panel.contains(active) || !active.matches(':focus-visible')) return;
+            const { top, bottom } = active.getBoundingClientRect();
+            if (bottom > window.innerHeight - panel.offsetHeight && top < window.innerHeight) active.scrollIntoView({ block: 'nearest' });
+        };
+        const offResize = NDS.onElementResize(panel, () => {
+            const height = panel.offsetHeight + 'px';
+            return () => {
+                style.paddingBlockEnd = height;
+                style.scrollPaddingBlockEnd = `calc(${height} + var(--spacing-md))`; // room for the focus ring
+                uncover();
+            };
+        });
+        // Safari's Tab ignores scroll-padding, and scrolls after focusin.
+        document.addEventListener('focusin', () => requestAnimationFrame(uncover), { signal });
+        signal.addEventListener('abort', () => {
+            offResize();
+            style.paddingBlockEnd = style.scrollPaddingBlockEnd = '';
         });
     }
 

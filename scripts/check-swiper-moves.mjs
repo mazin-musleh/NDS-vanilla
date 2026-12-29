@@ -86,6 +86,26 @@ const cases = {
             await page.close();
         }
     },
+    // Tab onto a slide that only peeks in brings in the whole slide, both ways and in both directions.
+    async tabPeek() {
+        for (const attrs of ['', 'data-swiper-loop']) for (const [dir, view] of [['ltr', 1], ['rtl', 1], ['ltr', 3]]) {
+            const page = await open(fixture(attrs, { slides: 8, style: `--max-slides: ${view}; --mid-slides: ${view}; --min-slides: ${view}; --peek: 200px`, body: (i) => `<button type="button" id="b${i}">b${i}</button>` }));
+            if (dir === 'rtl') { await page.evaluate(() => { document.documentElement.dir = 'rtl'; }); await wait(500); }
+            await page.focus('#sw .nds-swiper-slide:not(.nds-swiper-clone) button');
+            const cut = [];
+            for (const key of [...Array(7).fill('Tab'), ...Array(7).fill('Shift+Tab')]) {
+                await page.keyboard.press(key);
+                await wait(900);
+                const got = await page.evaluate(() => {
+                    const el = document.activeElement, slide = el.closest('.nds-swiper-slide')?.getBoundingClientRect(), row = document.querySelector('#sw .nds-swiper-wrapper').getBoundingClientRect();
+                    return [el.id, !!slide && slide.left >= row.left - 2 && slide.right <= row.right + 2];
+                });
+                if (!got[1]) cut.push(`${key} ${got[0]}`);
+            }
+            same(`${attrs || 'plain'} ${dir}, ${view} in view: a focused slide shows whole`, cut, []);
+            await page.close();
+        }
+    },
     async pageKeys() {
         const page = await open(`${fixture()}<div style="height:3000px"></div>`);
         const top = () => page.evaluate(() => Math.round(scrollY));

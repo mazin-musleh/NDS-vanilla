@@ -782,7 +782,15 @@
             wrapper.addEventListener('wheel', () => this._clearAim(), { passive: true, signal });
             wrapper.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') this._clearAim(); }, { passive: true, signal });
             // So does Tab, which scrolls to the focused slide. A mouse press scrolls nothing: the move goes on.
-            wrapper.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) this._clearAim(); }, { signal });
+            wrapper.addEventListener('focusin', (e) => {
+                if (!e.target.matches(':focus-visible')) return;
+                const from = this._aim ?? Math.abs(wrapper.scrollLeft);
+                this._clearAim();
+                // A frame later: Safari scrolls to the control after this event, over any move made here.
+                requestAnimationFrame(() => {
+                    if (!signal.aborted && this._aim === null) this._showWhole(this._slides.findIndex(slide => slide.contains(e.target)), from);
+                });
+            }, { signal });
 
             // The gutter mask cuts cards short of the screen edge; CSS lifts it while the row moves.
             if (this._isHero || this._spotlight || !this._container.closest(':where(.nds-content-wrapper, .nds-hero-section, .nds-content-section) > .nds-breakout')) return;
@@ -803,6 +811,19 @@
         }
 
         _clearAim() { this._aim = this._aimIndex = null; }
+
+        // The browser stops at a focused control's first pixels, so a peeking slide would stay cut: bring in
+        // all of it by the shortest move. from = where the row rests, or is on its way to.
+        _showWhole(index, from) {
+            if (index < 0 || this._spotlight) return;
+            const first = this._slides[1] ? Math.round(from / this._getOffset(this._slides[1])) : 0;
+            const target = index < first ? index : Math.max(first, index - this.slidesPerView + 1);
+            const offset = Math.min(this._getOffset(this._slides[target]), this.wrapper.scrollWidth - this.wrapper.clientWidth);
+            if (Math.abs(Math.abs(this.wrapper.scrollLeft) - offset) <= 2) return;
+            this._aim = offset;
+            this._aimIndex = target;
+            this.wrapper.scrollTo({ left: NDS.isRtl ? -offset : offset });
+        }
 
         get _sizeKey() { return `${this.wrapper.clientWidth}/${this.slidesPerView}`; }
 

@@ -224,6 +224,11 @@ html[dir="rtl"] .nds-fab-dock > :not([dir]) {
     transform: none;
 }
 
+// And lifts it over the cookie sheet (996), which would hide it.
+.nds-fab-dock:has(:focus-visible) {
+    --_fab-dock-z: var(--fab-dock-z, 997);
+}
+
 // Zero-height mark at the end of <body>. Its children are the rulers nds-fab.js observes:
 // 4 screens up from the page end, and from the page top. Up, because down would make the page scroll.
 .nds-fab-sentinel {

@@ -204,6 +204,26 @@ const cases = {
         }), true);
         await c.close();
     },
+    // Tab at the page end never rests behind the notice (WCAG 2.4.11), and the room it takes goes with it.
+    async covered() {
+        for (const width of [1280, 360]) {
+            const c = await context(width), page = await tab(c);
+            await page.evaluate(() => NDS.Cookies.open('notice', null, { focus: false }));
+            await page.waitForSelector('#nds-cookies-panel[data-state~="open"]:not([data-state~="opening"])');
+            const links = await page.evaluate(() => { const all = [...document.querySelectorAll('footer a[href]')]; all.forEach((el, i) => { el.dataset.n = i; }); return all.length; });
+            const hidden = [];
+            for (let i = 0; i < links; i++) {
+                await page.keyboard.press('Shift'); // keyboard modality, so focus() is focus-visible
+                await page.evaluate((i) => document.querySelector(`footer [data-n="${i}"]`).focus(), i);
+                // Safari glides there: give it a second to arrive.
+                await page.waitForFunction(() => document.activeElement.getBoundingClientRect().bottom <= document.getElementById('nds-cookies-panel').getBoundingClientRect().top, null, { timeout: 1000 }).catch(() => hidden.push(i));
+            }
+            same(`${width}px: no footer link behind the notice (${links} links)`, [links > 0, hidden], [true, []]);
+            await page.evaluate(() => NDS.Cookies.close()); await wait(600);
+            same(`${width}px: closed, the page keeps no extra room`, await page.evaluate(() => [document.documentElement.style.paddingBlockEnd, document.documentElement.style.scrollPaddingBlockEnd]), ['', '']);
+            await c.close();
+        }
+    },
     async blocked() {
         const c = await context();
         const page = await c.newPage();

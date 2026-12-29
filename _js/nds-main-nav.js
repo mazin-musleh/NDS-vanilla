@@ -1013,6 +1013,13 @@
             if (e.target.closest('.nds-nav-toggler')) { e.preventDefault(); toggleNavbar(); }
         }, { signal });
 
+        // The page is dimmed while the drawer or a menu is open: Tab stays in the nav, not under the dim layer.
+        document.addEventListener('keydown', NDS.trapFocus(() => navBackdropOwner ? dom.nav : null), { signal });
+        // Safari's Tab skips links, so it can leave from a button before the end: focus goes back to it.
+        document.addEventListener('focusin', ({ target, relatedTarget }) => {
+            if (navBackdropOwner && dom.nav?.contains(relatedTarget) && !dom.nav.contains(target) && target.matches(':focus-visible')) relatedTarget.focus();
+        }, { signal });
+
         // When a modal or a panel opens, dismiss any open nav drawer/dropdowns so it
         // sits on a clean overlay (a menu item that opens a panel left the menu over it).
         document.addEventListener('nds:modal:opened', closeOpen, { signal });

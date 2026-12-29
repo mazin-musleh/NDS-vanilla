@@ -12,9 +12,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 - **Custom Select** — The description of a picked or hovered option is easier to read, in light and dark.
+- **Cookies, Panel** — An open bottom panel, such as the cookie notice, no longer covers the control that has keyboard focus.
 - **Drawer, Dropmenu, Pagination** — The search and page number fields they add have an `id`, so Chrome no longer lists an issue for them.
+- **FAB** — A button with keyboard focus shows above the cookie notice.
+- **Main Navigation** — While the phone menu or a dropdown is open, Tab stays in the navigation and no longer goes to the dimmed page behind it.
 - **Pagination** — When the "…" button shows the current page, a screen reader now reads its number, in English and Arabic.
 - **Prose** — A divider inside a component, such as a Dropmenu, keeps the spacing its component or parent sets.
+- **Swiper** — Tab to a control in a partly hidden slide brings the whole slide into view.
 - **Tags, Chips** — A tag or chip that is a link keeps its color and size when hovered, focused or visited.
 - **Templates** — The 404 page title now says "Page not found", and its picture has an empty `alt`.
 
