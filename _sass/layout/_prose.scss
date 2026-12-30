@@ -17,6 +17,9 @@
    shares `prose-flow` for preview parity. */
 
 @mixin prose-flow {
+    // The gap between two paragraphs. Media takes twice as much.
+    --_prose-gap: var(--prose-gap, var(--spacing-xl));
+
     // Arabic fills ~21px of a 24px line box in IBM Plex Sans Arabic vs Latin's
     // ~15px, so the same padding reads far tighter. RTL (default) gets a step
     // more; @include ltr tightens it back for Latin.
@@ -34,7 +37,7 @@
     // never pushes the element away from the one above it.
     // An .nds-table sits in a scroll wrapper: the wrapper takes the gap, or it shows inside the scroll box.
     :where(p, ul, ol, blockquote, figure, table:not(.nds-table), .nds-table-wrapper, pre, .nds-code, .nds-alert) {
-        margin-block-end: var(--spacing-xl);
+        margin-block-end: var(--_prose-gap);
     }
 
     // Editors wrap quote, list-item and cell text in <p>: its gap would pad
@@ -43,11 +46,12 @@
         margin-block-end: 0;
     }
 
-    // A bare image straight from an editor. Direct children only: <figure>
-    // already carries the gap, and an image inside one must not push its
-    // caption away — same for an <img> an editor wrapped in a <p>.
-    > :where(img, picture) {
-        margin-block: var(--spacing-xl);
+    // Media gets twice the paragraph gap on both sides, or it reads as one more
+    // line of text. Direct children only: an image inside a <figure> must not
+    // push its caption away — same for an <img> an editor wrapped in a <p>.
+    // A Quote is a <figure> too, and keeps the text gap.
+    > :where(img, picture, figure:not(.nds-quote)) {
+        margin-block: calc(var(--_prose-gap) * 2);
     }
 
     // CMS media carries its file's own pixel width, and a code line has no break.

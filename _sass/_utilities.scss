@@ -95,6 +95,12 @@
   margin-inline: auto;
 }
 
+// An image is a block (_reset.scss), so text-align alone moves only its caption.
+// A Quote is a <figure> too: its avatar stays beside the name.
+:where(figure.nds-center:not(.nds-quote) img) {
+  margin-inline: auto;
+}
+
 .nds-flush {
   padding: 0 !important;
   margin: 0 !important;

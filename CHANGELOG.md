@@ -8,9 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 - **Prose, Editor** — Headings from `h2` to `h6` are larger on small screens, so an `h4` no longer has the size of the text. Desktop sizes stay the same.
+- **Prose, Editor** — An image or a figure has 32px of space above and below, up from 16px, so it stands apart from the text. The new `--prose-gap` sets the space between paragraphs, and images take twice that.
 - **Dark mode** — Headings and titles are pure white, so they stand out more from the text (`--text-display`).
 
 ### Fixed
+- **Helpers** — `nds-center` on a `figure` centers its image too, not only the caption.
 - **Custom Select** — The description of a picked or hovered option is easier to read, in light and dark.
 - **Cookies, Panel** — An open bottom panel, such as the cookie notice, no longer covers the control that has keyboard focus.
 - **Drawer, Dropmenu, Pagination** — The search and page number fields they add have an `id`, so Chrome no longer lists an issue for them.

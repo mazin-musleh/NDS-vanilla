@@ -7,8 +7,8 @@ breadcrumb: [["Utilities", "/components/?shelf=Utilities"]]
 lang: en
 direction: ltr
 since: "1.7.0"
-updated: "2.1.0"
-last_edit: "17/11/2026 - 09:38 AM"
+updated: "2.4.x"
+last_edit: "30/12/2026 - 08:21 PM"
 ---
 
 <section id="helpers-overview" class="nds-content-section nds-doc-overview">
@@ -197,7 +197,7 @@ The canon is a request confirmation on an Arabic page. Each Class chip adds its 
 
 | Class | Element | Effect |
 |---|---|---|
-| `nds-center` | Any element | Centers the text with `!important`, and sets `margin-inline: auto` |
+| `nds-center` | Any element | Centers the text with `!important`, and sets `margin-inline: auto`. On a `figure`, it centers the image and its caption |
 | `nds-flush` | Any element | Sets padding, margin, border and corner radius to 0, with `!important` |
 | `nds-flush-inline` | Any element | Sets the start and end padding to 0, with `!important`. |
 | `nds-flush-block` | Any element | Sets the top and bottom padding to 0, with `!important`. |

@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.7.0"
 updated: "2.4.x"
-last_edit: "29/12/2026 - 01:01 AM"
+last_edit: "30/12/2026 - 08:15 PM"
 ---
 
 <section id="prose-overview" class="nds-content-section nds-doc-overview">
@@ -162,7 +162,7 @@ Pick another component when:
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Vertical Rhythm</span>
-              <p class="nds-card-description">Paragraphs, lists, quotes, figures, tables, code blocks and alerts get the same gap below them. <code class="nds-inline-code lang-html">h2</code> and <code class="nds-inline-code lang-html">h3</code> get a larger gap above them, which grows with the screen width up to 1200px. <code class="nds-inline-code lang-html">h4</code> to <code class="nds-inline-code lang-html">h6</code> get 24px.</p>
+              <p class="nds-card-description">Paragraphs, lists, quotes, tables, code blocks and alerts get the same gap below them. An image or a figure gets twice that gap above and below. Set the gap with <code class="nds-inline-code lang-css">--prose-gap</code>. <code class="nds-inline-code lang-html">h2</code> and <code class="nds-inline-code lang-html">h3</code> get a larger gap above them, which grows with the screen width up to 1200px. <code class="nds-inline-code lang-html">h4</code> to <code class="nds-inline-code lang-html">h6</code> get 24px.</p>
             </div>
           </div>
         </li>
@@ -258,6 +258,16 @@ Pick another component when:
 | `nds-prose` | The element that holds the text | Styles the classless elements inside it |
 {: .nds-table .nds-responsive}
 
+### CSS Custom Properties
+{: .nds-block-title}
+
+Set it in the `style` of `.nds-prose`, or on any element around it. The text area of an [Editor](../components/editor) follows it too.
+
+| Property | Default | Controls |
+|---|---|---|
+| `--prose-gap` | `var(--spacing-xl)` | Space below each paragraph, list, quote, table, code block and alert. An image or a figure gets twice this space above and below |
+{: .nds-table .nds-responsive}
+
 ### Element Styles
 {: .nds-block-title}
 
@@ -267,11 +277,12 @@ Some elements are styled on every page, with or without `nds-prose`. Others are 
 |---|---|
 | `h1` to `h6` | Everywhere: size, weight and color. Inside prose: a larger gap above `h2` to `h6`, and a larger size on small screens (on a phone, 24px for `h2`, 20px for `h3`, 18px for `h4` to `h6`). A heading with a title class, such as `nds-block-title`, keeps its own size |
 | `ul`, `ol` | Everywhere: indent. Inside prose: a gap below, space between items, and 1., a., i. markers on nested `ol` |
-| `img` | Everywhere: full width at most. Inside prose: rounded corners (`--radius-md`), and a gap above and below a direct child `img` or `picture`. A component's own image, such as an avatar, keeps its shape |
+| `img` | Everywhere: full width at most. Inside prose: rounded corners (`--radius-md`), and a larger gap above and below a direct child `img` or `picture`. A component's own image, such as an avatar, keeps its shape |
 | `a` | Everywhere: the [Link](../components/link) style |
 | `hr` | Everywhere: the [Divider](../components/divider). Inside prose: a wider gap above and below |
 | `table` | Everywhere: the [Tables](../components/table) style. Inside prose: a gap below |
-| `p`, `figure`, `pre` | Inside prose: a gap below. A long line in a `pre` scrolls sideways |
+| `p`, `pre` | Inside prose: a gap below. A long line in a `pre` scrolls sideways |
+| `figure` | Inside prose: a direct child gets the same larger gap above and below as an image. A [Quote](../components/quote) keeps the text gap |
 | `video`, `iframe` | Inside prose: full width at most. A `video` keeps its shape. An `iframe` keeps its `height`: set `aspect-ratio` on it for a player |
 | `blockquote` | Inside prose: a gap below, a 3px side border and secondary text color. A [Quote](../components/quote)'s `blockquote` keeps its own look |
 | `figcaption` | Small, secondary text below the image, inside prose or not. A Quote's author line keeps its own look |
