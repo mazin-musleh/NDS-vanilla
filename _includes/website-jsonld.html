@@ -26,6 +26,22 @@
       "inLanguage": {{ page.lang | default: site.lang | default: 'en' | jsonify }},
       "publisher": { "@id": {{ home_url | append: '#organization' | jsonify }} }
     }
+    {%- comment %} The home pages, in both languages: this is a code project, not a government site. Not on a fork, whose site is its own; the brandLogo test is the favicon's in head.html {%- endcomment %}
+    {%- if site.brandLogo == 'assets/img/palm_swords.svg' %}{%- if page.url == '/' or page.url == '/ar/' %},
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": {{ home_url | append: '#code' | jsonify }},
+      "name": "NDS Vanilla",
+      "description": {{ site.description | strip_html | jsonify }},
+      "url": {{ home_url | jsonify }},
+      "codeRepository": {{ site.repository_url | jsonify }},
+      "programmingLanguage": ["HTML", "CSS", "JavaScript"],
+      "license": "https://opensource.org/license/mit",
+      "isAccessibleForFree": true,
+      "author": { "@type": "Person", "name": {{ site.author | jsonify }}, "url": {{ site.author_profile | jsonify }} },
+      "publisher": { "@id": {{ home_url | append: '#organization' | jsonify }} }
+    }
+    {%- endif %}{%- endif %}
   ]
 }
 </script>

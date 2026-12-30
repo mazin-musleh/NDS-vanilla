@@ -1,0 +1,19 @@
+{%- comment -%} Article JSON-LD for a page in articles/ (seo-meta.html finds them), from the front matter the page shows: hero_meta holds the author, then the date. Production-only, like breadcrumb-jsonld.html. {%- endcomment -%}
+{%- if jekyll.environment == "production" -%}
+{%- assign _dmy = page.last_edit | split: " - " | first | split: "/" %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": {{ page.title | jsonify }},
+  "description": {{ page.hero_description | strip_html | jsonify }},
+  "image": {{ page.og_image | default: site.og_image | absolute_url | jsonify }},
+  "datePublished": {{ article_date | jsonify }},
+  "dateModified": {% if _dmy.size == 3 %}"{{ _dmy[2] }}-{{ _dmy[1] }}-{{ _dmy[0] }}"{% else %}{{ article_date | jsonify }}{% endif %},
+  "author": { "@type": "Person", "name": {{ page.hero_meta[0].label | jsonify }}, "url": {{ site.author_profile | jsonify }} },
+  "publisher": { "@id": {{ '/' | absolute_url | append: '#organization' | jsonify }} },
+  "mainEntityOfPage": {{ page.url | remove: '.html' | absolute_url | jsonify }},
+  "inLanguage": {{ page.lang | jsonify }}
+}
+</script>
+{%- endif -%}

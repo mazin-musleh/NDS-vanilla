@@ -21,7 +21,12 @@
 {%- if page.noindex or site.preview %}
 <meta name="robots" content="noindex, follow">
 {%- endif %}
-<meta property="og:type" content="{{ page.og_type | default: 'website' }}">
+{%- comment -%} An article is a page in articles/ with a date in hero_meta. head.html reads article_date too. {%- endcomment -%}
+{%- if page.path contains 'articles/' and page.hero_meta %}{%- assign article_date = page.hero_meta | map: 'datetime' | compact | first %}{%- endif %}
+<meta property="og:type" content="{% if article_date %}article{% else %}{{ page.og_type | default: 'website' }}{% endif %}">
+{%- if article_date %}
+<meta property="article:published_time" content="{{ article_date }}">
+{%- endif %}
 <meta property="og:site_name" content="{{ page.siteTitle | default: site.title | escape }}">
 <meta property="og:title" content="{{ seo_title | escape }}">
 <meta property="og:description" content="{{ seo_desc | escape }}">

@@ -2,7 +2,9 @@
     {%- assign site_title = page.siteTitle | default: site.title %}
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{%- if page.title %}{{ page.title }} | {%- endif %} {{ site_title }}</title>
+    {%- comment %} seo_title: a longer title for the browser tab and search results; the page itself shows title. {% endcomment %}
+    {%- assign tab_title = page.seo_title | default: page.title %}
+    <title>{%- if tab_title %}{{ tab_title }} | {%- endif %} {{ site_title }}</title>
     {% include seo-meta.html %}
     {%- comment -%} Preload first hero slide so LCP can start before body parse — only on layouts that render the main slider {%- endcomment -%}
     {%- if page.layout == 'home' and page.hero_theme == nil %}
@@ -68,6 +70,9 @@
     {%- comment -%} BreadcrumbList JSON-LD — sub-hero layouts only (page/post/console) {%- endcomment -%}
     {%- if page.layout == 'page' or page.layout == 'post' or page.layout == 'console' %}
     {% include breadcrumb-jsonld.html %}
+    {%- endif %}
+    {%- if article_date %}
+    {% include article-jsonld.html %}
     {%- endif %}
     {%- comment %} Theme/brand stamp (FOUC guard) — placed last so resource preloads kick off first. {% endcomment %}
     {% include head-inline-scripts.html %}

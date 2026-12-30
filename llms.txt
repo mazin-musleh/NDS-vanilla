@@ -65,6 +65,14 @@ Composed pages showing NDS components working together in real government-servic
 - [{{ e.title }}]({{ e.url | absolute_url }}){% if e.description and e.description != "" %}: {{ e.description }}{% endif %}{% if e.use_when and e.use_when != "" %} **Use when:** {{ e.use_when }}{% endif %}
 {%- endfor %}
 
+## Articles
+
+Background reading for people: why a topic matters, and how the template handles it.
+{%- assign articles = site.pages | where_exp: "p", "p.path contains 'articles/'" | where_exp: "p", "p.name != 'index.md'" | sort: "path" %}
+{%- for a in articles %}
+- [{{ a.title }}]({{ a.url | remove: '.html' | absolute_url }}){% if a.lang == 'ar' %} (Arabic){% endif %}: {{ a.hero_description }}
+{%- endfor %}
+
 ## Event themes
 
 Seasonal theme packs: one script tag re-skins the whole site for a national or religious occasion.
