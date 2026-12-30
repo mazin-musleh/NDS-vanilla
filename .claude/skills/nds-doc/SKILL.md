@@ -299,7 +299,8 @@ When `ar/{same path}.md` exists, it changes with the English page, in the same c
 
 - **Pulled parts** (`{% en %}`) follow the English on their own. After a rename of a section or a canon id, fix the tag: a page that pulls a missing part is left out of the site.
 - **Written sections** do not follow. Build, then read the `Arabic docs:` lines in the log. For a section that is older than the English, check its text first, then put the new value in `read:`. Never update the value alone.
-- **No log line covers** an Arabic section the English page never had (`arabic`): reread it when the behavior changes.
+- **No log line covers** an Arabic section the English page never had (`behavior` on Button): reread it when the behavior changes.
+- **No section on right to left.** It is the default, so the reader expects it. A direction note goes beside its feature, only where the behavior would surprise: `--image-pos-x: 0%` is the left of the image in both directions.
 - **Option words** the log names go in `_data/ar/options.yml`.
 - **Arabic read, before the owner sees it:** a sonnet agent gets only the Arabic text (the page's prose and its new option words) and `EDITORIAL.md` section 6, never the English page. It quotes each line an Arabic writer would not say, with a rewrite. Fix them, check the facts against the English, and repeat until a fresh agent finds nothing that matters, twice at most. Tell the owner what is left.
 
