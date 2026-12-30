@@ -8,10 +8,10 @@ Cleaned 2026-12-26 at v2.4.0: the version sweep and the size count are done; the
 
 - **When an IQ tag newer than v4.2 exists:** drop the old Arabic file name from the IQ step in `.github/workflows/jekyll.yml`.
 - **Arabic docs are on trial until v2.5.0** (owner, 2026-12-28): polish the setup page by page. Known limit: `.github/live-site.py` does not check `#anchors`.
-  - **Pages:** Dropmenu and Button are done; `ar/components/dropmenu.md` is the pattern. Next, the most visited doc pages (GA, 90 days to 2026-12-27; small numbers, so the order is a guide):
-    - First batch: Card, Form, Tabs, Accordion.
+  - **Pages:** Dropmenu, Button and Card are done; `ar/components/card.md` is the pattern, and the other two need its wording pass (`EDITORIAL.md` section 6, full sentences). Next, the most visited doc pages (GA, 90 days to 2026-12-27; small numbers, so the order is a guide):
+    - First batch: Form, Tabs, Accordion.
     - Then: Accessibility (`ui-shell`), Main Nav, Icons, Sidemenu, Themes, Date Picker, Table, Tokens, Alert, Header.
-  - **Option words:** fill `_data/ar/options.yml` page by page; the build log names the missing ones. Owner to confirm «البنية» (Structure), «على خلفية ملونة» (On color), «عناصر عند الطلب» (Lazy menu).
+  - **Option words:** fill `_data/ar/options.yml` page by page; the build log names the missing ones. «البنية» (Structure) is confirmed. Owner to confirm «على خلفية ملونة» (On color), «عناصر عند الطلب» (Lazy menu).
   - **Swiper on an Arabic page:** check its arrows and drag in a browser. Only its code was read.
   - **Countdown:** pull its whole Markup section. A script beside the demo moves the date, and `{% en #id %}` leaves it out.
   - **Still English on the demos:** the words inside the code samples, and the Run button of a JS-only demo (`_js/nds-docs.js`).

@@ -201,7 +201,7 @@
   description: "فعاليات أسبوع واحد بسبعة أعمدة للأيام أو بقائمة صفوف، أو فعاليات شهر واحد أسفل أيامه"
 
 - url: "/components/card.html"
-  title: "Cards"
+  title: "البطاقات"
   description: "حاويات محتوى متعددة الاستخدامات للمقالات والملفات الشخصية والإجراءات"
 
 - url: "/components/code.html"
