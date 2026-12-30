@@ -1,11 +1,11 @@
 ---
 layout: page
-title: The Story of the NDS Vanilla Logo
-seo_title: The Story and Meaning of the Logo
-last_edit: "30/12/2026 - 09:20 PM"
+title: The NDS Vanilla Logo
+seo_title: The Meaning and Design of the Logo
+last_edit: "30/12/2026 - 09:37 PM"
 lang: en
 direction: ltr
-hero_title: The Story of the NDS Vanilla Logo
+hero_title: The NDS Vanilla Logo
 hero_style: nds-flat
 og_image: docs-assets/img/articles/logo.webp
 hero_meta:

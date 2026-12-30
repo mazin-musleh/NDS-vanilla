@@ -23,7 +23,7 @@ permalink: /ar/articles/
                     </div>
                     <div class="nds-card-content">
                         <div class="nds-card-text">
-                            <span class="nds-card-title">قصة شعار NDS Vanilla</span>
+                            <span class="nds-card-title">شعار NDS Vanilla</span>
                             <p class="nds-card-description">زهرة فانيلا، ولمسة سعودية. يشرح هذا المقال معنى الشعار الجديد، والقاعدة الهندسية التي رُسم بها.</p>
                         </div>
                         <div class="nds-card-tags">

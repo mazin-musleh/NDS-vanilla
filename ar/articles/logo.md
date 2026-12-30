@@ -1,10 +1,10 @@
 ---
 layout: page
-title: قصة شعار NDS Vanilla
-seo_title: قصة الشعار ومعناه
-last_edit: "30/12/2026 - 09:20 PM"
+title: شعار NDS Vanilla
+seo_title: معنى الشعار وتصميمه
+last_edit: "30/12/2026 - 09:41 PM"
 permalink: /ar/articles/logo/
-hero_title: قصة شعار NDS Vanilla
+hero_title: شعار NDS Vanilla
 hero_style: nds-flat
 og_image: docs-assets/img/articles/logo.webp
 hero_meta:
@@ -33,7 +33,7 @@ sidemenu_mode: false
                 data-toc-source="#logo-story article" data-toc-levels="h2, h3">
                 <div class="nds-toc-head">
                     <span class="nds-label">في هذه الصفحة</span>
-                    <h2 class="nds-toc-title nds-truncate">قصة شعار NDS Vanilla</h2>
+                    <h2 class="nds-toc-title nds-truncate">شعار NDS Vanilla</h2>
                 </div>
                 <div class="nds-drawer nds-lined">
                     <ul class="nds-drawer-list"></ul>

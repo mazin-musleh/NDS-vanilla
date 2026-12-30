@@ -24,7 +24,7 @@ sidemenu_mode: false
                     </div>
                     <div class="nds-card-content">
                         <div class="nds-card-text">
-                            <span class="nds-card-title">The Story of the NDS Vanilla Logo</span>
+                            <span class="nds-card-title">The NDS Vanilla Logo</span>
                             <p class="nds-card-description">A vanilla flower, with a Saudi touch. This article explains what the new logo means, and the geometric rule behind it.</p>
                         </div>
                         <div class="nds-card-tags">
