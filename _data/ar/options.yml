@@ -262,3 +262,12 @@ Call to action: "زر بارز"
 Pinned on Small Screens: "يبقى ظاهرًا على الشاشات الصغيرة"
 "The links do not fit, so the show more arrow appears": "لا يتسع الشريط للروابط كلها، فيظهر سهم «عرض المزيد»"
 Stays in the bar below 960px: "يبقى في الشريط إذا كان عرض الشاشة أقل من 960 بكسل"
+
+# Icons
+Font icon: "أيقونة من الخط"
+UI icon: "أيقونة واجهة"
+Glyph: "الأيقونة"
+32px: "32 بكسل"
+48px: "48 بكسل"
+"Points forward: left in Arabic, right in English": "يشير إلى الأمام: يسارًا في العربية ويمينًا في الإنجليزية"
+"Points back: right in Arabic, left in English": "يشير إلى الخلف: يمينًا في العربية ويسارًا في الإنجليزية"

@@ -8,8 +8,8 @@ Cleaned 2026-12-26 at v2.4.0: the version sweep and the size count are done; the
 
 - **When an IQ tag newer than v4.2 exists:** drop the old Arabic file name from the IQ step in `.github/workflows/jekyll.yml`.
 - **Arabic docs are on trial until v2.5.0** (owner, 2026-12-28): polish the setup page by page. Known limit: `.github/live-site.py` does not check `#anchors`.
-  - **Pages:** Dropmenu, Button, Card, Form, Tabs, Accordion, Accessibility and Main Nav are done; `ar/components/card.md` is the pattern. Next, the most visited doc pages (GA, 90 days to 2026-12-27; small numbers, so the order is a guide):
-    - Icons, Sidemenu, Themes, Date Picker, Table, Tokens, Alert, Header.
+  - **Pages:** Dropmenu, Button, Card, Form, Tabs, Accordion, Accessibility, Main Nav and Icons are done; `ar/components/card.md` is the pattern. Next, the most visited doc pages (GA, 90 days to 2026-12-27; small numbers, so the order is a guide):
+    - Sidemenu, Themes, Date Picker, Table, Tokens, Alert, Header.
   - **Option words:** fill `_data/ar/options.yml` page by page; the build log names the missing ones. «البنية» (Structure) is confirmed. Owner to confirm «على خلفية ملونة» (On color), «عناصر عند الطلب» (Lazy menu).
   - **Swiper on an Arabic page:** check its arrows and drag in a browser. Only its code was read.
   - **Countdown:** pull its whole Markup section. A script beside the demo moves the date, and `{% en #id %}` leaves it out.
@@ -20,7 +20,7 @@ Cleaned 2026-12-26 at v2.4.0: the version sweep and the size count are done; the
   - Ask first if the client is a Saudi government entity. Yes: digital stamp on by default (the dev can opt out), DGA brand as is (event themes excepted), strict canon, the shell most of all. No: own brand, no stamp, canon by default, flag what breaks.
   - Keep a table of the dev's custom choices in `NDS-PLAN.md`, also after the plan is retired. For a custom part nobody recorded, ask once and recommend canon.
 - **From rig 10 run 5 (2026-12-22), owner calls:** a line chart cannot show its values without hover (`dataLabels` draws on bar, pie and donut only); a table has no card layout for phones; no organization chart; no option to hide the main navigation on scroll down.
-- **DGA icon set, waiting for DGA** (owner, 2026-12-15). Platforms Code 4.0.0 moved to its own set, outline and filled. HugeIcons stays until DGA announces it.
+- **DGA icon set, waiting for DGA** (owner, 2026-12-15). Platforms Code 4.0.0 moved to its own set, outline and filled. HugeIcons stays until DGA announces it. The Icons page says so in a note, in English and Arabic: update both then.
   - License: DGA shares the set on Figma Community under CC BY 4.0, so a copy must credit DGA. The npm package `@platformscode/icons` 0.0.11 still says `UNLICENSED`, and it is older than the Figma file: take names and shapes from Figma.
   - Names: of the 447 HGI font icons NDS uses, 427 have the same name in the DGA set, 15 have another spelling (`cpp` is `c-plus-plus`), and 5 are missing: `accessibility`, `contrast`, `hashtag`, `riyal`, `time-zone`.
   - **Our own UI icons: decide.** Of 103 in `_sass/_icons.scss`, 58 match the free HugeIcons set (4.5.0) exactly (before the drawings were rounded to 2 decimals on 2026-12-24); 17 outlines and 28 filled shapes do not. Confirm their source against the `LICENSE` notice, or swap in the free drawing.
