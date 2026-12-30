@@ -52,6 +52,8 @@ async function read(lang) {
     await client.send('Accessibility.enable');
 
     const domInfo = async (backendNodeId) => {
+        // CSS-generated text (::before) is read aloud with no DOM node behind it.
+        if (!backendNodeId) return { text: '' };
         const { object } = await client.send('DOM.resolveNode', { backendNodeId });
         const { result } = await client.send('Runtime.callFunctionOn', {
             objectId: object.objectId, returnByValue: true,
