@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.4.0"
 updated: "2.2.0"
-last_edit: "29/11/2026 - 01:00 PM"
+last_edit: "30/12/2026 - 06:46 PM"
 ---
 
 <section id="icons-overview" class="nds-content-section nds-doc-overview">
@@ -26,6 +26,23 @@ Pick another component when:
 
 - the icon sits in a tinted circle or square: [Featured Icons](../components/featured-icon)
 - the icon shows a status, such as success or error: [Feedback Icons](../components/feedback)
+
+<div class="nds-alert nds-card" data-status="info" role="alert">
+  <span class="nds-feedback nds-alert-icon nds-outline">
+    <span class="nds-feedback-icon">
+      <i class="nds-icon" aria-hidden="true"></i>
+    </span>
+  </span>
+  <div class="nds-alert-content">
+    <div class="nds-alert-text">
+      <span class="nds-alert-title">A New Platforms Code Icon Set from DGA</span>
+      <p class="nds-alert-description">The Digital Government Authority (DGA) has published a new icon set for Platforms Code. It has not said yet whether sites can keep using HugeIcons, so NDS stays on HugeIcons for now, and existing pages need no change. The Platforms Code Icons site, an independent project, offers the new icons as a font and as SVG files. NDS does not include that font yet.</p>
+    </div>
+    <div class="nds-alert-actions">
+      <a href="https://icons.ndsvanilla.dev/" class="nds-link">Browse the new icons</a>
+    </div>
+  </div>
+</div>
 
 </div>
   </div>
