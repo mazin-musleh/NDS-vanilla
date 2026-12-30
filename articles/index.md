@@ -14,7 +14,31 @@ sidemenu_mode: false
             <h2 class="nds-section-title">All Articles</h2>
         </div>
         <div class="nds-section-body">
-            <ul class="nds-list nds-grid nds-stroke" style="--max-col: 2; --mid-col: 2; --min-col: 1;">
+            <ul class="nds-list nds-grid nds-stroke" style="--max-col: 3; --mid-col: 2; --min-col: 1;">
+
+                <li class="nds-card">
+                    <div class="nds-card-header">
+                        <div class="nds-card-image">
+                            <img src="{{ 'docs-assets/img/articles/theming.webp' | relative_url }}" width="1200" height="627" alt="">
+                        </div>
+                    </div>
+                    <div class="nds-card-content">
+                        <div class="nds-card-text">
+                            <span class="nds-card-title">Customizing NDS Vanilla for Your Brand</span>
+                            <p class="nds-card-description">The template is a strong foundation for any project, and you can customize it to fit your brand and needs.</p>
+                        </div>
+                        <div class="nds-card-tags">
+                            <span class="nds-tag nds-blue"><span class="nds-label">Customization</span></span>
+                            <span class="nds-tag nds-gray"><span class="nds-label">Colors</span></span>
+                            <span class="nds-tag nds-gray"><span class="nds-label">Fonts</span></span>
+                        </div>
+                    </div>
+                    <div class="nds-card-actions">
+                        <a href="{{ 'articles/theming' | relative_url }}" class="nds-btn nds-primary">
+                            <span class="nds-label">Read Article</span>
+                        </a>
+                    </div>
+                </li>
 
                 <li class="nds-card">
                     <div class="nds-card-header">

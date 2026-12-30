@@ -13,7 +13,31 @@ permalink: /ar/articles/
             <h2 class="nds-section-title">جميع المقالات</h2>
         </div>
         <div class="nds-section-body">
-            <ul class="nds-list nds-grid nds-stroke" style="--max-col: 2; --mid-col: 2; --min-col: 1;">
+            <ul class="nds-list nds-grid nds-stroke" style="--max-col: 3; --mid-col: 2; --min-col: 1;">
+
+                <li class="nds-card">
+                    <div class="nds-card-header">
+                        <div class="nds-card-image">
+                            <img src="{{ 'docs-assets/img/articles/theming.webp' | relative_url }}" width="1200" height="627" alt="">
+                        </div>
+                    </div>
+                    <div class="nds-card-content">
+                        <div class="nds-card-text">
+                            <span class="nds-card-title">تخصيص الهوية البصرية في NDS Vanilla</span>
+                            <p class="nds-card-description">يقدم القالب أساسًا قويًا لبناء أي مشروع، ويمكن تخصيصه بما يتناسب مع هوية المشروع واحتياجاته.</p>
+                        </div>
+                        <div class="nds-card-tags">
+                            <span class="nds-tag nds-blue"><span class="nds-label">التخصيص</span></span>
+                            <span class="nds-tag nds-gray"><span class="nds-label">الألوان</span></span>
+                            <span class="nds-tag nds-gray"><span class="nds-label">الخطوط</span></span>
+                        </div>
+                    </div>
+                    <div class="nds-card-actions">
+                        <a href="{{ 'ar/articles/theming/' | relative_url }}" class="nds-btn nds-primary">
+                            <span class="nds-label">قراءة المقال</span>
+                        </a>
+                    </div>
+                </li>
 
                 <li class="nds-card">
                     <div class="nds-card-header">
