@@ -156,7 +156,7 @@ This paragraph from the Arabic Get Started guide is the owner's reference for to
 | أفضل الممارسات (Best Practices) | نصائح الاستخدام |
 | يتحكم بها الكود (Programmatic Control) | التحكم من JavaScript |
 
-- **A component keeps its English name on every page:** «Custom Select», not «القائمة المخصصة». Only its own doc page gives it an Arabic name, with no English beside it in the title or heading: «القائمة المنسدلة».
+- **A component keeps its English name on every page:** «Custom Select», not «القائمة المخصصة». Only its own doc page gives it an Arabic name: «القائمة المنسدلة». When DGA or common use writes the English name in Arabic letters, use that: «الأكورديون», not «الأقسام القابلة للطي». When people know the component better by its English name, such as Breadcrumbs, the page title adds it in brackets after the Arabic one. Headings and text on the page stay in Arabic.
 - **Check the facts again after a rewrite.** Compare each sentence with the English page: a smoother line can say something else.
 - **Modern, simple فصحى.** No dialect, and no rare word where a common one works.
 - **Keep a technical name in English** when developers say it in English (Swiper, CSS). Explain it in Arabic the first time: «شريط عرض (Swiper)».

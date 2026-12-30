@@ -239,3 +239,9 @@ Tabs and panels in one card: "التبويبات ومحتواها في بطاق�
 Only the panels in a card: "يظهر المحتوى وحده في بطاقة"
 A line between the tabs and the panels: "خط يفصل بين التبويبات والمحتوى"
 "A line under the tabs only, as wide as the tabs": "خط تحت التبويبات، ينتهي عند آخر تبويب"
+
+# Accordion
+Leading icons: "أيقونة قبل العنوان"
+Minimal: "بلا خطوط"
+Always open: "عدة أقسام مفتوحة"
+Several items stay open at once: "يبقى كل قسم مفتوحًا حتى يغلقه المستخدم"
