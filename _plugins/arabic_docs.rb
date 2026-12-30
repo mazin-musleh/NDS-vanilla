@@ -129,6 +129,8 @@ class ArabicDocs < Jekyll::Generator
       elsif (head = chunk.match(HEAD))
         used << head[2]
         written << head[2]
+        stray = head[2] == 'features' && head.post_match.match?(CARD) ? head.post_match.lines.map(&:strip).reject { |line| line.empty? || line.match?(CARD) } : []
+        Jekyll.logger.warn 'Arabic docs:', "#{path} 'features' does not show: #{stray.join(' · ')}. Each line is - {icon} **Title:** text" if stray.any?
         section("#{prefix}#{head[2]}", head[2], head[1], place[head.post_match], parts[head[2]])
       else
         place[chunk]
@@ -210,6 +212,9 @@ class ArabicDocs < Jekyll::Generator
   def report(path, parts, used, written, pulled, data)
     read = data['read'] || {}
     skip = Array(data['skip'])
+    (read.keys - parts.keys).each do |name|
+      Jekyll.logger.warn 'Arabic docs:', "#{path} '#{name}' is in read:, but the English page has no such section. Check the text, then take it out of read:"
+    end
     parts.each do |name, source|
       # Pulled code is never old, so only the words count.
       now = Digest::SHA1.hexdigest(source.gsub(%r{<script\b.*?</script>}m, ''))[0, 6]

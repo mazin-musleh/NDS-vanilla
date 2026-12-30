@@ -293,6 +293,15 @@ Links to the examples and templates that use the component, each with what it sh
   UI icons in a canon (`nds-icon nds-hgi-NAME`) come from `_data/content/icons.yml`.
 - **Demo languages** follow `EDITORIAL.md` section 6.
 
+### The Arabic Page
+
+When `ar/{same path}.md` exists, it changes with the English page, in the same commit. `AGENTS.md` and the top of `_plugins/arabic_docs.rb` hold the format, `EDITORIAL.md` the wording.
+
+- **Pulled parts** (`{% en %}`) follow the English on their own. After a rename of a section or a canon id, fix the tag: a page that pulls a missing part is left out of the site.
+- **Written sections** do not follow. Build, then read the `Arabic docs:` lines in the log. For a section that is older than the English, check its text first, then put the new value in `read:`. Never update the value alone.
+- **No log line covers** an Arabic section the English page never had (`arabic`): reread it when the behavior changes.
+- **Option words** the log names go in `_data/ar/options.yml`.
+
 ### No Docs CSS
 
 Build the page only from NDS components. If the page looks wrong, the gap is in a component: fix its SCSS. The only doc styling is what `_plugins/docs_canon.rb` writes: the features grid knobs, the Variants table width, the preview frame, the Preview divider, the form harness's alert gap, the token catalog's swatches, the prose column width, and the Dark mode toggle hidden on a dark site.

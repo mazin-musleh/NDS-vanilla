@@ -37,6 +37,7 @@ dependency to write a zip.
 """
 
 import argparse
+import glob
 import html
 import json
 import os
@@ -224,6 +225,13 @@ def verify(out, version, rules=None):
                    '_site/guides/integration-quality.html'):
         if root + anchor not in names:
             sys.exit(f'Missing from zip: {anchor}')
+
+    # arabic_docs.rb leaves out a page it cannot build and lets the build pass; a release must not.
+    for folder in ('foundations', 'components', 'ui-shell', 'layout', 'utilities', 'core'):
+        for page in glob.glob(f'ar/{folder}/*.md', root_dir=ROOT):
+            page = page.replace(os.sep, '/')
+            if root + '_site/' + page[:-3] + '.html' not in names:
+                sys.exit(f'{page} was left out of the build: see "Arabic docs:" in the build log')
 
     # Every in-scope _js/ file opens with its public-surface banner — that's
     # what the consumer's LLM reads instead of grepping the source. A missing
