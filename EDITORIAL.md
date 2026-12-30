@@ -124,6 +124,15 @@ This paragraph from the Arabic Get Started guide is the owner's reference for to
 - **Open with what the page is for,** then tell the steps in the order they happen. «يشرح هذا الدليل كيف…», then «يبدأ العمل بـ…، فيكتب الوكيل…، ثم يبني…».
 - **Say who does it.** Arabic pages have no vowel marks, so a passive verb can read as an active one or as an order: «يختبر», «أعد», «بني». Write «يفحص الوكيل», «الكود مهيأ».
 - **No "we" voice (ضمير المتكلم «نحن»), also when it hides in the verb.** Make the thing the subject: «لكل خطأ سيناريو اختبار», not «نكتب لكل خطأ سيناريو اختبار»; «يمر كل إصدار بالاختبار», not «نختبر كل إصدار».
+- **Full sentences, not notes.** Start from the reader's situation, then what happens, then the class that does it, with the reason when it helps. A line that opens with a class name, or a run of «مكان كذا…», «يناسبه…», «يحتاج إلى…», is a note. `ar/components/card.md` is the model for a doc page.
+
+| Note | Sentence |
+|---|---|
+| مكان `nds-card-actions` بعد `nds-card-content`، لا داخله. | تأتي الأزرار `nds-card-actions` بعد المحتوى `nds-card-content`، وليس بداخله. |
+| مع `nds-horizontal` يظهر الرأس بجانب المحتوى. | تظهر الترويسة عادةً فوق النص، وتنتقل إلى جانبه عند إضافة `nds-horizontal`. |
+| يناسب بطاقات الأرقام عدد زوجي. | عند عرض الأرقام، أربع بطاقات أفضل من ثلاث، حتى لا تبقى بطاقة وحدها في الصف الأخير. |
+
+- **An option's name says what the user sees,** in the word a designer would use, not the English word translated: «أفقي» for Row, «سعر بعد الخصم» for Sale price, «بطاقة قابلة للضغط» for Link card. A header is «الترويسة», not «الرأس».
 - **Verbs, not chains of nouns.** «عندما يجد الوكيل خللًا», not «عند اكتشاف خلل». Two nouns in a row are fine, four are not.
 - **Turn a long list of nouns into questions or short sentences.** «ما رابط ملفات القالب؟ وكيف تُنقل الصفحات القائمة؟»
 - **Check that the Arabic term means the same thing.** "Data rules" is «شروط البيانات»: «قواعد البيانات» means databases. "The site holds the stamp" is «للموقع تسجيل في الختم الرقمي», not «يتحقق من الختم».
