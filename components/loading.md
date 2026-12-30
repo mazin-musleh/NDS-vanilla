@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.0.0"
-last_edit: "20/11/2026 - 04:53 PM"
+last_edit: "30/12/2026 - 11:56 AM"
 ---
 
 <section id="loading-overview" class="nds-content-section nds-doc-overview">
@@ -100,7 +100,7 @@ A component that has a skeleton, such as a card, a table or tabs, replaces its t
   <div class="nds-card-header">
     <div class="nds-card-featured-icon">
       <span class="nds-featured-icon nds-circle">
-        <i class="hgi hgi-stroke hgi-stars"></i>
+        <i class="hgi hgi-stroke hgi-stars" aria-hidden="true"></i>
       </span>
     </div>
   </div>

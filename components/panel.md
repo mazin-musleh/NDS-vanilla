@@ -6,7 +6,7 @@ hero_description: A panel is a surface that slides in from an edge of the screen
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 since: "1.5.0"
 updated: "2.4.x"
-last_edit: "29/12/2026 - 09:07 PM"
+last_edit: "30/12/2026 - 11:56 AM"
 lang: en
 direction: ltr
 ---
@@ -44,7 +44,7 @@ Pick another component when:
 <dialog id="settings-panel" class="nds-panel" aria-label="Settings">
   <div class="nds-panel-header">
     <span class="nds-featured-icon nds-circle">
-      <i class="hgi hgi-stroke hgi-settings-01"></i>
+      <i class="hgi hgi-stroke hgi-settings-01" aria-hidden="true"></i>
     </span>
     <div class="nds-panel-text">
       <span class="nds-panel-title">Settings</span>
@@ -76,7 +76,7 @@ Pick another component when:
 <dialog id="guide-panel" class="nds-panel" aria-label="Service guide">
   <div class="nds-panel-header">
     <span class="nds-featured-icon nds-circle">
-      <i class="hgi hgi-stroke hgi-file-01"></i>
+      <i class="hgi hgi-stroke hgi-file-01" aria-hidden="true"></i>
     </span>
     <div class="nds-panel-text">
       <span class="nds-panel-title">Service guide</span>
@@ -143,7 +143,7 @@ Pick another component when:
   <dialog id="details-panel" class="nds-panel" aria-label="Details">
     <div class="nds-panel-header">
       <span class="nds-featured-icon nds-circle">
-        <i class="hgi hgi-stroke hgi-settings-01"></i>
+        <i class="hgi hgi-stroke hgi-settings-01" aria-hidden="true"></i>
       </span>
       <div class="nds-panel-text">
         <span class="nds-panel-title">Details</span>

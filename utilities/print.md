@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.4.0"
-last_edit: "26/12/2026 - 01:17 AM"
+last_edit: "30/12/2026 - 11:56 AM"
 ---
 
 <section id="print-overview" class="nds-content-section nds-doc-overview">
@@ -75,7 +75,7 @@ Pick another component when:
   </div>
   <div class="nds-card-actions">
     <button type="button" class="nds-btn nds-secondary-outline" data-hidden="print">
-      <i class="hgi hgi-stroke hgi-share-08"></i>
+      <i class="hgi hgi-stroke hgi-share-08" aria-hidden="true"></i>
       <span class="nds-label">Share</span>
     </button>
   </div>

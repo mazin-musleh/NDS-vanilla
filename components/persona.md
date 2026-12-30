@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.0.0"
-last_edit: "05/11/2026 - 12:02 PM"
+last_edit: "30/12/2026 - 11:56 AM"
 ---
 
 <section id="persona-overview" class="nds-content-section nds-doc-overview">
@@ -70,28 +70,28 @@ Pick another component when:
 <dl class="nds-definition-list nds-divided nds-grid" style="--max-col: 2; --min-col: 1;">
   <div class="nds-definition-item">
     <dt>
-      <i class="hgi hgi-stroke hgi-building-02"></i>
+      <i class="hgi hgi-stroke hgi-building-02" aria-hidden="true"></i>
       <span class="nds-label">Department</span>
     </dt>
     <dd>Digital Services</dd>
   </div>
   <div class="nds-definition-item">
     <dt>
-      <i class="hgi hgi-stroke hgi-id"></i>
+      <i class="hgi hgi-stroke hgi-id" aria-hidden="true"></i>
       <span class="nds-label">Employee ID</span>
     </dt>
     <dd>DGA-4827</dd>
   </div>
   <div class="nds-definition-item">
     <dt>
-      <i class="hgi hgi-stroke hgi-location-01"></i>
+      <i class="hgi hgi-stroke hgi-location-01" aria-hidden="true"></i>
       <span class="nds-label">Location</span>
     </dt>
     <dd>Riyadh</dd>
   </div>
   <div class="nds-definition-item">
     <dt>
-      <i class="hgi hgi-stroke hgi-calendar-01"></i>
+      <i class="hgi hgi-stroke hgi-calendar-01" aria-hidden="true"></i>
       <span class="nds-label">Joined</span>
     </dt>
     <dd>March 2021</dd>

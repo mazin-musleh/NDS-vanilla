@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.1.0"
-last_edit: "20/11/2026 - 08:48 PM"
+last_edit: "30/12/2026 - 11:56 AM"
 ---
 
 <section id="section-overview" class="nds-content-section nds-doc-overview">
@@ -56,7 +56,7 @@ Pick another component when:
     <div class="nds-section-head">
       <h2 class="nds-section-title">
         <span class="nds-featured-icon nds-section-icon">
-          <i class="hgi hgi-stroke hgi-stars"></i>
+          <i class="hgi hgi-stroke hgi-stars" aria-hidden="true"></i>
         </span>
         <span>Digital Services</span>
       </h2>

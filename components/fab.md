@@ -6,7 +6,7 @@ hero_description: A floating action button (FAB) stays at an edge of the screen 
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 since: "1.5.0"
 updated: "2.4.x"
-last_edit: "24/12/2026 - 01:36 PM"
+last_edit: "30/12/2026 - 11:56 AM"
 lang: en
 direction: ltr
 ---
@@ -38,7 +38,7 @@ Pick another component when:
     <div class="nds-section-body">
 <script type="text/html" id="fab-button" data-canon data-variants="fab-variants-table" data-preview="run" data-run-label="Add FAB" data-sheet="top">
 <button type="button" class="nds-btn nds-fab nds-primary nds-circle nds-icon-only" data-panel-toggle="fab-panel" aria-label="Open panel" hidden>
-  <i class="hgi hgi-stroke hgi-menu-01"></i>
+  <i class="hgi hgi-stroke hgi-menu-01" aria-hidden="true"></i>
 </button>
 <dialog id="fab-panel" class="nds-panel" aria-label="Details">
   <div class="nds-panel-header">
@@ -62,13 +62,13 @@ Pick another component when:
 <script type="text/html" id="fab-group" data-canon>
 <div class="nds-btn-group nds-fab nds-vertical" hidden>
   <button type="button" class="nds-btn nds-primary nds-icon-only" data-panel-toggle="fab-group-panel" aria-label="Open panel">
-    <i class="hgi hgi-stroke hgi-menu-01"></i>
+    <i class="hgi hgi-stroke hgi-menu-01" aria-hidden="true"></i>
   </button>
   <button type="button" class="nds-btn nds-primary nds-icon-only" aria-label="Copy link">
-    <i class="hgi hgi-stroke hgi-link-01"></i>
+    <i class="hgi hgi-stroke hgi-link-01" aria-hidden="true"></i>
   </button>
   <button type="button" class="nds-btn nds-primary nds-icon-only" aria-label="Email">
-    <i class="hgi hgi-stroke hgi-mail-01"></i>
+    <i class="hgi hgi-stroke hgi-mail-01" aria-hidden="true"></i>
   </button>
 </div>
 <dialog id="fab-group-panel" class="nds-panel" aria-label="Details">
@@ -406,7 +406,7 @@ var fab = document.createElement('button');
 fab.type = 'button';
 fab.className = 'nds-btn nds-fab nds-primary nds-circle nds-icon-only';
 fab.setAttribute('aria-label', 'Add request');
-fab.innerHTML = '<i class="hgi hgi-stroke hgi-plus-sign"></i>';
+fab.innerHTML = '<i class="hgi hgi-stroke hgi-plus-sign" aria-hidden="true"></i>';
 NDS.Fab.register(fab, 'end');
 
 // Before an app removes a view, put its FABs back in it

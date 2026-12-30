@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.8.0"
 updated: "2.4.0"
-last_edit: "22/12/2026 - 03:13 AM"
+last_edit: "30/12/2026 - 11:56 AM"
 ---
 
 <section id="page-layout-overview" class="nds-content-section nds-doc-overview">
@@ -402,21 +402,21 @@ The `<head>` and the markup of the header, hero, side menu and footer are on the
       <dl class="nds-definition-list nds-card nds-stroke nds-shadow">
         <div class="nds-definition-item">
           <dt>
-            <i class="hgi hgi-stroke hgi-user-multiple-02"></i>
+            <i class="hgi hgi-stroke hgi-user-multiple-02" aria-hidden="true"></i>
             <span class="nds-label">Beneficiaries</span>
           </dt>
           <dd>Citizens</dd>
         </div>
         <div class="nds-definition-item">
           <dt>
-            <i class="hgi hgi-stroke hgi-clock-01"></i>
+            <i class="hgi hgi-stroke hgi-clock-01" aria-hidden="true"></i>
             <span class="nds-label">Duration</span>
           </dt>
           <dd>3 working days</dd>
         </div>
         <div class="nds-definition-item">
           <dt>
-            <i class="hgi hgi-stroke hgi-riyal"></i>
+            <i class="hgi hgi-stroke hgi-riyal" aria-hidden="true"></i>
             <span class="nds-label">Fee</span>
           </dt>
           <dd>300 riyals</dd>
