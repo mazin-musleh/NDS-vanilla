@@ -1,10 +1,12 @@
 ---
 layout: page
 title: إمكانية الوصول
+seo_title: إمكانية الوصول في المواقع الحكومية
 last_edit: "28/12/2026 - 01:07 PM"
 permalink: /ar/articles/accessibility/
 hero_title: إمكانية الوصول
 hero_style: nds-flat
+og_image: docs-assets/img/articles/accessibility.webp
 hero_meta:
   - icon: "hgi-user"
     label: "مازن مصلح الحجيلي"

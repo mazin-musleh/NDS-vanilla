@@ -17,10 +17,32 @@ permalink: /ar/articles/
 
                 <li class="nds-card">
                     <div class="nds-card-header">
-                        <div class="nds-card-featured-icon">
-                            <span class="nds-featured-icon nds-circle">
-                                <i class="hgi hgi-stroke hgi-accessibility"></i>
-                            </span>
+                        <div class="nds-card-image">
+                            <img src="{{ 'docs-assets/img/articles/logo.webp' | relative_url }}" width="1200" height="627" alt="">
+                        </div>
+                    </div>
+                    <div class="nds-card-content">
+                        <div class="nds-card-text">
+                            <span class="nds-card-title">قصة شعار NDS Vanilla</span>
+                            <p class="nds-card-description">زهرة فانيلا، ولمسة سعودية. يشرح هذا المقال معنى الشعار الجديد، والقاعدة الهندسية التي رُسم بها.</p>
+                        </div>
+                        <div class="nds-card-tags">
+                            <span class="nds-tag nds-blue"><span class="nds-label">الشعار</span></span>
+                            <span class="nds-tag nds-gray"><span class="nds-label">الهوية البصرية</span></span>
+                            <span class="nds-tag nds-gray"><span class="nds-label">النسبة الذهبية</span></span>
+                        </div>
+                    </div>
+                    <div class="nds-card-actions">
+                        <a href="{{ 'ar/articles/logo/' | relative_url }}" class="nds-btn nds-primary">
+                            <span class="nds-label">قراءة المقال</span>
+                        </a>
+                    </div>
+                </li>
+
+                <li class="nds-card">
+                    <div class="nds-card-header">
+                        <div class="nds-card-image">
+                            <img src="{{ 'docs-assets/img/articles/accessibility.webp' | relative_url }}" width="1200" height="627" alt="">
                         </div>
                     </div>
                     <div class="nds-card-content">

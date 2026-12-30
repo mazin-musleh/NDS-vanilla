@@ -1,11 +1,13 @@
 ---
 layout: page
 title: Accessibility
+seo_title: Accessibility on Government Sites
 last_edit: "25/12/2026 - 08:50 PM"
 lang: en
 direction: ltr
 hero_title: Accessibility
 hero_style: nds-flat
+og_image: docs-assets/img/articles/accessibility.webp
 hero_meta:
   - icon: "hgi-user"
     label: "Mazin Musleh"

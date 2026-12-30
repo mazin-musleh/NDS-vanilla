@@ -18,10 +18,32 @@ sidemenu_mode: false
 
                 <li class="nds-card">
                     <div class="nds-card-header">
-                        <div class="nds-card-featured-icon">
-                            <span class="nds-featured-icon nds-circle">
-                                <i class="hgi hgi-stroke hgi-accessibility"></i>
-                            </span>
+                        <div class="nds-card-image">
+                            <img src="{{ 'docs-assets/img/articles/logo.webp' | relative_url }}" width="1200" height="627" alt="">
+                        </div>
+                    </div>
+                    <div class="nds-card-content">
+                        <div class="nds-card-text">
+                            <span class="nds-card-title">The Story of the NDS Vanilla Logo</span>
+                            <p class="nds-card-description">A vanilla flower, with a Saudi touch. This article explains what the new logo means, and the geometric rule behind it.</p>
+                        </div>
+                        <div class="nds-card-tags">
+                            <span class="nds-tag nds-blue"><span class="nds-label">Logo</span></span>
+                            <span class="nds-tag nds-gray"><span class="nds-label">Visual Identity</span></span>
+                            <span class="nds-tag nds-gray"><span class="nds-label">Golden Ratio</span></span>
+                        </div>
+                    </div>
+                    <div class="nds-card-actions">
+                        <a href="{{ 'articles/logo' | relative_url }}" class="nds-btn nds-primary">
+                            <span class="nds-label">Read Article</span>
+                        </a>
+                    </div>
+                </li>
+
+                <li class="nds-card">
+                    <div class="nds-card-header">
+                        <div class="nds-card-image">
+                            <img src="{{ 'docs-assets/img/articles/accessibility.webp' | relative_url }}" width="1200" height="627" alt="">
                         </div>
                     </div>
                     <div class="nds-card-content">
