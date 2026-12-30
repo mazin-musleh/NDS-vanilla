@@ -59,7 +59,7 @@ bundle_sizes:
         </div>
         <div class="nds-section-body">
             <div class="nds-block">
-                <ul class="nds-list nds-grid nds-shadow" style="--max-col: 2; --mid-col: 1; --min-col: 1;">
+                <ul class="nds-list nds-grid nds-shadow nds-horizontal" style="--max-col: 2; --mid-col: 1; --min-col: 1;">
                     <li class="nds-card">
                         <div class="nds-card-header">
                             <div class="nds-card-featured-icon">
