@@ -36,7 +36,7 @@ The main navigation belongs in the [Header](../ui-shell/header), and the links a
       <h2 class="nds-section-title">Markup</h2>
     </div>
     <div class="nds-section-body">
-<script type="text/html" id="topbar-canon" data-canon data-preview="page" data-preview-height="304" data-variants="topbar-variants-table">
+<script type="text/html" id="topbar-canon" data-canon data-preview="page" data-dark="page" data-preview-height="304" data-variants="topbar-variants-table">
 <div class="nds-topbar nds-content-wrapper" role="region" aria-label="Top bar utilities" data-i18n-aria-label="topbar.top_bar_utilities">
   <button type="button" class="nds-btn nds-menu-btn nds-digital-stamp-tab" aria-expanded="false" aria-controls="nds-digital-stamp" data-topbar-toggle>
     <img class="nds-flag" src="../assets/icon/SAflag.min.svg" width="20" height="14" loading="lazy" alt="Saudi Arabia flag" data-i18n-alt="digital-stamp.flag">

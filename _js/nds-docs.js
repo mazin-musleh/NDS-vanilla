@@ -26,6 +26,7 @@
  * A URL hash naming an option's `(id: x)`, with no element of that id, turns the option on.
  * Each preview card has Dark mode and Grid lines toggles in its corner. On a builder card, Dark puts
  * data-theme="dark" on the markup's outer element (code and preview) and on the card; elsewhere, on the card only.
+ * data-dark="page" on a page canon: Dark darkens the frame's page and leaves the code alone (the main navigation and the top bar follow their page).
  */
 (function () {
     'use strict';
@@ -438,7 +439,7 @@
             var whole = page && /<body[\s>]/i.test(srcEl.textContent);
             // Dark or On color: data-theme on the markup's outer element, so the copied code carries it.
             var theme = oncolorArea ? 'dark oncolor' : dark ? 'dark' : '';
-            if (theme) Array.prototype.forEach.call(whole ? [pristine.body] : page ? pristine.body.children : pristine.children, function (el) { el.setAttribute('data-theme', mergeThemeWords(el.getAttribute('data-theme'), theme)); });
+            if (theme && script.getAttribute('data-dark') !== 'page') Array.prototype.forEach.call(whole ? [pristine.body] : page ? pristine.body.children : pristine.children, function (el) { el.setAttribute('data-theme', mergeThemeWords(el.getAttribute('data-theme'), theme)); });
 
             var out = whole ? serialize(pristine.documentElement).replace(/^<head><\/head>/, '') : page ? serialize(pristine.body) : html ? serialize(pristine) : '', js = call ? printCall(call) : '';
             var css = codeCss ? dedent(document.getElementById(srcEl.getAttribute('data-js')).textContent) : '';
@@ -936,6 +937,8 @@
     // data-preview-height sets the Desktop height (a short part, the top bar); a page is 800.
     // "fit" sizes it to the content of each render, and follows the content as it grows.
     var PAGE = '1280x800';
+    // The frame runs the site's theme scripts: a saved light mode would undo the preview's dark, so they read it as dark.
+    var SAVED_DARK = '<script>(function (get) { Storage.prototype.getItem = function (key) { var value = get.call(this, key); return key === "nds-theme" ? ((value || "").replace(/\\b(light|dark)\\b/g, "") + " dark").trim() : value; }; })(Storage.prototype.getItem)</' + 'script>';
     function renderPageFrame(card) {
         var device = card.querySelector('.nds-doc-device');
         if (!device) {
@@ -966,7 +969,7 @@
         fit(card);
         // A light frame without screen buttons watches the card's width itself.
         if (canon.hasAttribute('data-preview-light') && !card.querySelector('[data-preview-screen]') && !card.ndsFitWatch) card.ndsFitWatch = NDS.onElementResize(card, function () { return function () { fit(card); }; });
-        iframe.srcdoc = '<!doctype html><html ' + getRootAttributes(dark) + '><head><base target="_top">' + document.head.innerHTML +
+        iframe.srcdoc = '<!doctype html><html ' + getRootAttributes(dark) + '><head><base target="_top">' + (dark ? SAVED_DARK : '') + document.head.innerHTML +
             // No nav in the frame: sticky parts pin at its top, not under a missing nav. A nav part keeps its height.
             // data-preview-style on the canon: CSS for the preview only, never in the code.
             '<style>:root{color-scheme:normal!important;scrollbar-width:none' + (pageDocument.querySelector('.nds-main-nav') ? '' : ';--nds-nav-height:0px') + '}' +
@@ -1005,6 +1008,8 @@
     }
     // A page card has no slot: its first frame loads with the page.
     document.querySelectorAll('[data-preview-page]').forEach(renderFrame);
+    // The frame copies the site's theme when it loads, so a new theme loads it again.
+    NDS.onAttributeChange('html', ['data-theme'], function () { document.querySelectorAll('[data-preview-page]').forEach(renderFrame); });
 
     // data-preview="run": Run mounts a copy of the code shown in the card's held box, where it can
     // leave the card (a FAB docks at the screen edge). Each copy's ids get its own suffix, so each

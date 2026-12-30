@@ -34,7 +34,7 @@ The [Header](../ui-shell/header) shows how the main navigation sits with the top
       <h2 class="nds-section-title">Markup</h2>
     </div>
     <div class="nds-section-body">
-<script type="text/html" id="mainnav-canon" data-canon data-form data-preview="page" data-preview-height="440" data-variants="mainnav-variants-table">
+<script type="text/html" id="mainnav-canon" data-canon data-form data-preview="page" data-dark="page" data-preview-height="440" data-variants="mainnav-variants-table">
 <nav class="nds-main-nav nds-content-wrapper" id="nds-main-nav" aria-label="Primary navigation" data-i18n-aria-label="main-nav.primary_navigation">
   <div class="nds-nav-container">
     <a href="../" class="nds-brand">
