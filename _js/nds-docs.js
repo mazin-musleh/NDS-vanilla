@@ -364,9 +364,9 @@
         // A `remove` row and a choice whose element it takes away (icons None and Outline) are mutual: picking one turns the other off.
         function isHiddenBy(remover, choice) {
             var gone = [];
-            remover.ops.forEach(function (row) { if (row.op && row.op.kind === 'remove') gone = gone.concat(findTargets(source, row.target)); });
+            remover.ops.forEach(function (row) { if (row.op && row.op.kind === 'remove' && !isJs(row.target)) gone = gone.concat(findTargets(source, row.target)); });
             return gone.length > 0 && choice.ops.some(function (row) {
-                return row.target && row.target !== '—' && findTargets(source, row.target).some(function (el) { return gone.some(function (removed) { return removed.contains(el); }); });
+                return row.target && row.target !== '—' && !isJs(row.target) && findTargets(source, row.target).some(function (el) { return gone.some(function (removed) { return removed.contains(el); }); });
             });
         }
         function findHiders(choice) {
