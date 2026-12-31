@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.4.0"
 updated: "2.4.0"
-last_edit: "20/12/2026 - 10:54 PM"
+last_edit: "31/12/2026 - 09:23 PM"
 ---
 
 <section id="selection-overview" class="nds-content-section nds-doc-overview">
@@ -242,7 +242,7 @@ A checkbox with `data-selection-target` selects every item on the current page, 
 ### Select All and Clear All Links
 {: .nds-block-title}
 
-Put a button with `data-selection-all` in the counter, after the `nds-selection-view`. A click selects every item the filter shows, on every page. Ship it with `hidden`: the script shows it only while some of those items are selected, but not all.
+Put a button with `data-selection-all` in the counter, after the `nds-selection-view`. A click selects every item the filter shows, on every page. Ship it with `hidden`: the script shows it once anything is selected, while at least one of those items is not.
 
 A button with `data-selection-clear` after it clears every item, on every page. Ship it with `hidden` too: the script shows it once every item the filter shows is selected. So the two links never show together: Select all takes its place until everything is selected.
 
@@ -368,9 +368,8 @@ Use it on a paged list, so one line serves both browsing and selecting. The coun
     <div class="nds-section-body nds-prose" markdown="1">
 
 - Add a counter wherever a bulk action exists (export, delete, assign). The number tells users what the action will change.
-- Write the counter's sentence in the page's language, with your own noun, such as «0 محدد من 3 خدمات». The script fills in only the numbers.
+- Write the counter's sentence in the page's language, with your own noun, such as «0 محدد من 3 خدمات». The script writes only the numbers, so plurals and Arabic phrasing are yours.
 - Put the select-all and the counter in a [Toolbar](../components/toolbar) above the list. Users look there for record counts.
-- Write the sentence in your markup, in your language. The script writes only the numbers, so plurals and Arabic phrasing are yours.
 - Do not show a count for the current page only. Bulk actions act on the whole selection.
 - Turn a bulk action on and off from `nds:selection:change`. Do not add your own change listeners to the checkboxes.
 - Give every item checkbox an `aria-label` that names the item: "Select REQ-1001". Give the select-all a visible label, or an `aria-label` in a table header.
@@ -405,7 +404,7 @@ The list is the element with the id that `data-selection-target` names. Its item
 | Attribute | Element | Effect |
 |---|---|---|
 | `data-selection-target="id"` | any element except a checkbox | Makes the element a counter for the list |
-| `data-selection-all` | a `button` in a counter | A click selects every item the filter shows, on every page. The script removes `hidden` from it while some of those items are selected, but not all, and sets it otherwise. Write `hidden` on it at page load |
+| `data-selection-all` | a `button` in a counter | A click selects every item the filter shows, on every page. The script removes `hidden` from it once anything is selected, while at least one of those items is not, and sets it otherwise. Write `hidden` on it at page load |
 | `data-selection-clear` | a `button` in a counter | A click runs `clear()`. The script removes `hidden` from it while every item the filter shows is selected, and sets it otherwise. Write `hidden` on it at page load |
 | `data-selection-count` | an element in a counter | The script writes the number of selected items into it. Write the count at page load in it (usually `0`), so the line shows a number before the script runs |
 | `data-selection-total` | an element in a counter | The script writes the number of items in the list into it. On a paged list, `data-paged-count` from [Pagination](../components/pagination) can take its place: it counts only the items that match the filter |

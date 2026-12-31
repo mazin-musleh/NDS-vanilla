@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "22/12/2026 - 12:18 AM"
+last_edit: "31/12/2026 - 09:23 PM"
 ---
 
 <section id="otp-overview" class="nds-content-section nds-doc-overview">
@@ -224,7 +224,7 @@ For another code length, copy a box and give it a unique `id`. The script number
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Error Clears on Input</span>
-              <p class="nds-card-description">A key press in any box removes the group's error and its message.</p>
+              <p class="nds-card-description">An edit in any box, typed, pasted or deleted, removes the group's error and its message.</p>
             </div>
           </div>
         </li>
@@ -356,7 +356,7 @@ The full API is in the banner of `_js/nds-otp.js`.
     </div>
     <div class="nds-section-body nds-prose" markdown="1">
 
-- [Sign in](../examples/sign-in): a 5-digit code step after the password, with a resend button.
+- [Sign in](../examples/sign-in): a 4-digit code step after the password, with a resend button.
 - [Cooldown Button](../components/cooldown): the resend button that counts down before the user can ask again.
 
 </div>

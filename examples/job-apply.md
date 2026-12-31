@@ -477,7 +477,7 @@ last_edit: "25/12/2026 - 06:14 PM"
   function initPage() {
     // Send: the form waits on the request, then the outcome replaces the page content
     document.getElementById('job-form').addEventListener('nds:form:valid', function (e) {
-      // Your request: the form fields, plus the CV from NDS.Upload's getAllFiles(), as the Upload page shows
+      // Your request: the form fields, plus the CV from NDS.Upload's getFilesByStatus('ready'), as the Upload page shows
       e.detail.waitUntil(new Promise(function (resolve) { setTimeout(resolve, 1200); }).then(function () {
         document.getElementById('job-details').hidden = true;
         var applied = document.getElementById('job-applied');

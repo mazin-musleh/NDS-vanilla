@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.0.0"
-last_edit: "24/12/2026 - 03:47 AM"
+last_edit: "31/12/2026 - 09:23 PM"
 ---
 
 <section id="formatted-input-overview" class="nds-content-section nds-doc-overview">
@@ -383,7 +383,7 @@ NDS.FormattedInput.addFormat('card', {
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Arabic Digits</span>
-              <p class="nds-card-description">Arabic-Indic digits go in as Latin ones, typed or pasted, in every field.</p>
+              <p class="nds-card-description">Every field takes Arabic-Indic digits, typed or pasted, and shows and sends them as Latin ones. A plate in Arabic shows Arabic digits.</p>
             </div>
           </div>
         </li>
@@ -396,7 +396,7 @@ NDS.FormattedInput.addFormat('card', {
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Left-to-Right Values</span>
-              <p class="nds-card-description">Every formatted field reads left to right on every page, so its groups keep their order on an Arabic page. The value stays on the page side, as in the other fields.</p>
+              <p class="nds-card-description">A value reads left to right on every page, so its groups keep their order on an Arabic page. Only a plate in Arabic reads right to left. The value stays on the page side, as in the other fields.</p>
             </div>
           </div>
         </li>

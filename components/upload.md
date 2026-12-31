@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "23/12/2026 - 09:52 PM"
+last_edit: "31/12/2026 - 09:23 PM"
 ---
 
 <section id="upload-overview" class="nds-content-section nds-doc-overview">
@@ -18,7 +18,7 @@ last_edit: "23/12/2026 - 09:52 PM"
     </div>
     <div class="nds-section-body nds-prose" markdown="1">
 
-A file upload is a form field for files. The user picks files with a Browse button, or drops them on a drop zone. The script checks each file and lists it in a row with its name, its size, its status and a remove button. The files then go to your server one by one, or with the rest of the form.
+A file upload is a form field for files. The user picks files with a Browse button, or drops them on a drop zone. The script checks each file and lists it in a row with its name, its size, its status and a remove button. The files then go to your server in one request each, or with the rest of the form.
 
 Pick another component when:
 
@@ -117,7 +117,7 @@ The script checks each file when the user adds it. `data-max-file-size` sets the
 ### Send with the Form
 {: .nds-block-title}
 
-With no `data-upload-url`, the files stay in the field until the form is sent. This fits small attachments that go in one request with the other fields. A file that passes the checks shows the success check at once, as attached. Its status stays `ready`, and no `nds:upload:success` fires. The script empties the file input after each pick, so a native form submit sends no files. Add `data-ajax` to the form, so Forms stops the native submit. Then, at `nds:form:valid`, add the files from `getAllFiles()` to the form data and send it yourself. The JavaScript example below does this.
+With no `data-upload-url`, the files stay in the field until the form is sent. This fits small attachments that go in one request with the other fields. A file that passes the checks shows the success check at once, as attached. Its status stays `ready`, and no `nds:upload:success` fires. The script empties the file input after each pick, so a native form submit sends no files. Add `data-ajax` to the form, so Forms stops the native submit. Then, at `nds:form:valid`, add the files from `getFilesByStatus('ready')` to the form data and send it yourself. That list leaves out the files the checks rejected. The JavaScript example below does this.
 
 ### Upload as You Go
 {: .nds-block-title}
@@ -308,8 +308,7 @@ The token `disabled` in `data-state` on `.nds-upload` stops the user from adding
     <div class="nds-section-body nds-prose" markdown="1">
 
 - Set `data-max-file-size` and `data-allowed-types`, and state the same limits in the info and hint text. The user then sees why a file fails before any upload.
-- Check every file again on the server. A user can get past the checks in the browser.
-- Add `data-allowed-mime-types` too. A renamed file passes the extension check, but not the type check.
+- Check every file again on the server, its content too. A user can get past the checks in the browser, and a browser reads a file's type from its extension, so a renamed file passes them.
 - Do not write `accept` on the file input. The script writes it from `data-allowed-types`.
 - Keep the Browse button in the drop zone. The zone takes no keyboard focus, so keyboard users need the button.
 - Keep `aria-live="polite"` on `.nds-file-list`, so a screen reader announces each new row and its error.
@@ -442,7 +441,7 @@ Every event fires on `.nds-upload` and bubbles.
 var form = document.querySelector('#request-form');
 form.addEventListener('nds:form:valid', function () {
   var data = new FormData(form);
-  NDS.Upload.getInstance('#request-form .nds-upload').getAllFiles().forEach(function (f) {
+  NDS.Upload.getInstance('#request-form .nds-upload').getFilesByStatus('ready').forEach(function (f) {
     data.append('attachments[]', f.file);
   });
   fetch(form.action, { method: 'POST', body: data });

@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.7.0"
 updated: "2.4.0"
-last_edit: "05/11/2026 - 03:30 PM"
+last_edit: "31/12/2026 - 09:23 PM"
 ---
 
 <section id="password-overview" class="nds-content-section nds-doc-overview">
@@ -188,20 +188,20 @@ A Min length choice sets `minlength` on the input and swaps the length chip for 
 |---|---|---|---|---|
 | Structure | New password (default) | — | — | One field with its rule chips, for sign-up or a password reset |
 | Structure | Confirm (hint: A retype field that must match the first) | canon `#password-confirm` | — | A new password and a retype field. The retype field's chip checks that the two values match |
-| Min length | 10 | `[minlength="10"]` | `#new-password` | A longer minimum, for an account that holds sensitive data |
+| Min length | 4 | `[minlength="4"]` | `#new-password` | A very short minimum, such as a PIN-style password. Pair it with more rules |
 | Min length | 4 | `[minlength="4"]` | `#first-password` | The same, on the first field of Confirm |
 | Min length | 4 | canon `#password-length-4` | `[data-rule="length"]` (after) | The length chip with the new number |
 | Min length | 4 | remove | `[data-rule="length"]:first-child` | Removes the old length chip |
-| Validation (any) | Capital letter | canon `#password-rule-upper` | `#new-password-rules` | The password needs one letter from A to Z |
+| Min length | 6 | `[minlength="6"]` | `#new-password` | A shorter minimum. Pair it with more rules |
 | Min length | 6 | `[minlength="6"]` | `#first-password` | The same, on the first field of Confirm |
 | Min length | 6 | canon `#password-length-6` | `[data-rule="length"]` (after) | The length chip with the new number |
 | Min length | 6 | remove | `[data-rule="length"]:first-child` | Removes the old length chip |
-| Min length | 4 | `[minlength="4"]` | `#new-password` | A very short minimum, such as a PIN-style password. Pair it with more rules |
-| Min length | 6 | `[minlength="6"]` | `#new-password` | A shorter minimum. Pair it with more rules |
+| Min length | 8 (default) | — | — | The length rule's minimum, in `minlength` on the input and in the length chip's text |
+| Min length | 10 | `[minlength="10"]` | `#new-password` | A longer minimum, for an account that holds sensitive data |
 | Min length | 10 | `[minlength="10"]` | `#first-password` | The same, on the first field of Confirm |
 | Min length | 10 | canon `#password-length-10` | `[data-rule="length"]` (after) | The length chip with the new number |
 | Min length | 10 | remove | `[data-rule="length"]:first-child` | Removes the old length chip |
-| Min length | 8 (default) | — | — | The length rule's minimum, in `minlength` on the input and in the length chip's text |
+| Validation (any) | Capital letter | canon `#password-rule-upper` | `#new-password-rules` | The password needs one letter from A to Z |
 | Validation (any) | Capital letter | canon `#password-rule-upper` | `#first-password-rules` | The same, on the first field of Confirm |
 | Validation (any) | Small letter | canon `#password-rule-lower` | `#new-password-rules` | The password needs one letter from a to z |
 | Validation (any) | Small letter | canon `#password-rule-lower` | `#first-password-rules` | The same, on the first field of Confirm |
@@ -394,7 +394,6 @@ The chip is optional. Without it, leave out `.nds-password-rules` and the input'
 | `data-rule` | `.nds-password-rules > .nds-feedback` | The rule the chip checks: `length`, `upper`, `lower`, `digit`, `special` or `match`. Another name needs `data-rule-pattern` or `addRule()`. Without one, the chip stays neutral and is not counted |
 | `data-rule-pattern` | `.nds-password-rules > .nds-feedback` | A regular expression the value must match. It wins over a built-in rule with the same name |
 | `data-status` | `.nds-password-rules > .nds-feedback` | Write `neutral`. The script sets `success` or `error` on each keystroke |
-
 | `data-permanent` | `.nds-password-rules > .nds-feedback` | A validation message hides the chip instead of removing it. The chip comes back when the message clears. Without it, the first error removes the chips for good |
 | `data-password-match` | `.nds-password` | A CSS selector for the first password input. It makes the field a retype field. The script reads it once at start. When the first field is added later, call `NDS.Password.destroy()` and then `NDS.Password.create()` on the retype field |
 | `minlength` | the `<input>` | The length rule's minimum. The default is 8 |
@@ -423,7 +422,7 @@ The instance is on the field's `.nds-form-container` as `ndsPassword`. It is the
 
 | Event | Fired on | Detail |
 |---|---|---|
-| `nds:password:change` | `.nds-password`, and it bubbles | `{ strength, allPass, rules }`. It fires at start and on each input. On a retype field, it also fires when the first field changes. `strength` is the number of passing chips. `allPass` is `true` when every counted chip passes and the two values match. It is `false` while the field is empty. `rules` maps each rule name to `true` or `false`. The detail holds no password: read the input when you need it |
+| `nds:password:change` | `.nds-password`, and it bubbles | `{ strength, allPass, rules }`. It fires at start, on each input, on a form reset and from `check()`. On a retype field, it also fires when the first field changes. `strength` is the number of passing chips. `allPass` is `true` when every counted chip passes and the two values match. It is `false` while the field is empty. `rules` maps each rule name to `true` or `false`. The detail holds no password: read the input when you need it |
 {: .nds-table .nds-responsive}
 
 <script type="text/html" id="password-js" data-canon data-lang="js">
