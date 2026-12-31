@@ -6,7 +6,7 @@ hero_description: A panel is a surface that slides in from an edge of the screen
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 since: "1.5.0"
 updated: "2.4.x"
-last_edit: "30/12/2026 - 11:56 AM"
+last_edit: "31/12/2026 - 09:11 PM"
 lang: en
 direction: ltr
 ---
@@ -347,7 +347,7 @@ A lazy panel keeps its markup in a `<template class="nds-panel-template">`, so i
     <div class="nds-section-body nds-prose" markdown="1">
 
 - Use a panel for content that supports the main task without replacing it: settings, filters, the details of an item, a short form.
-- Give every panel an `id`, and give its toggle that `id` in `data-panel-toggle`. A panel without an `id` cannot be opened.
+- Give every panel an `id`, and give its toggle that `id` in `data-panel-toggle`. A toggle cannot open a panel without an `id`.
 - Give the panel an `aria-label` that names it, and each icon-only button an `aria-label`.
 - Make the panel a `<dialog>`, with no `hidden` attribute. A closed dialog stays hidden before the script loads. Any other element does not open.
 - Give every button `type="button"`. In a form, a button without it submits the form.

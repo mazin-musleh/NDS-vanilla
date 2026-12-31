@@ -4,7 +4,7 @@ title: الإكمال التلقائي (Autocomplete)
 hero_title: الإكمال التلقائي (Autocomplete)
 hero_description: حقل يكتب فيه المستخدم جزءًا من الاسم، فتظهر تحته الخيارات المطابقة ليختار منها.
 breadcrumb: [["المكونات", "/ar/components"]]
-last_edit: "31/12/2026 - 08:45 PM"
+last_edit: "31/12/2026 - 09:11 PM"
 options: { Row: "محتوى الخيار" }
 read: { overview: "6d1e1b", markup: "7ffd59", behavior: "fc3ecc", features: "b6bc67", practices: "f802d1", related: "48d226" }
 ---
@@ -18,7 +18,7 @@ read: { overview: "6d1e1b", markup: "7ffd59", behavior: "fc3ecc", features: "b6b
 وفي بعض الحالات يكون مكوّن آخر أنسب:
 
 - اختيار أكثر من خيار: [Multiselect](../../components/multiselect)
-- كتابة قيم حرة تظهر كل منها في شريحة: [Tag Input](../../components/taginput)
+- كتابة قيم حرة تظهر كل منها في وسم: [Tag Input](../../components/taginput)
 - قائمة قصيرة لا تتغير: قائمة المتصفح، وتفاصيلها في [Forms](../../components/form)
 
 ## الكود {#markup}

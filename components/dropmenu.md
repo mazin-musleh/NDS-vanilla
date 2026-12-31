@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.x"
-last_edit: "21/12/2026 - 10:42 PM"
+last_edit: "31/12/2026 - 09:11 PM"
 ---
 
 <section id="dropmenu-overview" class="nds-content-section nds-doc-overview">
@@ -24,7 +24,7 @@ Pick another component when:
 
 - the choice is a field in a form: [Custom Select](../components/custom-select)
 - the menu holds the site's main links: [Main Navigation](../ui-shell/main-nav)
-- the content needs more room, or steps: [Modal](../components/modal) or [Drawer](../components/drawer)
+- the content needs more room, or steps: [Modal](../components/modal) or [Panel](../components/panel)
 - the element shows a short hint on hover: [Tooltip](../components/tooltip)
 - the control turns one setting on or off: [Switch](../components/switch)
 

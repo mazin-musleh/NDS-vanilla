@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.x"
-last_edit: "21/12/2026 - 11:31 PM"
+last_edit: "31/12/2026 - 09:11 PM"
 ---
 
 <section id="drawer-overview" class="nds-content-section nds-doc-overview">
@@ -353,7 +353,7 @@ Pick another component when:
     </div>
     <div class="nds-section-body" markdown="1">
 
-The current page's `<li>` carries `data-state="active"`. Screen readers hear its link as the current page. To open a submenu at load, see `data-state="open"` under Data Attributes. Every option goes on `.nds-drawer`.
+The current page's `<li>` carries `data-state="active"`. Screen readers hear its link as the current page. To open a submenu at load, see `data-state="open"` under Data Attributes. Most options go on `.nds-drawer`; the On element column names the rest.
 
 | Group | Option | Markup | On element | Use |
 |---|---|---|---|---|

@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.x"
-last_edit: "05/11/2026 - 12:02 PM"
+last_edit: "31/12/2026 - 09:11 PM"
 ---
 
 <section id="pagination-overview" class="nds-content-section nds-doc-overview">
@@ -22,7 +22,7 @@ Pagination is a `nds-pagination` nav that holds a list (`nds-pagination-list`) o
 
 Pick another component when:
 
-- the list grows as the user scrolls and has no fixed count: [Scroll More](../components/scroll-more)
+- every item stays on the page, in one area that scrolls: [Scroll More](../components/scroll-more)
 - the user must go through the pages in order, as in a form: [Stepper](../components/stepper)
 - the pages are views of one record: [Tabs](../components/tabs)
 

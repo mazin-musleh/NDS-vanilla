@@ -4,9 +4,9 @@ title: ترقيم الصفحات (Pagination)
 hero_title: ترقيم الصفحات (Pagination)
 hero_description: أزرار مرقمة تقسم القائمة الطويلة إلى صفحات، وينتقل بها المستخدم من صفحة إلى أخرى.
 breadcrumb: [["المكونات", "/ar/components"]]
-last_edit: "31/12/2026 - 08:24 PM"
+last_edit: "31/12/2026 - 09:11 PM"
 options: { Buttons: "أزرار في الكود" }
-read: { overview: "d0b39e", markup: "a32f27", behavior: "7e2c92", features: "6bb8aa", practices: "1901cd", related: "21c869" }
+read: { overview: "46a0a7", markup: "a32f27", behavior: "7e2c92", features: "6bb8aa", practices: "1901cd", related: "21c869" }
 ---
 
 ## نظرة عامة {#overview}
@@ -21,7 +21,7 @@ read: { overview: "d0b39e", markup: "a32f27", behavior: "7e2c92", features: "6bb
 
 وفي بعض الحالات يكون مكوّن آخر أنسب:
 
-- قائمة تطول كلما نزل المستخدم، وليس لها عدد ثابت: [Scroll More](../../components/scroll-more)
+- قائمة تبقى عناصرها كلها في الصفحة، ويمكن تمريرها في مساحة محددة: [Scroll More](../../components/scroll-more)
 - خطوات يمر بها المستخدم بالترتيب، كخطوات النموذج: [Stepper](../../components/stepper)
 - أقسام مختلفة لسجل واحد: [Tabs](../../components/tabs)
 

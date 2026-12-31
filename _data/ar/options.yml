@@ -554,3 +554,64 @@ Press Validate with one switch on: "تظهر رسالة الخطأ عند الض
 "Turn on all three switches, then press Validate": "تظهر رسالة الخطأ عند الضغط على «تحقق» والمفاتيح الثلاثة تعمل"
 The label before the switch. Single only: "يظهر النص أولًا ثم المفتاح. للمفتاح الواحد فقط"
 The label above the switch. Single only: "يظهر النص فوق المفتاح. للمفتاح الواحد فقط"
+
+# Checkbox
+At most 3: "ثلاثة على الأكثر"
+At least 2 + At most 3: "اثنان أو ثلاثة"
+"Label, info, feedback": "العنوان والشرح والرسائل"
+Press Validate with nothing checked: "تظهر رسالة الخطأ عند الضغط على «تحقق» قبل تحديد أي خيار"
+"Check all four options, then press Validate": "تظهر رسالة الخطأ عند الضغط على «تحقق» بعد تحديد الخيارات الأربعة"
+
+# Drawer
+Nested menu: "روابط في مجموعات"
+Quick links: "روابط سريعة"
+Scrolling list: "قائمة بارتفاع محدد"
+Panel rows: "صفوف تفتح لوحة"
+Each row opens one panel on the page: "يفتح كل صف لوحة تعرض تفاصيله في الصفحة نفسها"
+The rows in two columns: "عمودان على شاشة الكمبيوتر، وعمود واحد على الجوال"
+A line beside the hovered or current row: "خط بجانب الصف عند المرور عليه، وبجانب الصفحة الحالية"
+A line along each submenu shows its depth: "خط بطول كل مجموعة مفتوحة يبين مستواها"
+Several submenus stay open at once: "تبقى كل مجموعة مفتوحة حتى يغلقها المستخدم"
+A search box with a darker fill: "مربع بحث بخلفية أغمق"
+A search box with a light fill: "مربع بحث بخلفية فاتحة"
+A search box with a border: "مربع بحث له حدود"
+
+# Multiselect
+Menu button: "زر القائمة"
+Label only: "نص فقط"
+Menu options: "أدوات القائمة"
+Apply: "تطبيق"
+Chip color: "لون الوسوم"
+The script builds the options from JSON: "يبني المكوّن الخيارات من بيانات JSON"
+A smaller 32px menu button: "زر أصغر، ارتفاعه 32 بكسل"
+Unchecks every option: "زر يلغي تحديد الخيارات كلها"
+Checks wait until Apply: "لا يتغير الحقل حتى يضغط المستخدم «تطبيق»"
+Filters the options: "مربع بحث أعلى القائمة"
+Press Validate with one option checked: "تظهر رسالة الخطأ عند الضغط على «تحقق» وخيار واحد فقط محدد"
+"Check four options, then press Validate": "تظهر رسالة الخطأ عند الضغط على «تحقق» وأربعة خيارات محددة"
+
+# Panel
+Lazy panel: "لوحة عند الطلب"
+Resize: "تغيير الحجم"
+Resizable: "أزرار تكبير وتصغير"
+Side: "الجهة"
+Left: "اليسار"
+Right: "اليمين"
+Buttons make the panel smaller or larger: "يكبّر المستخدم اللوحة أو يصغّرها من ترويستها"
+Follows the reading direction: "تتبدل الجهة مع اتجاه اللغة"
+Stays on the left in every language: "تبقى اللوحة على اليسار في كل اللغات"
+Stays on the right in every language: "تبقى اللوحة على اليمين في كل اللغات"
+Dims the page and keeps focus in the panel: "تظهر طبقة داكنة فوق الصفحة، ولا يخرج التركيز من اللوحة"
+Escape and a click outside do not close it: "لا تنغلق اللوحة بمفتاح Escape ولا بالضغط خارجها"
+Top and bottom sheets: "للوحة العلوية والسفلية فقط"
+
+# Radio
+"Turn Checked off: the user must then pick an option": "يلزم أن يختار المستخدم بنفسه، فالأنسب معه إيقاف «خيار محدد مسبقًا»"
+
+# Scroll More
+Vertical list: "قائمة رأسية"
+Horizontal row: "صف أزرار"
+Card track: "صف بطاقات"
+A list that fills the height of its row: "تملأ القائمة ارتفاع بطاقتها، ويمكن تمرير بقيتها"
+Snap: "التوقف عند بداية العنصر"
+Each click and drag stops at the start of an item: "يتوقف التمرير عند بداية عنصر، بالزر أو بالسحب"

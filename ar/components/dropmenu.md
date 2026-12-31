@@ -4,8 +4,8 @@ title: القائمة المنسدلة
 hero_title: القائمة المنسدلة
 hero_description: زر يفتح قائمة صغيرة فيها إجراءات أو روابط أو إعدادات أو خيارات.
 breadcrumb: [["المكونات", "/ar/components"]]
-last_edit: "30/12/2026 - 12:45 PM"
-read: { markup: "186b0b", overview: "338738", behavior: "8917e1", features: "31f200", practices: "c52306", related: "337af3" }
+last_edit: "31/12/2026 - 09:11 PM"
+read: { markup: "186b0b", overview: "2115d5", behavior: "8917e1", features: "31f200", practices: "c52306", related: "337af3" }
 ---
 
 ## نظرة عامة {#overview}
@@ -16,7 +16,7 @@ read: { markup: "186b0b", overview: "338738", behavior: "8917e1", features: "31f
 
 - حقل اختيار في نموذج: [Custom Select](../../components/custom-select)
 - روابط الموقع الرئيسية: [Main Navigation](../../ui-shell/main-nav)
-- محتوى طويل أو متعدد الخطوات: [Modal](../../components/modal) أو [Drawer](../../components/drawer)
+- محتوى طويل أو متعدد الخطوات: [Modal](../../components/modal) أو [Panel](../../components/panel)
 - تلميح قصير يظهر عند مرور المؤشر: [Tooltip](../../components/tooltip)
 - تشغيل إعداد واحد أو إيقافه: [Switch](../../components/switch)
 
