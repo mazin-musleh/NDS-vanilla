@@ -871,9 +871,16 @@
         // A constructed sheet, not a <style>: no CSP style-src governs it, so a
         // nonce, hash or 'self' policy keeps the alignment.
         if (!alignSheet) {
-            alignSheet = new CSSStyleSheet();
-            document.adoptedStyleSheets = [...document.adoptedStyleSheets, alignSheet];
+            try {
+                alignSheet = new CSSStyleSheet();
+                document.adoptedStyleSheets = [...document.adoptedStyleSheets, alignSheet];
+            } catch {
+                // Safari < 16.4 and Firefox < 101 have no constructed sheets.
+                alignSheet = document.head.appendChild(document.createElement('style')).sheet;
+            }
         }
+        // A strict CSP blocks that <style>: the columns keep the default alignment.
+        if (!alignSheet) return;
         rules.forEach(rule => alignSheet.insertRule(rule, alignSheet.cssRules.length));
     }
 

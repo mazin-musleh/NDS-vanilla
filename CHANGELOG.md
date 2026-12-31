@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Pagination** — When the "…" button shows the current page, a screen reader now reads its number, in English and Arabic.
 - **Prose** — A divider inside a component, such as a Dropmenu, keeps the spacing its component or parent sets.
 - **Swiper** — Tab stops only at the slides on screen and once at the dots, so a keyboard user gets past a long row quickly. The arrow keys move the row, and a screen reader still finds every slide. A control that gets focus in a partly hidden slide brings the whole slide into view.
+- **Table** — In Safari before 16.4 and Firefox before 101, a table with `data-align` shows its text again.
 - **Tags, Chips** — A tag or chip that is a link keeps its color and size when hovered, focused or visited.
 - **Templates** — The 404 page title now says "Page not found", and its picture has an empty `alt`.
 - **Tooltip** — A click on a text term with a hover tooltip shows the balloon at once. Before, a click during the wait canceled it. Enter and Space show it too.
