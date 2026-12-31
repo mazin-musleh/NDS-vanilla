@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "22/12/2026 - 06:44 AM"
+last_edit: "31/12/2026 - 03:45 PM"
 ---
 
 <section id="table-overview" class="nds-content-section nds-doc-overview">
@@ -625,7 +625,7 @@ A `.nds-sort-btn` in a header cell makes its column sortable. Each click moves t
 
 A `<tr>` cannot be a link, so put a real link in the row's identifier cell and add `nds-interactive` to the table. The link serves the keyboard and screen readers. A small page script serves a click anywhere else in the row:
 
-```js
+<script type="text/html" id="tbl-row-link" data-canon data-lang="js">
 document.getElementById('requests-rows').addEventListener('click', function (e) {
   // A control in the row, a sub-row or a text selection keeps its own click.
   if (e.target.closest('a, button, input, label, select, textarea, .nds-sub')) return;
@@ -634,7 +634,7 @@ document.getElementById('requests-rows').addEventListener('click', function (e) 
   var link = row && row.querySelector('a.nds-link');
   if (link) link.click();
 });
-```
+</script>
 
 The listener sits on the `<tbody>`, so rows that the page adds later work too.
 
