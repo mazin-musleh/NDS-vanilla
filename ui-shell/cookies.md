@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.x"
-last_edit: "29/12/2026 - 09:03 PM"
+last_edit: "01/01/2027 - 01:20 AM"
 ---
 
 <section id="cookies-overview" class="nds-content-section nds-doc-overview">
@@ -218,7 +218,7 @@ Accept allows every category. Reject and Reject All allow only the necessary coo
 
 ### Close
 
-The close button stores no choice. The panel then does not open by itself for 30 minutes. An outside click does not close the panel. When it closes, focus goes back to the trigger that opened it, unless the user has moved to another part of the page.
+The close button stores no choice. The panel then does not open by itself for 30 minutes. Escape and an outside click do not close the panel. When it closes, focus goes back to the trigger that opened it, unless the user has moved to another part of the page.
 
 </div>
   </div>
@@ -361,7 +361,7 @@ The close button stores no choice. The panel then does not open by itself for 30
 | `data-cookies-action` | a button in the panel | `accept`, `reject` and `save` store the choice and show the Done view. `manage` shows the Manage view. `undo` goes back to the Notice view |
 | `data-cookies-category` | a switch input in the Manage view | The category the switch allows. `necessary` is always allowed |
 | `data-ga-tracking-id` | any element | A Google Analytics ID to disable while performance cookies are denied |
-| `data-panel-static` | `#nds-cookies-panel` | An outside click does not close the panel. Keep it on your own panel |
+| `data-panel-static` | `#nds-cookies-panel` | Escape and an outside click do not close the panel. Keep it on your own panel |
 {: .nds-table .nds-responsive}
 
 ### Text

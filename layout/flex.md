@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.0.0"
-last_edit: "03/11/2026 - 01:45 PM"
+last_edit: "01/01/2027 - 01:20 AM"
 ---
 
 <section id="flex-overview" class="nds-content-section nds-doc-overview">
@@ -246,8 +246,8 @@ Set these in the `style` of `.nds-flex`.
     </div>
     <div class="nds-section-body nds-prose" markdown="1">
 
-- [Manage Records](../examples/manage-records): a tight row of icon buttons in each table row.
-- [Faculty CV](../examples/faculty-cv): a wrapping row of tags and a column of cards.
+- [Manage Records](../examples/manage-records): the form fields sit in a column, 24px apart.
+- [Faculty CV](../examples/faculty-cv): a wrapping row of tags.
 - [Form Template](../templates/form-template): each form step is a column.
 
 </div>

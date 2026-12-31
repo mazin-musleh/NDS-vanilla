@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "25/12/2026 - 12:42 AM"
+last_edit: "01/01/2027 - 01:20 AM"
 ---
 
 <section id="grid-overview" class="nds-content-section nds-doc-overview">
@@ -18,7 +18,7 @@ last_edit: "25/12/2026 - 12:42 AM"
     </div>
     <div class="nds-section-body nds-prose" markdown="1">
 
-A grid is one class, `nds-grid`, on the element that holds the items. CSS custom properties in its `style` set the layout: a column count, a minimum column width, or a track template. Each can take another value on tablets and phones. Every child fills its cell. Only a divided grid runs a script.
+A grid is one class, `nds-grid`, on the element that holds the items. CSS custom properties in its `style` set the layout: a column count, a minimum column width, or a track template. Column counts and tracks can take another value on tablets and phones. Every child fills its cell. Only a divided grid runs a script.
 
 Pick another component when:
 
@@ -280,7 +280,7 @@ Each example is a whole grid. Change its values to fit your content: the knobs a
 - Use Equal columns for a short set of items that must stay in one row. Use a minimum width when the number of columns should follow the space.
 - With a fixed column count, set values for smaller screens too, such as `--mid-col: 2` and `--min-col: 1`. Without them, a phone gets the desktop column count.
 - Use tracks for columns of different widths, such as main content and a side column. Add `--mid-track: 1fr` to stack them below 960px.
-- Use either column values or track values on one grid, not both. A track value overrides the column count at the same screen size.
+- Use either column values or track values on one grid, not both. A track value overrides the column count at its screen size and on smaller screens.
 - Do not use a grid for one column of content. Normal page flow already does that.
 - Do not build the page structure from grids inside grids. Use [Section](../layout/section) for page regions.
 - Add `nds-cq` only when a grid sits in a narrow column and must follow that column's width. Not on an element that takes its width from its content, such as an inline-block or a flex item with no width: it shrinks to nothing.

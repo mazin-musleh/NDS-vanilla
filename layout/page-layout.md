@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.8.0"
 updated: "2.4.0"
-last_edit: "30/12/2026 - 11:56 AM"
+last_edit: "01/01/2027 - 01:20 AM"
 ---
 
 <section id="page-layout-overview" class="nds-content-section nds-doc-overview">
@@ -532,7 +532,7 @@ A section that paints its own background is never striped, but it still counts: 
 
 A console is a full-width page with a side menu. The hero is in `nds-content`, beside the side menu.
 
-A console has no side info, because the side menu holds the side column. What a standard page shows in side info goes at the top of the first section instead. For the [Form Template](../templates/form-template), that is the stepper above the form: leave out `nds-vertical` so the steps sit in a row, and keep `nds-radial-sm` for phones.
+A console usually has no side info, because the side menu holds the side column. What a standard page shows in side info goes at the top of the first section instead. For the [Form Template](../templates/form-template), that is the stepper above the form: leave out `nds-vertical` so the steps sit in a row, and keep `nds-radial-sm` for phones.
 
 ### Full Width
 

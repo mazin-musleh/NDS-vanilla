@@ -849,3 +849,62 @@ Out of: "درجة من مجموع"
 "A score read as a fraction, such as a GPA": "درجة مع حدها الأقصى، كالمعدل الدراسي"
 Circle size: "حجم الحلقة"
 Bar size: "حجم الشريط"
+
+# Page Layout
+Standard page: "صفحة عادية"
+Home: "الصفحة الرئيسية"
+Article: "مقال"
+Console: "لوحة تحكم"
+Side column: "العمود الجانبي"
+Side menu: "قائمة جانبية"
+Side info: "معلومات جانبية"
+Facts beside the first section's text: "معلومات سريعة بجانب نص القسم الأول"
+Flat hero: "واجهة بلون الصفحة"
+"No background or shadow, so the text starts right under the title": "بلا خلفية ولا ظل، فيبدأ النص تحت العنوان مباشرة"
+Card view: "أقسام في بطاقات"
+Each section shows as a raised card: "يظهر كل قسم في بطاقة لها ظل"
+The side menu and the sections are raised on the page background: "ظل للقائمة الجانبية والأقسام فوق خلفية الصفحة"
+The page reaches the screen edges: "تمتد الصفحة إلى حواف الشاشة"
+Stripe: "تلوين بالتناوب"
+Odd: "التلوين من القسم الأول"
+The stripe starts on the first section: "يبدأ التلوين من القسم الأول"
+
+# Grid
+Example: "مثال"
+Equal columns: "أعمدة متساوية"
+Columns per screen: "أعمدة حسب الشاشة"
+Minimum width: "حسب المساحة"
+As many columns as fit; the rest wrap: "أعمدة بقدر ما يتسع المكان، وتنتقل بقية العناصر إلى صف جديد"
+Main and side: "محتوى وعمود جانبي"
+Fixed side column: "عمود جانبي بعرض ثابت"
+Gaps: "المسافات"
+Centered items: "توسيط العناصر"
+Container width: "حسب عرض العنصر المحيط"
+"The grid follows its parent's width, not the screen's": "تتبع الشبكة عرض العنصر الذي يحتويها، لا عرض الشاشة"
+
+# Flex
+Column: "عمودي"
+Column on phones: "عمودي على الجوال"
+Justify: "مكان العناصر"
+Space between: "على الطرفين"
+Align: "المحاذاة"
+Stretch: "تمديد"
+Gap: "المسافة"
+Wrap: "الالتفاف إلى سطر جديد"
+"A row above 600px, a column below": "صف، ويتحول إلى عمود إذا كان عرض الشاشة أقل من 600 بكسل"
+"Each child fills the row height, or the column width": "يملأ كل عنصر ارتفاع الصف أو عرض العمود"
+4px between the children: "4 بكسل بين العناصر"
+8px between the children: "8 بكسل بين العناصر"
+16px between the children: "16 بكسل بين العناصر"
+24px between the children: "24 بكسل بين العناصر"
+"Shows the children in the opposite order, from the other edge": "تظهر العناصر بعكس ترتيبها، وتبدأ من الطرف الآخر"
+
+# Block
+Titled blocks: "مجموعات بعناوين"
+Block on a component: "على المكوّن مباشرة"
+
+# Prose
+Prose: "المحتوى النصي"
+
+# Cookies
+"Your own text, links or categories": "نصوص أو روابط أو فئات خاصة بالموقع"

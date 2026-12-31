@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.0.0"
-last_edit: "31/12/2026 - 09:44 PM"
+last_edit: "01/01/2027 - 01:20 AM"
 ---
 
 <section id="list-overview" class="nds-content-section nds-doc-overview">
@@ -426,7 +426,7 @@ Most options go on the list. Items puts its parts in every item. Icons and Icon 
 | Columns (Grid) | Three (hint: Three, then two on tablets, then one on phones) | `--mid-col: 2` | `.nds-list.nds-grid` | Three columns on desktops, two on tablets, one on phones. Each screen size has its own count, and a missing one takes the next larger |
 | Columns (Grid) | Three (hint: Three, then two on tablets, then one on phones) | `--min-col: 1` | `.nds-list.nds-grid` | Three columns on desktops, two on tablets, one on phones. Each screen size has its own count, and a missing one takes the next larger |
 | Columns (Grid) | One (hint: One item per row) | `--max-col: 1` | `.nds-list.nds-grid` | One item per row. A list with no `--max-col` and no `--min-width` gets it too |
-| Columns (Grid) | Fit (hint: As many 220px columns as fit; the rest wrap) | `--min-width: 220px` | `.nds-list.nds-grid` | As many columns as fit, each at least `--min-width` wide, on every screen. Write no column count with it: a count wins over `--min-width`. The style must hold `--min-width`: there it turns off the one-column default |
+| Columns (Grid) | Fit (hint: As many 220px columns as fit; the rest wrap) | `--min-width: 220px` | `.nds-list.nds-grid` | As many columns as fit, each at least `--min-width` wide, on every screen. Write no column count with it: a count stops the wrapping, and the columns run past the list when space is short. The style must hold `--min-width`: there it turns off the one-column default |
 | Columns (Grid) | Uneven (hint: Columns of different widths, here 2fr 1fr) | `--max-track: 2fr 1fr` | `.nds-list.nds-grid` | Columns of set widths, as a `grid-template-columns` value: `2fr 1fr` makes the first column twice the second. `--mid-track: 1fr` stacks them below 960px. A track value wins over the column counts |
 | Columns (Grid) | Uneven (hint: Columns of different widths, here 2fr 1fr) | `--mid-track: 1fr` | `.nds-list.nds-grid` | Columns of set widths, as a `grid-template-columns` value: `2fr 1fr` makes the first column twice the second. `--mid-track: 1fr` stacks them below 960px. A track value wins over the column counts |
 | Item width (Flex) | Fill (default) | — | `.nds-list.nds-flex` | Each item grows from `--card-width` to fill its row. A lone item in the last row takes the whole row |

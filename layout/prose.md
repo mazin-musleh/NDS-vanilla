@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.7.0"
 updated: "2.4.x"
-last_edit: "30/12/2026 - 08:15 PM"
+last_edit: "01/01/2027 - 01:20 AM"
 ---
 
 <section id="prose-overview" class="nds-content-section nds-doc-overview">
@@ -18,7 +18,7 @@ last_edit: "30/12/2026 - 08:15 PM"
     </div>
     <div class="nds-section-body nds-prose" markdown="1">
 
-Prose is one class, `nds-prose`, on the element that holds the text, such as an `article`. The elements inside it need no classes. Headings, links, lists and tables have their look on every page. Prose adds the space between them, and styles quotes and image captions. Prose needs no JavaScript.
+Prose is one class, `nds-prose`, on the element that holds the text, such as an `article`. The elements inside it need no classes. Headings, links, lists and tables have their look on every page. Prose adds the space between them, styles quotes and rounds the corners of images. Prose needs no JavaScript.
 
 Pick another component when:
 
@@ -162,7 +162,7 @@ Pick another component when:
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Vertical Rhythm</span>
-              <p class="nds-card-description">Paragraphs, lists, quotes, tables, code blocks and alerts get the same gap below them. An image or a figure gets twice that gap above and below. Set the gap with <code class="nds-inline-code lang-css">--prose-gap</code>. <code class="nds-inline-code lang-html">h2</code> and <code class="nds-inline-code lang-html">h3</code> get a larger gap above them, which grows with the screen width up to 1200px. <code class="nds-inline-code lang-html">h4</code> to <code class="nds-inline-code lang-html">h6</code> get 24px.</p>
+              <p class="nds-card-description">Paragraphs, lists, quotes, tables, code blocks and alerts get the same gap below them. An image or a figure placed straight in the wrapper gets twice that gap above and below. Set the gap with <code class="nds-inline-code lang-css">--prose-gap</code>. <code class="nds-inline-code lang-html">h2</code> and <code class="nds-inline-code lang-html">h3</code> get a larger gap above them, which grows with the screen width up to 1200px. <code class="nds-inline-code lang-html">h4</code> to <code class="nds-inline-code lang-html">h6</code> get 24px.</p>
             </div>
           </div>
         </li>
@@ -188,7 +188,7 @@ Pick another component when:
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Long Words Break</span>
-              <p class="nds-card-description">A long URL or word breaks to fit the width, so it never pushes the page sideways on a phone. A table cell that holds one can shrink too.</p>
+              <p class="nds-card-description">A long URL or word breaks to fit the width, so it never pushes the page sideways on a phone. A table cell that holds a long link can shrink too.</p>
             </div>
           </div>
         </li>

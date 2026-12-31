@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.0.0"
-last_edit: "08/11/2026 - 04:21 PM"
+last_edit: "01/01/2027 - 01:20 AM"
 ---
 
 <section id="block-overview" class="nds-content-section nds-doc-overview">
@@ -115,7 +115,7 @@ Pick another component when:
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Media Sizing</span>
-              <p class="nds-card-description">An <code class="nds-inline-code lang-html">&lt;img&gt;</code> that is a direct child is 80% wide and centered, and full width below 960px. A direct <code class="nds-inline-code lang-html">&lt;video&gt;</code> is centered, at most 60% of the screen height.</p>
+              <p class="nds-card-description">An <code class="nds-inline-code lang-html">&lt;img&gt;</code> that is a direct child is centered and at most 80% wide, or full width below 960px. A direct <code class="nds-inline-code lang-html">&lt;video&gt;</code> is centered, at most 60% of the screen height.</p>
             </div>
           </div>
         </li>
