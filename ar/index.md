@@ -127,7 +127,7 @@ bundle_sizes:
                             <p class="nds-alert-description">الهوية البصرية الافتراضية مخصصة للجهات الحكومية في المملكة العربية السعودية، وتشمل ألوان الهوية والمظهر والشعارات ومكوّن الختم الرقمي. ويتعين على المشاريع غير الحكومية استبدال هذه العناصر بهويتها البصرية الخاصة قبل إطلاق الموقع.</p>
                         </div>
                         <div class="nds-alert-actions">
-                            <a href="{{ '/foundations/themes' | relative_url }}" class="nds-link">دليل تخصيص السمات</a>
+                            <a href="{{ '/foundations/themes' | relative_url }}" class="nds-link">دليل تخصيص الهوية البصرية</a>
                         </div>
                     </div>
                 </div>
