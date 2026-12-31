@@ -1,6 +1,6 @@
 # Extra words a part is found by, in the site search and the Library, in both languages. Keyed by the catalog url.
 # Write a single Arabic word with ال: the search matches inside a word, so "البطاقات" also answers "بطاقات".
-# Skip a word the title or the description already has. Update this file with a new library page.
+# Skip a word the title or the description already has. The build adds both titles and the English plural by itself (_plugins/arabic_docs.rb). Update this file with a new library page.
 "/foundations/icons.html": "الأيقونات الأيقونة الرموز symbols svg"
 "/foundations/themes.html": "السمات الثيم الثيمات الألوان المظهر الوضع الليلي dark mode colors branding palette"
 "/foundations/tokens.html": "المتغيرات المسافات الخطوط متغيرات التصميم رموز التصميم variables spacing typography colors"

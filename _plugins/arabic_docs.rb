@@ -50,6 +50,14 @@ class ArabicDocs < Jekyll::Generator
                                                 'description' => page.data['hero_description'], 'last_edit' => page.data['last_edit'] }]
     end
     arabic = site.data.dig('ar', 'catalog') || []
+    # A search finds a page by its name in the other language too, and by its plural: "tabs" on the Arabic list, "modals".
+    search = site.data['search'] ||= {}
+    (site.data['catalog'] || []).each do |entry|
+      url, title = entry.values_at('url', 'title')
+      other = site.data['ar']['twins'].dig(url, 'title') || arabic.find { |row| row['url'] == url }&.fetch('title', nil)
+      plural = title.match?(/s\z/i) ? nil : title.sub(/(?<=[^aeiou])y\z/, 'ie').sub(/(?<=x|ch|sh)\z/, 'e') + 's'
+      search[url] = [title, search[url], other, plural].compact.uniq.join(' ')
+    end
     missing = (site.data['catalog'] || []).map { |entry| entry['url'] } - arabic.map { |entry| entry['url'] }
     Jekyll.logger.warn 'Arabic docs:', "_data/ar/catalog.yml has no #{missing.join(', ')}" if missing.any?
     if (items = site.data.dig('sidemenu', 'sidemenu'))
