@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "05/11/2026 - 12:02 PM"
+last_edit: "01/01/2027 - 02:00 AM"
 ---
 
 <section id="empty-overview" class="nds-content-section nds-doc-overview">
@@ -18,7 +18,7 @@ last_edit: "05/11/2026 - 12:02 PM"
     </div>
     <div class="nds-section-body nds-prose" markdown="1">
 
-Add `nds-empty` to a container that can have no items, such as search results, a filtered list or a notification list. It works on a `<div>`, a list, a table and a table body. An item is any child element. The script adds the placeholder while the container has no items, and removes it when one arrives. You write only the class.
+Add `nds-empty` to a container that can have no items, such as search results, a filtered list or a notification list. It works on a `<div>`, a list, a table and a table body. An item is any child element except a `<template>`. The script adds the placeholder while the container has no items, and removes it when one arrives. You write only the class.
 
 Pick another component when:
 
@@ -199,7 +199,7 @@ In a table, the placeholder is one row with one cell across every column. The sc
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Arabic and English Text</span>
-              <p class="nds-card-description">The default message follows the page <code class="nds-inline-code lang-html">lang</code>: «لا يوجد محتوى» in Arabic, and "No content to show" in any other language.</p>
+              <p class="nds-card-description">The default message follows the page <code class="nds-inline-code lang-html">lang</code>: «لا يوجد محتوى لعرضه» in Arabic, and "No content to show" in any other language.</p>
             </div>
           </div>
         </li>

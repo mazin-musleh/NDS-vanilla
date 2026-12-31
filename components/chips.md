@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.x"
-last_edit: "28/12/2026 - 11:07 PM"
+last_edit: "01/01/2027 - 02:00 AM"
 ---
 
 <section id="chip-overview" class="nds-content-section nds-doc-overview">
@@ -145,7 +145,7 @@ A row on `.nds-chip` changes every chip. Selected goes on one chip: the builder 
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Label Truncation</span>
-              <p class="nds-card-description">A label longer than 160px ends with an ellipsis. A label that holds a formatted number, such as a price range, is never cut. <code class="nds-inline-code lang-css">--truncate</code> sets how many lines it shows first.</p>
+              <p class="nds-card-description">A label longer than 160px ends with an ellipsis. A label that holds a formatted number or a date, such as a price range, is never cut.</p>
             </div>
           </div>
         </li>
@@ -225,7 +225,6 @@ Set these on the chip. `--chip-size` also reaches it from a parent, and it wins 
 | `--chip-bg` | `var(--chip-background-neutral-default)` | Background |
 | `--chip-text` | `var(--chip-text-neutral-default)` | Label color |
 | `--chip-icon` | `--chip-text` | Icon color |
-| `--truncate` | `1` | Lines the label shows before the ellipsis |
 {: .nds-table .nds-responsive}
 
 ### Tokens

@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.0.0"
-last_edit: "25/10/2026 - 09:51 PM"
+last_edit: "01/01/2027 - 02:00 AM"
 ---
 
 <section id="image-overview" class="nds-content-section nds-doc-overview">
@@ -178,7 +178,7 @@ Ratio, Focal point, Overlay and Radius set a custom property in the `style` attr
 - Keep the overlay at 0.6 or less. A stronger overlay hides the photo.
 - Set the radius to 0 when the photo meets the edge of its container.
 - Set the knobs in the `style` attribute or in your CSS, not with a new class.
-- For a gallery the user opens full screen, use the Viewer thumbnail structure. Leave `nds-image` off when the gallery needs your own look: `nds-ipv-thumbnail` adds no style.
+- For a gallery the user opens full screen, use the Viewer thumbnail structure. Leave `nds-image` off when the gallery needs your own look: `nds-ipv-thumbnail` changes only the mouse pointer.
 - Add `loading="lazy"` to an image far down the page. The box holds its ratio before the photo loads, so the page does not jump.
 - With `--image-ratio: auto`, give the `img` a `width` and `height`. The box then holds its space before the photo loads.
 - Inside [Prose](../layout/prose), a plain `img` already has rounded corners. Use Image there for a ratio or an overlay.

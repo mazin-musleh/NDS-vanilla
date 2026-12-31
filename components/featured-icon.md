@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.0.0"
-last_edit: "05/11/2026 - 12:02 PM"
+last_edit: "01/01/2027 - 02:00 AM"
 ---
 
 <section id="featured-icon-overview" class="nds-content-section nds-doc-overview">
@@ -62,7 +62,7 @@ Every row goes on the `.nds-featured-icon` element. Pick one option from each gr
 | Color | Red | `.nds-red` | `.nds-featured-icon` | An error or a failure. `data-status="error"` gives the same color |
 | Color | Neutral | `.nds-neutral` | `.nds-featured-icon` | General use, with no meaning of its own. `data-status="neutral"` gives the same color |
 | Size | SM | `.nds-sm` | `.nds-featured-icon` | 32px, for dense layouts such as table rows and side menus |
-| Size | MD (default) | — | — | 40px. It needs no class |
+| Size | MD (default) | — | — | 40px, or 48px in a card. It needs no class |
 | Size | LG | `.nds-lg` | `.nds-featured-icon` | 48px, for section headers |
 | Size | XL | `.nds-xl` | `.nds-featured-icon` | 56px, for hero sections and landing pages |
 | Shape | Rounded (default) | — | — | A square with rounded corners, for card headers and list items |
@@ -189,7 +189,7 @@ Every row goes on the `.nds-featured-icon` element. Pick one option from each gr
 | Class | Element | Effect |
 |---|---|---|
 | `nds-gray` | `.nds-featured-icon` | The same as `nds-neutral` |
-| `nds-md` | `.nds-featured-icon` | The same as no size class: 40px |
+| `nds-md` | `.nds-featured-icon` | 40px. The same as no size class, except in a card, where no class gives 48px |
 {: .nds-table .nds-responsive}
 
 ### Data Attributes
@@ -207,7 +207,7 @@ Set these on the icon, in a `style` attribute or in your stylesheet. On a parent
 
 | Property | Default | Controls |
 |---|---|---|
-| `--featuredicon-size` | `40px` | Width and height. The icon, the padding and the corner radius scale with it |
+| `--featuredicon-size` | `40px` (`48px` in a card) | Width and height. The icon, the padding and the corner radius scale with it |
 | `--featuredicon-bg` | `var(--featuredicons-background-primary-light)` | Fill |
 | `--featuredicon-color` | `var(--featuredicons-icon-primary)` | Icon color |
 | `--featuredicon-dark-bg` | `var(--background-primary)` | Fill of the `nds-dark` style |
@@ -241,7 +241,7 @@ Source: the `var()` reads in `_sass/components/_featured-icon.scss`.
     </div>
     <div class="nds-section-body nds-prose" markdown="1">
 
-- [Home Page Template](../templates/home-template): extra-large circle icons on the statistic cards.
+- [Home Page Template](../templates/home-template): circle icons on the statistic cards.
 - [Form Template](../templates/form-template): a dark success icon on the confirmation card after the form is sent.
 - [Admin Console Demo](../examples/console-demo): circle icons on the figure cards.
 - [Cards](../components/card), [Drawer](../components/drawer), [Metric](../components/metric) and [Modal](../components/modal): the components that place a featured icon in their own parts.

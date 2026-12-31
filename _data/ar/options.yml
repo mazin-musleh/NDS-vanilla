@@ -1026,3 +1026,45 @@ Tabs: "تبويبات"
 Markdown: "Markdown"
 Tag strip: "شارات إضافية"
 "More tags beside the language tag, such as a version": "شارات أخرى بجانب اسم اللغة، مثل رقم الإصدار"
+
+# Chips
+Removable: "قابل للحذف"
+A value the user can remove: "قيمة يمكن للمستخدم حذفها"
+
+# Image
+Photo: "صورة"
+Viewer thumbnail: "صورة تفتح بملء الشاشة"
+With caption: "تعليق تحت الصورة"
+Ratio: "نسبة الأبعاد"
+"4:3": "4:3"
+"16:9": "16:9"
+"2:1": "2:1"
+"1:1": "1:1"
+"3:4": "3:4"
+"3:1": "3:1"
+Original: "أبعاد الصورة الأصلية"
+Focal point: "الجزء الظاهر"
+Overlay: "الطبقة اللونية"
+Strong: "قوية"
+
+# Persona
+Avatar: "الصورة الشخصية"
+No avatar: "بلا صورة"
+Extra: "تحت الخط الفاصل"
+"Avatar above the text, aligned to the start": "الصورة فوق النص، ويبدأ كلاهما من أول السطر"
+"Avatar above the text, everything centered": "الصورة فوق النص، وكل شيء في الوسط"
+
+# Quote
+No author: "بلا اسم القائل"
+
+# Featured Icons
+Shape: "الشكل"
+
+# Empty
+Container: "حاوية عادية"
+List: "قائمة"
+Table body: "جزء من الجدول"
+Message: "الرسالة"
+"A button under the message, such as Add a request": "زر تحت الرسالة، مثل «إضافة طلب»"
+Replaces the default text: "نص يظهر بدلًا من الرسالة الافتراضية"
+Replaces the default icon: "أيقونة تظهر بدلًا من الأيقونة الافتراضية"
