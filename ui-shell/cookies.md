@@ -59,7 +59,7 @@ Pick another component when:
       </div>
       <div class="nds-panel-body nds-scroll-more">
         <div class="nds-scroll-more-content nds-flex nds-col">
-          <p>This site uses cookies to make it easy to use and to improve your experience. If you continue to browse, you accept the Terms and Conditions of this site and its use of cookies.</p>
+          <p>This site uses cookies to make it easy to use and to improve your experience.</p>
         </div>
         <button type="button" class="nds-btn nds-subtle nds-show-more" aria-label="Scroll panel">
           <i class="nds-icon nds-hgi-arrow-down-01" aria-hidden="true"></i>

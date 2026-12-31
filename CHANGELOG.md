@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 - **Helpers** — `nds-center` on a `figure` centers its image too, not only the caption.
 - **Custom Select** — The description of a picked or hovered option is easier to read, in light and dark.
+- **Cookies** — The notice no longer says that browsing on means you accept: a visitor who has not chosen counts as declined. If you wrote your own panel, remove that sentence from it.
 - **Cookies, Panel** — An open bottom panel, such as the cookie notice, no longer covers the control that has keyboard focus.
 - **Date Picker** — The Arabic day name «الخميس» stays on one line in the calendar.
 - **Drawer, Dropmenu, Pagination** — The search and page number fields they add have an `id`, so Chrome no longer lists an issue for them.
