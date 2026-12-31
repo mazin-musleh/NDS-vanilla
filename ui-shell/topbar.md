@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "25/12/2026 - 10:21 PM"
+last_edit: "31/12/2026 - 09:03 PM"
 ---
 
 <section id="topbar-overview" class="nds-content-section nds-doc-overview">
@@ -343,7 +343,7 @@ Today is on [Date](../components/date#date-today-markup), the clock on [Clock](.
 | `aria-expanded` | A toggle | Write `false` in the markup. The script sets `true` when its expander opens, and `false` when it closes |
 | `data-state="expanded"` | A toggle | The script sets it when its expander opens, and removes it when the expander closes |
 | `hidden` | `.nds-topbar-expander` | Write it in the markup. The script removes it when the expander opens, and sets it again after the expander closes |
-| `data-state` | `.nds-topbar-expander` | The script sets `open` and `opening` when the expander opens. It adds `closing` when the expander closes. It removes all three after the close |
+| `data-state` | `.nds-topbar-expander` | The script sets `open` and `opening` when the expander opens, and removes `opening` as soon as the slide starts. It adds `closing` when the expander closes, and removes `open` and `closing` after the slide |
 | `data-hidden` | An item's `span.nds-meta` | Hides it in the named width bands: `sm`, `md`, `lg`, space-separated. See [Hidden](../utilities/hidden) |
 | `data-theme-toggle` | A button | Makes it the dark mode button. See [Themes](../foundations/themes) |
 {: .nds-table .nds-responsive}
