@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "24/12/2026 - 02:05 PM"
+last_edit: "01/01/2027 - 02:15 AM"
 ---
 
 <section id="feedback-overview" class="nds-content-section nds-doc-overview">
@@ -319,7 +319,7 @@ The full API is in the banner of `_js/nds-feedback.js`.
 
 - [Forms](../components/form): `NDS.Form.setStatus()` shows field messages with it.
 - [Alert](../components/alert): the status icon at the start of every alert.
-- [User Feedback](../components/user-feedback): the thank-you message after a vote.
+- [User Feedback](../components/user-feedback): the message after the user sends feedback.
 - [Upload](../components/upload): the status of each file.
 
 </div>

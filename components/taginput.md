@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.4.0"
 updated: "2.4.0"
-last_edit: "01/11/2026 - 05:15 PM"
+last_edit: "01/01/2027 - 02:15 AM"
 ---
 
 <section id="taginput-overview" class="nds-content-section nds-doc-overview">
@@ -110,7 +110,7 @@ Prefilled tags inserts two hidden inputs right after the text box `#taginput-ski
 ### Strict Mode
 {: .nds-block-title}
 
-`data-strict` on a field with `data-url` makes only picked suggestions become tags. On Enter, a comma or a paste, the field shows "Choose from the suggestions" and keeps the text in the box. Leaving the field keeps the text there too. When nothing matches, the menu shows "No results". Without `data-url`, `data-strict` does nothing. `addTag()` still adds any value.
+`data-strict` on a field with `data-url` makes only picked suggestions become tags. On Enter or a comma, typed or pasted, the field shows "Choose from the suggestions" and keeps the text in the box. Leaving the field keeps the text there too. When nothing matches, the menu shows "No results". Without `data-url`, `data-strict` does nothing. `addTag()` still adds any value.
 
 ### Prefilled Tags
 {: .nds-block-title}
@@ -130,7 +130,7 @@ A form that edits saved data shows the tags the user saved before. For each tag,
 ### Validation
 {: .nds-block-title}
 
-`data-required` on `.nds-taginput` makes the form need at least one tag. The class `nds-required` does the same. At submit, an empty field shows "Please add at least one tag". The error clears at the next change. The form does not check the tag limit at submit: the field blocks extra tags as the user adds them.
+`data-required` on `.nds-taginput` makes the form need at least one tag. The class `nds-required` does the same. At submit, an empty field shows "Please add at least one tag". The error clears at the next change.
 
 </div>
   </div>
@@ -165,7 +165,7 @@ A form that edits saved data shows the tags the user saved before. For each tag,
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Flexible Commit Keys</span>
-              <p class="nds-card-description">Enter, a comma or the Arabic comma (،) adds the typed text as a tag. Pasted text splits into one tag per comma or line. Leaving the field adds the typed text. Enter in an empty box submits the form.</p>
+              <p class="nds-card-description">Enter, a comma or the Arabic comma (،) adds the typed text as a tag. Pasted text splits at each comma. Leaving the field adds the typed text. Enter in an empty box submits the form.</p>
             </div>
           </div>
         </li>
@@ -264,7 +264,7 @@ A form that edits saved data shows the tags the user saved before. For each tag,
 - Set `data-max-tags` to the limit that the server uses. The user then sees the limit as they type, not after submit.
 - Keep tags to one to three words. For longer text, use a textarea.
 - The field rejects a repeat in any letter case, but keeps the case the user typed. Change the case on the server if the stored values must match.
-- Add Suggestions when tags must match a shared list. The user then picks an existing tag instead of typing a new spelling.
+- Add Suggestions when users share a list of tags. The user then picks an existing tag instead of typing a new spelling. When a tag must come from the list, add Strict too.
 - Say a limit in the label, such as "Topics (up to 3)", not in the placeholder.
 - For the label, info text, feedback and the required mark, see [Forms](../components/form). They work the same on every field.
 

@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "24/12/2026 - 10:30 AM"
+last_edit: "01/01/2027 - 02:15 AM"
 ---
 
 <section id="rating-overview" class="nds-content-section nds-doc-overview">
@@ -187,7 +187,7 @@ The Menu structure puts a display rating and a vote count in a [Dropmenu](../com
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Auto-initialization</span>
-              <p class="nds-card-description">The script starts every <code class="nds-inline-code lang-html">.nds-rating</code> on the page, and every one added or removed later.</p>
+              <p class="nds-card-description">The script starts every <code class="nds-inline-code lang-html">.nds-rating</code> on the page, and every one added later. The first rating on a page that had none needs <code class="nds-inline-code lang-js">NDS.init.mount()</code> on the new content.</p>
             </div>
           </div>
         </li>
@@ -200,7 +200,7 @@ The Menu structure puts a display rating and a vote count in a [Dropmenu](../com
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Screen Reader Score</span>
-              <p class="nds-card-description">A screen reader reads a display rating as one image with its score, such as "3.5 of 5", in the page's language. An interactive rating is a group of radios: each star has its own name, such as "2 stars", and the picked star reads as checked.</p>
+              <p class="nds-card-description">A screen reader reads a display rating as one image with its score, such as "3.5 of 5", in the page's language. Inside a button or a link, the stars are hidden from it, so write the score in the text of the control. An interactive rating is a group of radios: each star has its own name, such as "2 stars", and the picked star reads as checked.</p>
             </div>
           </div>
         </li>

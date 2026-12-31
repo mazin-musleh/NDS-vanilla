@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.7.0"
 updated: "2.4.0"
-last_edit: "26/12/2026 - 02:22 AM"
+last_edit: "01/01/2027 - 02:15 AM"
 ---
 
 <section id="init-overview" class="nds-content-section nds-doc-overview">
@@ -221,7 +221,7 @@ Keep the `.nds-table-wrapper` that the [Table](../components/table) canon writes
 ### Field Values
 {: .nds-block-title}
 
-An NDS field fires the native `input` and `change` events each time it writes a value, so a two-way binding that listens for them sees the user's pick. Vue's `v-model`, Angular's `ngModel` and Svelte's `bind:value` are examples. Bind the input that holds the value: for Custom Select that is `.nds-select-value`, because its visible field holds the option's text. Tag Input, Multiselect and Rating have no single value field, so read their value from their event.
+An NDS field fires the native `input` and `change` events each time it writes a value, so a two-way binding that listens for them sees the user's pick. Vue's `v-model`, Angular's `ngModel` and Svelte's `bind:value` are examples. Bind the input that holds the value: for Custom Select that is `.nds-select-value`, because its visible field holds the option's text. Tag Input and Multiselect have no single value field, so read their value from their event. A Rating has one only when its markup has the hidden `data-rating-value` input.
 
 A controlled React field sees each value that NDS writes, a checkbox and a switch too: its `onChange` runs, so keep the value in state there. Write your own values with `NDS.setValue(el, value)` for the same result.
 

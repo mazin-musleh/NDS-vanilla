@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.0.0"
-last_edit: "05/11/2026 - 12:02 PM"
+last_edit: "01/01/2027 - 02:15 AM"
 ---
 
 <section id="meta-overview" class="nds-content-section nds-doc-overview">
@@ -150,7 +150,7 @@ The Drawer row and Card structures show where the line goes inside those compone
 | Structure | Drawer row | canon `#meta-drawer` | — | A list of items with details, such as classes or requests. The line goes in `.nds-drawer-item`, after `.nds-drawer-item-head` |
 | Structure | Card | canon `#meta-card` | — | A card with details under its text. The line goes in `.nds-card-content`, after `.nds-card-text` |
 | Size | SM | `.nds-sm` | `.nds-meta` | 12px text and a 14px icon, for a table cell or a dense list |
-| Size | MD (default) | — | — | 14px text and a 16px icon, for a list row or a card |
+| Size | MD (default) | — | — | 14px text and a 16px icon, for a list row or a card. In a small or large card, the line takes the SM or LG size with the card |
 | Size | LG | `.nds-lg` | `.nds-meta` | 16px text and an 18px icon, under a page or an article title |
 | Status | None (default) | — | — | The secondary text color, like the other facts |
 | Status | Success | `[data-status="success"]` | `.nds-meta-item:last-child` | A fact that is done, such as "Paid" |
@@ -263,7 +263,7 @@ The Drawer row and Card structures show where the line goes inside those compone
 |---|---|---|
 | `nds-meta` | `<span>` | The line: a row of facts that wraps |
 | `nds-meta-item` | `<span>` in the line | One fact: an icon and its text, side by side |
-| `nds-md` | `.nds-meta` | The same as no size class: 14px text and a 16px icon |
+| `nds-md` | `.nds-meta` | 14px text and a 16px icon. The same as no size class, except in a small or large card: there it keeps this size |
 {: .nds-table .nds-responsive}
 
 ### Data Attributes

@@ -1068,3 +1068,41 @@ Message: "الرسالة"
 "A button under the message, such as Add a request": "زر تحت الرسالة، مثل «إضافة طلب»"
 Replaces the default text: "نص يظهر بدلًا من الرسالة الافتراضية"
 Replaces the default icon: "أيقونة تظهر بدلًا من الأيقونة الافتراضية"
+
+# Feedback Icons
+Error colors with an exclamation mark: "ألوان الخطأ مع علامة تعجب"
+A spinner in place of the icon: "مؤشر التحميل مكان الأيقونة"
+A light halo around the disc: "هالة فاتحة حول الدائرة"
+
+# Rating
+Display: "للعرض فقط"
+Form: "داخل نموذج"
+Empty: "بلا نجوم محددة"
+Whole: "بلا أنصاف"
+"4 of 5 stars, no half star": "أربع نجوم من خمس، بلا نصف نجمة"
+Half star: "نصف نجمة"
+The user must pick a score before the form submits: "لا يقبل النموذج الإرسال حتى يختار المستخدم تقييمًا"
+
+# Slider
+The value sits above a full-width bar: "تظهر القيمة فوق الشريط، ويأخذ الشريط العرض كله"
+Currency: "رمز العملة"
+
+# Metric
+Positive: "إيجابي"
+Negative: "سلبي"
+Arrow: "سهم"
+A trend that is bad news: "تغير غير مرغوب، بألوان الخطأ"
+"The chart sits below the value, full width": "يظهر الرسم تحت الرقم دائمًا، بعرض البطاقة"
+A plain arrow instead of the trade icon: "سهم بسيط بدلًا من أيقونة التغير"
+
+# Meta
+Drawer row: "داخل صف في قائمة"
+
+# Tag Input
+Free text: "كتابة حرة"
+Only picked suggestions become tags: "لا يقبل الحقل إلا ما يختاره المستخدم من الاقتراحات"
+Prefilled tags: "وسوم محفوظة"
+Tags the field shows at load: "وسوم تظهر في الحقل عند تحميل الصفحة"
+Tag limit: "حد لعدد الوسوم"
+Max 3 tags: "3 وسوم على الأكثر"
+Press Validate with no tags: "عند الضغط على «تحقق» والحقل بلا وسوم، تظهر رسالة خطأ"

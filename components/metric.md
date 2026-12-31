@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.2"
 updated: "2.0.0"
-last_edit: "05/11/2026 - 12:02 PM"
+last_edit: "01/01/2027 - 02:15 AM"
 ---
 
 <section id="metric-overview" class="nds-content-section nds-doc-overview">
@@ -64,6 +64,7 @@ Pick another component when:
       </div>
       <div class="nds-card-metric-chart">
         <div class="nds-chart"
+          aria-label="Views in the last 30 days"
           data-chart-type="line"
           data-chart-series='[{"name":"Views","data":[1500,4500,3000,4500,6000,4500,6000,8500,11000,13000,13000,14500,13000,11000,7800,7200,9500,11500,13000,14500,17000,19000,19000,17500,19500,22000,22000,25000,25000,29800]}]'
           data-chart-labels='["Day 1","Day 2","Day 3","Day 4","Day 5","Day 6","Day 7","Day 8","Day 9","Day 10","Day 11","Day 12","Day 13","Day 14","Day 15","Day 16","Day 17","Day 18","Day 19","Day 20","Day 21","Day 22","Day 23","Day 24","Day 25","Day 26","Day 27","Day 28","Day 29","Day 30"]'
@@ -109,6 +110,7 @@ Pick another component when:
       </div>
       <div class="nds-card-metric-chart">
         <div class="nds-chart"
+          aria-label="Views in the last 30 days"
           data-chart-type="line"
           data-chart-series='[{"name":"Views","data":[29800,25000,25000,22000,22000,19500,17500,19000,19000,17000,14500,13000,11500,9500,7200,7800,11000,13000,14500,13000,13000,11000,8500,6000,4500,6000,4500,6000,4500,3000]}]'
           data-chart-labels='["Day 1","Day 2","Day 3","Day 4","Day 5","Day 6","Day 7","Day 8","Day 9","Day 10","Day 11","Day 12","Day 13","Day 14","Day 15","Day 16","Day 17","Day 18","Day 19","Day 20","Day 21","Day 22","Day 23","Day 24","Day 25","Day 26","Day 27","Day 28","Day 29","Day 30"]'
@@ -249,12 +251,13 @@ Pick another component when:
     <div class="nds-section-body nds-prose" markdown="1">
 
 - Use metrics on dashboard pages, where people scan several values and their trends.
-- Put a row of metrics in a [grid](../layout/grid). Set `--max-col` on the grid to limit how many share a row.
+- Put a row of metrics in a [grid](../layout/grid). Set `--max-col` on the grid to limit how many share a row, with `--mid-col` and `--min-col` for tablets and phones.
 - Pick the status by meaning, not by the sign of the change. A falling bounce rate is `positive`.
 - Write the sign in the change: `+24%`, `-32%`. The trend icon is hidden from screen readers, so the text must carry the direction.
 - Keep the value short: `50%`, `SAR 1.2M`, `8,420`. A long value wraps and pushes the chart down.
 - Give the chart at least 15 to 20 points. A short series does not show a clear trend.
 - List the chart data from oldest to newest.
+- Put an `aria-label` on the `.nds-chart` that says what it shows, such as `aria-label="Views in the last 30 days"`.
 - Add an action, such as View Report, that opens the data behind the value.
 - Give every icon-only button a name for screen readers: an `aria-label`, or the hidden `.nds-label` of a More button.
 
