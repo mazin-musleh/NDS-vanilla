@@ -113,7 +113,7 @@ class ArabicDocs < Jekyll::Generator
     source = english.content.gsub("\r", '')
     head = all[id][TAG]
     table = head[/data-variants="([^"]+)"/, 1]
-    needs = [head[/data-js="([^"]+)"/, 1], *source[/(?:^\|.*\n)+(?=\{: ##{Regexp.escape(table.to_s)}\b)/].to_s.scan(/canon `#([\w-]+)`/).flatten].compact
+    needs = [head[/data-js="([^"]+)"/, 1], *source[/(?:^\|.*\n)+(?=\{: ##{Regexp.escape(table.to_s)}\b)/].to_s.scan(/canon `?#([\w-]+)`/).flatten].compact
     captures = source.scan(/^(\{%-?\s*capture (\w+).*?endcapture\s*-?%\})/m)
     printed = captures.select { |_, name| all[id].match?(/\{\{-?\s*#{name}\b/) }.map(&:first)
     [*printed, all[id], *needs.map { |need| sample(need, english, all, pulled) }].reject(&:empty?).join("\n\n")

@@ -253,7 +253,8 @@ module DocsCanon
     names = lambda do |choices|
       choices.group_by { |r| r[:group] }.map do |group, rs|
         opts = rs.map { |r| t(label(r[:option])) }
-        sizes[group] == 1 ? opts.first : "#{t(group.sub(' (any)', ''))}: #{list(opts)}"
+        # A bare Arabic name runs into the sentence around it, so it gets quotes.
+        sizes[group] == 1 ? (@words.empty? ? opts.first : "«#{opts.first}»") : "#{t(group.sub(' (any)', ''))}: #{list(opts)}"
       end
     end
     # `(not: x)` is all that keeps it off: name the shorter list, the structures it is on or off.
