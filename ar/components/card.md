@@ -5,6 +5,7 @@ hero_title: البطاقات
 hero_description: إطار يجمع معلومات عنصر واحد، مثل خدمة أو خبر أو منتج، مع صورته وأزراره.
 breadcrumb: [["المكونات", "/ar/components"]]
 last_edit: "30/12/2026 - 10:40 AM"
+options: { Actions: "ترتيب الأزرار", Center: "توسيط" }
 read: { overview: "cb8760", markup: "4b455f", features: "962054", practices: "49f93c", related: "8dd1a2" }
 ---
 

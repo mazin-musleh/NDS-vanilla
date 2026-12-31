@@ -50,7 +50,7 @@ read: { overview: "8f8656", markup: "98e7f2", features: "28c82a", practices: "f0
 ### التبويبات داخل بطاقة
 {: .nds-block-title}
 
-يمكن أن تكون التبويبات ومحتواها في بطاقة واحدة، بإضافة `nds-card` و`nds-stroke` و`nds-shadow` إلى `nds-tabs`. وإذا كان المطلوب أن يظهر المحتوى وحده في بطاقة، فيمكن إضافة هذه الأسماء الثلاثة إلى `nds-tab-content` بدلًا من `nds-tabs`.
+يمكن أن تكون التبويبات ومحتواها في بطاقة واحدة، بإضافة `nds-card` و`nds-stroke` و`nds-shadow` إلى `nds-tabs`. وإذا كان المطلوب أن يظهر المحتوى وحده في بطاقة، فيمكن إضافة الثلاثة نفسها إلى `nds-tab-content` بدلًا من `nds-tabs`.
 
 ### الاحتفاظ بالتبويب في الرابط
 {: .nds-block-title}

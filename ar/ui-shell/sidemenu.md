@@ -22,7 +22,7 @@ last_edit: "30/12/2026 - 07:05 PM"
 - خطوات يكملها المستخدم بالترتيب: [Stepper](../../components/stepper)
 - أجزاء من الصفحة نفسها، يظهر كل منها وحده: [Tabs](../../components/tabs)
 - روابط إلى عناوين صفحة واحدة طويلة: [Table of Contents](../../components/toc)
-- قائمة روابط قابلة للفتح في مكان آخر من الصفحة: [Drawer](../../components/drawer)
+- روابط مجمعة في أقسام تُفتح وتُغلق، في مكان آخر من الصفحة: [Drawer](../../components/drawer)
 - روابط الموقع الرئيسية: [Main Navigation](../../ui-shell/main-nav)
 - روابط تظهر في آخر كل صفحة: [Footer](../../ui-shell/footer)
 

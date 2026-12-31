@@ -5,6 +5,7 @@ hero_title: الأزرار
 hero_description: تنفذ الأزرار إجراءات الصفحة، مثل حفظ البيانات أو إرسال نموذج أو فتح قائمة.
 breadcrumb: [["المكونات", "/ar/components"]]
 last_edit: "30/12/2026 - 12:45 PM"
+options: { User: "زر المستخدم" }
 read: { overview: "f20ed8", markup: "68ed64", features: "4573db", practices: "a373bc", related: "da08e1" }
 ---
 

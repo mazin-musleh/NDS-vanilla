@@ -22,11 +22,11 @@
 
 - url: "/layout/flex.html"
   title: "Flex"
-  description: "محاذاة واتجاه والتفاف سريع، مع إمكانية التعديل عبر الخصائص المخصصة"
+  description: "ضبط سريع لمحاذاة العناصر واتجاهها والتفافها، ويمكن تغييره بخصائص CSS"
 
 - url: "/layout/grid.html"
   title: "Grid"
-  description: "نظام أعمدة متجاوب بنقاط توقف مرنة"
+  description: "أعمدة يتغير عددها حسب عرض الشاشة"
 
 - url: "/layout/page-layout.html"
   title: "Page Layout"
@@ -38,7 +38,7 @@
 
 - url: "/layout/section.html"
   title: "Section"
-  description: "أقسام محتوى الصفحة بمناطق للرأس والمحتوى والإجراءات"
+  description: "أقسام الصفحة، ولكل منها ترويسة ومحتوى وإجراءات"
 
 - url: "/layout/status-section.html"
   title: "Status Section"
@@ -58,7 +58,7 @@
 
 - url: "/ui-shell/head.html"
   title: "Document Head"
-  description: "ما تحمّله كل صفحة في رأسها: CSS الأساسي، وملفات الكود المؤجلة، والكود الذي يُظهر الصفحة عند اكتمالها"
+  description: "ما تحمّله كل صفحة في الوسم head: CSS الأساسي، وملفات الكود المؤجلة، والكود الذي يُظهر الصفحة عند اكتمالها"
 
 - url: "/ui-shell/footer.html"
   title: "Footer"
@@ -98,11 +98,11 @@
 
 - url: "/components/chips.html"
   title: "Chips"
-  description: "وسوم مدمجة للتصنيفات والمرشحات والاختيارات"
+  description: "وسوم صغيرة للتصنيف والتصفية والاختيار"
 
 - url: "/components/cooldown.html"
   title: "Cooldown Button"
-  description: "زر يتعطل بعد النقر ويعدّ تنازليًا، لإعادة الإرسال وإعادة المحاولة والإجراءات المقيدة بعدد المرات"
+  description: "زر يتعطل حتى ينتهي العد التنازلي، لإعادة الإرسال والمحاولة والإجراءات المحدودة بعدد مرات"
 
 - url: "/components/dropmenu.html"
   title: "القائمة المنسدلة"
@@ -158,7 +158,7 @@
 
 - url: "/components/panel.html"
   title: "Panels"
-  description: "سطح غير مرتبط بمحتوى معين ينزلق من أي حافة من حواف الشاشة"
+  description: "لوحة لأي محتوى، تنزلق من أي طرف من أطراف الشاشة"
 
 - url: "/components/tooltip.html"
   title: "Tooltip"
@@ -174,15 +174,15 @@
 
 - url: "/components/empty.html"
   title: "Empty"
-  description: "عنصر نائب يتكيف مع الحاوية الأم عند خلوها من المحتوى"
+  description: "رسالة تظهر في مكان المحتوى عندما لا يكون فيه شيء"
 
 - url: "/components/feedback.html"
   title: "Feedback Icons"
-  description: "أيقونات حالة دلالية للنجاح والخطأ والمعلومة"
+  description: "أيقونات تدل على الحالة، مثل النجاح والخطأ والمعلومة"
 
 - url: "/components/loading.html"
   title: "Loading"
-  description: "مؤشرات دوّارة وعناصر هيكلية نائبة لحالات التحميل"
+  description: "مؤشرات دوّارة وأشكال رمادية تظهر أثناء التحميل"
 
 - url: "/components/progress.html"
   title: "Progress"
@@ -206,11 +206,11 @@
 
 - url: "/components/code.html"
   title: "Code"
-  description: "كتل كود منسقة مع تلوين الصيغة والنسخ"
+  description: "عرض الكود منسقًا وملونًا، مع زر لنسخه"
 
 - url: "/components/content-placeholder.html"
   title: "Content Placeholder"
-  description: "عنصر نائب منقط يشير إلى منطقة سيحل محلها مكوّن فعلي"
+  description: "إطار منقط يحجز مكان مكوّن سيضاف لاحقًا"
 
 - url: "/components/clock.html"
   title: "Clock"
@@ -258,7 +258,7 @@
 
 - url: "/components/quote.html"
   title: "Quote"
-  description: "كتلة اقتباس دلالية، مع عنوان اختياري ونسبة إلى المؤلف"
+  description: "اقتباس يمكن أن يضاف إليه عنوان واسم قائله"
 
 - url: "/components/rating.html"
   title: "Rating"
@@ -286,7 +286,7 @@
 
 - url: "/components/checkbox.html"
   title: "Checkbox"
-  description: "مفاتيح متعددة الاختيار للخيارات والتفضيلات"
+  description: "مربعات لاختيار أكثر من خيار، وللتفضيلات"
 
 - url: "/components/custom-select.html"
   title: "Custom Select"
@@ -310,7 +310,7 @@
 
 - url: "/components/multiselect.html"
   title: "Multiselect"
-  description: "قائمة اختيار متعدد فوق مجموعة خانات اختيار أصلية: وسوم قابلة للإزالة، وخيارات تملأ من JSON، واعتماد مرحلي أو فوري"
+  description: "قائمة مربعات اختيار لأكثر من خيار، مع وسوم قابلة للإزالة وخيارات من JSON، ويسري الاختيار فورًا أو بعد تأكيده"
 
 - url: "/components/form.html#number-input"
   title: "Number Input"
@@ -318,7 +318,7 @@
 
 - url: "/components/otp.html"
   title: "OTP Input"
-  description: "حقول مجزأة لكلمة المرور لمرة واحدة مع انتقال تلقائي"
+  description: "خانات منفصلة لرمز التحقق، وينتقل المؤشر بينها تلقائيًا"
 
 - url: "/components/password.html"
   title: "Password"
@@ -342,7 +342,7 @@
 
 - url: "/components/taginput.html"
   title: "Tag Input"
-  description: "وسوم نصية حرة تعتمد كوسوم قابلة للإزالة أثناء الكتابة، وترسل بصيغة مصفوفة أصلية"
+  description: "حقل تتحول فيه كل قيمة يكتبها المستخدم إلى وسم يمكن حذفه، ويرسل النموذج القيم مصفوفةً"
 
 - url: "/components/form.html"
   title: "Text Inputs"
@@ -354,7 +354,7 @@
 
 - url: "/components/time-picker.html"
   title: "Time Picker"
-  description: "حقل وقت بمنتقيات للساعة والدقيقة والثانية في لوحة منسدلة"
+  description: "حقل وقت تفتح منه قوائم للساعة والدقيقة والثانية"
 
 - url: "/components/user-feedback.html"
   title: "User Feedback"
@@ -370,7 +370,7 @@
 
 - url: "/components/export.html"
   title: "Export"
-  description: "تنزيلات CSV وExcel وPDF تصريحية من أي جدول أو قائمة بطاقات أو حاوية موسومة"
+  description: "تنزيل ملفات CSV وExcel وPDF من أي جدول أو قائمة بطاقات، بسمات HTML وحدها"
 
 - url: "/components/filter.html"
   title: "Filter"
@@ -386,7 +386,7 @@
 
 - url: "/components/sort.html"
   title: "Sort"
-  description: "محرك إعادة ترتيب DOM للقوائم والشبكات والجداول، مع اكتشاف النوع تلقائيًا ومزامنة مع الرابط"
+  description: "ترتيب القوائم والشبكات والجداول، مع معرفة نوع القيم تلقائيًا وحفظ الترتيب في الرابط"
 
 - url: "/components/table.html"
   title: "Tables"
@@ -394,7 +394,7 @@
 
 - url: "/components/toolbar.html"
   title: "Toolbar"
-  description: "شريط تحكم أعلى جدول أو قائمة أو شبكة: تتصدره أعداد النتائج والمرشحات المطبّقة، وتلحقها أزرار التصدير والإجراءات"
+  description: "شريط أعلى جدول أو قائمة أو شبكة: في أوله عدد النتائج والتصفيات المطبقة، وفي آخره التصدير والإجراءات"
 
 - url: "/utilities/copy.html"
   title: "Copy"
@@ -418,7 +418,7 @@
 
 - url: "/utilities/hidden.html"
   title: "Hidden"
-  description: "أدوات CSS تخفي عنصرًا دائمًا، أو عند عروض شاشة محددة، أو على الشاشة فقط مع بقائه مقروءًا لقارئات الشاشة"
+  description: "أدوات CSS تخفي عنصرًا دائمًا، أو على أحجام شاشة محددة، أو على الشاشة فقط مع بقائه مقروءًا لقارئات الشاشة"
 
 - url: "/utilities/numbers.html"
   title: "Numbers"
@@ -434,7 +434,7 @@
 
 - url: "/core/audit.html"
   title: "Audit"
-  description: "فحص تجريه على صفحة مبنية، يسرد كود القالب وCSS الذي يفشل دون أي خطأ، وكل اسم غيّره إصدار من القالب"
+  description: "فحص لصفحة مبنية، يعرض كود القالب وCSS الذي لا يعمل من دون أن يظهر خطأ، وكل اسم غيّره إصدار من القالب"
 
 - url: "/core/helpers.html"
   title: "Helpers"
@@ -442,7 +442,7 @@
 
 - url: "/core/init.html"
   title: "Init"
-  description: "يشغّل كل مكوّن عند التحميل، والاستدعاءات التي تعلمها بتغيّر حاوية"
+  description: "تشغيل كل المكونات عند تحميل الصفحة، والدوال التي تبلغها بتغيّر محتوى أحد العناصر"
 
 - url: "/core/i18n.html"
   title: "Internationalization"
@@ -454,11 +454,11 @@
 
 - url: "/guides/migration.html"
   title: "Migration"
-  description: "كل اسم غيّره إصدار من القالب أو أزاله، مثل classes والخصائص والأحداث والإعدادات، مع ما تكتبه بدلًا منه"
+  description: "كل اسم غيّره إصدار من القالب أو أزاله، مثل classes والخصائص والأحداث والإعدادات، مع البديل لكل منها"
 
 - url: "/templates/life-journey-template.html"
   title: "قالب رحلات الحياة"
-  description: "مركز رحلات الحياة: نافذة تعريفية عند أول زيارة وتنبيه عن طريقة العمل، وتبويبات للرحلات الحالية والمتاحة والمكتملة مع حلقات التقدم."
+  description: "صفحة تجمع رحلات الحياة: نافذة تعريفية عند أول زيارة وتنبيه عن طريقة العمل، وتبويبات للرحلات الحالية والمتاحة والمكتملة مع حلقات التقدم."
 
 - url: "/templates/home-template.html"
   title: "قالب الصفحة الرئيسية"
@@ -466,7 +466,7 @@
 
 - url: "/templates/form-template.html"
   title: "قالب النموذج"
-  description: "تخطيط نموذج متعدد الخطوات بحقول إدخال نصية مجمّعة، ومؤشر خطوات جانبي (عمودي على سطح المكتب ودائري على الجوال)، وواجهة فرعية مسطحة."
+  description: "نموذج من عدة خطوات بحقول مجمّعة، ومؤشر خطوات جانبي (رأسي على الكمبيوتر وحلقة على الجوال)، وواجهة علوية بسيطة."
 
 - url: "/templates/service-template.html"
   title: "قالب صفحة الخدمة"
@@ -482,27 +482,27 @@
 
 - url: "/templates/help-support-template.html"
   title: "قالب المساعدة والدعم"
-  description: "مركز مساعدة بواجهة فرعية مسطحة وشبكة متجاوبة من بطاقات قنوات الدعم، لكل منها أيقونة مميزة ووصف وأوقات التوفر ومدة الاستجابة."
+  description: "صفحة مساعدة بواجهة علوية بسيطة وشبكة متجاوبة من بطاقات قنوات الدعم، لكل منها أيقونة مميزة ووصف وأوقات التوفر ومدة الاستجابة."
 
 - url: "/templates/about-entity-template.html"
   title: "قالب عن الجهة"
-  description: "مركز صفحات الجهة بواجهة فرعية مسطحة وشبكة متجاوبة من بطاقات المواضيع، لكل منها أيقونة مميزة وعنوان وسهم تنقل."
+  description: "صفحة تجمع صفحات الجهة بواجهة علوية بسيطة وشبكة متجاوبة من بطاقات المواضيع، لكل منها أيقونة مميزة وعنوان وسهم تنقل."
 
 - url: "/templates/faq-template.html"
   title: "قالب الأسئلة الشائعة"
-  description: "تخطيط للأسئلة الشائعة بواجهة فرعية مسطحة وقائمة أكورديون كبيرة وبطاقة دعوة لإبداء الرأي توجّه من لم يجد إجابته إلى الدعم."
+  description: "تخطيط للأسئلة الشائعة بواجهة علوية بسيطة وقائمة أكورديون كبيرة وبطاقة دعوة لإبداء الرأي توجّه من لم يجد إجابته إلى الدعم."
 
 - url: "/templates/e-participation-template.html"
   title: "قالب المشاركة الإلكترونية"
-  description: "مركز مواضيع المشاركة بواجهة فرعية وشبكة متجاوبة من أربعة أعمدة من بطاقات نصية تقود إلى قنوات مشاركة المواطنين."
+  description: "صفحة تجمع مواضيع المشاركة بواجهة علوية وشبكة متجاوبة من أربعة أعمدة من بطاقات نصية تقود إلى قنوات مشاركة المواطنين."
 
 - url: "/templates/social-media-template.html"
   title: "قالب وسائل التواصل الاجتماعي"
-  description: "مركز قنوات التواصل الاجتماعي بواجهة فرعية مسطحة وشبكة متجاوبة من بطاقات المنصات، لكل منها أيقونة مميزة واسم وسهم تنقل."
+  description: "صفحة تجمع قنوات التواصل الاجتماعي بواجهة علوية بسيطة وشبكة متجاوبة من بطاقات المنصات، لكل منها أيقونة مميزة واسم وسهم تنقل."
 
 - url: "/templates/kpis-template.html"
   title: "قالب مؤشرات الأداء"
-  description: "لوحة أداء تجمع بين بطاقات عدّادات المؤشرات ومخططات دائرية وحلقية وخطية وأعمدة، وجداول بيانات متجاوبة لإحصاءات البوابة والخدمات."
+  description: "لوحة أداء فيها بطاقات أرقام للمؤشرات، ومخططات دائرية وحلقية وخطية وأعمدة، وجداول متجاوبة لإحصاءات البوابة والخدمات."
 
 - url: "/templates/search-template.html"
   title: "قالب البحث"
@@ -518,11 +518,11 @@
 
 - url: "/examples/services-list.html"
   title: "قائمة الخدمات"
-  description: "دليل خدمات حكومية قابل للتصفية، مع بحث ومرشحات حسب الفئة."
+  description: "دليل خدمات حكومية قابل للتصفية، مع بحث وتصفية حسب الفئة."
 
 - url: "/examples/sign-in.html"
   title: "تسجيل الدخول"
-  description: "تسجيل دخول وطني موحد مع بديل بالبيانات، ورمز لمرة واحدة، وإعدادات الحساب."
+  description: "تسجيل دخول وطني موحد مع بديل بالبيانات، ورمز تحقق، وإعدادات الحساب."
 
 - url: "/examples/faculty-cv.html"
   title: "السيرة الذاتية لعضو هيئة التدريس"
@@ -534,7 +534,7 @@
 
 - url: "/examples/manage-records.html"
   title: "إدارة السجلات"
-  description: "شاشة سجلات بالإنشاء والتعديل والحذف، ومرشحات، وصفوف تفاصيل قابلة للتوسيع، وتصدير CSV."
+  description: "شاشة سجلات بالإنشاء والتعديل والحذف، والتصفية، وصفوف تفاصيل قابلة للتوسيع، وتصدير CSV."
 
 - url: "/examples/console-demo.html"
   title: "لوحة التحكم"
@@ -546,7 +546,7 @@
 
 - url: "/examples/job-apply.html"
   title: "التقديم على وظيفة"
-  description: "إعلان وظيفة مع طلب التقديم في الصفحة نفسها: الدور الوظيفي ثم نموذج طويل في مجموعات، يختار لكل حقل نوعه بحسب نوع الإجابة."
+  description: "إعلان وظيفة مع طلب التقديم في الصفحة نفسها: الدور الوظيفي ثم نموذج طويل في مجموعات، ونوع كل حقل فيه يناسب إجابته."
 
 - url: "/examples/track-request.html"
   title: "متابعة طلبي"
@@ -558,7 +558,7 @@
 
 - url: "/examples/book-appointment.html"
   title: "حجز موعد"
-  description: "حجز زيارة في صفحة واحدة، تظهر أقسامها بالترتيب المعتاد في مواقع الحجز: الخدمة والفرع، ثم اليوم وبجانبه الأوقات المتاحة، ثم بياناتك، مع ملخص حي يتحكم في زر الحجز."
+  description: "حجز زيارة في صفحة واحدة، تظهر أقسامها بالترتيب المعتاد في مواقع الحجز: الخدمة والفرع، ثم اليوم وبجانبه الأوقات المتاحة، ثم بيانات صاحب الحجز، مع ملخص حي يتحكم في زر الحجز."
 
 - url: "/examples/open-data.html"
   title: "البيانات المفتوحة"
@@ -578,12 +578,12 @@
 
 - url: "/events/national-day-96.html"
   title: "اليوم الوطني 96"
-  description: "غيّر مظهر الموقع كاملًا لليوم الوطني السعودي بوسم script واحد: الواجهة الرسمية للحملة بست شرائح، وأشرطة الهوية أسفل كل قسم، وتذييل بسمة المناسبة، في الوضعين الفاتح والداكن."
+  description: "تغيير مظهر الموقع كاملًا لليوم الوطني السعودي بوسم script واحد: الواجهة الرسمية للحملة بست شرائح، وأشرطة الهوية أسفل كل قسم، وتذييل بسمة المناسبة، في الوضعين الفاتح والداكن."
 
 - url: "/events/foundation-day.html"
   title: "يوم التأسيس"
-  description: "غيّر مظهر الموقع كاملًا ليوم التأسيس السعودي بوسم script واحد: لوحة ألوان بنية تراثية وشريحة واجهة ثنائية اللغة قابلة للضبط، في الوضعين الفاتح والداكن."
+  description: "تغيير مظهر الموقع كاملًا ليوم التأسيس السعودي بوسم script واحد: لوحة ألوان بنية تراثية وشريحة واجهة ثنائية اللغة قابلة للضبط، في الوضعين الفاتح والداكن."
 
 - url: "/events/hajj.html"
   title: "الحج"
-  description: "غيّر مظهر الموقع كاملًا لموسم الحج بوسم script واحد: واجهة بخط سعودي، وخلفية تتبع اتجاه الصفحة، وإبرازات موسمية للأقسام، في الوضعين الفاتح والداكن."
+  description: "تغيير مظهر الموقع كاملًا لموسم الحج بوسم script واحد: واجهة بخط سعودي، وخلفية تتبع اتجاه الصفحة، وإبرازات موسمية للأقسام، في الوضعين الفاتح والداكن."

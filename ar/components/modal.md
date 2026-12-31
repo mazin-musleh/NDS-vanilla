@@ -5,6 +5,7 @@ hero_title: النافذة المنبثقة (Modal)
 hero_description: نافذة تظهر فوق الصفحة، وتطلب من المستخدم تأكيدًا أو قرارًا أو مهمة قصيرة قبل أن يكمل.
 breadcrumb: [["المكونات", "/ar/components"]]
 last_edit: "31/12/2026 - 08:24 PM"
+options: { Status: "نتيجة الإجراء" }
 read: { overview: "e310e6", markup: "050234", behavior: "a8c9d1", features: "9601a7", practices: "3e2a0a", related: "2e0016" }
 ---
 

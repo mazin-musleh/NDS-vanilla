@@ -4,6 +4,7 @@ title: شريط التنقل الرئيسي
 hero_title: شريط التنقل الرئيسي
 hero_description: الشريط الظاهر في أعلى كل صفحة، وفيه شعار الموقع وروابطه الرئيسية والقوائم المنسدلة وأزرار مثل البحث واللغة.
 breadcrumb: [["هيكل الواجهة", "/ar/components"]]
+options: { User: "حساب المستخدم" }
 read: { overview: "e9e8d5", markup: "5679a9", behavior: "f3423e", features: "871538", practices: "1168f4", related: "2674ec" }
 last_edit: "30/12/2026 - 06:23 PM"
 ---

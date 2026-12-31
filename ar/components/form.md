@@ -22,7 +22,7 @@ read: { overview: "f0371e", markup: "e12d06", behavior: "1406ac", features: "c9e
 - التاريخ أو الوقت: [Date Picker](../../components/date-picker) و[Time Picker](../../components/time-picker)
 - الكتابة مع ظهور اقتراحات: [Autocomplete](../../components/autocomplete)
 - إنشاء كلمة مرور جديدة: [Password](../../components/password)
-- رمز التحقق المؤقت: [OTP Input](../../components/otp)
+- رمز التحقق: [OTP Input](../../components/otp)
 - إدخال عدة قيم في حقل واحد: [Tag Input](../../components/taginput)
 - تشغيل إعداد أو الاختيار من خيارات قليلة: [Switch](../../components/switch) و[Checkbox](../../components/checkbox) و[Radio](../../components/radio)
 
@@ -48,7 +48,7 @@ read: { overview: "f0371e", markup: "e12d06", behavior: "1406ac", features: "c9e
 
 عندما يضغط المستخدم زر الإرسال في نموذج يحمل `nds-form`، يفحص النموذج كل حقوله ما عدا المخفية والمعطلة. وإذا وجد خطأ، أوقف الإرسال، وعرض تحت كل حقل رسالته، ونقل المستخدم إلى أول حقل فيه خطأ. وتختفي الرسالة حين يبدأ المستخدم بتعديل الحقل.
 
-وإذا كان الكود هو من يرسل البيانات، فإضافة `data-ajax` إلى النموذج تمنع إعادة تحميل الصفحة. وبعد نجاح التحقق يقع الحدث `nds:form:valid`، وعنده يمكن إرسال الطلب.
+وإذا كان الكود هو الذي يرسل البيانات، فإضافة `data-ajax` إلى النموذج تمنع إعادة تحميل الصفحة. وبعد نجاح التحقق يقع الحدث `nds:form:valid`، وعنده يمكن إرسال الطلب.
 
 {% en #forms-submit %}
 
