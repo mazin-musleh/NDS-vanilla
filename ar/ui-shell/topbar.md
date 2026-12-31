@@ -31,7 +31,7 @@ read: { overview: "d18486", markup: "44f8f6", behavior: "5a9292", features: "261
 ## طريقة العمل {#behavior}
 
 ### فتح اللوحات وإغلاقها
-{: .nds-block-title}
+{: .nds-block-title #topbar-expanders}
 
 لكل لوحة `nds-topbar-expander` زر في الشريط يحمل السمة `data-topbar-toggle`، ويرتبط الزر بلوحته عندما تكون قيمة `aria-controls` فيه هي `id` اللوحة. ولوحة الختم الرقمي واحدة من هذه اللوحات، أما نصوصها وكودها ففي صفحة [Digital Stamp](../../ui-shell/digital-stamp).
 

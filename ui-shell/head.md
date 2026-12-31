@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.1.0"
 updated: "2.4.0"
-last_edit: "25/12/2026 - 04:53 PM"
+last_edit: "01/01/2027 - 01:34 AM"
 ---
 
 <section id="head-overview" class="nds-content-section nds-doc-overview">
@@ -236,7 +236,7 @@ The inline script runs once, at page load. The stylesheets it turns on and the `
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">One Script Tag</span>
-              <p class="nds-card-description">The main script loads every other bundle and the icon sheets itself, after the page shows. A page needs no tag for them.</p>
+              <p class="nds-card-description">The main script loads every other bundle and the icon sheets itself. A page needs no tag for them.</p>
             </div>
           </div>
         </li>

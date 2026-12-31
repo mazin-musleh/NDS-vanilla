@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "26/12/2026 - 12:08 AM"
+last_edit: "01/01/2027 - 01:34 AM"
 ---
 
 <section id="share-overview" class="nds-content-section nds-doc-overview">
@@ -210,7 +210,7 @@ Custom Link is two rows of one choice: write both attributes on `.nds-share`. Ic
 | Size | MD | `.nds-md` | `.nds-share > .nds-btn` | 32px buttons, for a card or a toolbar. Write it on the trigger, or on every button in the row |
 | Size | SM | `.nds-sm` | `.nds-share > .nds-btn` | 24px buttons, for a dense list or a table row. Write it on the trigger, or on every button in the row |
 | Custom Link | Custom Link (hint: Share another page, not the current one) | `[data-share-url="https://www.example.gov.sa/news/eid-service-hours"]` | `.nds-share` | Shares the link and title of another page, such as a news card or a search result |
-| Custom Link | Custom Link (hint: Share another page, not the current one) | `[data-share-title="Service Hours During Eid"]` | `.nds-share` | The title that X and WhatsApp send with the link |
+| Custom Link | Custom Link (hint: Share another page, not the current one) | `[data-share-title="Service Hours During Eid"]` | `.nds-share` | The title that X, WhatsApp and the device's share sheet get with the link |
 | Icon Only Trigger | Icon Only Trigger (hint: Hide the trigger's label) | `.nds-icon-only` | `.nds-dropmenu-trigger` | The trigger shows the share icon only, with a tooltip on hover. Its `aria-label` names what is shared |
 | Icon Only Trigger | Icon Only Trigger (hint: Hide the trigger's label) | `.nds-tooltip` | `.nds-dropmenu-trigger` | The tooltip that names the hidden label |
 | Icon Only Trigger | Icon Only Trigger (hint: Hide the trigger's label) | `[data-tooltip-hover="500"]` | `.nds-dropmenu-trigger` | Opens the tooltip on hover, so a click still opens the menu |
@@ -253,7 +253,7 @@ Custom Link is two rows of one choice: write both attributes on `.nds-share`. Ic
 ### Device Share
 {: #share-device}
 
-`.nds-share-device` opens the device's own share sheet with the link and the title. The user picks any app on the device, not only the built-in targets. The button ships with `hidden`, and the script shows it only where the browser has `navigator.share`: most phones, and Chrome and Edge on Windows. Elsewhere it stays hidden, and Copy Link still covers every app. Closing the sheet does nothing.
+`.nds-share-device` opens the device's own share sheet with the link and the title. The user picks any app on the device, not only the built-in targets. The button ships with `hidden`, and the script shows it only where the browser has `navigator.share`, such as on most phones, and in Chrome and Edge on Windows. Elsewhere it stays hidden, and Copy Link still covers every app. Closing the sheet does nothing.
 
 ### Custom Target
 {: #share-custom-target}
@@ -279,7 +279,7 @@ Custom Link is two rows of one choice: write both attributes on `.nds-share`. Ic
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Automatic Start</span>
-              <p class="nds-card-description">One click listener on the page serves every share button, including the buttons you add later. You write no script.</p>
+              <p class="nds-card-description">One click listener on the page serves every share button, including the buttons you add later, so you write no script. Only a Device Share button you add later needs <code class="nds-inline-code lang-js">NDS.Share.init()</code> to show.</p>
             </div>
           </div>
         </li>
@@ -389,7 +389,7 @@ Custom Link is two rows of one choice: write both attributes on `.nds-share`. Ic
 | Attribute | Element | Effect |
 |---|---|---|
 | `data-share-url` | `.nds-share` | The link to share. Default: the current page. A relative link becomes a full link. A scheme other than `http`, `https`, `mailto` or `tel` falls back to the current page |
-| `data-share-title` | `.nds-share` | The title that X and WhatsApp send, and that fills `{title}`. Default: `document.title` |
+| `data-share-title` | `.nds-share` | The title that X, WhatsApp and the device's share sheet get, and that fills `{title}`. Default: `document.title` |
 | `data-share-href` | a button in `.nds-share` | The share link of a custom target. The script replaces `{url}` and `{title}` with the encoded values. A scheme other than `http`, `https`, `mailto` or `tel` does nothing. An `nds-share-*` class on the same button wins |
 | `data-copy-label` | `.nds-share-copy` | The label text while the checkmark shows. With no value: "Copied" in the page's language. Read by [Copy](../utilities/copy) |
 | `data-copy-announce` | `.nds-share-copy` | The text the live region announces after the copy. Default: `data-copy-label`, then "Copied" («تم النسخ» on an Arabic page). Read by Copy |

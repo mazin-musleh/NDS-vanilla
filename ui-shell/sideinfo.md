@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "25/12/2026 - 04:53 PM"
+last_edit: "01/01/2027 - 01:34 AM"
 ---
 
 <section id="sideinfo-overview" class="nds-content-section nds-doc-overview">
@@ -220,7 +220,7 @@ A page with a side menu, such as a console, can also have side info: write `nds-
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Responsive Stack</span>
-              <p class="nds-card-description">Below 960px, or when its section is narrower than 900px, the row becomes a column, and the side info takes the full width.</p>
+              <p class="nds-card-description">Below 960px, or beside a side menu when its section is narrower than 900px, the row becomes a column, and the side info takes the full width.</p>
             </div>
           </div>
         </li>
@@ -233,7 +233,7 @@ A page with a side menu, such as a console, can also have side info: write `nds-
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Width by Content</span>
-              <p class="nds-card-description">The column is 400px wide, or 300px when it holds a table of contents.</p>
+              <p class="nds-card-description">The column is 400px wide, or 300px for a table of contents placed straight in it.</p>
             </div>
           </div>
         </li>
@@ -333,7 +333,7 @@ A page with a side menu, such as a console, can also have side info: write `nds-
 
 | Property | Default | Controls |
 |---|---|---|
-| `--nds-sideinfo-width` | None | The width of the column at 960px and wider. Without it, the column is 400px, or 300px when it holds a table of contents. Set it in the `style` of one `aside`, or on `:root` for every column. With Beside the title, set it on `:root`: the hero reads it from there |
+| `--nds-sideinfo-width` | None | The width of the column at 960px and wider. Without it, the column is 400px, or 300px for a table of contents placed straight in it. Set it in the `style` of one `aside`, or on `:root` for every column. With Beside the title, set it on `:root`: the hero reads it from there |
 | `--nds-sideinfo-gap` | `var(--spacing-4xl)` | The space between the cards in the column. Set it on the `aside`, or on `:root` for every column |
 | `--nds-sideinfo-top-offset` | `0px` | Space above the column, at 960px and wider: it adds to the sticky top, and to the move beside the title. Set it in the `style` attribute of the `aside` |
 | `--nds-sideinfo-top` | None | The distance from the section to the hero's title, for Beside the title. The script writes it on the `aside` at 960px and wider. Until then, the CSS uses `-180px`. Do not set it |

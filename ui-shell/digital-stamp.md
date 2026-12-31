@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "25/12/2026 - 10:21 PM"
+last_edit: "01/01/2027 - 01:34 AM"
 ---
 
 <section id="digital-stamp-overview" class="nds-content-section nds-doc-overview">
@@ -133,7 +133,7 @@ The stamp's text is DGA's, and each word carries a `data-i18n` marker: NDS write
 ### Address Card
 {: .nds-block-title #stamp-domain}
 
-The canon's address card holds the `.gov.sa` text. The stamp follows the site's own domain: on `iu.edu.sa` it points the card's markers at the `.edu.sa` text. An address outside `.sa`, such as `localhost`, keeps `.gov.sa`. `data-digital-stamp-domain` on `#nds-digital-stamp` picks the card instead.
+The canon's address card holds the `.gov.sa` text. The stamp follows the site's own domain: on `iu.edu.sa` it points the card's markers at the `.edu.sa` text. An address outside `.sa`, such as `localhost`, keeps `.gov.sa`, and so does one that ends with `.com.sa` or `.net.sa`. `data-digital-stamp-domain` on `#nds-digital-stamp` picks the card instead.
 
 </div>
   </div>
