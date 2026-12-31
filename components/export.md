@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.1.0"
 updated: "2.4.0"
-last_edit: "02/11/2026 - 03:47 PM"
+last_edit: "01/01/2027 - 02:29 AM"
 ---
 
 <section id="export-overview" class="nds-content-section nds-doc-overview">
@@ -347,7 +347,7 @@ When a user hides a column with the [Tables](../components/table) column menu, t
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Formula Guard</span>
-              <p class="nds-card-description">A value that starts with <code class="nds-inline-code lang-html">=</code>, <code class="nds-inline-code lang-html">+</code>, <code class="nds-inline-code lang-html">-</code>, <code class="nds-inline-code lang-html">@</code>, a tab or a line break gets a leading apostrophe. A spreadsheet then reads it as text, not as a formula. A plain negative number stays a number.</p>
+              <p class="nds-card-description">A value that starts with <code class="nds-inline-code lang-html">=</code>, <code class="nds-inline-code lang-html">+</code>, <code class="nds-inline-code lang-html">-</code>, <code class="nds-inline-code lang-html">@</code>, a tab or a carriage return gets a leading apostrophe. A spreadsheet then reads it as text, not as a formula. A plain negative number stays a number.</p>
             </div>
           </div>
         </li>
@@ -386,7 +386,7 @@ When a user hides a column with the [Tables](../components/table) column menu, t
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Dated File Names</span>
-              <p class="nds-card-description">The file is named <code class="nds-inline-code lang-html">{name}-YYYY-MM-DD</code>, with today in the site's timezone (<code class="nds-inline-code lang-html">data-timezone</code>), or the visitor's day without it. The script removes characters that a file system does not allow, and cuts the name to 64 characters.</p>
+              <p class="nds-card-description">The file is named <code class="nds-inline-code lang-html">{name}-YYYY-MM-DD</code>, with today in the site's timezone (<code class="nds-inline-code lang-html">data-timezone</code>), or the visitor's day without it. The script replaces characters that a file system does not allow with <code class="nds-inline-code lang-html">_</code>, and cuts the name to 64 characters.</p>
             </div>
           </div>
         </li>

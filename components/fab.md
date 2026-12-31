@@ -6,7 +6,7 @@ hero_description: A floating action button (FAB) stays at an edge of the screen 
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 since: "1.5.0"
 updated: "2.4.x"
-last_edit: "30/12/2026 - 11:56 AM"
+last_edit: "01/01/2027 - 02:29 AM"
 lang: en
 direction: ltr
 ---
@@ -318,7 +318,7 @@ A button group with `nds-fab` docks as one item, with one shadow around the whol
 - Write the `hidden` attribute on every FAB. The script removes it once the FAB is in its dock, so the FAB never shows at the place you wrote it.
 - Leave out `data-fab-side` on a FAB that opens a panel, so the FAB stays on the panel's edge.
 - Use `start` and `end` so the edge follows the reading direction. Use `left` or `right` only for an action that must stay on one side in every language.
-- Give the main action the lowest `data-fab-order`, so it sits nearest the edge.
+- Give the main action the lowest `data-fab-order`, so it sits at the bottom of a side edge.
 - Give an icon-only FAB an `aria-label` that names the action.
 - Do not write the square corners of a thumb yourself. The dock sets them from its edge, so they stay right when the FAB moves.
 - In an app that swaps views, call `NDS.Fab.destroy(view)` or `NDS.init.destroy(view)` before you remove a view. A FAB lives in a dock on `<body>`, so it stays on the screen after its view is gone.
@@ -352,7 +352,7 @@ A button group with `nds-fab` docks as one item, with one shadow around the whol
 | Attribute | Element | Effect |
 |---|---|---|
 | `data-fab-side` | `.nds-fab` | The edge: `auto` (the default), `start`, `end`, `left`, `right` or `bottom`. See Edge under Behavior |
-| `data-fab-order` | `.nds-fab` | The place in the stack. A lower number sits nearer the edge. The default is `0` |
+| `data-fab-order` | `.nds-fab` | The place in the stack. On a side edge, the lowest number is at the bottom. On the bottom edge, it is at the left. The default is `0` |
 | `data-fab-gap` | `.nds-fab` | Extra space between the FAB and the one before it: `sm` (8px), `md` (16px) or `lg` (32px). See Gap under Behavior |
 | `data-panel-toggle` | `.nds-fab`, or a button in a group | The `id` of the [Panel](../components/panel) it opens. The FAB docks on that panel's edge |
 | `data-fab-dock-side` | `.nds-fab-dock` | The edge of a dock you write yourself: `left`, `right` (the default) or `bottom` |

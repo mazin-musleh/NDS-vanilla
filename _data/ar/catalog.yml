@@ -390,7 +390,7 @@
 
 - url: "/components/table.html"
   title: "Tables"
-  description: "شبكات بيانات مع الفرز والترقيم وصفوف قابلة للتوسيع"
+  description: "شبكات بيانات مع الترتيب والترقيم وصفوف قابلة للتوسيع"
 
 - url: "/components/toolbar.html"
   title: "Toolbar"
@@ -506,7 +506,7 @@
 
 - url: "/templates/search-template.html"
   title: "قالب البحث"
-  description: "صفحة نتائج تعرض كلمة البحث في العنوان، وقوائم منسدلة للتصفية والفرز، وقائمة بطاقات مرقّمة الصفحات."
+  description: "صفحة نتائج تعرض كلمة البحث في العنوان، وقوائم منسدلة للتصفية والترتيب، وقائمة بطاقات مرقّمة الصفحات."
 
 - url: "/templates/404-template.html"
   title: "قالب صفحة 404"

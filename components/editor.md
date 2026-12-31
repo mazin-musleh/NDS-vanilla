@@ -11,7 +11,7 @@ lang: en
 direction: ltr
 since: "1.4.0"
 updated: "2.4.0"
-last_edit: "23/12/2026 - 10:35 PM"
+last_edit: "01/01/2027 - 02:29 AM"
 ---
 
 <section id="editor-overview" class="nds-content-section nds-doc-overview">
@@ -142,7 +142,7 @@ The image button inserts an image from a URL, with alt text, a width and a heigh
 ### Image Upload
 {: .nds-block-title}
 
-`data-editor-upload-url` with your server's URL adds a file picker to the image popover. With `data-editor-upload-auto-upload`, the picker sends each file to the server, the way [File Upload](../components/upload) does. It then inserts the URL that the server returns. A file that fails a check shows its message in the picker.
+`data-editor-upload-url` with your server's URL adds a file picker to the image popover. With `data-editor-upload-auto-upload`, the picker sends each file to the server, the way [File Upload](../components/upload) does. It then inserts the URL that the server returns. A file that fails a check shows its message in the picker. A pasted screenshot is not sent: it shows a message on the field, as it does by default.
 
 ### Embedded Images
 {: .nds-block-title}

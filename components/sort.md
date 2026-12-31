@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "23/12/2026 - 08:13 AM"
+last_edit: "01/01/2027 - 02:29 AM"
 ---
 
 <section id="sort-overview" class="nds-content-section nds-doc-overview">
@@ -400,7 +400,7 @@ In `create()`, set `urlSync: { keyParam, orderParam }` and the sort key and orde
 - Write a date in its sort attribute as `YYYY-MM-DD`, such as `data-sort-added="2026-03-15"`. The text can show any format or calendar.
 - Set `types: { key: 'string' }` in `create()` for codes that start with a number, such as `10-B`. Detection reads them as the number 10, so `10-A` and `10-B` tie and keep their order.
 - In `create()`, put the triggers and the items under the root: a selector string resolves inside it. Pass a function for elements outside it.
-- Keep the `accessor` fast and free of side effects: Sort calls it on every comparison.
+- Keep the `accessor` fast and free of side effects: Sort calls it for every item on each sort.
 - Call `NDS.init.refresh(list)` after you add items, such as after a request. New items join the active sort only after that call. On your own instance, call `refresh()`.
 - Use `onChange` in the code that creates the instance. Use the `nds:sort:change` event in other code.
 - On a list that Pagination pages, call `NDS.Pagination.refresh(list)` in the `onChange` of your own `create()`. Pagination does not see a sort move the items.
@@ -488,7 +488,7 @@ The `create()` options:
 
 | Event | Fired on | Detail |
 |---|---|---|
-| `nds:sort:change` | the root, bubbles | `{ key, order, orderedItems, sort }`, after every sort, reset and `apply()`. `sort` is the root; its instance is `sort.ndsSort`. |
+| `nds:sort:change` | the root, bubbles | `{ key, order, orderedItems, sort }`, after every sort and reset. `sort` is the root; its instance is `sort.ndsSort`. |
 {: .nds-table .nds-responsive}
 
 <script type="text/html" id="sort-api-js" data-canon data-lang="js">

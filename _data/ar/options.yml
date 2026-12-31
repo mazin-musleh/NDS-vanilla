@@ -1106,3 +1106,47 @@ Tags the field shows at load: "وسوم تظهر في الحقل عند تحمي
 Tag limit: "حد لعدد الوسوم"
 Max 3 tags: "3 وسوم على الأكثر"
 Press Validate with no tags: "عند الضغط على «تحقق» والحقل بلا وسوم، تظهر رسالة خطأ"
+
+# User Feedback
+Survey: "استبيان"
+No statistic: "بلا إحصائية"
+Gender: "السؤال عن الجنس"
+No gender question: "بلا سؤال عن الجنس"
+Agreement: "سطر السياسات"
+No agreement line: "بلا سطر السياسات"
+Memory: "تذكّر الإرسال"
+Ask every visit: "السؤال في كل زيارة"
+No cookie saves the answer: "يظهر السؤال من جديد حتى لو أرسل الزائر رأيه من قبل"
+
+# Sort
+Direct: "قائمة خيارات"
+Each menu item sets one key and one order: "لكل خيار في القائمة معيار واحد واتجاه واحد"
+Cycle: "زر لكل معيار"
+"Each click steps through up, down and the original order": "ترتب الضغطة الأولى تصاعديًا، والثانية تنازليًا، وتعيد الثالثة الترتيب الأصلي"
+
+# Export
+Scope: "محتوى الملف"
+All: "الكل"
+Column hide: "إخفاء الأعمدة"
+"Selected rows if any are selected, else every row": "الصفوف المحددة وحدها، أو كل الصفوف إذا لم يحدد المستخدم شيئًا"
+"Adds a Columns menu, and hidden columns stay out of the file": "قائمة يخفي منها المستخدم الأعمدة، فلا تدخل في الملف"
+
+# Toolbar
+One line: "سطر واحد"
+Each row takes a line of its own: "يأخذ كل صف سطرًا مستقلًا"
+Margin: "المسافة الخارجية"
+No margin: "بلا مسافة"
+
+# Editor
+Toolbar: "شريط الأدوات"
+Image upload: "رفع الصور إلى الخادم"
+Embedded images: "حفظ الصور داخل النص"
+"Uploaded files are saved inside the text, not on a server": "تدخل الصورة في النص نفسه، ولا ترسل إلى الخادم"
+Short: "مختصر"
+
+# FAB
+Edge: "الجهة"
+Thumb: "ملتصق بطرف الشاشة"
+"Sits against the screen edge, square on that side": "يلتصق الزر بطرف الشاشة، وزواياه من تلك الجهة قائمة"
+A count on the edge of the button: "عدد على طرف الزر"
+Add FAB: "إضافة زر عائم"
