@@ -7,8 +7,11 @@ The owner approves each batch first: it costs about 116k tokens a page (measured
 2. Merge `tmp/ar-batch/*.yml` into `_data/ar/options.yml`, skipping keys already there. Build once.
 3. Check each page's facts against the English yourself, then fill `read:` with the values from the log.
 4. One Sonnet agent reads all the pages' Arabic text and new option words at once, with `EDITORIAL.md` section 6 and never the English. Fix what matters.
-5. Open each page at 1280px and 375px: no console error, no sideways scroll, no raw Markdown.
-6. Update the page list in `TODO.md`. Give the owner the links and the token count. Commit only after a yes.
+5. Read the option panels in place, not as a word list: `python scripts/ar-option-panels.py tmp/ar-build`. A Sonnet agent reads that output and judges each label above its choices. A word that is wrong on one page only goes in that page's `options:`. Give the owner the list of what changed.
+6. Open each page at 1280px and 375px: no console error, no sideways scroll, no raw Markdown.
+7. Update the page list in `TODO.md`. Give the owner the links and the token count. Commit only after a yes.
+
+**Opus writes every Arabic word, Sonnet only finds problems** (owner, 2026-12-31). A reader's rewrite is a hint: the main session, on Opus, writes the final line and checks it against the English. This covers option words and the descriptions in `_data/ar/catalog.yml` too.
 
 A correction from the owner that fits every page goes into the rules below, in the same commit.
 
