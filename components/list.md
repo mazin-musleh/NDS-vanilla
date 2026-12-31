@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.0.0"
-last_edit: "05/11/2026 - 09:39 PM"
+last_edit: "31/12/2026 - 09:44 PM"
 ---
 
 <section id="list-overview" class="nds-content-section nds-doc-overview">
@@ -508,7 +508,7 @@ Most options go on the list. Items puts its parts in every item. Icons and Icon 
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">One Size for All Items</span>
-              <p class="nds-card-description"><code class="nds-inline-code lang-html">nds-sm</code> and <code class="nds-inline-code lang-html">nds-lg</code> on the list change every part of every item together: icons, avatars, date tiles, tags, buttons, prices, numbers, text and gaps.</p>
+              <p class="nds-card-description"><code class="nds-inline-code lang-html">nds-sm</code> and <code class="nds-inline-code lang-html">nds-lg</code> on the list change every part of every item together: icons, avatars, date tiles, tags, prices, numbers, text and gaps. Buttons get smaller with <code class="nds-inline-code lang-html">nds-sm</code> and stay the same with <code class="nds-inline-code lang-html">nds-lg</code>.</p>
             </div>
           </div>
         </li>

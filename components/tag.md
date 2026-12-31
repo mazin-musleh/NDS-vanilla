@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.x"
-last_edit: "28/12/2026 - 10:57 PM"
+last_edit: "31/12/2026 - 09:44 PM"
 ---
 
 <section id="tag-overview" class="nds-content-section nds-doc-overview">
@@ -269,7 +269,7 @@ Source: the `var()` reads in `_sass/components/_tag.scss`.
     <div class="nds-section-body nds-prose" markdown="1">
 
 - [Manage Records](../examples/manage-records): status tags in the rows of a table.
-- [Admin Console Demo](../examples/console-demo): status tags beside the figures.
+- [Admin Console Demo](../examples/console-demo): status tags in the transactions table and the team directory.
 - [Faculty CV](../examples/faculty-cv): tags for the type and the year of each publication, sized by their List.
 - [Service Page Template](../templates/service-template): tags for a popular service and the system that runs it.
 - [Cards](../components/card): the status tag in the card header.

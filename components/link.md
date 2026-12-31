@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "26/12/2026 - 06:31 PM"
+last_edit: "31/12/2026 - 09:44 PM"
 ---
 
 <section id="link-overview" class="nds-content-section nds-doc-overview">
@@ -18,7 +18,7 @@ last_edit: "26/12/2026 - 06:31 PM"
     </div>
     <div class="nds-section-body nds-prose" markdown="1">
 
-A link is an `<a>` element. Every `<a>` gets the link look, with or without the `nds-link` class, except buttons, cards and avatars. A script marks each link to another website as external.
+A link is an `<a>` element. Every `<a>` gets the link look, with or without the `nds-link` class, except buttons, cards, avatars, tags and chips. A script marks each link to another website as external.
 
 Pick another component when:
 

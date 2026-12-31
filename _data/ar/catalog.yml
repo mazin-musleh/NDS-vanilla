@@ -274,7 +274,7 @@
 
 - url: "/components/tag.html"
   title: "Tags"
-  description: "وسوم صغيرة للقراءة فقط للتصنيفات والحالات والبيانات الوصفية"
+  description: "نص قصير يبيّن تصنيف العنصر أو حالته، للقراءة فقط"
 
 - url: "/components/timeline.html"
   title: "Timeline"
