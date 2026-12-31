@@ -1,10 +1,10 @@
 ---
 layout: page
-title: رسالة بملء الصفحة (Status Section)
-hero_title: رسالة بملء الصفحة (Status Section)
+title: رسالة بملء الصفحة
+hero_title: رسالة بملء الصفحة
 hero_description: تظهر في مكان محتوى الصفحة، وتخبر المستخدم بنتيجة طلبه أو بسبب عدم ظهور المحتوى.
 breadcrumb: [["التخطيط", "/ar/components"]]
-last_edit: "31/12/2026 - 09:06 PM"
+last_edit: "01/01/2027 - 02:41 AM"
 options: { Help: "مساعدة", Outline: "أيقونة مفرغة" }
 read: { overview: "5710bd", markup: "6208b7", features: "a85e6a", practices: "184fb5", related: "b21282" }
 ---

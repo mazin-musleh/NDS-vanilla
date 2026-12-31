@@ -1,10 +1,10 @@
 ---
 layout: page
-title: الحقول المنسقة (Formatted Input)
+title: الحقول المنسقة
 hero_title: الحقول المنسقة
 hero_description: حقول لرقم الهاتف والهوية والآيبان ولوحة المركبة وغيرها، ترتب القيمة بصيغتها الصحيحة أثناء الكتابة.
 breadcrumb: [["المكونات", "/ar/components"]]
-last_edit: "31/12/2026 - 09:21 PM"
+last_edit: "01/01/2027 - 02:41 AM"
 options: { Structure: "نوع القيمة", Affix style: "مظهر رمز الدولة", Subtle: "بلا خلفية" }
 read: { overview: "a6d742", markup: "5b9e1b", behavior: "061f12", features: "86e175", practices: "1c46f0", related: "d8d2e2" }
 ---

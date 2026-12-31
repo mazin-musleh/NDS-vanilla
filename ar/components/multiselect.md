@@ -1,10 +1,10 @@
 ---
 layout: page
-title: قائمة الاختيار المتعدد (Multiselect)
-hero_title: قائمة الاختيار المتعدد (Multiselect)
+title: قائمة الاختيار المتعدد
+hero_title: قائمة الاختيار المتعدد
 hero_description: حقل في النموذج يفتح قائمة من مربعات الاختيار، ويعرض كل خيار محدد في وسم يمكن حذفه.
 breadcrumb: [["المكونات", "/ar/components"]]
-last_edit: "31/12/2026 - 09:10 PM"
+last_edit: "01/01/2027 - 02:41 AM"
 options: { Manual: "خيارات مكتوبة في الكود", Data-driven: "خيارات من JSON" }
 read: { overview: "d65464", markup: "8a3425", behavior: "9ce326", features: "5c69cc", practices: "a5c53c" }
 ---

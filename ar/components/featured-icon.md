@@ -1,10 +1,10 @@
 ---
 layout: page
-title: الأيقونات البارزة (Featured Icons)
-hero_title: الأيقونات البارزة (Featured Icons)
+title: الأيقونات البارزة
+hero_title: الأيقونات البارزة
 hero_description: أيقونة داخل مربع أو دائرة ملونة، تلفت النظر إلى بطاقة أو عنصر أو قسم، ويمكن أن يدل لونها على حالة.
 breadcrumb: [["المكونات", "/ar/components"]]
-last_edit: "01/01/2027 - 01:59 AM"
+last_edit: "01/01/2027 - 02:41 AM"
 options: { Brand: "لون الهوية", Style: "الخلفية", Light: "فاتحة", Dark: "غامقة", Subtle: "بلا خلفية" }
 read: { overview: "2332f9", markup: "84f1e0", features: "014d19", practices: "c3ed78", related: "25f24c" }
 ---

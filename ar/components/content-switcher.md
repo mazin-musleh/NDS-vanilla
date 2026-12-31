@@ -1,10 +1,10 @@
 ---
 layout: page
-title: مبدل المحتوى (Content Switcher)
-hero_title: مبدل المحتوى (Content Switcher)
+title: مبدل المحتوى
+hero_title: مبدل المحتوى
 hero_description: صف من الأزرار المتلاصقة، يبدّل المستخدم به بين طرق عرض المحتوى نفسه في مكان واحد من الصفحة.
 breadcrumb: [["المكونات", "/ar/components"]]
-last_edit: "01/01/2027 - 01:47 AM"
+last_edit: "01/01/2027 - 02:41 AM"
 options: { Center: "توسيط" }
 read: { overview: "33f3d2", markup: "71f049", features: "94dff8", practices: "a6bbec", related: "f838ec" }
 ---

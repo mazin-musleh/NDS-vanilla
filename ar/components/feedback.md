@@ -1,10 +1,10 @@
 ---
 layout: page
-title: أيقونات الحالة (Feedback Icons)
-hero_title: أيقونات الحالة (Feedback Icons)
+title: أيقونات الحالة
+hero_title: أيقونات الحالة
 hero_description: أيقونة ملونة تدل على نجاح أو خطأ أو تحذير أو غيرها من الحالات، وتظهر وحدها أو قبل رسالة قصيرة.
 breadcrumb: [["المكونات", "/ar/components"]]
-last_edit: "01/01/2027 - 02:13 AM"
+last_edit: "01/01/2027 - 02:41 AM"
 options: { Message: "أيقونة ورسالة", Help: "مساعدة", Outline: "مفرغة", Solid: "ممتلئة", Ring: "بهالة", Style: "شكل الأيقونة" }
 read: { overview: "ae65e3", markup: "eee603", behavior: "3329ea", features: "278c22", practices: "76272a", related: "79c57a" }
 ---

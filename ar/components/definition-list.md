@@ -1,10 +1,10 @@
 ---
 layout: page
-title: قائمة المعلومات (Definition List)
-hero_title: قائمة المعلومات (Definition List)
+title: قائمة المعلومات
+hero_title: قائمة المعلومات
 hero_description: معلومات في أزواج، لكل منها عنوان وقيمة، مثل بيانات الملف الشخصي أو تفاصيل خدمة.
 breadcrumb: [["المكونات", "/ar/components"]]
-last_edit: "01/01/2027 - 01:48 AM"
+last_edit: "01/01/2027 - 02:41 AM"
 options: { Plain: "بلا خط" }
 read: { overview: "89f1b7", markup: "430d68", features: "19514c", practices: "bd098b", related: "40899c" }
 ---
