@@ -296,7 +296,7 @@ Links to the examples and templates that use the component, each with what it sh
 
 ### The Arabic Page
 
-When `ar/{same path}.md` exists, it changes with the English page, in the same commit. `AGENTS.md` and the top of `_plugins/arabic_docs.rb` hold the format, `EDITORIAL.md` the wording.
+When `ar/{same path}.md` exists, it changes with the English page, in the same commit. `AGENTS.md` and the top of `_plugins/arabic_docs.rb` hold the format, `EDITORIAL.md` the wording. Several new pages at once: `arabic-batch.md`, beside this file.
 
 - **Pulled parts** (`{% en %}`) follow the English on their own. After a rename of a section or a canon id, fix the tag: a page that pulls a missing part is left out of the site.
 - **Written sections** do not follow. Build, then read the `Arabic docs:` lines in the log. For a section that is older than the English, check its text first, then put the new value in `read:`. Never update the value alone.
