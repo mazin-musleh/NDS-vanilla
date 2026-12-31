@@ -105,7 +105,8 @@ class ArabicDocs < Jekyll::Generator
     english.content.gsub("\r", '').scan(%r{#{TAG}.*?</script>}m).to_h { |source| [source[/\sid="([^"]+)"/, 1], source] }
   end
 
-  # A demo with what its builder reads: the canons its Variants rows swap in, its JS form, and a Liquid capture it prints.
+  # A demo with what its builder reads: the canons its Variants rows swap in, its JS form,
+  # a Liquid capture it prints, and the script right after it that runs it.
   def sample(id, english, all, pulled)
     return '' if pulled.include?(id) || !all[id]
 
@@ -116,7 +117,8 @@ class ArabicDocs < Jekyll::Generator
     needs = [head[/data-js="([^"]+)"/, 1], *source[/(?:^\|.*\n)+(?=\{: ##{Regexp.escape(table.to_s)}\b)/].to_s.scan(/canon `?#([\w-]+)/).flatten].compact
     captures = source.scan(/^(\{%-?\s*capture (\w+).*?endcapture\s*-?%\})/m)
     printed = captures.select { |_, name| all[id].match?(/\{\{-?\s*#{name}\b/) }.map(&:first)
-    [*printed, all[id], *needs.map { |need| sample(need, english, all, pulled) }].reject(&:empty?).join("\n\n")
+    script = source[%r{#{Regexp.escape(all[id])}\s*(<script(?: data-demo-script)?>.*?</script>)}m, 1].to_s
+    [*printed, all[id], script, *needs.map { |need| sample(need, english, all, pulled) }].reject(&:empty?).join("\n\n")
   end
 
   def build(page, path)
