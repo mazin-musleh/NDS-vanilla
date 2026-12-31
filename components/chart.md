@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "23/12/2026 - 08:54 AM"
+last_edit: "31/12/2026 - 11:19 PM"
 ---
 
 <section id="chart-overview" class="nds-content-section nds-doc-overview">
@@ -207,7 +207,7 @@ NDS.Chart.create('#chart-days-root', {
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Smart Scaling</span>
-              <p class="nds-card-description">The y axis steps are round numbers that cover the data. Values of 1,000 and more are shortened in the language of the browser, such as 1.2K. The legend wraps onto more lines when it runs out of width.</p>
+              <p class="nds-card-description">The y axis steps are round numbers that cover the data. Values of 1,000 and more are shortened in the language of the page, such as 1.2K. The legend wraps onto more lines when it runs out of width.</p>
             </div>
           </div>
         </li>

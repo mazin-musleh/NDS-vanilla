@@ -2,13 +2,13 @@
 layout: page
 title: Loading
 hero_title: Loading
-hero_description: A loading state dims the content of a container and shows a spinner over it while the content updates
+hero_description: A state for a container that waits for its content. It shows a spinner over the dimmed content, or gray bars in place of the text
 breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.0.0"
-last_edit: "30/12/2026 - 11:56 AM"
+last_edit: "31/12/2026 - 11:19 PM"
 ---
 
 <section id="loading-overview" class="nds-content-section nds-doc-overview">
@@ -189,7 +189,7 @@ A component that has a skeleton, such as a card, a table or tabs, replaces its t
     </div>
     <div class="nds-section-body nds-prose" markdown="1">
 
-- Put `aria-busy="true"` on the container while it loads, and remove it with the class. The spinner is CSS only, so a screen reader does not announce it. A component that shows its own loading state sets `aria-busy` itself.
+- When you add the class yourself, also put `aria-busy="true"` on the container, and remove it with the class. The spinner is CSS only, so a screen reader does not announce it. With the `loading` state, the script does this for you. A component that shows its own loading state sets `aria-busy` itself.
 - Put the class on the smallest container that updates, not on the whole page.
 - Keep the content in place while it loads. The dim shows the user what is about to change.
 - Match the size to the container: `nds-xxs` or `nds-xs` in a table cell, `nds-xl` or `nds-2xl` over a whole page.
@@ -221,7 +221,7 @@ A component that has a skeleton, such as a card, a table or tabs, replaces its t
 
 | Attribute | Element | Effect |
 |---|---|---|
-| `data-state~="loading"` | any container | The same as the `nds-loading` class. The core script adds the class when the token is set and removes it when the token goes. The CSS reads only the class, so this form needs the NDS script. Use it on an element whose other states a script already sets with `data-state` |
+| `data-state~="loading"` | any container | The same as the `nds-loading` class. The core script adds the class and `aria-busy="true"` when the token is set, and removes both when the token goes. The CSS reads only the class, so this form needs the NDS script. Use it on an element whose other states a script already sets with `data-state` |
 {: .nds-table .nds-responsive}
 
 ### CSS Custom Properties
@@ -256,11 +256,9 @@ Loading has no script and no events. To turn it on and off from code, set the `l
 var list = document.querySelector('#results');
 
 NDS.state.add(list, 'loading');
-list.setAttribute('aria-busy', 'true');
 
 fetch('/api/results').then(function () {
   NDS.state.remove(list, 'loading');
-  list.removeAttribute('aria-busy');
 });
 </script>
 

@@ -4,7 +4,7 @@ title: التنبيه
 hero_title: التنبيه
 hero_description: رسالة قصيرة تخبر المستخدم بنجاح أو خطأ أو تحذير، وتظهر داخل الصفحة أو عائمة فوقها.
 breadcrumb: [["المكونات", "/ar/components"]]
-last_edit: "31/12/2026 - 07:03 PM"
+last_edit: "31/12/2026 - 11:19 PM"
 options: { Buttons: "أزرار" }
 read: { overview: "6a3d46", markup: "99e32f", behavior: "90dd7f", features: "5a37cb", practices: "36cec7", related: "3bdd4b" }
 ---
@@ -95,5 +95,5 @@ read: { overview: "6a3d46", markup: "99e32f", behavior: "90dd7f", features: "5a3
 ## صفحات ذات صلة {#related}
 
 - [تسجيل الدخول](../../examples/sign-in): تنبيه خطأ ملون فوق النموذج، وتنبيهات عائمة.
-- [لوحة التحكم](../../examples/console-demo): تنبيه مختصر عن موعد الصيانة، فوق المخططات.
+- [لوحة التحكم](../../examples/console-demo): تنبيه مختصر عن موعد الصيانة، فوق الرسوم البيانية.
 - [قالب النموذج](../../templates/form-template) و[قالب اتصل بنا](../../templates/contact-us-template) و[إدارة السجلات](../../examples/manage-records): تنبيهات عائمة بعد الإرسال.

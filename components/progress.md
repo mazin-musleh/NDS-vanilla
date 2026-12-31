@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "05/11/2026 - 12:02 PM"
+last_edit: "31/12/2026 - 11:19 PM"
 ---
 
 <section id="progress-overview" class="nds-content-section nds-doc-overview">
@@ -316,7 +316,7 @@ Set these in the `style` of the circle or the bar. `--progress-size` wins over t
 | Property | Default | Controls |
 |---|---|---|
 | `--progress-value` | `0` | The fill, 0 to 100. The script sets it from `data-value` |
-| `--progress-color` | `var(--background-primary)` | The fill color |
+| `--progress-color` | `var(--progress-background-primary)` | The fill color |
 | `--progress-size` | `64px` | Circle only. The diameter |
 | `--progress-track-color` | `var(--background-neutral-light)` | The ring behind the circle's fill, or the track of the bar |
 | `--progress-circumference` | `62.83` | Circle only. The ring length for an SVG circle with `r="10"`. Change it only with a different radius |
@@ -374,7 +374,7 @@ NDS.Progress.setOutOf(score, 4.2, 5);
     <div class="nds-section-body nds-prose" markdown="1">
 
 - [Contact Us](../templates/contact-us-template): a small circle beside each file while it uploads.
-- [Form](../templates/form-template): a circle that counts the steps done in the stepper.
+- [Form](../templates/form-template): a circle that shows the number of the current step out of all the steps.
 
 </div>
   </div>

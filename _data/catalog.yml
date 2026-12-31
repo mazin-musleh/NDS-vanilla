@@ -472,7 +472,7 @@
   scss: _sass/components/_avatar.scss
 
 - title: "Calendar"
-  description: "The events of one week, as seven day columns or a list of rows, or of one month under its days"
+  description: "The events of one week, as seven day columns or a list of rows, or of one month with its days"
   use_when: "Show dated events one week or one month at a time: timetable, event schedule, appointments, shifts. For picking a date use Date Picker; for a dated list with no week to move through use Drawer rows with a Date Tile; for steps in order use Timeline. It fits a class timetable, a training schedule, and an academic week or month. Grid shows a column per day; Rows shows a list the user filters by tapping a day; Month shows a month of days, each with a dot when it has events, over the list. Gregorian or Hijri, with any first day of the week."
   category: "Content"
   tags: ["JS", "CSS", "API"]

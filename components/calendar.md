@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.4.0"
-last_edit: "21/12/2026 - 09:28 PM"
+last_edit: "31/12/2026 - 11:19 PM"
 ---
 
 <section id="calendar-overview" class="nds-content-section nds-doc-overview">
@@ -772,6 +772,7 @@ The full API is in the banner of `_js/nds-calendar.js`.
     </div>
     <div class="nds-section-body nds-prose" markdown="1">
 
+- [Events Calendar](../examples/events): a page of events that opens in the month view, with a filter.
 - [Drawer](../components/drawer), [Date Tile](../components/date-tile) and [Meta](../components/meta): the row of each event, its date and its time and place.
 - [Filter](../components/filter): the filter by event type in the With Filter structure.
 - [Date](../components/date): the Hijri dates and the first day of the week.
