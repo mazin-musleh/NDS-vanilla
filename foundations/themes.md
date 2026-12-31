@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.1.0"
 updated: "2.4.0"
-last_edit: "24/12/2026 - 12:32 PM"
+last_edit: "31/12/2026 - 09:34 AM"
 ---
 
 <section id="themes-overview" class="nds-content-section nds-doc-overview">
@@ -264,7 +264,7 @@ A fill word only paints. It does not set the look, so write `oncolor` yourself o
       <p class="nds-section-description">Enter the number from your confirmation message.</p>
     </div>
     <div class="nds-section-body">
-      <div class="nds-block">
+      <div class="nds-flex nds-col" style="--align: flex-start; --gap: var(--spacing-xl)">
         <div class="nds-form-container">
           <div class="nds-form-header">
             <label for="request-number">
