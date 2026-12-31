@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.4.0"
-last_edit: "30/12/2026 - 11:56 AM"
+last_edit: "01/01/2027 - 01:50 AM"
 ---
 
 <section id="countdown-overview" class="nds-content-section nds-doc-overview">
@@ -196,7 +196,7 @@ Pick another component when:
 ### Deadline
 {: .nds-block-title}
 
-`data-countdown` takes a date and time, such as `2027-12-31T23:59`. A value with no offset is read in the site timezone, the one `<html data-timezone>` sets. A value with an offset, such as `+03:00` or `Z`, is read as written. Either way, every visitor counts to the same moment, wherever they are. A date alone means 00:00, the start of that day: for a deadline that closes at the end of 31 December, write `2027-12-31T23:59`.
+`data-countdown` takes a date and time, such as `2027-12-31T23:59`. A value with no offset is read in the site timezone, the one `<html data-timezone>` sets. A value with an offset, such as `+03:00` or `Z`, is read as written. Either way, every visitor counts to the same moment, wherever they are. With no offset and no site timezone, the value is read in each visitor's own timezone. A date alone means 00:00, the start of that day: for a deadline that closes at the end of 31 December, write `2027-12-31T23:59`.
 
 ### Duration
 {: .nds-block-title}

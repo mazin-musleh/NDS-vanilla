@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "01/01/2027 - 01:34 AM"
+last_edit: "01/01/2027 - 01:50 AM"
 ---
 
 <section id="sideinfo-overview" class="nds-content-section nds-doc-overview">
@@ -272,7 +272,7 @@ A page with a side menu, such as a console, can also have side info: write `nds-
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Compact Facts</span>
-              <p class="nds-card-description">A definition list in the column keeps its own size: large by default, or the size class on the list.</p>
+              <p class="nds-card-description">A definition list in the column keeps its own size: medium by default, or the size class on the list.</p>
             </div>
           </div>
         </li>

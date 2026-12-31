@@ -6,7 +6,7 @@ hero_description: عمود بجانب محتوى القسم، يعرض معلو�
 breadcrumb: [["هيكل الواجهة", "/ar/components"]]
 last_edit: "01/01/2027 - 01:32 AM"
 options: { Desktop: "على الكمبيوتر" }
-read: { overview: "fc648a", markup: "cbaae6", behavior: "a18e64", features: "9ced29", practices: "dc84c8", related: "7814a2" }
+read: { overview: "fc648a", markup: "cbaae6", behavior: "a18e64", features: "f0f62e", practices: "dc84c8", related: "7814a2" }
 ---
 
 ## نظرة عامة {#overview}
@@ -80,7 +80,7 @@ read: { overview: "fc648a", markup: "cbaae6", behavior: "a18e64", features: "9ce
 - {resize-01} **عرض يناسب المحتوى:** عرض العمود على الكمبيوتر 400 بكسل، و300 بكسل إذا كان فهرس المحتويات فيه مباشرة، لا داخل بطاقة. ويمكن تغييره بالمتغير `--nds-sideinfo-width`.
 - {layers-01} **أكثر من بطاقة:** يمكن أن يضم العمود عدة بطاقات، بعضها تحت بعض، ويحدد المتغير `--nds-sideinfo-gap` المسافة بينها.
 - {layout-right} **بطاقة بعرض العمود:** تملأ البطاقة عرض العمود، وتأخذ لون خلفية القوائم، وتكون مسافتها الداخلية أكبر من مسافة البطاقة العادية.
-- {text-align-left} **حجم قائمة المعلومات:** تحتفظ قائمة <a href="../../components/definition-list">Definition List</a> داخل العمود بحجمها، وهو الكبير ما لم تحمل القائمة class لحجم آخر.
+- {text-align-left} **حجم قائمة المعلومات:** تحتفظ قائمة <a href="../../components/definition-list">Definition List</a> داخل العمود بحجمها، وهو المتوسط ما لم تحمل القائمة class لحجم آخر.
 - {align-top} **مسافة بين عناوين المقال:** إذا كان المحتوى داخل الوسم `<article>`، ظهرت مسافة فوق كل عنوان `nds-section-title` بعد العنوان الأول.
 
 ## نصائح الاستخدام {#practices}

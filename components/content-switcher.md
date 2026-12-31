@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.6.0"
 updated: "2.0.0"
-last_edit: "20/11/2026 - 04:53 PM"
+last_edit: "01/01/2027 - 01:50 AM"
 ---
 
 <section id="switcher-overview" class="nds-content-section nds-doc-overview">
@@ -22,7 +22,7 @@ A content switcher shows one view at a time, picked from a short row of joined b
 
 Pick another component when:
 
-- the views are different sections of a page, or need long labels, icons, a vertical list or more buttons than fit in one row: [Tabs](../components/tabs)
+- the views are different sections of a page, or need long labels, a vertical list or more buttons than fit in one row: [Tabs](../components/tabs)
 - the choice is a form value that is sent with the form: [Radio](../components/radio)
 - the buttons run actions and do not change a view: [Button](../components/button)
 
@@ -137,7 +137,7 @@ The first button is open in the markup: its `aria-selected` is `true`, and every
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Three Sizes</span>
-              <p class="nds-card-description">32, 40 and 48px buttons. The label size, the padding and the corners follow the size.</p>
+              <p class="nds-card-description">32, 40 and 48px buttons. The label size and the padding follow the size.</p>
             </div>
           </div>
         </li>

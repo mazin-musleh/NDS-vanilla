@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.x"
-last_edit: "31/12/2026 - 04:55 PM"
+last_edit: "01/01/2027 - 01:50 AM"
 ---
 
 <section id="code-overview" class="nds-content-section nds-doc-overview">
@@ -245,7 +245,7 @@ The language of every structure comes from the `lang-*` class on its `<code>`. T
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Language Detection</span>
-              <p class="nds-card-description">A block with no <code class="nds-inline-code lang-html">lang-*</code> class gets its language from its content: a leading <code class="nds-inline-code lang-html">&lt;</code> means HTML, a JavaScript keyword means JavaScript, and a CSS rule means CSS. A class always wins over the guess.</p>
+              <p class="nds-card-description">A block with no <code class="nds-inline-code lang-html">lang-*</code> class gets its language from its content: a leading <code class="nds-inline-code lang-html">&lt;</code> means HTML, a JavaScript keyword means JavaScript, and a CSS rule means CSS. Anything else counts as HTML. A class always wins over the guess.</p>
             </div>
           </div>
         </li>

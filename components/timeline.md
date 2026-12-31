@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.0.0"
-last_edit: "20/11/2026 - 04:53 PM"
+last_edit: "01/01/2027 - 01:50 AM"
 ---
 
 <section id="timeline-overview" class="nds-content-section nds-doc-overview">
@@ -641,7 +641,7 @@ A timeline is a Stepper. Its methods, events, custom properties and tokens are o
     <div class="nds-section-body nds-prose" markdown="1">
 
 - [Faculty CV](../examples/faculty-cv): a career timeline, newest role on top, with year ranges as labels.
-- [Student Portal](../examples/student-portal): today's classes as a timeline with a card on each event.
+- [Student Portal](../examples/student-portal): today's classes as a timeline in one card, with the time as a label on each event.
 - [Stepper](../components/stepper): the component a timeline is built on.
 
 </div>
