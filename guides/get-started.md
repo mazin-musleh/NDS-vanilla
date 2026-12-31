@@ -2,7 +2,7 @@
 layout: page
 title: Get Started
 since: "1.6.0"
-last_edit: "25/12/2026 - 09:27 PM"
+last_edit: "01/01/2027 - 02:47 AM"
 lang: en
 direction: ltr
 hero_title: Get Started with NDS
@@ -58,9 +58,7 @@ sidemenu_mode: false
                     <div class="nds-alert-content">
                         <div class="nds-alert-text">
                             <span class="nds-alert-title">Prerequisites</span>
-                            <ul class="nds-alert-description">
-                                <li><strong>A local AI coding agent</strong> that can read and edit your files, such as Claude Code, Cursor, or Codex. A chat assistant in the browser cannot reach your project.</li>
-                            </ul>
+                            <p class="nds-alert-description"><strong>A local AI coding agent</strong> that can read and edit your files, such as Claude Code, Cursor, or Codex. A chat assistant in the browser cannot reach your project.</p>
                         </div>
                     </div>
                 </div>
@@ -235,7 +233,7 @@ Update the NDS IQ rules file to the latest revision.
                 <p>The agent replaces <code class="nds-inline-code lang-html">NDS-IQ.md</code> when the published copy is different. On a template older than 2.0, the agent installs revision v3.2 instead, the last revision for those templates.</p>
 
                 <h2 id="manual-install">Manual Install (optional)</h2>
-                <p>Setup does both steps below. Do them by hand only if the agent cannot download files.</p>
+                <p>The setup prompt does all of this. Do it by hand only if the agent cannot download files.</p>
 
                 <p><strong>Step 1. Install the template.</strong> Download <code class="nds-inline-code lang-html">nds-vanilla-template-v{{ site.latest_release }}.zip</code> from <a class="nds-color" href="{{ site.repository_url }}/releases/latest">GitHub Releases</a>. Extract it into a <code class="nds-inline-code lang-html">.nds/</code> folder at the project root, and add that folder to <code class="nds-inline-code lang-html">.gitignore</code>. <code class="nds-inline-code lang-html">NDS-INDEX.md</code> must sit directly inside <code class="nds-inline-code lang-html">.nds/</code>, with no version folder between them.</p>
                 <p>Then add the source files, which the agent reads for markup and rules. Download <strong>Source code (zip)</strong> from the same release, and copy the folders and files that the <em>Install</em> section of <code class="nds-inline-code lang-html">NDS-INDEX.md</code> lists into <code class="nds-inline-code lang-html">.nds/_source/</code>.</p>
@@ -280,6 +278,8 @@ Update the NDS IQ rules file to the latest revision.
                         </code>
                     </div>
                 </div>
+
+                <p><strong>Step 3. Start the plan.</strong> Open a new agent session and paste the prompt from <a class="nds-color" href="#plan-review">Plan Review</a> that asks the agent to write the plan.</p>
 
             </article>
         </div>

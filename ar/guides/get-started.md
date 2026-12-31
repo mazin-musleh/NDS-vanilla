@@ -2,7 +2,7 @@
 layout: page
 title: دليل البدء
 since: "1.6.0"
-last_edit: "28/12/2026 - 01:07 PM"
+last_edit: "01/01/2027 - 02:47 AM"
 permalink: /ar/guides/get-started/
 hero_title: البدء في تطبيق كود المنصات
 hero_style: nds-flat
@@ -57,9 +57,7 @@ sidemenu_mode: false
                     <div class="nds-alert-content">
                         <div class="nds-alert-text">
                             <span class="nds-alert-title">المتطلبات</span>
-                            <ul class="nds-alert-description">
-                                <li><strong>وكيل برمجة ذكي يعمل على جهاز المطور</strong>، ويستطيع قراءة ملفات المشروع وتعديلها، مثل Claude Code أو Cursor أو Codex. أما مساعد المحادثة في المتصفح فلا يصل إلى ملفات المشروع.</li>
-                            </ul>
+                            <p class="nds-alert-description"><strong>وكيل برمجة ذكي يعمل على جهاز المطور</strong>، ويستطيع قراءة ملفات المشروع وتعديلها، مثل Claude Code أو Cursor أو Codex. أما مساعد المحادثة في المتصفح فلا يصل إلى ملفات المشروع.</p>
                         </div>
                     </div>
                 </div>
@@ -69,7 +67,7 @@ sidemenu_mode: false
                 <ul>
                     <li><strong>المتصفحات الصادرة منذ عام 2022</strong> (Safari 15.4 وFirefox 98): تعمل جميع المكونات. وفي Chrome وEdge تعمل جميعها منذ عام 2021 (الإصدار 88).</li>
                     <li><strong>Safari وFirefox بين أواخر 2020 و2021</strong> (Safari من 14 إلى 15.3، وFirefox من 79 إلى 97): لا تُفتح النافذة المنبثقة (Modal) ولا اللوحة الجانبية (Panel).</li>
-                    <li><strong>المتصفحات قبل أواخر 2020</strong> (أقدم من Chrome 85 وSafari 14 وFirefox 79): لا يعمل فيها كود JavaScript الخاص بالقالب.</li>
+                    <li><strong>المتصفحات الأقدم من أواخر 2020</strong> (قبل Chrome 85 وSafari 14 وFirefox 79): لا يعمل فيها كود JavaScript الخاص بالقالب.</li>
                 </ul>
 
                 <h2 id="setup">1. الإعداد</h2>
@@ -150,7 +148,7 @@ Inventory the project and write NDS-PLAN.md for my review.
                     <li><strong>صفحة بصفحة (الافتراضي)</strong>: يعمل الوكيل على صفحة واحدة في كل مرة. يسأل عنها، ثم يبنيها ويفحصها في المتصفح ويحدّث الخطة، ولا ينتقل إلى التالية إلا بعد موافقة المطور.</li>
                     <li><strong>الخطة كاملة</strong>: يبني الوكيل جميع الصفحات بالإجابات الافتراضية، ثم يعرض في النهاية ما قرره وما ينتظر إجابة المطور.</li>
                 </ul>
-                <p>وفي الحالتين، المطور وحده من يعتمد الصفحات. فعندما ينتهي الوكيل من صفحة يضع عليها علامة <code class="nds-inline-code lang-html">Awaiting Verification</code> (بانتظار التحقق)، وعندما يراجعها المطور ويوافق عليها تصبح علامتها <code class="nds-inline-code lang-html">Built and Verified</code> (تم البناء والتحقق). وينتهي العمل عندما تحمل كل الصفحات هذه العلامة.</p>
+                <p>وفي الحالتين، لا يعتمد الصفحات إلا المطور. فعندما ينتهي الوكيل من صفحة يضع عليها علامة <code class="nds-inline-code lang-html">Awaiting Verification</code> (بانتظار التحقق)، وعندما يراجعها المطور ويوافق عليها تصبح علامتها <code class="nds-inline-code lang-html">Built and Verified</code> (تم البناء والتحقق). وينتهي العمل عندما تحمل كل الصفحات هذه العلامة.</p>
 
                 <h3 id="verification">التحقق في المتصفح</h3>
                 <p>لا تكفي قراءة الكود للتأكد من الصفحة، لذلك يفحصها الوكيل في المتصفح مرتين:</p>
@@ -197,7 +195,7 @@ Continue: read NDS-PLAN.md and propose the next step.
                 <p>عندما يجد الوكيل خللًا أو نقصًا في القالب، يكتبه في <code class="nds-inline-code lang-html">NDS-REPORT.md</code>. ويذكر مع كل ملاحظة إصدار القالب وإصدار القواعد والمكوّن، ومثالًا قصيرًا تظهر فيه المشكلة. وبعد مراجعة التقرير، يمكن إرسال الملاحظات المؤكدة إلى <a class="nds-color" href="https://github.com/mazin-musleh/NDS-vanilla/issues">GitHub Issues</a>.</p>
 
                 <h2 id="upgrade">3. الترقية</h2>
-                <p>عندما يصدر إصدار جديد، يمكن استخدام هذا الأمر للترقية:</p>
+                <p>عند توفر إصدار جديد، يمكن استخدام هذا الأمر للترقية:</p>
                 <div class="nds-code">
                     <div class="nds-code-action">
                         <button class="nds-btn nds-subtle nds-copy nds-icon-only" aria-label="نسخ الأمر">
@@ -233,7 +231,7 @@ Update the NDS IQ rules file to the latest revision.
                 <p>يستبدل الوكيل <code class="nds-inline-code lang-html">NDS-IQ.md</code> إذا كانت النسخة المنشورة مختلفة عن نسخة المشروع. وإذا كان القالب أقدم من الإصدار 2.0، فسيثبّت الوكيل إصدار القواعد v3.2، لأنه آخر إصدار لتلك القوالب.</p>
 
                 <h2 id="manual-install">التثبيت اليدوي (اختياري)</h2>
-                <p>ينفّذ الوكيل هاتين الخطوتين أثناء الإعداد، فلا حاجة إليهما إلا إذا لم يتمكن من تنزيل الملفات.</p>
+                <p>ينفّذ الوكيل هذه الخطوات أثناء الإعداد، فلا حاجة إليها إلا إذا لم يتمكن من تنزيل الملفات.</p>
 
                 <p><strong>الخطوة 1. تثبيت القالب.</strong> تبدأ بتنزيل <code class="nds-inline-code lang-html">nds-vanilla-template-v{{ site.latest_release }}.zip</code> من <a class="nds-color" href="{{ site.repository_url }}/releases/latest">GitHub Releases</a>، وفك ضغطه في مجلد <code class="nds-inline-code lang-html">.nds/</code> في جذر المشروع، ثم إضافة هذا المجلد إلى <code class="nds-inline-code lang-html">.gitignore</code>. ويجب أن يكون <code class="nds-inline-code lang-html">NDS-INDEX.md</code> داخل <code class="nds-inline-code lang-html">.nds/</code> مباشرة، وليس في مجلد فرعي باسم الإصدار.</p>
                 <p>وتبقى إضافة الملفات المصدرية التي يقرأ منها الوكيل كود المكونات وإرشاداتها. وهي في ملف <strong>Source code (zip)</strong> من صفحة الإصدار نفسها، ويذكر قسم <em>Install</em> في <code class="nds-inline-code lang-html">NDS-INDEX.md</code> المجلدات والملفات التي يجب نسخها منه إلى <code class="nds-inline-code lang-html">.nds/_source/</code>.</p>
@@ -278,6 +276,8 @@ Update the NDS IQ rules file to the latest revision.
                         </code>
                     </div>
                 </div>
+
+                <p><strong>الخطوة 3. بدء الخطة.</strong> بعد ذلك يمكن فتح جلسة جديدة مع الوكيل، ولصق أمر كتابة الخطة الموجود في قسم <a class="nds-color" href="#plan-review">مراجعة الخطة</a>.</p>
 
             </article>
         </div>
