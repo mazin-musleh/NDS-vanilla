@@ -117,7 +117,7 @@
         "item_name": "العنصر {n}"
     },
     "code": {
-        "code_language": "لغة الشيفرة"
+        "code_language": "لغة الكود"
     },
     "cookies": {
         "panel_label": "إعدادات ملفات تعريف الارتباط",
@@ -144,7 +144,7 @@
     },
     "copy": {
         "copied": "تم النسخ",
-        "copy_code": "نسخ الشيفرة"
+        "copy_code": "نسخ الكود"
     },
     "date": {
         "hijri_months": [
