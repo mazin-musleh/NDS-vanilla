@@ -136,10 +136,19 @@ module NDS
           sel << s
           nil
         elsif s.end_with?('{')
-          rule = (sel << s.chomp('{').strip).join("\n")
+          rule = compile_selector(site, (sel << s.chomp('{').strip).join("\n"))
           sel = []
           nil
         end
+      end
+    end
+
+    # `#{$area-popup}` in a selector is Sass: print what it compiles to, so the pack's code can be pasted.
+    def compile_selector(site, selector)
+      selector.gsub(/\#\{\$[\w-]+\}/) do |variable|
+        (@resolved ||= {})[variable] ||= Sass.compile_string(
+          "@use 'mixins' as *; a { --value: #{variable}; }", load_paths: [File.join(site.source, '_sass')]
+        ).css[/--value: (.+?);?\n/, 1].delete_suffix(';')
       end
     end
 

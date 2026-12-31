@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.2.0"
 updated: "2.4.x"
-last_edit: "05/11/2026 - 11:25 AM"
+last_edit: "31/12/2026 - 06:20 PM"
 ---
 
 <section id="tokens-overview" class="nds-content-section nds-doc-overview">
@@ -177,7 +177,7 @@ Pick another page when:
 ### Knobs
 {: .nds-block-title}
 
-A knob styles one element, such as `--btn-size`. It is undefined by default, and the component falls back to its own value. Set it in the element's `style` or on a class. A knob set on a wrapper reaches every component inside.
+A knob styles one element, such as `--btn-size`. It is undefined by default, and the component falls back to its own value. Set it on the element itself, in its `style` or on a class. A knob set on a wrapper may not reach the components inside, because some components reset their knobs: a button ignores a `--btn-size` set on a parent.
 
 ### Resolution Chain
 {: .nds-block-title}

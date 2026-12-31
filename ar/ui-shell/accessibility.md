@@ -4,7 +4,7 @@ title: أداة الوصول
 hero_title: أداة الوصول
 hero_description: لوحة يعدّل منها الزائر حجم النص والألوان والحركة بما يناسبه، وتبقى اختياراته محفوظة في كل صفحات الموقع.
 breadcrumb: [["هيكل الواجهة", "/ar/components"]]
-last_edit: "30/12/2026 - 03:24 PM"
+last_edit: "31/12/2026 - 06:20 PM"
 read: { overview: "613dab", markup: "38e099", behavior: "5df643", features: "1e0196", practices: "86d60c" }
 ---
 
@@ -27,11 +27,9 @@ read: { overview: "613dab", markup: "38e099", behavior: "5df643", features: "1e0
 
 ## الكود {#markup}
 
-يفتح هذا الزر أداة الوصول لتجربتها على هذه الصفحة:
-
 {% en #a11y-preview %}
 
-أما كود الزر العائم فيوضع بعد تذييل الصفحة:
+ويوضع كود الزر العائم بعد تذييل الصفحة:
 
 {% en #a11y-fab %}
 
