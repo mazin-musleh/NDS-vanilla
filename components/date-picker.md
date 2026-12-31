@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.4.0"
-last_edit: "22/12/2026 - 07:13 AM"
+updated: "2.4.x"
+last_edit: "31/12/2026 - 03:10 PM"
 ---
 
 <section id="date-picker-overview" class="nds-content-section nds-doc-overview">

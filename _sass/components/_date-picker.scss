@@ -128,10 +128,15 @@
             font-size: var(--typo-text-md-FS);
             font-weight: var(--font-weight-regular);
             color: var(--text-primary-paragraph);
-            padding: var(--spacing-md) var(--spacing-xs);
+            padding-block: var(--spacing-md); // no inline padding: الخميس needs the whole column
+            white-space: nowrap;
             min-width: var(--_date-picker-cell);
             @include mobile {
                 font-size: var(--typo-text-sm-FS);
+            }
+            // The Arabic names touch on the smallest phones.
+            @media (max-width: 374px) {
+                font-size: var(--typo-text-xs-FS);
             }
         }
     }
