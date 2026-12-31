@@ -1,10 +1,10 @@
 ---
 layout: page
-title: التلميح
-hero_title: التلميح
+title: التلميح (Tooltip)
+hero_title: التلميح (Tooltip)
 hero_description: نص مساعد قصير يظهر عند الحاجة بجانب كلمة أو حقل أو زر.
 breadcrumb: [["المكونات", "/ar/components"]]
-last_edit: "31/12/2026 - 08:24 PM"
+last_edit: "31/12/2026 - 09:06 PM"
 read: { overview: "e79730", markup: "fb544b", behavior: "eef191", features: "d10094", practices: "d5f8b8", related: "61a8c6" }
 ---
 
