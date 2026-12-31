@@ -153,6 +153,41 @@
 
 
 // ==============================================
+// SCROLLBAR COPY
+// ==============================================
+
+// Built by NDS.setScrollbarCopy: a sideways scrollbar in view while the box's own is not. It
+// has no height of its own, so it moves nothing on the page; the rail sits on its bottom line.
+.nds-scrollbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  height: 0;
+
+  &.nds-pinned {
+    position: fixed;
+  }
+
+  @include print-media {
+    display: none;
+  }
+}
+
+.nds-scrollbar-rail {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  overflow: auto hidden;
+
+  &::before {
+    content: "";
+    display: block;
+    width: var(--_rail-length);
+    height: 1px;
+  }
+}
+
+// ==============================================
 // TEXT COLOR UTILITIES
 // ==============================================
 

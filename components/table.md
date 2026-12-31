@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.4.0"
-last_edit: "31/12/2026 - 03:45 PM"
+updated: "2.4.x"
+last_edit: "31/12/2026 - 04:55 PM"
 ---
 
 <section id="table-overview" class="nds-content-section nds-doc-overview">
@@ -742,7 +742,7 @@ Keep Selection only when the page has a bulk action that acts on the selected ro
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Sideways Scroll</span>
-              <p class="nds-card-description">The <code class="nds-inline-code lang-html">.nds-table-wrapper</code> around each table scrolls sideways when the columns do not fit, and the script adds one when a table has none. It checks again when the size changes or a hidden tab opens. A phone gets the same scroll: there is no stacked layout. While it scrolls, the keyboard can reach the scroll box, and a table with a <code class="nds-inline-code lang-html">&lt;caption&gt;</code> or a label names it for a screen reader.</p>
+              <p class="nds-card-description">The <code class="nds-inline-code lang-html">.nds-table-wrapper</code> around each table scrolls sideways when the columns do not fit, and the script adds one when a table has none. It checks again when the size changes or a hidden tab opens. While the end of a long table is below the screen, a second scrollbar stays at the bottom of the screen, so a mouse user does not scroll down to find it. It does not show where scrollbars take no room, such as on a phone, or for a table in a scrolling panel. A phone gets the same scroll: there is no stacked layout. While it scrolls, the keyboard can reach the scroll box, and a table with a <code class="nds-inline-code lang-html">&lt;caption&gt;</code> or a label names it for a screen reader.</p>
             </div>
           </div>
         </li>

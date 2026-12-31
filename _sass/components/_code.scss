@@ -27,6 +27,20 @@ $prose-langs: '.lang-markdown, .lang-md, .language-markdown, .language-md, .lang
   overflow: clip;
   width: -webkit-fill-available;
 
+  // Expandable hides the overflow, which would hold the scrollbar copy inside the block.
+  &.nds-expandable[data-state~="expandable"]:has(> .nds-expandable-content) {
+    overflow: clip;
+  }
+
+  // Folded or open, the block's end is the Show More button (nds-md): the copy sits above it.
+  &[data-state~="expandable"] > .nds-scrollbar {
+    bottom: -40px;
+
+    .nds-scrollbar-rail {
+      bottom: 40px;
+    }
+  }
+
   .nds-tab-list {
     justify-content: flex-end;
 
@@ -223,6 +237,11 @@ $prose-langs: '.lang-markdown, .lang-md, .language-markdown, .language-md, .lang
         pointer-events: none;
       }
     }
+  }
+
+  // Show More already folds a long block: a second scroll inside it would trap the wheel.
+  .nds-expandable-content code {
+    --_code-max-height: var(--code-max-height, none);
   }
 }
 

@@ -7,8 +7,8 @@ breadcrumb: [["Components", "/components/?shelf=Components"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.4.0"
-last_edit: "24/12/2026 - 09:42 AM"
+updated: "2.4.x"
+last_edit: "31/12/2026 - 04:55 PM"
 ---
 
 <section id="code-overview" class="nds-content-section nds-doc-overview">
@@ -271,7 +271,7 @@ The language of every structure comes from the `lang-*` class on its `<code>`. T
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Keyboard Scroll</span>
-              <p class="nds-card-description">A block that scrolls gets <code class="nds-inline-code lang-html">tabindex="0"</code>, so a keyboard user can tab to it and scroll it with the arrow keys.</p>
+              <p class="nds-card-description">A block that scrolls gets <code class="nds-inline-code lang-html">tabindex="0"</code>, so a keyboard user can tab to it and scroll it with the arrow keys. When the lines are too long, the sideways scrollbar stays in view, also while the block is folded or its end is below the screen.</p>
             </div>
           </div>
         </li>
@@ -386,7 +386,7 @@ Set these on the block, on a parent, or on `:root`. The `--syntax-*` properties 
 | `--syntax-property` | `--colors-blue-700` (dark: `--colors-blue-400`) | CSS property names |
 | `--syntax-keyword` | `--colors-tertiary-500` (dark: `--colors-tertiary-300`) | Keywords, literals and built-in globals |
 | `--syntax-comment` | `--colors-neutral-500` (dark: `--colors-neutral-400`) | Comments |
-| `--code-max-height` | `60svh` | Height of the code area. A longer block scrolls inside it |
+| `--code-max-height` | `60svh`, none with `nds-expandable` | Height of the code area. A longer block scrolls inside it. With `nds-expandable`, an open block shows all its code and the page scrolls |
 | `--code-bg` | `var(--background-stripe)` | Background of a Markdown or prompt block |
 {: .nds-table .nds-responsive}
 

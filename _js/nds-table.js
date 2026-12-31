@@ -454,6 +454,7 @@
                 this._currentScrollState = null;
             }
             this._setScrollFocus(this._needsScroll);
+            NDS.setScrollbarCopy(this._wrapper, this._needsScroll);
         }
 
         // A sideways scroll box the keyboard can reach: Safari never focuses one on its own.
@@ -542,6 +543,7 @@
             if (!handedOn) {
                 NDS.state.clear(this._wrapper);
                 this._setScrollFocus(false);
+                NDS.setScrollbarCopy(this._wrapper, false);
                 // A wrapper this built goes, with what it still holds (never a table the page removed); an authored one keeps its own style.
                 if (this._builtWrapper) {
                     builtWrappers.delete(this._wrapper);

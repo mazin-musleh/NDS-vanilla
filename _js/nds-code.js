@@ -21,6 +21,8 @@
  *     NDS.init.destroy(): the markup stays highlighted, so a re-mount skips it.
  *   - The copy button in the action bar belongs to nds-copy (.nds-copy), not to this file.
  *   - A block that scrolls gets tabindex="0", so the keyboard can scroll it.
+ *   - A block with long lines gets a second scrollbar (.nds-scrollbar) that stays in view
+ *     while the block is folded or runs past the screen.
  *   - A CSS value that paints a color (a literal, or a var() that resolves to one on :root)
  *     gets an empty `.nds-code-swatch` span before it. Copy reads textContent, so it skips it.
  */
@@ -75,7 +77,7 @@
             }, { rootMargin: '100% 0px' });
             // NDS.init.destroy() finds this: core's pools hold the block until it is released.
             codeElement.ndsCode = {
-                destroy() { off(); if (offSize) offSize(); watched.delete(codeElement); },
+                destroy() { off(); if (offSize) offSize(); NDS.setScrollbarCopy(codeElement, false); watched.delete(codeElement); },
             };
         });
         syncActionButtons();
@@ -83,8 +85,13 @@
 
     // A block that scrolls takes a tab stop (NDS.setScrollStop). Returns the write, for onElementResize.
     function measureScrollStop(el) {
-        const scrolls = el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
-        return () => NDS.setScrollStop(el, scrolls);
+        const isWide = el.scrollWidth > el.clientWidth + 1;
+        const scrolls = isWide || el.scrollHeight > el.clientHeight + 1;
+        return () => {
+            NDS.setScrollStop(el, scrolls);
+            // A folded block hides its own scrollbar under the fold.
+            NDS.setScrollbarCopy(el, isWide, el.closest('.nds-expandable-content') || el);
+        };
     }
 
     // The action bar's button is component chrome, not content: a 32px icon

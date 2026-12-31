@@ -34,6 +34,7 @@
  *     NDS.trapFocus(getEl) · NDS.focusableSel
  *     NDS.isComposing(e)               the key belongs to an IME still typing a word (Chinese, Japanese, Korean): skip it
  *     NDS.setScrollStop(el, on)        give a scroller a tab stop so keys scroll it; an authored tabindex stays
+ *     NDS.setScrollbarCopy(el, on, after)   a second sideways scrollbar while el's own is off screen; call again on a resize
  *     NDS.getCellText(cell)               a table cell's own text, the value sort and export read
  *     NDS.findOwnParts(root, sel, ownerSelector)   root's own matches, not a nested instance's
  *     NDS.findOwnItems(list, items)        a list's own items: never .nds-sub; a <tbody> keeps its direct rows
@@ -1628,6 +1629,80 @@
         if (on) { scrollStops.add(el); el.setAttribute('tabindex', '0'); }
         else { scrollStops.delete(el); el.removeAttribute('tabindex'); }
     };
+
+    // ── Scrollbar Copy ───────────────────────────────────────────────
+    // A tall box keeps its sideways scrollbar at its end, off screen. This shows a copy at the
+    // bottom of the screen, or inside the part `after` belongs to, where a fold can hide the end.
+    // A scrollbar that takes no room (touch, a Mac trackpad) needs none: people swipe there.
+    // ponytail: a box in a scrolling modal or panel gets no pinned copy; pass `after` there.
+    // Usage: NDS.setScrollbarCopy(box, box.scrollWidth > box.clientWidth);
+    NDS.setScrollbarCopy = (() => {
+        const copies = new WeakMap(); // el → { refresh, destroy }
+
+        const buildCopy = (el, after) => {
+            const copy = document.createElement('div');
+            const rail = document.createElement('div');
+            const abortController = new AbortController();
+            copy.className = 'nds-scrollbar';
+            copy.setAttribute('aria-hidden', 'true');
+            rail.className = 'nds-scrollbar-rail';
+            rail.tabIndex = -1; // the box itself is the keyboard stop
+            copy.append(rail);
+
+            const refresh = () => {
+                if (after && !copy.isConnected) after.after(copy);
+                if (copy.hidden) return;
+                const { left, width } = el.getBoundingClientRect();
+                const size = el.offsetHeight - el.clientHeight;
+                const range = el.scrollWidth - el.clientWidth;
+                const { direction } = getComputedStyle(el);
+                if (!after) Object.assign(copy.style, { left: `${left}px`, width: `${width}px` });
+                Object.assign(rail.style, { direction, height: `${size}px` });
+                rail.style.setProperty('--_rail-length', `${width + range}px`);
+                rail.scrollLeft = el.scrollLeft;
+            };
+
+            // A write fires the other side's scroll event a frame later. Answering it pulls the thumb back mid-drag.
+            const written = new Map();
+            const follow = (from, to) => from.addEventListener('scroll', () => {
+                const left = from.scrollLeft;
+                if (written.get(from) === left) return;
+                written.delete(from);
+                to.scrollLeft = left;
+                written.set(to, to.scrollLeft);
+            }, { passive: true, signal: abortController.signal });
+            follow(rail, el);
+            follow(el, rail);
+
+            let offIntersect = null;
+            const destroy = () => {
+                abortController.abort();
+                offIntersect?.();
+                copy.remove();
+                copies.delete(el);
+            };
+            if (after) after.after(copy);
+            else {
+                copy.classList.add('nds-pinned');
+                copy.hidden = true;
+                document.body.append(copy);
+                // The root is the line at the bottom of the screen: el crosses it only while its end is below.
+                offIntersect = NDS.onIntersect(el, (entry) => {
+                    if (!el.isConnected) { destroy(); return; }
+                    copy.hidden = !entry.isIntersecting;
+                    refresh();
+                }, { rootMargin: '-100% 0px 0px 0px' });
+            }
+            return { refresh, destroy };
+        };
+
+        return (el, on, after) => {
+            const copy = copies.get(el);
+            if (!on || el.offsetHeight === el.clientHeight) { copy?.destroy(); return; }
+            if (!copy) copies.set(el, buildCopy(el, after));
+            copies.get(el).refresh();
+        };
+    })();
 
     NDS.trapFocus = (containerFn) => (e) => {
         if (e.key !== 'Tab') return;
