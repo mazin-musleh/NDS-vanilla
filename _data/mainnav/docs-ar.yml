@@ -10,6 +10,7 @@ primary_nav:
 
   - label: "المكونات"
     url: "/ar/components/"
+    sections: ["foundations", "layout", "ui-shell", "utilities", "core"]
 
   - label: "القوالب"
     url: "/ar/templates/"

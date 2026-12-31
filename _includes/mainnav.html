@@ -71,7 +71,7 @@
                         {%- assign nav_current = nil %}
                         {%- assign nav_url_size = item.url | size %}
                         {%- assign nav_page_start = page.url | slice: 0, nav_url_size %}
-                        {%- assign nav_folder = page.url | split: '/' %}
+                        {%- assign nav_folder = page.url | replace_first: '/ar/', '/' | split: '/' %}
                         {%- if page.url == item.url %}{%- assign nav_current = 'page' %}
                         {%- elsif item.exact %}
                         {%- elsif nav_page_start == item.url or item.sections contains nav_folder[1] %}{%- assign nav_current = 'true' %}
