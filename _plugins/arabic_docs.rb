@@ -141,7 +141,7 @@ class ArabicDocs < Jekyll::Generator
         written << head[2]
         stray = head[2] == 'features' && head.post_match.match?(CARD) ? head.post_match.lines.map(&:strip).reject { |line| line.empty? || line.match?(CARD) } : []
         Jekyll.logger.warn 'Arabic docs:', "#{path} 'features' does not show: #{stray.join(' · ')}. Each line is - {icon} **Title:** text" if stray.any?
-        section("#{prefix}#{head[2]}", head[2], head[1], place[head.post_match], parts[head[2]])
+        section("#{prefix}#{head[2]}", head[2], head[1], place[head.post_match], parts[head[2]], prose: !head.post_match.gsub(PULL, '').strip.empty?)
       else
         place[chunk]
       end
@@ -177,10 +177,11 @@ class ArabicDocs < Jekyll::Generator
     %(<ul class="nds-list nds-grid nds-flat nds-divided nds-horizontal">\n#{items.join("\n")}\n</ul>)
   end
 
-  def section(id, name, title, body, english = nil)
+  # A section of demos only takes no prose class: its list and paragraph gaps would move the parts of a preview.
+  def section(id, name, title, body, english = nil, prose: true)
     body = cards(body) if name == 'features' && body.match?(CARD)
     look = english.to_s[/\A<section[^>]*\sclass="([^"]*)"/, 1] || "nds-content-section nds-doc-#{name}"
-    %(<section id="#{id}" class="#{look}">\n  <div class="nds-section-wrapper">\n    <div class="nds-section-head">\n      <h2 class="nds-section-title">#{title}</h2>\n    </div>\n    <div class="nds-section-body nds-prose" markdown="1">\n\n#{body.strip}\n\n</div>\n  </div>\n</section>\n)
+    %(<section id="#{id}" class="#{look}">\n  <div class="nds-section-wrapper">\n    <div class="nds-section-head">\n      <h2 class="nds-section-title">#{title}</h2>\n    </div>\n    <div class="nds-section-body#{' nds-prose' if prose}" markdown="1">\n\n#{body.strip}\n\n</div>\n  </div>\n</section>\n)
   end
 
   # A demo follows the page: it shows the component in RTL with its Arabic words, and NDS scripts read <html dir>.
