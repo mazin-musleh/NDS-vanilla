@@ -117,7 +117,7 @@ sidemenu_mode: false
                 <h2 id="elm">مثال: هوية شركة عِلم</h2>
                 <p>هوية شركة عِلم (Elm) بعيدة عن الشكل الافتراضي للقالب: ثلاثة ألوان رئيسية، وخط خاص، وزوايا مقصوصة. لذلك كانت مثالًا مناسبًا للطريقة الثانية، وأُعيد بناء صفحتها الرئيسية بالقالب في <a class="nds-color" href="https://elm.ndsvanilla.dev/">تجربة غير رسمية</a>:</p>
                 <figure class="nds-center">
-                    <a href="https://elm.ndsvanilla.dev/"><img src="{{ 'docs-assets/img/articles/theming-elm-page.webp' | relative_url }}" width="1800" height="1152" alt="الصفحة الرئيسية لشركة عِلم مبنية بالقالب، على الحاسب والجوال: ألوان بنفسجية وخط عِلم وأزرار بزوايا مقصوصة" loading="lazy"></a>
+                    <a href="https://elm.ndsvanilla.dev/"><img src="{{ 'docs-assets/img/articles/theming-elm-page.webp' | relative_url }}" width="1800" height="1152" alt="الصفحة الرئيسية لشركة عِلم مبنية بالقالب، تجربة غير رسمية" loading="lazy"></a>
                     <figcaption>القائمة والأزرار والبطاقات في هذه الصفحة هي مكونات القالب نفسها. أما ألوان عِلم وخطها وزواياها فمكتوبة في ملف CSS منفصل.</figcaption>
                 </figure>
 

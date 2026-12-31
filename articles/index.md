@@ -19,7 +19,7 @@ sidemenu_mode: false
                 <li class="nds-card">
                     <div class="nds-card-header">
                         <div class="nds-card-image">
-                            <img src="{{ 'docs-assets/img/articles/theming.webp' | relative_url }}" width="1200" height="627" alt="">
+                            <img src="{{ 'docs-assets/img/articles/theming_sm.webp' | relative_url }}" width="760" height="397" alt="">
                         </div>
                     </div>
                     <div class="nds-card-content">
@@ -43,7 +43,7 @@ sidemenu_mode: false
                 <li class="nds-card">
                     <div class="nds-card-header">
                         <div class="nds-card-image">
-                            <img src="{{ 'docs-assets/img/articles/logo.webp' | relative_url }}" width="1200" height="627" alt="">
+                            <img src="{{ 'docs-assets/img/articles/logo_sm.webp' | relative_url }}" width="760" height="397" alt="">
                         </div>
                     </div>
                     <div class="nds-card-content">
@@ -67,7 +67,7 @@ sidemenu_mode: false
                 <li class="nds-card">
                     <div class="nds-card-header">
                         <div class="nds-card-image">
-                            <img src="{{ 'docs-assets/img/articles/accessibility.webp' | relative_url }}" width="1200" height="627" alt="">
+                            <img src="{{ 'docs-assets/img/articles/accessibility_sm.webp' | relative_url }}" width="760" height="397" alt="">
                         </div>
                     </div>
                     <div class="nds-card-content">

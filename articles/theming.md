@@ -118,7 +118,7 @@ sidemenu_mode: false
                 <h2 id="elm">Example: Elm's Visual Identity</h2>
                 <p>Elm is a Saudi technology company, and its visual identity is far from the template's default look: three main colors, its own font, and cut corners. That made it a good example of the second way, so its home page was rebuilt with the template as <a class="nds-color" href="https://elm.ndsvanilla.dev/">an unofficial demo</a>:</p>
                 <figure class="nds-center">
-                    <a href="https://elm.ndsvanilla.dev/"><img src="{{ 'docs-assets/img/articles/theming-elm-page.webp' | relative_url }}" width="1800" height="1152" alt="Elm's home page built with the template, on a desktop and a phone: purple colors, Elm's font, and buttons with cut corners" loading="lazy"></a>
+                    <a href="https://elm.ndsvanilla.dev/"><img src="{{ 'docs-assets/img/articles/theming-elm-page.webp' | relative_url }}" width="1800" height="1152" alt="Elm's home page built with the template, unofficial demo" loading="lazy"></a>
                     <figcaption>The menu, buttons, and cards are the template's own components. Elm's colors, font, and corners are in a separate CSS file.</figcaption>
                 </figure>
 
