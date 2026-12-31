@@ -382,3 +382,55 @@ Tints the background with the status color: "خلفية خفيفة بلون ال
 "At the bottom, on the end side": "أسفل الشاشة: يسارًا في العربية ويمينًا في الإنجليزية"
 Stays on the left in every direction: "يبقى على اليسار في كل اللغات"
 Stays on the right in every direction: "يبقى على اليمين في كل اللغات"
+
+# Footer
+Surface: "الخلفية"
+Light: "فاتح"
+Logo: "الشعار"
+
+# Modal
+Dialog: "سؤال أو تأكيد"
+Scroll more: "محتوى طويل"
+Lazy modal: "نافذة عند الطلب"
+Static: "منع الإغلاق دون قصد"
+"The title in the header, over content that scrolls": "العنوان في الترويسة، وتحته محتوى يمكن تمريره"
+"Long content that fades at its edge, with a Show more button": "محتوى طويل يتلاشى طرفه، وتحته زر «عرض المزيد»"
+Escape and an overlay click do not close it: "لا تنغلق النافذة بمفتاح Escape ولا بالضغط خارجها"
+
+# Custom Select
+Plain: "اسم فقط"
+Icon and description: "أيقونة وشرح"
+Saved value: "قيمة محفوظة"
+Validation: "التحقق"
+The field opens with Makkah picked: "يظهر الحقل وفيه خيار محدد مسبقًا، وهو Makkah"
+Press Validate with no option picked: "تظهر رسالة الخطأ عند الضغط على «تحقق» قبل اختيار أي خيار"
+
+# Tooltip
+Manual: "يدوي"
+Term: "كلمة في النص"
+Button: "زر"
+Open on: "طريقة الفتح"
+Click: "بالضغط"
+Hover: "عند المرور"
+Hover after 500ms: "بعد نصف ثانية من المرور"
+Below: "أسفل العنصر"
+Beside: "بجانب العنصر"
+You write every part: "كل الأجزاء مكتوبة في كود HTML"
+A word in a sentence is the trigger: "يفتح التلميح من كلمة داخل جملة"
+The balloon opens below the trigger: "يظهر التلميح أسفل العنصر، أو أعلاه إذا ضاقت المساحة"
+The balloon opens beside the trigger: "يظهر التلميح بجانب العنصر، فلا يغطي ما تحته"
+
+# Pagination
+Data-driven: "أزرار يبنيها المكوّن"
+Card grid: "شبكة بطاقات"
+Table: "جدول"
+Grid with toolbar: "شبكة مع شريط أدوات"
+Pages: "عدد الصفحات"
+Page links: "روابط بدل الأزرار"
+URL sync: "رقم الصفحة في الرابط"
+No scroll: "بلا عودة إلى الأعلى"
+You write one button per page: "لكل صفحة زر مكتوب في الكود"
+"2000 pages, with page 1000 open": "2000 صفحة، والصفحة الحالية 1000"
+"Links in place of buttons, one URL per page": "لكل صفحة رابط خاص بها"
+Keeps the page number in the address: "تفتح الصفحة نفسها عند إعادة التحميل أو مشاركة الرابط"
+A page change does not scroll back to the content: "لا تعود الشاشة إلى أول المحتوى عند تغيير الصفحة"
