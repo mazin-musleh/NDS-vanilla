@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.4.0"
-last_edit: "24/12/2026 - 08:09 AM"
+last_edit: "01/01/2027 - 02:14 PM"
 ---
 
 <section id="helpers-overview" class="nds-content-section nds-doc-overview">
@@ -155,7 +155,7 @@ Each one is read when you ask, so it follows a change of language or setting.
 ### Observers
 {: .nds-block-title}
 
-One observer of each kind serves the whole page. Each call returns an `off()` function.
+Calls share their observers, so many calls cost little. Each call returns an `off()` function.
 
 | Method | Effect |
 |---|---|
@@ -217,7 +217,7 @@ One observer of each kind serves the whole page. Each call returns an `off()` fu
 
 | Method | Effect |
 |---|---|
-| `NDS.validation.addRule(selector, fn, { on })` | Adds a rule for a field no NDS component owns. `fn(el)` returns `null` when `el` is not its field, else `{ valid, message, empty, focus }`. `empty: true` shows the field's `data-error-message`, when it has one. `focus` takes focus on a failed submit. The `on` events check a field again while it shows an error |
+| `NDS.validation.addRule(selector, fn, { on })` | Adds a rule for a field no NDS component owns. `fn(el)` returns `null` when `el` is not its field, else `{ valid, message, empty, focus }`. `empty: true` shows the field's `data-error-message`, when it has one. `focus` takes focus on a failed submit. The `on` events check a field again while it shows a status, such as an error |
 | `NDS.validation.isRequired(el)` | `true` when `el` has `data-required` or the `nds-required` class |
 {: .nds-table .nds-responsive}
 

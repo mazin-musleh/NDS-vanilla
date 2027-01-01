@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.7.0"
 updated: "2.4.0"
-last_edit: "01/01/2027 - 02:15 AM"
+last_edit: "01/01/2027 - 02:15 PM"
 ---
 
 <section id="init-overview" class="nds-content-section nds-doc-overview">
@@ -101,7 +101,7 @@ The loader calls `NDS.init.initialize()` at load. The components the first scree
 ### Refresh
 {: .nds-block-title}
 
-`refresh(el)` checks every registered component. A component with an element in `el` runs its `init()` again, which wires the new elements and skips the ones it already started. Filter, Selection and Main Nav drive a container from outside it, so they run their own refresh instead. Use it when the markup holds only components the page already had at load. A started component does not pick up new items of its own, such as slides added to a running swiper: call `NDS.init.destroy(el)`, change the markup, then `NDS.init.mount(el)`.
+`refresh(el)` checks every registered component. A component with an element in `el` runs its `init()` again, which wires the new elements and skips the ones it already started. Some components drive a container from outside it, such as Filter, Sort and Selection, so they run their own refresh instead. Use it when the markup holds only components the page already had at load. A started component does not pick up new items of its own, such as slides added to a running swiper: call `NDS.init.destroy(el)`, change the markup, then `NDS.init.mount(el)`.
 
 ### Mount
 {: .nds-block-title}
@@ -344,7 +344,7 @@ Keep the `<style>` gate and the inline script out of your bundler. A minifier ch
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Picked by the Container</span>
-              <p class="nds-card-description">Only the components with an element in the container run, plus the ones that drive it from outside. Each one that runs scans the whole page, as its own <code class="nds-inline-code lang-js">init()</code> does.</p>
+              <p class="nds-card-description">Only the components with an element in the container run, plus the ones that drive it from outside. Most of them scan the whole page, as its own <code class="nds-inline-code lang-js">init()</code> does.</p>
             </div>
           </div>
         </li>
@@ -406,7 +406,7 @@ Keep the `<style>` gate and the inline script out of your bundler. A minifier ch
 - Use it instead of `NDS.init.initialize()`, which starts every component on the page again. Use `initialize()` only when you replaced the whole page body.
 - Skip it for content that was in the HTML at load, and after a filter, sort or page change. NDS already keeps those in step.
 - Do not call it from a handler for an event it can fire, such as `nds:filter:change`. That starts a loop.
-- To sort late rows into a client-side sort, call `NDS.Sort.getInstance(table).refresh()` yourself. `refresh()` never sorts, because a server-sorted page is one slice of a larger sort.
+- To sort late rows into a table that the user sorts from its column headers, call `NDS.Sort.getInstance(table).refresh()` yourself. `refresh()` does not sort such a table, because a server-sorted page is one slice of a larger sort. A list with `data-sort-target` buttons needs no call: its new items join the active sort.
 - For server pagination, call `NDS.Pagination.setTotalPages()` and `NDS.Pagination.setRecords()` when your response arrives.
 - To replay a finished counter, remove its `data-animated` attribute before the call.
 - Fetch the data, build the rows and show the loading state yourself: the calls do none of them. A component you set up through its own API keeps that setup.
@@ -433,13 +433,13 @@ Keep the `<style>` gate and the inline script out of your bundler. A minifier ch
 | [Main Nav](../ui-shell/main-nav) | Runs its `init()`, which wires a nav the page re-rendered |
 | [Pagination](../components/pagination) | Nothing. An auto pagination pages again on its own when items are added or removed, and keeps the current page. A server pagination keeps its page count and record numbers |
 | [Empty](../components/empty) | Nothing. It watches its own container and shows or hides itself |
-| [Sort](../components/sort) | Nothing. It never sorts again on its own |
+| [Sort](../components/sort) | Sorts a list with `data-sort-target` buttons again, so new items join the active sort. Does nothing to a table sorted from its column headers |
 {: .nds-table .nds-responsive}
 
 ### Instance Lookup
 {: .nds-block-title}
 
-A component stores its instance on the element it starts, as an `nds{Name}` property: `el.ndsAccordion`, `el.ndsChart`, `el.ndsSort`. `destroy()` releases each one it finds there, and calls `NDS.{Name}.destroy(el)` for the components that keep no such property. Filter, Sort and Upload also have `getInstance(el)`, and Filter has `getByTarget(id)` and `whenReady(el, callback)`.
+A component stores its instance on the element it starts, as an `nds{Name}` property: `el.ndsAccordion`, `el.ndsChart`, `el.ndsSort`. `destroy()` releases each one it finds there, and calls `NDS.{Name}.destroy(el)` for the components that keep no such property. Filter, Sort, Upload, Calendar and Stepper also have `getInstance(el)`. Filter and Upload have `whenReady(el, callback)`, and Filter has `getByTarget(id)`.
 
 Each `create`, `destroy`, `getInstance`, `whenReady`, `open`, `close`, `toggle` and `validate` method takes the element, its `id`, or a CSS selector: `NDS.Tabs.destroy('service-tabs')` and `NDS.Tabs.destroy('#service-tabs')` both work. A reference that matches nothing does nothing.
 
@@ -475,7 +475,7 @@ Set these on `window` before the main bundle loads. A `window.NDS_INIT_CONFIG` k
 | `NDS_INIT_CONFIG.enableLogging` | `false` | Logs each component as it starts, and runs `NDS.init.audit()` after load |
 | `NDS_INIT_CONFIG.enableTiming` | `false` | Logs the total init time. With `enableLogging`, it also logs the time of each component |
 | `NDS_INIT_CONFIG.initBudgetMs` | `5` | Milliseconds of init work before the loader yields to the browser. The minimum is `1` |
-| `NDS_ASSETS_PATH` | the folder above the one that holds `nds-main.min.js` | The `assets/` folder. The other bundles load from its `js/` folder, and the language files from its `i18n/` folder |
+| `NDS_ASSETS_PATH` | the folder above the one that holds `nds-main.min.js` | The `assets/` folder. End it with `/`. The other bundles load from its `js/` folder, and the language files from its `i18n/` folder |
 {: .nds-table .nds-responsive}
 
 ### JavaScript

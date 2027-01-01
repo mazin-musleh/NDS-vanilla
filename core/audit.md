@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.4.0"
-last_edit: "22/12/2026 - 07:23 AM"
+last_edit: "01/01/2027 - 02:14 PM"
 ---
 
 <section id="audit-overview" class="nds-content-section nds-doc-overview">
@@ -88,7 +88,7 @@ NDS.audit.addRule({
 ### Severity
 {: .nds-block-title}
 
-Each finding has a severity. `error` is broken now: a part gets no style or behavior, or shows the wrong text. `warn` works today but is wrong, or goes away at the next major release. `info` is a note: a custom property that NDS never read, or a tip.
+Each finding has a severity. `error` is broken now: a part gets no style or behavior, or shows the wrong text. `warn` works today but is wrong. `info` is a note: an old name that works until the next major release, a custom property that NDS never read, or a tip.
 
 ### Tips
 {: .nds-block-title}
@@ -152,7 +152,7 @@ The audit reads the page, not the scripts. An old method name or an event listen
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Findings as Data</span>
-              <p class="nds-card-description">The call returns an array of findings. Each one has `rule`, `group`, `severity`, `message`, `fix`, `docs`, `el` (the element) and `count`. A test or an AI coding agent reads it with no console parsing.</p>
+              <p class="nds-card-description">The call returns an array of findings. Each one has <code class="nds-inline-code lang-js">rule</code>, <code class="nds-inline-code lang-js">group</code>, <code class="nds-inline-code lang-js">severity</code>, <code class="nds-inline-code lang-js">message</code>, <code class="nds-inline-code lang-js">fix</code>, <code class="nds-inline-code lang-js">docs</code>, <code class="nds-inline-code lang-js">el</code> (the element) and <code class="nds-inline-code lang-js">count</code>. A test or an AI coding agent reads it with no console parsing.</p>
             </div>
           </div>
         </li>
@@ -259,6 +259,10 @@ The audit reads the page, not the scripts. An old method name or an event listen
 | `img-size` | page | warn | An `<img>` whose `width` and `height` give a different shape from the picture, so it stretches or the layout jumps. It skips images that have not loaded, and an SVG with no size of its own |
 | `native-date-time` | page | warn | A browser date or time field (`type="date"`, `month`, `week`, `datetime-local`, `time`) where the Date Picker or Time Picker belongs |
 | `style-blocked` | page | warn | A knob in a `style` attribute that the page's Content Security Policy blocked, so it never applies. One finding for the page, with the count |
+| `formatted-preset` | structure | error | `data-format` with a built-in kind, such as `phone` or `iban`, on a field without `.nds-formatted`: nothing shapes or checks it |
+| `hero-video` | structure | warn | A hero video with no `<picture>` under it, with no pause button, or with two |
+| `form-class` | structure | warn | A `<form>` that holds NDS fields but has no `nds-form` class: its fields are not checked on submit |
+| `error-message-unused` | structure | warn | `data-error-message` where it never shows: on a field with no `pattern`, or on a group that may be left empty |
 | `toolbar-part` | structure | warn | An `nds-toolbar-*` part (row, start, end, text) outside a `.nds-toolbar`: it still lays out as a bar, but stacked rows touch and the bar loses its gap. One finding per bar |
 | `toolbar-search-row` | structure | warn | A search box whose line holds more than one other item. The applied-filters and suggestion lines do not count: they take a line of their own |
 | `toolbar-applied` | structure | warn | Applied filters (`.nds-filter-applied`) outside a toolbar, above the search or filter they show, or in the same row as them |
@@ -320,6 +324,8 @@ The audit reads the page, not the scripts. An old method name or an event listen
 | `tag-kind-mix` | practice | info | A table column whose one-tag cells mix status tags (`data-status`) and standard tags. A state takes a status tag on every row |
 | `dark-nested` | practice | info | `data-theme="dark"` inside a dark area, which is already dark. It skips an inner element that carries an area word |
 | `prose-nested` | practice | info | `.nds-prose` inside `.nds-prose` |
+| `list-item-box` | practice | info | A box class, such as `nds-stroke`, on a card inside a list that has a box class of its own |
+| `list-flex-grid-only` | practice | info | `nds-col`, `nds-nowrap` or `nds-divided` on a flex list. Those belong to a grid list |
 | `loading-field` | practice | info | `nds-loading` on a form field, which has a loading look of its own |
 | `voice-secret` | practice | info | Voice input on a password, OTP or read-only field, or on a select |
 | `dark-selector` | practice | info | `[data-theme="dark"]` in the site's own CSS, where `[data-theme~="dark"]` also matches a `data-theme` with more than one value |
@@ -349,13 +355,13 @@ The audit reads the page, not the scripts. An old method name or an event listen
 | Field | Holds |
 |---|---|
 | `rule` | The id of the rule |
-| `group` | `page`, `structure`, `i18n` or `migration` |
+| `group` | `page`, `structure`, `i18n`, `migration` or `practice` |
 | `severity` | `error`, `warn` or `info` |
 | `message` | The problem |
 | `fix` | What to change |
 | `docs` | A link to the docs page of the part, when the rule has one |
 | `el` | The element, or none for a page-wide finding |
-| `count` | How many elements or CSS rules use the name, for a migration finding |
+| `count` | How many elements or CSS rules the finding covers, when one finding stands for several |
 {: .nds-table .nds-responsive}
 
 ### JavaScript

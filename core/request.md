@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.6.0"
 updated: "2.4.0"
-last_edit: "20/10/2026 - 07:46 AM"
+last_edit: "01/01/2027 - 02:14 PM"
 ---
 
 <section id="request-overview" class="nds-content-section nds-doc-overview">
@@ -122,7 +122,7 @@ async function search(term) {
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Combined Abort Signals</span>
-              <p class="nds-card-description">Your <code class="nds-inline-code lang-js">signal</code> and the timeout control the same request. Either one aborts it, and the error name says which.</p>
+              <p class="nds-card-description">Your <code class="nds-inline-code lang-js">signal</code> and the timeout control the same request. Either one aborts it, and the error name says which, unless you pass a reason of your own to <code class="nds-inline-code lang-js">abort()</code>.</p>
             </div>
           </div>
         </li>
@@ -229,7 +229,7 @@ async function search(term) {
 
 | Property | Holds |
 |---|---|
-| `isJson` | `true` when the body was parsed as JSON |
+| `isJson` | `true` when the body was read as JSON, also when it is empty |
 | `data` | The parsed JSON, or the body as text. An empty body gives `''`, also with `json: true` |
 {: .nds-table .nds-responsive}
 
