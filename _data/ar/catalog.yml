@@ -1,6 +1,7 @@
 # The Arabic title and description of every entry in _data/catalog.yml, matched by url, in the same order.
 # `url` is the entry's ID, not its link: keep it the same as in _data/catalog.yml, with no /ar.
 # A library title stays in English until its page is in Arabic; translate it here then.
+# An entry for one section of a page (`#textarea`) takes that section's Arabic name, because it has no page of its own.
 # There is no link to change: once ar/<same path>.md exists, the lists open it, and its own title and description win.
 # Everything else (tags, category, use_when) is read from _data/catalog.yml, with its words in labels.yml.
 # The build log names an entry that is missing here.
@@ -313,7 +314,7 @@
   description: "قائمة مربعات اختيار لأكثر من خيار، مع وسوم قابلة للإزالة وخيارات من JSON، ويسري الاختيار فورًا أو بعد تأكيده"
 
 - url: "/components/form.html#number-input"
-  title: "Number Input"
+  title: "حقل الأرقام"
   description: "حقل رقمي بأزرار زيادة ونقصان، مع حد أدنى وأقصى وخطوة"
 
 - url: "/components/otp.html"
@@ -329,8 +330,8 @@
   description: "اختيار واحد ضمن مجموعة"
 
 - url: "/components/form.html#select"
-  title: "Selects"
-  description: "قوائم منسدلة أصلية للاختيار من قائمة"
+  title: "حقل الاختيار (Select)"
+  description: "حقل لاختيار إجابة واحدة بالوسم select، ويعرض المتصفح أو الجوال قائمته بشكلها المعتاد"
 
 - url: "/components/slider.html"
   title: "Slider"
@@ -349,7 +350,7 @@
   description: "حقول أحادية السطر بتسميات وأيقونات وتحقق"
 
 - url: "/components/form.html#textarea"
-  title: "Textareas"
+  title: "حقل النص الطويل"
   description: "حقول نص متعددة الأسطر قابلة لتغيير الحجم"
 
 - url: "/components/time-picker.html"
@@ -401,11 +402,11 @@
   description: "نسخ إلى الحافظة بنقرة واحدة مع علامة تأكيد وإعلان لقارئ الشاشة"
 
 - url: "/utilities/numbers.html#counter"
-  title: "Counter Animation"
+  title: "العداد المتحرك"
   description: "عدّادات متحركة تبدأ عند ظهورها على الشاشة وتصل إلى القيمة النهائية"
 
 - url: "/utilities/numbers.html#sar"
-  title: "Currency"
+  title: "رمز العملة"
   description: "رموز الريال السعودي والعملات الدولية تضاف تلقائيًا عبر سمة data"
 
 - url: "/utilities/expandable.html"
@@ -453,7 +454,7 @@
   description: "يضيف إلى fetch مهلة وحدًا لحجم الاستجابة، ويحدد نوع الخطأ عند الفشل"
 
 - url: "/guides/migration.html"
-  title: "Migration"
+  title: "الترحيل"
   description: "كل اسم غيّره إصدار من القالب أو أزاله، مثل classes والخصائص والأحداث والإعدادات، مع البديل لكل منها"
 
 - url: "/templates/life-journey-template.html"

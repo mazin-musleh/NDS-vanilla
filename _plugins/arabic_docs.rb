@@ -50,6 +50,12 @@ class ArabicDocs < Jekyll::Generator
                                                 'description' => page.data['hero_description'], 'last_edit' => page.data['last_edit'] }]
     end
     arabic = site.data.dig('ar', 'catalog') || []
+    # An entry for one section (form.html#textarea) opens that section on the Arabic page, under its own title.
+    arabic.each do |row|
+      url, hash = row['url'].split('#')
+      twin = hash && site.data['ar']['twins'][url]
+      site.data['ar']['twins'][row['url']] = twin.merge(row, 'url' => "#{twin['url']}##{hash}") if twin
+    end
     # A search finds a page by its name in the other language too, and by its plural: "tabs" on the Arabic list, "modals".
     search = site.data['search'] ||= {}
     (site.data['catalog'] || []).each do |entry|
