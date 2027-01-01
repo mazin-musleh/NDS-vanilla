@@ -45,7 +45,7 @@ def main():
         sys.exit(f'{tag} exists. Set a new "instructions v<N>" in the draft heading.')
     if draft == read(PUBLISHED):
         sys.exit(f'{DRAFT} matches {PUBLISHED}: nothing to publish.')
-    # The live site reads the guide from the published tag, so each language's row lands in the tagged commit.
+    # Each language's row lands in the tagged commit; the live site hides a row until its revision is published.
     for guide in GUIDES:
         if f'<td>v{rev}</td>' not in read(guide):
             sys.exit(f'{guide} has no history row for v{rev}. Write it, then run this again.')

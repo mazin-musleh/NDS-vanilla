@@ -74,8 +74,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Find the published NDS IQ
-        # The IQv tag whose rules match what raw main serves: drafts and history rows on main stay off
-        # the live site until publish-iq.py tags them, and an off-main tag (IQv3.2) never matches.
+        # The IQv tag whose rules match what raw main serves; an off-main tag (IQv3.2) never matches.
         id: iq
         run: |
           git fetch --depth=1 origin 'refs/tags/IQv*:refs/tags/IQv*'
@@ -95,16 +94,8 @@ jobs:
         env:
           TAG: ${{ steps.release.outputs.tag }}
       - name: Take NDS IQ from its published tag
-        # IQ versions apart from the template: the site shows the published rules and their history.
-        run: |
-          tag="${{ steps.iq.outputs.tag }}"
-          for f in _includes/NDS-IQ.md guides/integration-quality.md; do
-            git show "$tag:$f" > "_live/$f"
-          done
-          # Tags up to IQv4.2 hold the Arabic page under its old name.
-          ar=ar/guides/integration-quality.md
-          git cat-file -e "$tag:$ar" 2>/dev/null && old=$ar || old=guides/integration-quality-ar.md
-          git show "$tag:$old" > "_live/$ar"
+        # The rules only: their guide comes from main, and live-site.py drops its rows for unpublished revisions.
+        run: git show "${{ steps.iq.outputs.tag }}:_includes/NDS-IQ.md" > _live/_includes/NDS-IQ.md
       - name: Setup Ruby
         # https://github.com/ruby/setup-ruby/releases/tag/v1.327.0
         uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8

@@ -23,7 +23,9 @@ import tarfile
 # Event packs and the theme list are here because their styles are built from _sass/; the data files describe the release's own code.
 PRODUCT = ('_sass/', '_js/', 'assets/', 'docs-assets/events/', '_data/themes.yml', '_data/hgi.yml', '_data/i18n.json', '_data/migrations.yml')
 # Taken from the published NDS IQ tag (jekyll.yml).
-NDS_IQ = ('_includes/NDS-IQ', 'guides/integration-quality.md', 'ar/guides/integration-quality.md')
+NDS_IQ = ('_includes/NDS-IQ',)
+IQ_GUIDES = ('guides/integration-quality.md', 'ar/guides/integration-quality.md')
+IQ_ROW = re.compile(r'^[ \t]*<tr><td>v([\d.]+)</td>.*</tr>\r?\n', re.M)
 UNUSED = ('.', 'scripts/', 'tmp/')
 TEXT = re.compile(r'\.(md|html|js|scss|yml|json|rb|txt|xml)$')
 
@@ -163,6 +165,12 @@ def build(main, release, held):
     return live, sorted(p for p in held if p not in release)
 
 
+def published_rows(guide, rules):
+    """The NDS IQ guide without the history rows of a revision not published yet."""
+    latest = number(re.search(r'instructions v([\d.]+)', rules)[1])
+    return IQ_ROW.sub(lambda m: m[0] if number(m[1]) <= latest else '', guide)
+
+
 def url(path, raw):
     link = re.search(rb'^permalink: *["\']?([^"\'\s]+)', raw, re.M)
     return link[1].decode() if link else '/' + re.sub(r'(^|/)index$', r'\1', re.sub(r'\.(md|html)$', '', path))
@@ -172,6 +180,8 @@ def main(tag, out=None):
     main_files, release = tree(git('stash', 'create').decode().strip() or 'HEAD'), tree(tag)
     held = pick(texts(main_files), texts(release), tag, set(main_files), set(release))
     live, left_out = build(main_files, release, held)
+    for path in IQ_GUIDES:
+        live[path] = published_rows(live[path].decode('utf8'), live['_includes/NDS-IQ.md'].decode('utf8')).encode('utf8')
     for path, why in sorted(held.items()):
         note = f'{path} {"is left out" if path in left_out else "stays as released"}: {why}'
         print(f'::notice title=Waits for the next release::{note}' if os.environ.get('GITHUB_ACTIONS') else note)
@@ -252,6 +262,9 @@ def self_check():
     assert left_out == ['components/new.md'] and 'components/new.md' not in live and 'assets/js/new.js' not in live
     assert live['_js/nds-x.js'] == then['_js/nds-x.js'] and live['components/x.md'] == then['components/x.md']
     assert {'_includes/gone.html', '_includes/deep.html'} <= set(live)
+    rows = '  <tr><td>v4.10</td><td>new</td></tr>\n  <tr><td>v4.2</td><td>now</td></tr>\n  <tr><td>v0.10</td><td>old</td></tr>\n'
+    assert published_rows(rows, '# NDS IQ (instructions v4.2)') == rows.split('\n', 1)[1]
+    assert published_rows(rows, '# NDS IQ (instructions v4.10)') == rows
     assert url('ar/components/index.md', b'x\npermalink: /ar/components/\n') == '/ar/components/' and url('a/b.md', b'') == '/a/b' and url('a/index.md', b'') == '/a/'
     print('live-site: self-check passed')
 

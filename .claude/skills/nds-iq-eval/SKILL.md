@@ -250,7 +250,7 @@ The fixtures stay skeletal on purpose: a bigger fixture is a slower run with no 
   - `_includes/footer.html` derives the footer tag from it.
   - Every revision chip is Liquid-derived from the heading. Never hardcode one.
   - The guides carry `since` and `last_edit` and no `updated`: the rules version independently of the template.
-  - The Pages workflow overlays `NDS-IQ.md` and `integration-quality.md` from the `IQv` tag that matches the published file onto the release site, so a draft or a history row on main stays off it.
+  - The Pages workflow takes `NDS-IQ.md` from the `IQv` tag that matches the published file. `integration-quality.md` comes from main, so its text goes live on push; `.github/live-site.py` drops the history rows of a revision not published yet.
   - The zip ships neither the rules file nor `_source/`. Its `README.md` is a human signpost only.
 - **One workflow.** NDS is a UI layer. The consumer's project already exists and serves, and NDS never scaffolds it. Steps that apply only when replacing an existing UI are marked conditional in place.
 
