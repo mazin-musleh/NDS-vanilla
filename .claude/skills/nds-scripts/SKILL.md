@@ -34,6 +34,7 @@ node scripts/check-data-views.mjs               # data that changes on an open p
 node scripts/check-ipv.mjs                      # Image Popup Viewer: NDS.Ipv methods, no window global, data-ipv-gallery grouping, rebuild after destroy
 node scripts/check-dialogs.mjs                  # Modal + Panel on <dialog>: plain/static/modal, stacking, Escape, outside click, lazy panels; ENGINE=webkit, NO_POPOVER=1 (Safari < 17)
 node scripts/check-bundle-once.mjs              # a bundle loaded twice runs once: no error, no extra listener, a warning; JS=<dir> for other bundles
+node scripts/check-numbers.mjs                  # numbers: Arabic digits stay as typed, a counter reads them with their separators and counts through; ENGINE=webkit
 node scripts/check-countdown.mjs                # countdown: server time, targets, kept views, copies, destroy, language, bad dates; ENGINE=webkit
 node scripts/check-sideinfo.mjs                 # side info: place beside the title, sticky and strip, hero swaps, hidden views, notices, destroy; ENGINE=webkit
 node scripts/check-scroll-more.mjs              # scroll more: the button is there only when content overflows, on resize, rotation, late content; no loop error; ENGINE=webkit

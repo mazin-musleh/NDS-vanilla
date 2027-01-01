@@ -94,11 +94,15 @@
         document.querySelectorAll('.nds-number-format').forEach(format);
     }
 
+    // A counter writes its own digits, so it reads Arabic ones with their separators: ٣٬٢٤٠٫٥ → 3,240.5.
+    // format() leaves them as typed, on purpose.
+    const toLatinNumber = (text) => NDS.toLatinDigits(text).replace(/(\d)٬(?=\d)/g, '$1,').replace(/(\d)٫(?=\d)/g, '$1.');
+
     function count(el, reduced) {
         const node = findNumberNode(el);
-        const parsed = parse(NDS.toLatinDigits(el.getAttribute('data-counter') || (node ? getSourceText(node) : ''))) || { prefix: '', value: 0, decimals: 0, suffix: '' };
+        const parsed = parse(toLatinNumber(el.getAttribute('data-counter') || (node ? getSourceText(node) : ''))) || { prefix: '', value: 0, decimals: 0, suffix: '' };
         const opts = toFormatOptions(parsed);
-        const start = parse(NDS.toLatinDigits(getCounterAttribute(el, 'start')))?.value || 0;
+        const start = parse(toLatinNumber(getCounterAttribute(el, 'start')))?.value || 0;
         const ms = parseInt(getCounterAttribute(el, 'duration'), 10);
         const duration = reduced ? 0 : (isNaN(ms) ? 1000 : Math.max(0, ms));
 

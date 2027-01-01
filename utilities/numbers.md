@@ -7,8 +7,8 @@ breadcrumb: [["Utilities", "/components/?shelf=Utilities"]]
 lang: en
 direction: ltr
 since: "1.0.0"
-updated: "2.4.0"
-last_edit: "01/01/2027 - 01:45 PM"
+updated: "2.4.x"
+last_edit: "01/01/2027 - 02:34 PM"
 ---
 
 <section id="numbers-overview" class="nds-content-section nds-doc-overview">
@@ -185,7 +185,7 @@ The counter reads `data-counter` when the count starts, not when the page loads.
     </div>
     <div class="nds-section-body nds-prose" markdown="1">
 
-- Write the number in plain digits, with commas or no separators. It shows before the script runs. The script cannot read other separators, such as `3.240.000`, or Arabic digits, such as `٣٢٤٠`: that number stays as written. Only a counter reads Arabic digits.
+- Write the number in plain digits, with commas or no separators. It shows before the script runs. The script cannot read other separators, such as `3.240.000`, or Arabic digits, such as `٣٢٤٠`: that number stays as written. Only a counter reads Arabic digits and their separators, and it counts in Latin digits.
 - When `data-counter` holds the end value, write `0` as the counter's text. It shows until the count starts.
 - Write the number with the decimals you want shown. `1250.50` shows as `1,250.50`, and a counter with `data-counter="98.6"` counts with one decimal.
 - Use `data-currency`, not a symbol in the text. See [Currency Symbol](#currency-format).

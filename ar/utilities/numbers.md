@@ -5,7 +5,7 @@ hero_title: الأرقام
 hero_description: تنسيق الأرقام بفواصل الآلاف ورمز العملة أو وحدة القياس، وعداد متحرك يصل إلى الرقم عندما يظهر على الشاشة.
 breadcrumb: [["الأدوات المساعدة", "/ar/components"]]
 last_edit: "01/01/2027 - 01:51 PM"
-read: { overview: "120f09", markup: "cb0fce", behavior: "ba8e03", features: "69c119", practices: "364403", related: "862248" }
+read: { overview: "120f09", markup: "cb0fce", behavior: "ba8e03", features: "69c119", practices: "f8fb18", related: "862248" }
 ---
 
 ## نظرة عامة {#overview}
