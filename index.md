@@ -453,6 +453,19 @@ bundle_sizes:
                     <li class="nds-card">
                         <div class="nds-card-header">
                             <div class="nds-card-featured-icon">
+                                <span class="nds-featured-icon nds-circle"><i class="hgi hgi-stroke hgi-accessibility" aria-hidden="true"></i></span>
+                            </div>
+                        </div>
+                        <div class="nds-card-content">
+                            <div class="nds-card-text">
+                                <span class="nds-card-title">Accessibility</span>
+                                <p class="nds-card-description">Designed to meet WCAG 2.2 at level AA. Visitors also get an <a href="{{ '/ui-shell/accessibility' | relative_url }}">accessibility panel</a> to adjust text size, spacing, contrast, and motion, and their choices stay as they move between pages.</p>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="nds-card">
+                        <div class="nds-card-header">
+                            <div class="nds-card-featured-icon">
                                 <span class="nds-featured-icon nds-circle"><i class="hgi hgi-stroke hgi-zap" aria-hidden="true"></i></span>
                             </div>
                         </div>
@@ -498,7 +511,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">Web Vitals</span>
-                                <p class="nds-card-description">A Google PageSpeed score of 100, with LCP, CLS, and INP passing in the measured test. Performance is tested on desktop and mobile, over fast and slow connections.</p>
+                                <p class="nds-card-description">A Google PageSpeed score of 100, with LCP and CLS passing in the measured test. Performance is tested on desktop and mobile, over fast and slow connections.</p>
                             </div>
                         </div>
                     </li>
@@ -530,7 +543,7 @@ bundle_sizes:
                 </a>
             </div>
             <h2 class="nds-section-title">Framework Support</h2>
-            <p class="nds-section-description">NDS is plain HTML, CSS and JavaScript, so it is designed to work with any framework. No change to your stack is needed.</p>
+            <p class="nds-section-description">NDS is designed to work with any framework, with no change to your stack.</p>
         </div>
         <div class="nds-section-body">
             <div class="nds-block">
@@ -627,7 +640,7 @@ bundle_sizes:
         </div>
         <div class="nds-section-body">
             <div class="nds-block nds-prose">
-                <p>The project uses <a href="https://jekyllrb.com/" target="_blank">Jekyll</a>, a static site generator supported by GitHub Pages. It compiles templates, stylesheets, and data files into static HTML with no external toolchain.</p>
+                <p>The project uses <a href="https://jekyllrb.com/" target="_blank">Jekyll</a>, a static site generator supported by GitHub Pages. It compiles templates, stylesheets, and data files into static pages. The build runs on Ruby, and only changes to the JavaScript source need Node.js.</p>
             </div>
             <div class="nds-block">
                 <ul class="nds-list nds-grid nds-flat nds-divided nds-horizontal" style="--max-col: 2; --mid-col: 1; --min-col: 1;">
@@ -705,7 +718,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">Custom Plugins</span>
-                                <p class="nds-card-description">Custom Ruby scripts extend Jekyll's build process for tasks such as JavaScript bundling, HTML compression, and base URL resolution. Each plugin is project-specific and editable.</p>
+                                <p class="nds-card-description">Custom Ruby scripts extend Jekyll's build process for tasks such as JavaScript bundling, HTML formatting, and base URL resolution. Each plugin is project-specific and editable.</p>
                             </div>
                         </div>
                     </li>

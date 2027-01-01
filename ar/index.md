@@ -22,7 +22,7 @@ bundle_sizes:
     <div class="nds-section-wrapper">
         <div class="nds-section-head">
             <h2 class="nds-section-title">عن المشروع</h2>
-            <p class="nds-section-description">التعريف بالمشروع، وأهدافه، وما يقدمه.</p>
+            <p class="nds-section-description">سبب بناء المشروع، وما يقدمه.</p>
         </div>
         <div class="nds-section-body">
             <div class="nds-block nds-prose">
@@ -95,7 +95,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">الطلاب وحديثو التخرج</span>
-                                <p class="nds-card-description">يمنح الطلاب خبرة عملية في HTML وCSS وJavaScript، مع كود واضح ومنظم جاهز للمشاريع الفعلية.</p>
+                                <p class="nds-card-description">يتدرب الطلاب على HTML وCSS وJavaScript في كود واضح ومنظم، جاهز للاستخدام في المشاريع الفعلية.</p>
                             </div>
                         </div>
                     </li>
@@ -146,7 +146,7 @@ bundle_sizes:
             </div>
             <h2 class="nds-section-title">قوالب صفحات الجهات الحكومية</h2>
             <p class="nds-section-brief">قوالب صفحات جاهزة للاستخدام، مبنية وفق مواصفات كود المنصات.</p>
-            <p class="nds-section-description">تستخدم هذه القوالب متغيرات التصميم والخطوط والمسافات وأنماط التفاعل المعتمدة في كود المنصات، فتصلح نقطة انطلاق لأشهر واجهات الخدمات الحكومية. ويمكن استخدامها كما هي، أو تعديلها حسب حاجة المشروع.</p>
+            <p class="nds-section-description">تستخدم هذه القوالب متغيرات التصميم والخطوط والمسافات وأنماط التفاعل المعتمدة في كود المنصات، فتصلح نقطة انطلاق للواجهات الشائعة في الخدمات الحكومية. ويمكن استخدامها كما هي، أو تعديلها حسب حاجة المشروع.</p>
         </div>
     </div>
     <div class="nds-section-body nds-breakout">
@@ -204,7 +204,7 @@ bundle_sizes:
 <section id="examples" class="nds-content-section">
     <div class="nds-section-wrapper">
         <div class="nds-section-head">
-            <h2 class="nds-section-title">نماذج تطبيقية</h2>
+            <h2 class="nds-section-title">الأمثلة</h2>
             <p class="nds-section-description">{{ examples | size }} صفحة كاملة تبين كيف تعمل مكونات قالب كود المنصات معًا في واجهات الخدمات الحكومية.</p>
         </div>
     </div>
@@ -259,9 +259,9 @@ bundle_sizes:
                 <div class="nds-swiper-navigation" hidden>
                     <div class="nds-swiper-buttons">
                         <button class="nds-btn nds-primary nds-icon-only nds-circle nds-md nds-prev" type="button"
-                            aria-label="النموذج السابق"></button>
+                            aria-label="المثال السابق"></button>
                         <button class="nds-btn nds-primary nds-icon-only nds-circle nds-md nds-next" type="button"
-                            aria-label="النموذج التالي"></button>
+                            aria-label="المثال التالي"></button>
                     </div>
                     <div class="nds-swiper-pagination"></div>
                 </div>
@@ -421,7 +421,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">دعم الاتجاهين RTL وLTR</span>
-                                <p class="nds-card-description">يعمل القالب بالاتجاهين منذ بدايته؛ إذ تنقلب الهوامش والمسافات والحدود والمواضع تلقائيًا حسب اتجاه الصفحة، دون ملف أنماط منفصل للعربية. ويكفي تغيير خاصية واحدة في HTML للتبديل بين الاتجاهين.</p>
+                                <p class="nds-card-description">يعتمد القالب من الأساس على خصائص CSS المنطقية (Logical Properties)، فتتبع الهوامش والمسافات والحدود والمواضع اتجاه الصفحة تلقائيًا، دون ملف أنماط منفصل للعربية أو تعديلات خاصة بكل اتجاه. ولتغيير الاتجاه، يكفي تعديل السمة <code class="nds-inline-code lang-html">dir</code> على الوسم <code class="nds-inline-code lang-html">&lt;html&gt;</code>.</p>
                             </div>
                         </div>
                     </li>
@@ -434,7 +434,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">متغيرات تصميم بأربعة مستويات</span>
-                                <p class="nds-card-description">تتوزع متغيرات التصميم (الألوان والمسافات والخطوط) على أربعة مستويات: لوحة الألوان، ثم المتغيرات الأساسية، ثم المتغيرات الدلالية، ثم متغيرات كل مكوّن، وجميعها متغيرات CSS عادية. ويوفر كل مكوّن خيارات تخصيص واضحة دون المساس بتفاصيله الداخلية.</p>
+                                <p class="nds-card-description">تتوزع متغيرات التصميم (الألوان والمسافات والخطوط) على أربعة مستويات: لوحة الألوان، ثم المتغيرات الأساسية، ثم المتغيرات الدلالية، ثم متغيرات كل مكوّن، وجميعها متغيرات CSS عادية. ولكل مكوّن متغيرات عامة لتخصيصه، أما متغيراته الداخلية فتبقى خاصة به.</p>
                             </div>
                         </div>
                     </li>
@@ -447,7 +447,20 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">السمات والوضع الداكن</span>
-                                <p class="nds-card-description">يدعم النظام الوضعين الفاتح والداكن، مع إمكان تخصيص الهوية البصرية بالكامل. ويمكن توليد لوحة ألوان كاملة من لون واحد، أو اختيار سمة جاهزة، أو تحميل سمة من ملف CSS. ويكفي تغيير خاصية واحدة في HTML للتبديل بين السمات، دون إعادة بناء الموقع.</p>
+                                <p class="nds-card-description">في القالب وضعان، فاتح وداكن، ويمكن تغيير هويته البصرية بالكامل: بتوليد لوحة ألوان من لون واحد، أو اختيار سمة جاهزة، أو تحميل سمة من ملف CSS. وللانتقال من سمة إلى أخرى، يكفي تعديل قيمة واحدة على الوسم <code class="nds-inline-code lang-html">&lt;html&gt;</code>، دون إعادة بناء الموقع.</p>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="nds-card">
+                        <div class="nds-card-header">
+                            <div class="nds-card-featured-icon">
+                                <span class="nds-featured-icon nds-circle"><i class="hgi hgi-stroke hgi-accessibility" aria-hidden="true"></i></span>
+                            </div>
+                        </div>
+                        <div class="nds-card-content">
+                            <div class="nds-card-text">
+                                <span class="nds-card-title">إمكانية الوصول</span>
+                                <p class="nds-card-description">صُمم القالب ليلبي معايير WCAG 2.2 بالمستوى AA. وفيه أيضًا <a href="{{ '/ui-shell/accessibility' | relative_url }}">أداة الوصول</a>، وهي لوحة يعدّل منها الزائر حجم النص والمسافات والتباين والحركة، وتبقى اختياراته محفوظة عند الانتقال بين الصفحات.</p>
                             </div>
                         </div>
                     </li>
@@ -460,7 +473,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">~{{ page.bundle_sizes.critical_css }} KB من CSS الأساسي (بعد الضغط)</span>
-                                <p class="nds-card-description">تنقسم ملفات CSS إلى جزأين: جزء صغير يظهر به أعلى الصفحة فورًا، وجزء يحمّله المتصفح بعده دون أن يؤخر العرض.</p>
+                                <p class="nds-card-description">تنقسم ملفات CSS إلى جزأين: جزء صغير يحمّله المتصفح أولًا ليعرض أعلى الصفحة، وجزء يحمّله بعد ذلك دون أن يؤخر العرض.</p>
                             </div>
                         </div>
                     </li>
@@ -486,7 +499,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">~{{ page.bundle_sizes.core_js }} KB من JavaScript الأساسي (بعد الضغط)</span>
-                                <p class="nds-card-description">يبلغ الحجم الإجمالي للمكتبة نحو {{ page.bundle_sizes.total_js }} كيلوبايت بعد الضغط، لكن المتصفح لا يحمّلها دفعة واحدة؛ فكل صفحة تحمّل ملفًا أساسيًا صغيرًا بحجم يقارب {{ page.bundle_sizes.core_js }} كيلوبايت، ولا تحمّل بقية المكونات إلا إذا وجدت في الصفحة؛ لذلك تحتاج الصفحة عادة إلى جزء صغير من المكتبة فقط.</p>
+                                <p class="nds-card-description">يبلغ حجم المكتبة كلها نحو {{ page.bundle_sizes.total_js }} كيلوبايت بعد الضغط، لكن الصفحة لا تحمّلها كاملة. تحمّل كل صفحة ملفًا أساسيًا بحجم {{ page.bundle_sizes.core_js }} كيلوبايت تقريبًا، ولا تحمّل بقية المكونات إلا إذا وُجدت فيها.</p>
                             </div>
                         </div>
                     </li>
@@ -499,7 +512,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">مؤشرات أداء الويب</span>
-                                <p class="nds-card-description">حقق المشروع نتيجة 100 في اختبار Google PageSpeed، واجتاز في ذلك الاختبار مؤشرات LCP وCLS وINP. ويشمل اختبار الأداء أجهزة الكمبيوتر والجوال، مع اتصالات سريعة وبطيئة.</p>
+                                <p class="nds-card-description">حقق المشروع نتيجة 100 في اختبار Google PageSpeed، واجتاز في ذلك الاختبار مؤشري LCP وCLS. ويشمل اختبار الأداء أجهزة الكمبيوتر والجوال، مع اتصالات سريعة وبطيئة.</p>
                             </div>
                         </div>
                     </li>
@@ -531,7 +544,7 @@ bundle_sizes:
                 </a>
             </div>
             <h2 class="nds-section-title">التوافق مع أطر العمل</h2>
-            <p class="nds-section-description">صُمم قالب كود المنصات ليعمل مع أي إطار عمل، لأنه مبني باستخدام HTML وCSS وJavaScript فقط؛ فلا حاجة إلى تغيير التقنيات المستخدمة في المشروع.</p>
+            <p class="nds-section-description">صُمم قالب كود المنصات ليعمل مع أي إطار عمل، فلا حاجة إلى تغيير التقنيات المستخدمة في المشروع.</p>
         </div>
         <div class="nds-section-body">
             <div class="nds-block">
@@ -584,7 +597,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">الصفحات التي يولّدها الخادم</span>
-                                <p class="nds-card-description">يعمل القالب مع Next.js وNuxt؛ فعند إضافة الخاصية <code class="nds-inline-code lang-html">data-no-auto-init</code> إلى الوسم <code class="nds-inline-code lang-html">&lt;html&gt;</code>، ينتظر القالب حتى ينتهي إطار العمل من تجهيز الصفحة (Hydration)، ثم يشغّل مكوناته.</p>
+                                <p class="nds-card-description">يعمل القالب مع Next.js وNuxt؛ فعند إضافة السمة <code class="nds-inline-code lang-html">data-no-auto-init</code> إلى الوسم <code class="nds-inline-code lang-html">&lt;html&gt;</code>، ينتظر القالب حتى ينتهي إطار العمل من تجهيز الصفحة (Hydration)، ثم يشغّل مكوناته.</p>
                             </div>
                         </div>
                     </li>
@@ -624,11 +637,11 @@ bundle_sizes:
     <div class="nds-section-wrapper">
         <div class="nds-section-head">
             <h2 class="nds-section-title">بيئة التطوير</h2>
-            <p class="nds-section-description">الأدوات والموارد اللازمة لبناء النظام وتعديله وتطويره.</p>
+            <p class="nds-section-description">ما يلزم لبناء القالب وتعديله والإضافة إليه.</p>
         </div>
         <div class="nds-section-body">
             <div class="nds-block nds-prose">
-                <p>يعتمد المشروع على <a href="https://jekyllrb.com/" target="_blank">Jekyll</a>، وهو مولّد مواقع ثابتة تدعمه GitHub Pages. ويتولى تحويل القوالب وملفات الأنماط والبيانات إلى صفحات HTML ثابتة، دون الحاجة إلى سلسلة أدوات خارجية.</p>
+                <p>يعتمد المشروع على <a href="https://jekyllrb.com/" target="_blank">Jekyll</a>، وهو مولّد مواقع ثابتة تدعمه GitHub Pages. ويتولى تحويل القوالب وملفات الأنماط والبيانات إلى صفحات ثابتة. ويحتاج البناء إلى Ruby، أما Node.js فلا يلزم إلا عند تعديل ملفات JavaScript المصدرية.</p>
             </div>
             <div class="nds-block">
                 <ul class="nds-list nds-grid nds-flat nds-divided nds-horizontal" style="--max-col: 2; --mid-col: 1; --min-col: 1;">
@@ -706,7 +719,7 @@ bundle_sizes:
                         <div class="nds-card-content">
                             <div class="nds-card-text">
                                 <span class="nds-card-title">إضافات مخصصة</span>
-                                <p class="nds-card-description">تضيف سكربتات Ruby إلى Jekyll مهام أخرى أثناء بناء الموقع، مثل تجميع ملفات JavaScript وضغط HTML وضبط مسارات الروابط. ويمكن تعديل كل إضافة وفق احتياجات المشروع.</p>
+                                <p class="nds-card-description">تضيف سكربتات Ruby إلى Jekyll مهام أخرى أثناء بناء الموقع، مثل تجميع ملفات JavaScript وتنسيق كود HTML وضبط مسارات الروابط. ويمكن تعديل كل إضافة وفق احتياجات المشروع.</p>
                             </div>
                         </div>
                     </li>
