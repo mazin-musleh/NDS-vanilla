@@ -16,7 +16,7 @@ read: { overview: "a20fc0", markup: "c6585f", behavior: "b0f3b8", features: "0cf
 
 ويبدأ الفحص باستدعاء الدالة `NDS.init.audit()`، فتعيد النتائج في مصفوفة يقرؤها المطور أو وكيل البرمجة الذكي.
 
-أما قائمة الأسماء التي تغيرت في كل إصدار، فهي في دليل [Migration](../../guides/migration).
+أما قائمة الأسماء التي تغيرت في كل إصدار، فهي في دليل [الترحيل](../../guides/migration).
 
 ## الاستخدام {#markup}
 
@@ -99,6 +99,6 @@ read: { overview: "a20fc0", markup: "c6585f", behavior: "b0f3b8", features: "0cf
 
 ## صفحات ذات صلة {#related}
 
-- [Migration](../../guides/migration): الأسماء التي تغيرت في كل إصدار، وهي القائمة التي يعتمد عليها الفحص.
+- [الترحيل](../../guides/migration): الأسماء التي تغيرت في كل إصدار، وهي القائمة التي يعتمد عليها الفحص.
 - [Init](../../core/init): الإعداد `enableLogging` وبقية إعدادات تشغيل المكونات.
 - [Internationalization](../../core/i18n): ملف اللغة الذي تفحصه القاعدة `i18n-pack`، والنصوص التي يغيرها الموقع وتفحصها القاعدة `i18n-override`.

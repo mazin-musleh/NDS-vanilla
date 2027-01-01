@@ -22,7 +22,7 @@ columns:
       - label: "NDS IQ"
         url: "/ar/guides/integration-quality/"
       - label: "الترحيل"
-        url: "/guides/migration"
+        url: "/ar/guides/migration/"
       - label: "إمكانية الوصول"
         url: "/ar/articles/accessibility/"
       - label: "سجل التغييرات"

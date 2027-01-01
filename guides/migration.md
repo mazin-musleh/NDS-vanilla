@@ -112,11 +112,11 @@ sidemenu_mode: false
                     <div class="nds-table-wrapper nds-doc-table">
                         <table id="migration-table" class="nds-table nds-compact">
                             <thead>
-                                <tr><th>Name</th><th>Release</th><th>Change</th><th>Fix</th></tr>
+                                <tr><th style="width: 35%">Name</th><th>Release</th><th>Change</th><th>Fix</th></tr>
                             </thead>
                             <tbody id="migration-rows" class="nds-paged-content" data-filter-items="tr" style="--per-page:25;">
 {%- for r in site.data.migrations %}
-                                <tr class="nds-page-item"><td><code class="nds-inline-code">{{ r.name | escape }}</code><br><small><span data-filter="kind">{{ r.kind }}</span>{% if r.scope %}{% assign first = r.scope | slice: 0 %}, {% if first == "&" %}on{% else %}inside{% endif %} <code class="nds-inline-code">{{ r.scope | remove_first: "&" | escape }}</code>{% endif %}</small></td><td><span data-filter="release">{{ r.since }}</span></td><td><span data-filter="change">{{ r.status }}</span>{% if r.inert %}<br><small>never read by NDS</small>{% endif %}</td><td>{{ r.fix | escape }}</td></tr>
+                                <tr class="nds-page-item"><td><code class="nds-inline-code" style="white-space: normal">{{ r.name | escape | replace: ".", ".<wbr>" }}</code><br><small><span data-filter="kind">{{ r.kind }}</span>{% if r.scope %}{% assign first = r.scope | slice: 0 %}, {% if first == "&" %}on{% else %}inside{% endif %} <code class="nds-inline-code" style="white-space: normal">{{ r.scope | remove_first: "&" | escape }}</code>{% endif %}</small></td><td><span data-filter="release">{{ r.since }}</span></td><td><span data-filter="change">{{ r.status }}</span>{% if r.inert %}<br><small>never read by NDS</small>{% endif %}</td><td style="overflow-wrap: anywhere">{{ r.fix | escape }}</td></tr>
 {%- endfor %}
                             </tbody>
                         </table>

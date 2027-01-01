@@ -350,7 +350,7 @@
   description: "حقول أحادية السطر بتسميات وأيقونات وتحقق"
 
 - url: "/components/form.html#textarea"
-  title: "حقل النص الطويل"
+  title: "حقل النص (Textarea)"
   description: "حقول نص متعددة الأسطر قابلة لتغيير الحجم"
 
 - url: "/components/time-picker.html"
