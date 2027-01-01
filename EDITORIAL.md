@@ -117,7 +117,7 @@ Arabic pages are written, not translated. When the English exists first, read it
 
 This paragraph from the Arabic Get Started guide is the owner's reference for tone:
 
-> يشرح هذا الدليل طريقة بناء صفحات الموقع بقالب كود المنصات، بمساعدة وكيل برمجة ذكي. يبدأ العمل بلصق أمر واحد، فيكتب الوكيل خطة العمل ويعرضها على المطور، ثم يبني الصفحات ويفحص كل صفحة منها في المتصفح. ويلتزم في كل خطوة بقواعد NDS IQ، سواء كان يبني صفحة جديدة أو ينقل صفحة قائمة إلى القالب.
+> يشرح هذا الدليل طريقة بناء صفحات الموقع بقالب كود المنصات، بمساعدة وكيل برمجة ذكي. يبدأ العمل بلصق أمر واحد، فيكتب الوكيل خطة العمل ويعرضها على المطور، ثم يبني الصفحات ويفحص كل صفحة منها في المتصفح. ويلتزم في كل خطوة بقواعد NDS IQ، سواء كان يبني صفحة جديدة أو ينقل صفحة حالية إلى القالب.
 
 - **Arabic text is neutral, on every surface:** no «ك» for the reader and no commands, in prose, steps, headings, and labels. «يمكن إضافة أيقونة», not «يمكنك أن تضيف أيقونة» or «أضف أيقونة». «حفظ المسودة», not «احفظ المسودة». Offer a step with «يمكن» and a verbal noun: «إذا لم يكتب الوكيل الخطة، فيمكن استخدام هذا الأمر», not «فهذا الأمر يطلبها منه». A prompt the reader pastes to an agent keeps its commands.
 - **Use a direct verb.** «يحفظ الموقع اختيارك», not «يتم حفظ اختيارك» or «يقوم الموقع بحفظ اختيارك». «تم» is fine in a short status message: «تم الحفظ».
@@ -134,7 +134,7 @@ This paragraph from the Arabic Get Started guide is the owner's reference for to
 
 - **An option's name says what the user sees,** in the word a designer would use, not the English word translated: «أفقي» for Row, «سعر بعد الخصم» for Sale price, «بطاقة قابلة للضغط» for Link card. A header is «الترويسة», not «الرأس».
 - **Verbs, not chains of nouns.** «عندما يجد الوكيل خللًا», not «عند اكتشاف خلل». Two nouns in a row are fine, four are not.
-- **Turn a long list of nouns into questions or short sentences.** «ما رابط ملفات القالب؟ وكيف تُنقل الصفحات القائمة؟»
+- **Turn a long list of nouns into questions or short sentences.** «ما رابط ملفات القالب؟ وكيف تُنقل الصفحات الحالية؟»
 - **Check that the Arabic term means the same thing.** "Data rules" is «شروط البيانات»: «قواعد البيانات» means databases. "The site holds the stamp" is «للموقع تسجيل في الختم الرقمي», not «يتحقق من الختم».
 - **"X, not Y" is «وليس»,** never a bare «لا» after the comma: «القيمة الصحيحة هي `2027-12-31T23:59`، وليس `2027-12-31`». «لا» stays before a verb («لا يظهر في القائمة») and in «لا … ولا».
 - **Connect sentences the Arabic way:** «و», «فـ», «لذلك», «لأن», «أما … فـ». Arabic carries longer sentences than English, so do not copy the English full stops.
