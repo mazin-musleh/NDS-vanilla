@@ -2,7 +2,7 @@
 layout: page
 title: Customizing NDS Vanilla for Your Brand
 seo_title: Rebranding the Platforms Code Template
-last_edit: "30/12/2026 - 11:09 PM"
+last_edit: "01/01/2027 - 09:21 PM"
 lang: en
 direction: ltr
 hero_title: Customizing NDS Vanilla for Your Brand
@@ -14,7 +14,7 @@ hero_meta:
   - icon: "hgi-calendar-03"
     label: "30 December 2026"
     datetime: "2026-12-30"
-hero_description: "The template is a strong foundation for any project, and you can customize it to fit your brand and needs."
+hero_description: "How to change the colors, font, and logo of the NDS Vanilla template to fit any brand, with Elm's visual identity as an example."
 breadcrumb:
   - ["Articles", "/articles"]
 layout_class: nds-has-sideinfo
@@ -39,8 +39,8 @@ sidemenu_mode: false
         <div class="nds-info-content">
             <article class="nds-prose">
 
-                <h2 id="who">Is the Template Only for Government?</h2>
-                <p>The template was designed to apply Platforms Code for Saudi government entities, but it can be the foundation of any other site, for a company or a personal project. Every site needs buttons, forms, and menus. What sets one apart is its visual identity: the colors, the font, and the logo. All of these can change.</p>
+                <h2 id="who">Is NDS Vanilla Only for Government?</h2>
+                <p>The NDS Vanilla template was designed to apply Platforms Code for Saudi government entities, but it can be the foundation of any other site, for a company or a personal project. Every site needs buttons, forms, and menus. What sets one apart is its visual identity: the colors, the font, and the logo. All of these can change.</p>
                 <div class="nds-alert nds-card nds-inline" data-status="warning" role="alert">
                     <span class="nds-feedback nds-alert-icon">
                         <span class="nds-feedback-icon">

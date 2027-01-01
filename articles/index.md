@@ -25,7 +25,7 @@ sidemenu_mode: false
                     <div class="nds-card-content">
                         <div class="nds-card-text">
                             <span class="nds-card-title">Customizing NDS Vanilla for Your Brand</span>
-                            <p class="nds-card-description">The template is a strong foundation for any project, and you can customize it to fit your brand and needs.</p>
+                            <p class="nds-card-description">How to change the colors, font, and logo of the NDS Vanilla template to fit any brand, with Elm's visual identity as an example.</p>
                         </div>
                         <div class="nds-card-tags">
                             <span class="nds-tag nds-blue"><span class="nds-label">Customization</span></span>
@@ -73,7 +73,7 @@ sidemenu_mode: false
                     <div class="nds-card-content">
                         <div class="nds-card-text">
                             <span class="nds-card-title">Accessibility</span>
-                            <p class="nds-card-description">Why accessibility matters on government sites, and how the Platforms Code Template applies it.</p>
+                            <p class="nds-card-description">Why accessibility matters on government sites, and how NDS Vanilla, the Platforms Code Template, applies it.</p>
                         </div>
                         <div class="nds-card-tags">
                             <span class="nds-tag nds-blue"><span class="nds-label">Accessibility Tool</span></span>

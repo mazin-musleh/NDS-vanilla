@@ -2,7 +2,7 @@
 layout: page
 title: شعار NDS Vanilla
 seo_title: معنى الشعار وتصميمه
-last_edit: "30/12/2026 - 09:41 PM"
+last_edit: "01/01/2027 - 09:21 PM"
 permalink: /ar/articles/logo/
 hero_title: شعار NDS Vanilla
 hero_style: nds-flat
@@ -45,7 +45,7 @@ sidemenu_mode: false
             <article class="nds-prose">
 
                 <h2 id="why">لماذا شعار جديد؟</h2>
-                <p><a class="nds-color" href="{{ 'guides/get-started' | relative_url }}">قالب كود المنصات NDS Vanilla</a> مشروع مفتوح المصدر، يطبق نظام التصميم الوطني الذي أصدرته هيئة الحكومة الرقمية. ولأنه مشروع مستقل، يحتاج إلى شعار خاص يميزه عن الجهات الحكومية التي تستخدم النظام نفسه.</p>
+                <p><a class="nds-color" href="{{ 'guides/get-started' | relative_url }}">قالب كود المنصات NDS Vanilla</a> مشروع مفتوح المصدر، يطبق نظام التصميم الموحد الذي أصدرته هيئة الحكومة الرقمية. ولأنه مشروع مستقل، يحتاج إلى شعار خاص يميزه عن الجهات الحكومية التي تستخدم النظام نفسه.</p>
 
                 <h2 id="meaning">ماذا يعني الشعار؟</h2>
                 <h3 id="flower">الزهرة: البساطة</h3>

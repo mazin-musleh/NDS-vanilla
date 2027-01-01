@@ -24,7 +24,7 @@ permalink: /ar/articles/
                     <div class="nds-card-content">
                         <div class="nds-card-text">
                             <span class="nds-card-title">تخصيص الهوية البصرية في NDS Vanilla</span>
-                            <p class="nds-card-description">يقدم القالب أساسًا قويًا لبناء أي مشروع، ويمكن تخصيصه بما يتناسب مع هوية المشروع واحتياجاته.</p>
+                            <p class="nds-card-description">كيف تتغير ألوان قالب NDS Vanilla وخطه وشعاره لتناسب هوية أي موقع، مع مثال من هوية شركة عِلم.</p>
                         </div>
                         <div class="nds-card-tags">
                             <span class="nds-tag nds-blue"><span class="nds-label">التخصيص</span></span>
@@ -72,7 +72,7 @@ permalink: /ar/articles/
                     <div class="nds-card-content">
                         <div class="nds-card-text">
                             <span class="nds-card-title">إمكانية الوصول</span>
-                            <p class="nds-card-description">معنى إمكانية الوصول وأهميتها في المواقع الحكومية، وما يقدمه قالب كود المنصات لدعمها.</p>
+                            <p class="nds-card-description">معنى إمكانية الوصول وأهميتها في المواقع الحكومية، وما يقدمه قالب كود المنصات NDS Vanilla لدعمها.</p>
                         </div>
                         <div class="nds-card-tags">
                             <span class="nds-tag nds-blue"><span class="nds-label">أداة الوصول</span></span>
