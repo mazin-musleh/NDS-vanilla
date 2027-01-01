@@ -402,7 +402,7 @@
 
 - url: "/utilities/numbers.html#counter"
   title: "Counter Animation"
-  description: "عدّادات متحركة تشغّل بالتمرير وتعدّ تصاعديًا حتى قيمة مستهدفة"
+  description: "عدّادات متحركة تبدأ عند ظهورها على الشاشة وتصل إلى القيمة النهائية"
 
 - url: "/utilities/numbers.html#sar"
   title: "Currency"
@@ -414,7 +414,7 @@
 
 - url: "/utilities/helpers.html"
   title: "Helper Classes"
-  description: "أسماء classes جاهزة، لكل منها عمل واحد: التوسيط، وإعادة ضبط التباعد، وعزل الاتجاه، ولون نص الهوية، والملاحظات"
+  description: "أسماء classes جاهزة، لكل منها عمل واحد: التوسيط، وإزالة الهوامش، ولون نص الهوية، والملاحظات"
 
 - url: "/utilities/hidden.html"
   title: "Hidden"
@@ -430,7 +430,7 @@
 
 - url: "/utilities/truncate-text.html"
   title: "Truncate Text"
-  description: "يقصّ النص الطويل عند عدد محدد من الأسطر"
+  description: "يختصر النص الطويل إلى عدد محدد من الأسطر"
 
 - url: "/core/audit.html"
   title: "Audit"

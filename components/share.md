@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "01/01/2027 - 01:34 AM"
+last_edit: "01/01/2027 - 01:33 PM"
 ---
 
 <section id="share-overview" class="nds-content-section nds-doc-overview">
@@ -279,7 +279,7 @@ Custom Link is two rows of one choice: write both attributes on `.nds-share`. Ic
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Automatic Start</span>
-              <p class="nds-card-description">One click listener on the page serves every share button, including the buttons you add later, so you write no script. Only a Device Share button you add later needs <code class="nds-inline-code lang-js">NDS.Share.init()</code> to show.</p>
+              <p class="nds-card-description">One click listener on the page serves every share button, including the buttons you add later. Call <code class="nds-inline-code lang-js">NDS.Share.init()</code> when the page had none at load, or when you add a Device Share button later: it stays hidden until then.</p>
             </div>
           </div>
         </li>

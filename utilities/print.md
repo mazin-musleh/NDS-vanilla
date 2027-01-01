@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.4.0"
-last_edit: "30/12/2026 - 11:56 AM"
+last_edit: "01/01/2027 - 01:33 PM"
 ---
 
 <section id="print-overview" class="nds-content-section nds-doc-overview">
@@ -248,7 +248,7 @@ The target prints at its width on screen, in the middle of the sheet. A target w
 
 | Method | Effect |
 |---|---|
-| `NDS.Print.init()` | Listens for clicks on every `data-print-target` button. The loader calls it on a page that has one. For a button added after the page loads, call `NDS.init.mount()` on its container |
+| `NDS.Print.init()` | Listens for clicks on every `data-print-target` button. The loader calls it on a page that has one. A button added later works too. On a page that had none at load, call `NDS.init.mount()` on its container |
 | `NDS.Print.print(target)` | Prints one element alone, the same as the button. `target` is an element, an `id` or a selector. Returns `false` when it names no element on the page |
 {: .nds-table .nds-responsive}
 

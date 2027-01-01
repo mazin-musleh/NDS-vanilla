@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "1.2.0"
-last_edit: "10/10/2026 - 05:28 PM"
+last_edit: "01/01/2027 - 01:45 PM"
 ---
 
 <section id="truncate-overview" class="nds-content-section nds-doc-overview">
@@ -140,7 +140,7 @@ The card title stays at one line. A Lines option sets `--truncate` in the `style
     </div>
     <div class="nds-section-body nds-prose" markdown="1">
 
-- Use it for text that can be too long for its space: card titles and descriptions, table cells, menu labels and list items.
+- Use it for text that can be too long for its space: card titles and descriptions, text inside a table cell, menu labels and list items.
 - Use 1 line for titles and labels, 2 for short descriptions and 3 for previews.
 - Give the user another way to read the full text: a `title` attribute, a [Tooltip](../components/tooltip), or a link to the full page.
 - Do not clip text the user must read to finish a task, such as form labels, error messages or legal text.
@@ -180,7 +180,7 @@ Set it in the `style` attribute of the element with `nds-truncate`: `style="--tr
     </div>
     <div class="nds-section-body nds-prose" markdown="1">
 
-- [Services List](../examples/services-list): one-line titles and descriptions on service cards.
+- [Services List](../examples/services-list): two-line titles and descriptions on service cards.
 - [Home Template](../templates/home-template): three-line descriptions on news cards.
 - [Faculty CV](../examples/faculty-cv): a one-line name at the top of the table of contents.
 

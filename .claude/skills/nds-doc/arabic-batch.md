@@ -42,6 +42,7 @@ You write ONE file, `ar/<same path as the English page>.md`, and one small file 
 - One idea leads to the next. General parts come before special ones; related parts sit together. Do not say a fact twice across sections: behavior explains, practices advise.
 - Cut tiny details that stay in the pulled API tables. Keep every fact a developer acts on. You may leave out, but never add or change a fact.
 - No section on right to left; a direction note goes beside its feature, only when it would surprise.
+- «وليس» for "not X" after a comma, never a bare «لا»: «`2027-12-31T23:59`، وليس `2027-12-31`».
 - A variant's name comes with its class the first time a section names it.
 - Name an element by what the reader sees, not by the English word translated. Prefer everyday words.
 - Do not write a sentence that opens with a class name, or a run of clipped notes.

@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "24/12/2026 - 01:14 PM"
+last_edit: "01/01/2027 - 01:33 PM"
 ---
 
 <section id="expandable-overview" class="nds-content-section nds-doc-overview">
@@ -96,7 +96,7 @@ Pick another component when:
     </div>
     <div class="nds-section-body" markdown="1">
 
-Max Height goes on `.nds-expandable-content`, and Fade on `.nds-expandable`, each in a `style` attribute. In a group, write them on every box.
+Max Height goes on `.nds-expandable-content`, and Fade on `.nds-expandable`, each in a `style` attribute. In a group, write Fade on every box. Max Height can go once on the group.
 
 | Group | Option | Markup | On element | Use |
 |---|---|---|---|---|
@@ -278,7 +278,7 @@ Put `nds-expand-all` on the parent of several expandable boxes. Show More on one
 | Class | Element | Effect |
 |---|---|---|
 | `nds-expand-btn` | the button the script builds | Places the button at the bottom end of the box. Use it to style the button |
-| `nds-expandable-clip` | an element between `.nds-expandable` and `.nds-expandable-content` | The script adds it, and CSS clips the element while the content is limited. Do not write it |
+| `nds-expandable-clip` | an element between `.nds-expandable` and `.nds-expandable-content` | The script adds it, and CSS clips the element while the content is taller than the max height, open or closed. Do not write it |
 {: .nds-table .nds-responsive}
 
 ### Data Attributes

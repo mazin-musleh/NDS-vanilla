@@ -937,8 +937,8 @@
   js: _js/nds-expandable.js
 
 - title: "Helper Classes"
-  description: "Single-purpose classes for your own markup: centering, spacing reset, direction isolation, brand text color, and notes"
-  use_when: "Single-purpose classes for your own markup: centering, spacing reset, direction isolation, brand text colour, and notes. Check here before writing a one-off CSS rule."
+  description: "Single-purpose classes for your own markup: centering, spacing reset, brand text color, and notes"
+  use_when: "Single-purpose classes for your own markup: centering, spacing reset, brand text colour, and notes. Check here before writing a one-off CSS rule."
   category: "Utilities"
   tags: ["CSS"]
   url: "/utilities/helpers.html"

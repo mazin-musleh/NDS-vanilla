@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "26/12/2026 - 06:31 PM"
+last_edit: "01/01/2027 - 01:45 PM"
 ---
 
 <section id="numbers-overview" class="nds-content-section nds-doc-overview">
@@ -86,7 +86,7 @@ Every option goes on the number, `.nds-number-format`. Counter makes it count up
 
 A counter counts from `data-counter-start` to the `data-counter` value when half of it is in view. It runs once, and then the script sets `data-animated` on it. A user who asks the system for reduced motion sees the end value at once, and so does a printed page. The counter adds separators itself, so it needs `nds-number-format` only for a currency or a unit.
 
-The counter reads `data-counter` when the count starts, not when the page loads. A value from a server works: set `data-counter` when the reply arrives, and a counter not yet in view counts to it with no other call. A counter that already ran keeps its old value: remove `data-animated`, then call `NDS.Numbers.init()`.
+The counter reads `data-counter` when the count starts, not when the page loads. A value from a server works: write `data-counter` on the element in the markup, set its value when the reply arrives, and a counter not yet in view counts to it with no other call. A counter that already ran keeps its old value: remove `data-animated`, then call `NDS.Numbers.init()`.
 
 ### Currency Symbol
 {: #currency-format}
@@ -130,7 +130,7 @@ The counter reads `data-counter` when the count starts, not when the page loads.
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Locale Separators</span>
-              <p class="nds-card-description">Separators follow the <code class="nds-inline-code lang-html">lang</code> of the page, and digits are always Latin (0 to 9), whatever the language of the browser. Text before and after the number, the sign and the decimals stay.</p>
+              <p class="nds-card-description">Separators follow the <code class="nds-inline-code lang-html">lang</code> of the page, and the script writes Latin digits (0 to 9), whatever the language of the browser. Text before and after the number, the sign and the decimals stay.</p>
             </div>
           </div>
         </li>
@@ -185,8 +185,8 @@ The counter reads `data-counter` when the count starts, not when the page loads.
     </div>
     <div class="nds-section-body nds-prose" markdown="1">
 
-- Write the number in plain digits, with commas or no separators. It shows before the script runs. The script cannot read other separators, such as `3.240.000`.
-- Write `0` as a counter's text. It shows until the count starts.
+- Write the number in plain digits, with commas or no separators. It shows before the script runs. The script cannot read other separators, such as `3.240.000`, or Arabic digits, such as `٣٢٤٠`: that number stays as written. Only a counter reads Arabic digits.
+- When `data-counter` holds the end value, write `0` as the counter's text. It shows until the count starts.
 - Write the number with the decimals you want shown. `1250.50` shows as `1,250.50`, and a counter with `data-counter="98.6"` counts with one decimal.
 - Use `data-currency`, not a symbol in the text. See [Currency Symbol](#currency-format).
 - A screen reader does not read the SAR icon. Where the currency matters, add it as hidden text after the number: `<span class="nds-number-format" data-currency="SAR">1250 <span class="nds-sr-only">riyals</span></span>`.

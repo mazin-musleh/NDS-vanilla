@@ -1150,3 +1150,67 @@ Thumb: "ملتصق بطرف الشاشة"
 "Sits against the screen edge, square on that side": "يلتصق الزر بطرف الشاشة، وزواياه من تلك الجهة قائمة"
 A count on the edge of the button: "عدد على طرف الزر"
 Add FAB: "إضافة زر عائم"
+
+# Copy
+Icon Only: "أيقونة فقط"
+From Element: "نص من عنصر آخر"
+Label Swap: "تغيير نص الزر"
+Announcement: "عبارة قارئ الشاشة"
+'The label reads "Copied" after the copy': "يتغير نص الزر إلى «تم النسخ» بعد النسخ"
+What a screen reader says after the copy: "ما يعلنه قارئ الشاشة بعد النسخ"
+
+# Expandable Content
+Show More on one card opens both: "زر «عرض المزيد» في إحدى البطاقتين يفتحهما معًا"
+Max Height: "ارتفاع الجزء الظاهر"
+300px: "300 بكسل"
+150px: "150 بكسل"
+Fade: "طول التلاشي"
+35%: "35%"
+60%: "60%"
+
+# Helper Classes
+Class: "التنسيق"
+Flush: "بلا هوامش ولا حدود"
+Flush sides: "بلا هامش من الجانبين"
+Flush top and bottom: "بلا هامش علوي وسفلي"
+Brand Color: "نص بلون الهوية"
+Note Status: "لون الملاحظة"
+"Removes padding, margin, border and corner radius": "يزيل الهوامش والحدود واستدارة الزوايا"
+Removes only the padding at the start and the end: "يزيل الهامش الداخلي من اليمين واليسار فقط"
+Removes only the padding above and below: "يزيل الهامش الداخلي من الأعلى والأسفل فقط"
+
+# Hidden
+Hide At: "يختفي على"
+Screen Readers: "قارئ الشاشة"
+Keep for Screen Readers: "يبقى لقارئ الشاشة"
+Hidden on phones: "يختفي إذا كان عرض الشاشة أقل من 600 بكسل"
+Hidden on tablets: "يختفي إذا كان عرض الشاشة من 600 إلى 959 بكسل"
+Hidden on desktops: "يختفي إذا كان عرض الشاشة 960 بكسل فأكثر"
+"The hidden attribute: hidden at every width": "تخفيه السمة hidden مهما كان عرض الشاشة"
+Hidden on screen only. Screen readers still read it: "يختفي عن العين فقط، ويظل قارئ الشاشة يقرؤه"
+
+# Numbers
+SAR: "ريال سعودي"
+USD: "دولار أمريكي"
+EUR: "يورو"
+GBP: "جنيه إسترليني"
+JPY: "ين ياباني"
+CNY: "يوان صيني"
+INR: "روبية هندية"
+KRW: "وون كوري"
+TRY: "ليرة تركية"
+Unit: "وحدة القياس"
+Any text after the number: "أي نص بعد الرقم"
+Counter: "عداد متحرك"
+Counts up when it scrolls into view: "يبدأ العد عندما يظهر الرقم على الشاشة"
+Start From: "البدء من رقم قريب"
+"Counts from 3,000,000, not from 0": "يبدأ العد من 3,000,000، لا من الصفر"
+"2000 ms": "عد أبطأ"
+Slower than the 1000 ms default: "يستمر العد ثانيتين بدلًا من ثانية واحدة"
+
+# Print
+Print Target: "طباعة جزء من الصفحة"
+Hide on Paper: "إخفاء عنصر عند الطباعة"
+
+# Truncate Text
+Lines: "عدد الأسطر"

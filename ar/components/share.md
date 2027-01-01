@@ -4,9 +4,9 @@ title: المشاركة (Share)
 hero_title: المشاركة (Share)
 hero_description: أزرار تشارك رابط الصفحة على X وLinkedIn وWhatsApp ومواقع أخرى، أو ترسله إلى تطبيقات الجهاز، أو تنسخه إلى الحافظة.
 breadcrumb: [["المكونات", "/ar/components"]]
-last_edit: "01/01/2027 - 01:33 AM"
+last_edit: "01/01/2027 - 01:33 PM"
 options: { Structure: "طريقة العرض", Inline: "أزرار في صف" }
-read: { overview: "aed938", markup: "eb0a78", behavior: "595bcc", features: "b514bc", practices: "1047b1", related: "e97ae5" }
+read: { overview: "aed938", markup: "eb0a78", behavior: "595bcc", features: "43b515", practices: "1047b1", related: "e97ae5" }
 ---
 
 ## نظرة عامة {#overview}
@@ -60,7 +60,7 @@ read: { overview: "aed938", markup: "eb0a78", behavior: "595bcc", features: "b51
 
 ## المزايا {#features}
 
-- {plug-socket} **تشغيل تلقائي:** تعمل أزرار المشاركة دون كتابة JavaScript، ومنها الأزرار التي تضاف بعد تحميل الصفحة. أما زر `nds-share-device` المضاف لاحقًا، فلا يظهر إلا بعد استدعاء `NDS.Share.init()`.
+- {plug-socket} **تشغيل تلقائي:** تعمل أزرار المشاركة دون كتابة JavaScript، ومنها الأزرار التي تضاف بعد تحميل الصفحة. ويلزم استدعاء `NDS.Share.init()` في حالتين: إذا لم يكن في الصفحة أي زر مشاركة عند تحميلها، أو إذا أضيف زر `nds-share-device` لاحقًا، لأنه يبقى مخفيًا حتى ذلك الحين.
 - {share-04} **مشاركة على المواقع:** تفتح صفحة المشاركة على X أو LinkedIn أو WhatsApp في نافذة صغيرة مقاسها 600×400. ويصل العنوان مع الرابط إلى X وWhatsApp، أما LinkedIn فيصل إليه الرابط وحده.
 - {link-04} **تأكيد نسخ الرابط:** يستخدم زر «نسخ الرابط» أداة <a href="../../utilities/copy">Copy</a>، فتظهر علامة الصح ثانيتين، ويتغير النص إلى «تم النسخ»، ويعلن ذلك قارئ الشاشة.
 - {copy-01} **عدة مشاركات في الصفحة:** يمكن أن تضم الصفحة أي عدد من عناصر `nds-share`، ولكل عنصر منها رابطه وعنوانه.

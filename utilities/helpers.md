@@ -2,13 +2,13 @@
 layout: page
 title: Helper Classes
 hero_title: Helper Classes
-hero_description: Single-purpose CSS classes for the markup you write around NDS components, covering centering, spacing resets, direction isolation, brand-colored text, and small notes
+hero_description: Single-purpose CSS classes for the markup you write around NDS components, covering centering, spacing resets, brand-colored text, and small notes
 breadcrumb: [["Utilities", "/components/?shelf=Utilities"]]
 lang: en
 direction: ltr
 since: "1.7.0"
 updated: "2.4.x"
-last_edit: "30/12/2026 - 08:21 PM"
+last_edit: "01/01/2027 - 01:33 PM"
 ---
 
 <section id="helpers-overview" class="nds-content-section nds-doc-overview">
@@ -18,7 +18,7 @@ last_edit: "30/12/2026 - 08:21 PM"
     </div>
     <div class="nds-section-body nds-prose" markdown="1">
 
-Helper classes are six CSS classes for the markup you write yourself: a wrapper, a custom panel, a line of text. Each class does one thing. `nds-center` centers, and `nds-flush` removes spacing, `nds-flush-inline` and `nds-flush-block` remove only the side or the top and bottom padding. `nds-color-primary` sets the brand text color. `nds-note` makes a small line of secondary text.
+Helper classes are six CSS classes for the markup you write yourself: a wrapper, a custom panel, a line of text. Each class does one thing. `nds-center` centers. `nds-flush` removes spacing, and `nds-flush-inline` and `nds-flush-block` remove only the side or the top and bottom padding. `nds-color-primary` sets the brand text color. `nds-note` makes a small line of secondary text.
 
 Pick another component when:
 
@@ -114,7 +114,7 @@ The canon is a request confirmation on an Arabic page. Each Class chip adds its 
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Priority Over Component Styles</span>
-              <p class="nds-card-description"><code class="nds-inline-code lang-html">nds-center</code>, <code class="nds-inline-code lang-html">nds-flush</code>, <code class="nds-inline-code lang-html">nds-flush-inline</code> and <code class="nds-inline-code lang-html">nds-flush-block</code> use <code class="nds-inline-code lang-css">!important</code>, so they apply on any element, even one a component styles, with no extra selector.</p>
+              <p class="nds-card-description">The text alignment of <code class="nds-inline-code lang-html">nds-center</code> and all of <code class="nds-inline-code lang-html">nds-flush</code>, <code class="nds-inline-code lang-html">nds-flush-inline</code> and <code class="nds-inline-code lang-html">nds-flush-block</code> use <code class="nds-inline-code lang-css">!important</code>, so they apply on any element, even one a component styles, with no extra selector.</p>
             </div>
           </div>
         </li>
@@ -127,7 +127,7 @@ The canon is a request confirmation on an Arabic page. Each Class chip adds its 
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Palette Colors</span>
-              <p class="nds-card-description">Brand text and the four note statuses read the text color tokens, so a custom palette changes them with the rest of the page.</p>
+              <p class="nds-card-description">Brand text follows a custom palette with the rest of the page. The four note statuses keep the fixed status colors. All of them change in dark mode.</p>
             </div>
           </div>
         </li>

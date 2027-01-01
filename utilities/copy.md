@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "26/12/2026 - 12:08 AM"
+last_edit: "01/01/2027 - 01:33 PM"
 ---
 
 <section id="copy-overview" class="nds-content-section nds-doc-overview">
@@ -136,7 +136,7 @@ Label Swap and Announcement go on the copy button. Label Swap needs a `.nds-labe
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Automatic Start</span>
-              <p class="nds-card-description">One click listener on the page serves every <code class="nds-inline-code lang-html">.nds-copy</code>, including the buttons you add later. You write no script.</p>
+              <p class="nds-card-description">One click listener on the page serves every <code class="nds-inline-code lang-html">.nds-copy</code>, including the buttons you add later. On a page that had none at load, call <code class="nds-inline-code lang-js">NDS.Copy.init()</code>.</p>
             </div>
           </div>
         </li>

@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.4.0"
 updated: "2.1.2"
-last_edit: "27/11/2026 - 03:01 PM"
+last_edit: "01/01/2027 - 01:45 PM"
 ---
 
 <section id="hidden-overview" class="nds-content-section nds-doc-overview">
@@ -40,7 +40,7 @@ Pick another component when:
 <script type="text/html" id="hidden-button" data-canon data-variants="hidden-variants-table">
 <button class="nds-btn nds-neutral" type="button">
   <i class="nds-icon nds-hgi-share-01" aria-hidden="true"></i>
-  <span class="nds-label" data-hidden="sm">Share</span>
+  <span class="nds-label" data-hidden="sm sr">Share</span>
 </button>
 </script>
     </div>
@@ -54,7 +54,7 @@ Pick another component when:
     </div>
     <div class="nds-section-body" markdown="1">
 
-The canon is a Share button, and every option goes on its label. The label starts hidden on phones (SM). SM, MD and LG add tokens to one `data-hidden` attribute, and any mix can be on: SM and MD together write `data-hidden="sm md"`. Always writes the `hidden` attribute instead, so it is off while a width is chosen. Keep for Screen Readers adds the `sr` token to `data-hidden`, so it needs a width first.
+The canon is a Share button, and every option goes on its label. The label starts hidden on phones (SM) and kept for screen readers, so the button keeps its name. SM, MD and LG add tokens to one `data-hidden` attribute, and any mix can be on: SM and MD together write `data-hidden="sm md"`. Always writes the `hidden` attribute instead, so it is off while a width or Keep for Screen Readers is chosen. Keep for Screen Readers adds the `sr` token to `data-hidden`, so it does nothing without a width.
 
 | Group | Option | Markup | On element | Use |
 |---|---|---|---|---|
@@ -62,7 +62,7 @@ The canon is a Share button, and every option goes on its label. The label start
 | Hide At (any) | MD (hint: Hidden on tablets) | `[data-hidden~="md"]` | `.nds-label:not([hidden])` | Hides the element on screens from 600px to 959px |
 | Hide At (any) | LG (hint: Hidden on desktops) | `[data-hidden~="lg"]` | `.nds-label:not([hidden])` | Hides the element on screens 960px and wider |
 | Hide At (any) | Always (hint: The hidden attribute: hidden at every width) | `[hidden]` | `.nds-label:not([data-hidden])` | Hides the element at every width and from screen readers. Use it for state your script turns on and off. Never on a button's only label: the button loses its name |
-| Screen Readers | Keep for Screen Readers (hint: Hidden on screen only. Screen readers still read it) | `[data-hidden~="sr"]` | `.nds-label[data-hidden]` | Hides the element on screen only, and screen readers still read it. On a button label, the button shows only its icon and keeps its name |
+| Screen Readers | Keep for Screen Readers (default) (hint: Hidden on screen only. Screen readers still read it) | `[data-hidden~="sr"]` | `.nds-label[data-hidden]` | Hides the element on screen only, and screen readers still read it. On a button label, the button shows only its icon and keeps its name |
 {: #hidden-variants-table .nds-table .nds-responsive}
 
 </div>
@@ -176,7 +176,7 @@ The canon is a Share button, and every option goes on its label. The label start
 - Use `data-hidden` instead of your own media query. Its ranges match the NDS breakpoints.
 - `hidden` and `data-hidden` without `sr` also hide the element from screen readers. Add `sr` when the text must still be read.
 - To show only a button's icon on phones, write `data-hidden="sm sr"` on its label. Never hide the label without `sr`: the button loses its name.
-- A button whose label `data-hidden` hides is a square icon button in that range, as `nds-icon-only` makes it.
+- A button whose label `data-hidden` hides is a square icon button in that range, as `nds-icon-only` makes it. A full-width button, `nds-full`, keeps its width.
 - Use `nds-sr-only` for text that only screen readers need at every width, such as a word that tells screen readers what a number badge counts.
 - Do not hide a main action on phones. Move it into a [Dropmenu](../components/dropmenu), so the user can still reach it.
 - A hidden element still loads its images and frames. Leave heavy content out of the markup instead of hiding it.
