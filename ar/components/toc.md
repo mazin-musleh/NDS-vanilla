@@ -16,7 +16,7 @@ read: { overview: "6d2e5f", markup: "5bfb55", behavior: "8fd364", features: "827
 
 وفي بعض الحالات يكون مكوّن آخر أنسب:
 
-- روابط إلى صفحات أخرى، لا إلى أقسام الصفحة نفسها: [Drawer](../../components/drawer)
+- روابط إلى صفحات أخرى، وليس إلى أقسام الصفحة نفسها: [Drawer](../../components/drawer)
 - نموذج أو مهمة من عدة خطوات: [Stepper](../../components/stepper)
 - التبديل بين أجزاء تظهر في مكان واحد: [Tabs](../../components/tabs)
 

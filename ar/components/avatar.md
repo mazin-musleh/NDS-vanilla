@@ -18,7 +18,7 @@ read: { overview: "ab56c2", markup: "9a6def", features: "090edf", practices: "09
 وفي حالتين يكون مكوّن آخر أنسب:
 
 - عرض الاسم والمسمى الوظيفي بجانب الصورة الشخصية: [Persona](../../components/persona)
-- أيقونة تدل على حالة أو نوع، لا على شخص: [Featured Icons](../../components/featured-icon)
+- أيقونة تدل على حالة أو نوع، وليس على شخص: [Featured Icons](../../components/featured-icon)
 
 ## الكود {#markup}
 

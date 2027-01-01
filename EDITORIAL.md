@@ -136,6 +136,7 @@ This paragraph from the Arabic Get Started guide is the owner's reference for to
 - **Verbs, not chains of nouns.** «عندما يجد الوكيل خللًا», not «عند اكتشاف خلل». Two nouns in a row are fine, four are not.
 - **Turn a long list of nouns into questions or short sentences.** «ما رابط ملفات القالب؟ وكيف تُنقل الصفحات القائمة؟»
 - **Check that the Arabic term means the same thing.** "Data rules" is «شروط البيانات»: «قواعد البيانات» means databases. "The site holds the stamp" is «للموقع تسجيل في الختم الرقمي», not «يتحقق من الختم».
+- **"X, not Y" is «وليس»,** never a bare «لا» after the comma: «القيمة الصحيحة هي `2027-12-31T23:59`، وليس `2027-12-31`». «لا» stays before a verb («لا يظهر في القائمة») and in «لا … ولا».
 - **Connect sentences the Arabic way:** «و», «فـ», «لذلك», «لأن», «أما … فـ». Arabic carries longer sentences than English, so do not copy the English full stops.
 - **Drop the translated phrases:**
 

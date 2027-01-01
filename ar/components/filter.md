@@ -24,9 +24,9 @@ read: { overview: "1e143b", markup: "47deeb", behavior: "e4e3d3", features: "c40
 
 وفي بعض الحالات يكون مكوّن آخر أنسب:
 
-- الانتقال بين أقسام، لا بين قيم في قائمة واحدة: [Tabs](../../components/tabs) أو [Side Menu](../../ui-shell/sidemenu)
+- الانتقال بين أقسام، وليس بين قيم في قائمة واحدة: [Tabs](../../components/tabs) أو [Side Menu](../../ui-shell/sidemenu)
 - حقل يقترح كلمات أثناء الكتابة: [Autocomplete](../../components/autocomplete)
-- اختيار قيم لنموذج، لا لتصفية قائمة: [Multiselect](../../components/multiselect)
+- اختيار قيم لنموذج، وليس لتصفية قائمة: [Multiselect](../../components/multiselect)
 
 ## الكود {#markup}
 
@@ -131,7 +131,7 @@ read: { overview: "1e143b", markup: "47deeb", behavior: "e4e3d3", features: "c40
 
 قد يحتاج الموقع إلى إرسال الطلب بنفسه، كطلب POST يحمل بيانات JSON. وفي النموذج الذي يحمل `data-ajax`، يقع الحدث `nds:filter:request` قبل كل طلب، فيوقف الكود الطلب التلقائي بـ`preventDefault()` ويرسل طلبه. وعند وقوع الحدث تكون التصفية الجديدة ظاهرة في الصفحة وفي الرابط، ولذلك يلزم استدعاء `detail.rollback()` إذا فشل الطلب، حتى تعود كما كانت.
 
-ويقع الحدث على التصفية، لا على النموذج. فإذا لم تكن التصفية داخل النموذج، فالأفضل متابعته على `document` والتحقق من `detail.form`، كما في المثال:
+ويقع الحدث على التصفية، وليس على النموذج. فإذا لم تكن التصفية داخل النموذج، فالأفضل متابعته على `document` والتحقق من `detail.form`، كما في المثال:
 
 {% en #filter-request-js %}
 

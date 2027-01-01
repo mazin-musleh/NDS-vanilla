@@ -20,7 +20,7 @@ read: { overview: "d7d80d", markup: "a6b6a0", behavior: "bb4f1f", features: "8f5
 
 وفي بعض الحالات يكون جزء آخر من الصفحة أنسب:
 
-- عنوان لقسم من المحتوى، لا للصفحة كلها: [Section](../../layout/section)
+- عنوان لقسم من المحتوى، وليس للصفحة كلها: [Section](../../layout/section)
 - صفحة تخبر الزائر بأن ما يبحث عنه غير موجود، أو بنجاح الإرسال أو فشله: [Status Section](../../layout/status-section)
 - شرائح من البطاقات أو الصور داخل المحتوى: [Swiper](../../components/swiper)
 
