@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "22/12/2026 - 05:16 AM"
+last_edit: "01/01/2027 - 01:57 PM"
 ---
 
 <section id="ipv-overview" class="nds-content-section nds-doc-overview">
@@ -134,7 +134,7 @@ The zoom badge goes on every `.nds-ipv-image-card` in the markup.
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Gallery Navigation</span>
-              <p class="nds-card-description">The arrow buttons show the image of the previous or next thumbnail on the page, and a counter shows the position. With one thumbnail on the page, the arrows and the counter are hidden.</p>
+              <p class="nds-card-description">The arrow buttons show the image of the previous or next thumbnail in the gallery, and a counter shows the position. With one thumbnail in the gallery, the arrows and the counter are hidden.</p>
             </div>
           </div>
         </li>
@@ -296,7 +296,7 @@ One viewer serves the whole page. The methods below drive it. The viewer fires n
 |---|---|
 | `NDS.Ipv.init()` | Starts the viewer and gives thumbnails added since the last call `tabindex` and `role`. The loader calls it when the page has a thumbnail. Call it after you add thumbnails |
 | `NDS.Ipv.open(img)` | Opens the viewer on that thumbnail |
-| `NDS.Ipv.close()` | Closes the viewer and returns focus to the thumbnail |
+| `NDS.Ipv.close()` | Closes the viewer and returns focus to the element that had it before the viewer opened, such as the thumbnail |
 | `NDS.Ipv.prev()`, `NDS.Ipv.next()` | Moves to the previous or the next thumbnail in its gallery |
 | `NDS.Ipv.resetZoom()` | Resets the zoom and the position |
 | `NDS.Ipv.toggleControls()` | Does what the eye button does |

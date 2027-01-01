@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.4.0"
-last_edit: "21/12/2026 - 09:53 PM"
+last_edit: "01/01/2027 - 01:57 PM"
 ---
 
 <section id="date-overview" class="nds-content-section nds-doc-overview">
@@ -166,7 +166,7 @@ A date is a calendar day: a JavaScript `Date` at local midnight. `parse` returns
 ### Markup Dates
 {: #date-markup-dates}
 
-The script reads the date from `datetime`, never from the text, and writes the text before the page shows, so the line does not shift. It writes a `<time>` with its own `data-calendar` or `data-date-format`, in the nearest calendar and format. Any other `<time>` already reads right, so it stays as written.
+The script reads the date from `datetime`, never from the text, and writes the text before the page shows, so the line does not shift. It writes a `<time>` with its own `data-calendar` when the calendar is Hijri, and one with its own `data-date-format`, in the nearest calendar and format. Any other `<time>` already reads right, so it stays as written: `data-calendar="gregory"` alone changes nothing.
 
 `datetime` holds `YYYY-MM-DD`, with or without a time. A time with a zone, such as `Z` or `+03:00`, counts in the site's timezone. A value that is not a full date is left as written, and without JavaScript the text you wrote stays. With `data-date-era`, a Hijri date ends in «هـ» on an Arabic page and AH on an English one.
 
@@ -305,12 +305,12 @@ A `<time data-date-today>` holds today, in the site's timezone. The script write
 
 | Attribute | Element | Effect |
 |---|---|---|
-| `data-timezone` | `<html>` | The site's timezone, as an IANA name such as `Asia/Riyadh`. It sets today in `getToday()`, Date Picker, Today, [Clock](../components/clock), and the date in an Export file name. Without it, the visitor's timezone applies |
+| `data-timezone` | `<html>` | The site's timezone, as an IANA name such as `Asia/Riyadh`. It sets today in `getToday()`, Date Picker, Today, [Clock](../components/clock), a [Countdown](../components/countdown) deadline with no offset, and the date in an Export file name. Without it, the visitor's timezone applies |
 | `data-date-format` | `<html>` | The site's date format, in the tokens below. `parse` and `format` use it when you name no format. The default is `DD/MM/YYYY` |
 | `data-date-format` | any element | The date format of the content inside it. The nearest one wins over the one on `<html>`. A Date Picker without its own `data-format`, and Sort when it reads a date from text, use it |
 | `data-calendar` | `<html>`, or any element | `hijri` or `gregory`, the calendar of the dates inside it. The nearest one wins. Date Picker, markup dates and Sort read it. The default is Gregorian |
 | `data-week-start` | `<html>`, or any element | `sun`, `mon`, `tue`, `wed`, `thu`, `fri` or `sat`: the first day of the week inside it. The nearest one wins. The Date Picker's grid starts on it. The default is Sunday, and any other value warns in the console and uses Sunday |
-| `data-calendar` | a `<time>` with `datetime` | On the `<time>` itself it opts the date in: `hijri` shows it in Hijri, `gregory` in Gregorian, and an empty value takes the nearest ancestor's calendar. It shows in the nearest `data-date-format`, its own included. See [Markup Dates](#date-markup-dates) |
+| `data-calendar` | a `<time>` with `datetime` | On the `<time>` itself it opts the date in: `hijri` shows it in Hijri, in the nearest `data-date-format`, its own included. An empty value takes the nearest ancestor's calendar. `gregory` keeps the date Gregorian inside a Hijri part of the page: the text stays as written, unless the `<time>` has its own `data-date-format`. See [Markup Dates](#date-markup-dates) |
 | `data-date-format` | a `<time>` with `datetime` | Written on the `<time>` itself: the script writes the date from `datetime` in this format, in the nearest `data-calendar`. A `<time>` with neither attribute is left as written |
 | `data-date-today` | a `<time>` | Written bare. The script writes the `<time>`'s `datetime` and text, and writes them again at the site's midnight. Write no `datetime`. See [today](#date-today) |
 | `data-date-era` | a `<time>` shown in Hijri | Written bare. Adds the era word after the Hijri date: «هـ» on an Arabic page, AH on an English one, from the `date` section of the [string pack](../core/i18n) |
@@ -345,7 +345,7 @@ Any other character is literal. A format with no day, such as `MM/YYYY`, parses 
 | `calendar` | `'gregory'` | The calendar of the text: `'gregory'` or `'hijri'`, the two calendars of Saudi Arabia. `'hijri'` is Umm al-Qura (`'islamic-umalqura'`) |
 | `locale` | the `lang` of `<html>` | The language of the text. Only for the `format` method: the text the browser writes, with other options and no `format`, and the name `MMMM` writes |
 | `numerals` | `'latn'` | The digits. `'arab'` writes Arabic digits. Only for the `format` method |
-| `era` | `false` | `true` ends a Hijri date in the era word, such as `AH` in English and `هـ` in Arabic. A Gregorian date takes none. Only for the `format` method, with `format` |
+| `era` | `false` | `true` ends a Hijri date in the era word, such as `AH` in English and `هـ` in Arabic. A Gregorian date takes none. Only for the `format` method, with `format` or the site's format |
 | any other option | — | Only for the `format` method: passed to `Intl.DateTimeFormat`, such as `weekday`, `day`, `month`, `year` and `timeZone` |
 {: .nds-table .nds-responsive}
 
@@ -371,7 +371,7 @@ Any other character is literal. A format with no day, such as `MM/YYYY`, parses 
 | `NDS.Date.getWeekStart(element)` | Returns the nearest `data-week-start` around `element`, the element's own included, as 0 (Sunday) to 6 (Saturday). Returns 0 when there is none. Pass it as `weekStart` |
 | `NDS.Date.readWeekdays(text)` | Returns the weekdays in `text`, words from `sun` to `sat` with spaces or commas between them, as numbers from 0 (Sunday) to 6 (Saturday): `'fri sat'` gives `[5, 6]`. A word that is not a weekday is skipped, with a warning in the console. The Date Picker reads `data-disabled-weekdays` with it |
 | `NDS.Date.getStartOfWeek(date, weekStart)` | Returns the first day of the week that holds `date`, as a `Date` at local midnight. `weekStart` is 0 (Sunday) by default |
-| `NDS.Date.fill(root)` | Writes the text of every `<time>` in `root`, and of `root` itself, that has its own `data-calendar`, `data-date-format` or `data-date-today`, and of every empty [Date Tile](../components/date-tile). The loader runs it at load, and `NDS.init.mount()` on markup added later |
+| `NDS.Date.fill(root)` | Writes the text of every `<time>` in `root`, and of `root` itself, that shows in Hijri by its own `data-calendar`, or has its own `data-date-format` or `data-date-today`, and of every empty [Date Tile](../components/date-tile). The loader runs it at load, and `NDS.init.mount()` on markup added later |
 | `NDS.Date.fillTile(tile, options)` | Writes a Date Tile's parts from its `datetime` and `data-date-end`, and adds them to an empty tile. `calendar` and `locale` default to the nearest `data-calendar` and `lang`. A Calendar calls it for each event |
 | `NDS.Date.init()` | Writes every markup date on the page, and follows a change of `lang` on `<html>`. The loader runs it |
 {: .nds-table .nds-responsive}

@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "24/12/2026 - 10:00 AM"
+last_edit: "01/01/2027 - 01:57 PM"
 ---
 
 <section id="voice-overview" class="nds-content-section nds-doc-overview">
@@ -193,7 +193,7 @@ A button inside `.nds-form-control` dictates into that field's input or text are
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Live Transcript</span>
-              <p class="nds-card-description">Words show in the field while the user speaks. They go in at the caret, or over the selected text, and the rest of the text stays. A field the user was not in takes them at the end. The final text fires <code class="nds-inline-code lang-js">input</code> and <code class="nds-inline-code lang-js">change</code>, so a form treats it like typed text.</p>
+              <p class="nds-card-description">Words show in the field while the user speaks. They go in at the caret, or over the selected text, and the rest of the text stays. A field the user was not in takes them at the end. Each update fires <code class="nds-inline-code lang-js">input</code>, and the last one also fires <code class="nds-inline-code lang-js">change</code>, so a form treats it like typed text.</p>
             </div>
           </div>
         </li>
@@ -232,7 +232,7 @@ A button inside `.nds-form-control` dictates into that field's input or text are
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Time Limit</span>
-              <p class="nds-card-description">The mic closes 30 seconds after it opens, and the field shows a timeout message. It also closes when focus leaves the field and its button, when the form is sent, when the visitor opens another tab, or when the button is removed from the page. Text that the visitor types around the dictated words stays; a change to the words themselves closes the mic.</p>
+              <p class="nds-card-description">The mic closes when the browser has the final text, or 30 seconds after it opens with a timeout message under the field. It also closes when focus leaves the field and its button, when the form is sent, when the visitor opens another tab, or when the button is removed from the page. Text that the visitor types around the dictated words stays; a change to the words themselves closes the mic.</p>
             </div>
           </div>
         </li>
@@ -266,6 +266,7 @@ A button inside `.nds-form-control` dictates into that field's input or text are
 - Do not point it at a read-only field or a `<select>`. The mic does not open for them.
 - Write `aria-label="Start voice input"` and `aria-pressed="false"` on the button.
 - Keep the `nds-hgi-mic-01` icon as an `<i>` directly inside the button. The color animation styles only that element.
+- Some browsers send the recording to their maker, which turns it into text. Say so in your privacy notice.
 - The browser asks for permission to use the mic the first time. When voice input is a main part of a service, say why in the info text.
 - To hide voice input on a browser without speech recognition, remove the button when `NDS.VoiceInput.isSupported()` returns `false`. The JavaScript example below does this.
 - For the label, info text, feedback and the required mark, see [Forms](../components/form). They work the same on every field.
@@ -289,7 +290,7 @@ A button inside `.nds-form-control` dictates into that field's input or text are
 | `data-voice-target` | `.nds-voice-input` | The `id`, `name` or `data-name` of the field to dictate into. With it, the button can sit anywhere on the page |
 | `aria-pressed` | `.nds-voice-input` | Write `false` at page load. The script sets `true` when the mic opens, and `false` when it closes |
 | `aria-label` | `.nds-voice-input` | Write "Start voice input" at page load. The script sets "Stop voice input" when the mic opens. When it closes, the script sets "Start voice input" with the language name, such as "Start voice input (English)". Both labels are in the page language |
-| `data-name` | the target `input` or `textarea` | The script matches the `data-voice-target` value against it when no `id` or `name` matches |
+| `data-name` | the target `input` or `textarea` | The script matches the `data-voice-target` value against it when no `id` matches, and no `name` in the same form |
 | `data-state~="listening"` | `.nds-form-container` of the target field | The script adds it when the mic opens, and removes it when the mic closes. It makes the mic icon cycle color |
 {: .nds-table .nds-responsive}
 
@@ -304,15 +305,16 @@ The `NDS.VoiceInput` script loads after the page shows. Until it loads, each cal
 | `NDS.VoiceInput.isSupported()` | Returns `true` when the browser has speech recognition |
 {: .nds-table .nds-responsive}
 
-Voice input fires no events of its own. When the final text lands, the field fires `input` and `change`. The full API is in the banner of `_js/nds-voice-input.js`.
+Voice input fires no events of its own. The field fires `input` each time words land, and `change` when the dictation ends. The full API is in the banner of `_js/nds-voice-input.js`.
 
 <script type="text/html" id="voice-js" data-canon data-lang="js">
 // Remove the buttons on a browser without speech recognition
-if (!NDS.VoiceInput.isSupported()) {
+(async function () {
+  if (await NDS.VoiceInput.isSupported()) return;
   document.querySelectorAll('.nds-voice-input').forEach(function (button) {
     button.remove();
   });
-}
+})();
 
 // A dictation fires change, like typed text
 document.getElementById('voice-search').addEventListener('change', function (e) {
@@ -333,9 +335,9 @@ The script shows these under the field for 4 seconds, in the page language. They
 | `network` | Network error | خطأ في الشبكة |
 | `aborted` | Voice input cancelled | تم إلغاء الإدخال الصوتي |
 | `language-not-supported` | Language not supported | اللغة غير مدعومة |
-| `timeout` | Voice input timed out | انتهت مهلة إدخال الصوت |
-| `unsupported` | Voice input is not supported in this browser | إدخال الصوت غير مدعوم في هذا المتصفح |
-| Any other code | Voice input error | خطأ في إدخال الصوت |
+| `timeout` | Voice input timed out | انتهت مهلة الإدخال الصوتي |
+| `unsupported` | Voice input is not supported in this browser | الإدخال الصوتي غير مدعوم في هذا المتصفح |
+| Any other code | Voice input error | خطأ في الإدخال الصوتي |
 {: .nds-table .nds-responsive}
 
 </div>

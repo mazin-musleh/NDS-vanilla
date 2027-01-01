@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.1.0"
 updated: "2.4.0"
-last_edit: "01/01/2027 - 01:34 AM"
+last_edit: "01/01/2027 - 01:57 PM"
 ---
 
 <section id="head-overview" class="nds-content-section nds-doc-overview">
@@ -333,6 +333,7 @@ A strict policy blocks inline code, so the gate and the inline script each need 
 | UI icons (`nds-icon`) | `img-src data:`: each icon is an inline SVG mask |
 | Content icons (`hgi`) | `font-src data:`: an inline font holds each icon's space while the icon font loads |
 | A `style` attribute on your markup (`style="--gap: 16px"`) | `'unsafe-inline'`. No nonce or hash covers an attribute, so move the value to a class |
+| [Weather](../components/weather) on the page | `https://api.open-meteo.com` in `connect-src`, next to `'self'`. Add the line to the policy below |
 | Trusted Types (`require-trusted-types-for 'script'`) | The policy name `nds` in `trusted-types`. See [Trusted Types](#trusted-types) |
 {: .nds-table .nds-responsive}
 

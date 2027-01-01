@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.0.0"
-last_edit: "05/11/2026 - 12:02 PM"
+last_edit: "01/01/2027 - 01:57 PM"
 ---
 
 <section id="date-tile-overview" class="nds-content-section nds-doc-overview">
@@ -156,7 +156,7 @@ The Drawer row, Card header and Timeline structures show the tile beside the tex
 | Structure | Card header | canon `#date-tile-card` | — | One dated item in a [Card](../components/card), such as an exam or an event. The tile and `nds-card-text` share the header, and the header centers the text on the tile |
 | Structure | Timeline | canon `#date-tile-timeline` | — | Dated events in order, such as an exam schedule. `nds-row nds-middle` on each step's content puts the tile beside the text. The tile follows the step state. See [Timeline](../components/timeline) |
 | Structure | Range | canon `#date-tile-range` | — | A span of days, such as an exam period. `data-date-end` holds the last day. The tile is wider and has no weekday. Across two months it names both, such as Dec–Jan |
-| Structure | Manual | canon `#date-tile-manual` | — | The parts and their text written by hand. The script leaves the tile as written, so the text does not follow the page's language or calendar. Use it for text of your own, such as a short Hijri month name: the script writes the full one. Keep `datetime`: it still holds the date |
+| Structure | Manual | canon `#date-tile-manual` | — | The parts and their text written by hand. The script leaves the tile as written, so the text does not follow the page's language or calendar. A [Calendar](../components/calendar) writes its events' tiles itself. Use it for text of your own, such as a short Hijri month name: the script writes the full one. Keep `datetime`: it still holds the date |
 | Size | SM | `.nds-sm` | `.nds-date-tile` | Smaller text, 48px wide, for a dense list |
 | Size | MD (default) | — | — | 56px wide, for a list row |
 | Size | LG | `.nds-lg` | `.nds-date-tile` | Larger text, 72px wide, for a card header |
@@ -232,7 +232,7 @@ The Drawer row, Card header and Timeline structures show the tile beside the tex
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Aligned Lists</span>
-              <p class="nds-card-description">Every tile of one size has the same fixed width, so the titles in a list of rows line up. A weekday or a month too long for the width ends in an ellipsis.</p>
+              <p class="nds-card-description">Every single-day tile of one size has the same fixed width, so the titles in a list of rows line up. A weekday or a month too long for the width ends in an ellipsis.</p>
             </div>
           </div>
         </li>

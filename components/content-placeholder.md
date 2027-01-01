@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.5.0"
 updated: "2.0.0"
-last_edit: "10/10/2026 - 05:28 PM"
+last_edit: "01/01/2027 - 01:57 PM"
 ---
 
 <section id="placeholder-overview" class="nds-content-section nds-doc-overview">
@@ -92,7 +92,7 @@ Pick another component when:
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Fills Its Region</span>
-              <p class="nds-card-description">It fills a parent that has a height, such as a panel body. In a parent that takes its height from its content, it is at least 120px tall.</p>
+              <p class="nds-card-description">It fills a parent that has a height, such as a panel body. In a parent that takes its height from its content, it is at least 120px tall, or 40px with <code class="nds-inline-code lang-html">nds-sm</code>.</p>
             </div>
           </div>
         </li>

@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.4.0"
-last_edit: "26/12/2026 - 01:17 AM"
+last_edit: "01/01/2027 - 01:57 PM"
 ---
 
 <section id="weather-overview" class="nds-content-section nds-doc-overview">
@@ -119,7 +119,7 @@ Pick another component when:
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Open-Meteo</span>
-              <p class="nds-card-description">The weather comes from the public Open-Meteo service, with no key and no account. It renders again every 15 minutes while the tab shows, and when the user comes back to the tab.</p>
+              <p class="nds-card-description">The weather comes from the public Open-Meteo service, with no key and no account. It renders again every 15 minutes while the tab shows, when the user comes back to the tab, and when the connection returns.</p>
             </div>
           </div>
         </li>
@@ -132,7 +132,7 @@ Pick another component when:
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Day and Night</span>
-              <p class="nds-card-description">The icon shows day or night at the place itself, as Open-Meteo reports it, not at the visitor's clock.</p>
+              <p class="nds-card-description">For a clear or partly cloudy sky, the icon shows day or night at the place itself, as Open-Meteo reports it, not at the visitor's clock.</p>
             </div>
           </div>
         </li>
@@ -167,8 +167,10 @@ Pick another component when:
 - Write the unit after `.nds-weather-temp`, to match `data-weather-unit`: the script writes the number only.
 - Your own words around the slots stay in one language. Where one markup serves every language, use the auto line, or mark your words with `data-i18n`.
 - Where one markup serves every language, mark the name with `data-i18n`. Give its other languages in `window.NDS_I18N_LANGS`, as for any word of your own. See [Internationalization](../core/i18n). A page per language needs neither: write the name in that page's language.
+- Read the [Open-Meteo terms](https://open-meteo.com/en/terms) before the site goes live. Its free service is for non-commercial use, has a daily request limit, and asks you to credit the source of the data.
+- The visitor's browser calls `api.open-meteo.com` itself, so Open-Meteo receives the visitor's IP address and the coordinates you wrote. Say so in your privacy notice. The script never asks for the visitor's location.
 - Show a few places at most. Each place is one request from each visitor, at most once every 14 minutes.
-- In the [top bar](../ui-shell/topbar), the weather is one of the two items DGA allows.
+- In the [top bar](../ui-shell/topbar), the weather counts toward the two items DGA allows.
 
 </div>
   </div>
@@ -187,7 +189,7 @@ Pick another component when:
 | Class | Element | Effect |
 |---|---|---|
 | `.nds-weather` | Any element, such as a `span.nds-meta-item` or a `.nds-card` | The item. The script fills its slots and changes nothing else. With no slot, it writes the auto line |
-| `.nds-weather-icon` | An `i.nds-icon` in `.nds-weather` | Slot. The script adds the icon class for the conditions, by day or night |
+| `.nds-weather-icon` | An `i.nds-icon` in `.nds-weather` | Slot. The script adds the icon class for the conditions. Clear and partly cloudy have a day and a night icon |
 | `.nds-weather-condition` | A `span` in `.nds-weather` | Slot. The script writes the conditions, such as "Clear", in the page language |
 | `.nds-weather-temp` | A `span` in `.nds-weather` | Slot. The script writes the temperature as a whole number, in the unit `data-weather-unit` picks, with no unit sign |
 | `.nds-weather-city` | A `span` in `.nds-weather` | Optional. The place's name, as the page's own text. The script never writes it |
@@ -203,7 +205,7 @@ Pick another component when:
 | `hidden` | `.nds-weather` | The script sets it when a request fails and the item has no reading from the last hour. It removes it when a request works |
 {: .nds-table .nds-responsive}
 
-The words come from the `weather` section of the [string pack](../core/i18n): the conditions, and the auto line with or without the place's name. A change of `lang` on `<html>` writes every item again, from the cache.
+The words come from the `weather` section of the [string pack](../core/i18n): the conditions, and the auto line with or without the place's name. A change of `lang` on `<html>` writes every item again, from the cache while it lasts.
 
 ### JavaScript
 {: .nds-block-title}

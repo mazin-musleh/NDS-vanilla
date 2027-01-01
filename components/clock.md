@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "2.0.0"
 updated: "2.4.0"
-last_edit: "01/11/2026 - 08:07 PM"
+last_edit: "01/01/2027 - 01:57 PM"
 ---
 
 <section id="clock-overview" class="nds-content-section nds-doc-overview">
@@ -132,7 +132,7 @@ Pick another component when:
 - Show a clock for a time-bound service: appointments, deadlines, submissions. Leave it out where the time does not matter.
 - Set `data-timezone` on `<html>` when every visitor must see the service's time, such as Riyadh time for a deadline.
 - Write the `<time>` empty. The script writes the time after the page shows, so the clock is empty until then.
-- In the [top bar](../ui-shell/topbar), the clock is one of the two items DGA allows.
+- In the [top bar](../ui-shell/topbar), the clock counts toward the two items DGA allows.
 
 </div>
   </div>

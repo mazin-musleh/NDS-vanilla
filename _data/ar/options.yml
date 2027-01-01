@@ -1214,3 +1214,34 @@ Hide on Paper: "إخفاء عنصر عند الطباعة"
 
 # Truncate Text
 Lines: "عدد الأسطر"
+
+# Clock
+"With today's date": "مع تاريخ اليوم"
+
+# Date Tile
+Card header: "داخل ترويسة بطاقة"
+A solid fill and white text: "خلفية بلون كامل ونص أبيض"
+Weekday: "اسم اليوم"
+No weekday: "بلا اسم اليوم"
+
+# Date
+Both Calendars: "التقويمان معًا"
+Month Name: "اسم الشهر"
+Short Month: "اسم الشهر مختصرًا (بالإنجليزية)"
+ISO: "صيغة الخادم (ISO)"
+Era: "رمز التقويم"
+Era Marker: "إضافة «هـ»"
+"«هـ» or AH after the Hijri date": "تظهر «هـ» بعد التاريخ الهجري، أو AH في الصفحة الإنجليزية"
+
+# Image Popup Viewer
+Zoom badge: "علامة التكبير"
+
+# Voice Input
+Search field: "حقل بحث"
+Text area: "نص طويل"
+Linked button: "زر خارج الحقل"
+
+# Weather
+Custom line: "سطر مخصص"
+Auto line: "سطر تلقائي"
+Several places: "عدة أماكن"

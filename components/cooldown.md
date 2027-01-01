@@ -8,7 +8,7 @@ lang: en
 direction: ltr
 since: "1.0.0"
 updated: "2.4.0"
-last_edit: "05/11/2026 - 03:30 PM"
+last_edit: "01/01/2027 - 01:57 PM"
 ---
 
 <section id="cooldown-overview" class="nds-content-section nds-doc-overview">
@@ -85,7 +85,7 @@ The variants and sizes are the [Button](../components/button) ones. The cooldown
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Auto-initialization</span>
-              <p class="nds-card-description">Every <code class="nds-inline-code lang-html">.nds-cooldown</code> on the page is wired at load, and any added later. No init call is needed.</p>
+              <p class="nds-card-description">Every <code class="nds-inline-code lang-html">.nds-cooldown</code> on the page is wired at load, and any added later. The first one on a page that had none needs <code class="nds-inline-code lang-js">NDS.init.mount()</code> on the new content.</p>
             </div>
           </div>
         </li>
@@ -124,7 +124,7 @@ The variants and sizes are the [Button](../components/button) ones. The cooldown
           <div class="nds-card-content">
             <div class="nds-card-text">
               <span class="nds-card-title">Your Loading State</span>
-              <p class="nds-card-description">The component has no loading phase: a timer cannot know how long a response takes. Add <code class="nds-inline-code lang-html">data-state="loading"</code> from <code class="nds-inline-code lang-js">nds:cooldown:start</code>, and remove it when the response arrives. The state hides the label, so the countdown runs under the spinner.</p>
+              <p class="nds-card-description">The component has no loading phase: a timer cannot know how long a response takes. Call <code class="nds-inline-code lang-js">NDS.state.add(btn, 'loading')</code> from <code class="nds-inline-code lang-js">nds:cooldown:start</code>, and <code class="nds-inline-code lang-js">NDS.state.remove(btn, 'loading')</code> when the response arrives. The state hides the label, so the countdown runs under the spinner.</p>
             </div>
           </div>
         </li>
@@ -170,7 +170,7 @@ The variants and sizes are the [Button](../components/button) ones. The cooldown
 - Use it for a retry button after a failed request, so the user cannot send repeated requests to a server that is already failing.
 - Do not use it to block a double form submit. Disable the submit button while the form sends instead.
 - Do not use it for cooldowns over a few minutes. A long countdown reads as nagging and ties the user to the page. Show the time when the action is available again instead.
-- Put the button text in a `<span class="nds-label">`. The countdown writes into that span. A button without one never counts down and logs a console warning.
+- Put the button text in a `<span class="nds-label">`. The countdown writes into that span. A button without one is disabled for the whole cooldown but shows no countdown, and logs a console warning.
 - On an `.nds-icon-only` button, write an empty `<span class="nds-label"></span>` before the icon. The countdown takes the icon's place in the same square, so the button keeps its size. Give the button an `aria-label`: the empty label gives it no name at rest.
 - Omit `data-resend-label` when the action reads the same every time, such as "Try again". The button then returns to its first label.
 - Keep the countdown text short, such as "Resend in 30s". Stable Width holds the button at its longest text, so a long countdown makes it wide at rest too. Shorten the wording, not the CSS.
@@ -203,7 +203,7 @@ The variants and sizes are the [Button](../components/button) ones. The cooldown
 
 | Method | Effect |
 |---|---|
-| `NDS.Cooldown.init()` | Wires every `.nds-cooldown` on the page, now and later. Runs once at load. Call it only if you disabled the loader |
+| `NDS.Cooldown.init()` | Wires every `.nds-cooldown` on the page, now and later. Runs once at load when the page has one, and the first `start()` runs it too. Call it only if you disabled the loader |
 | `NDS.Cooldown.start(btn, opts?)` | Starts a cooldown by hand. Does nothing while a cooldown is already running |
 | `NDS.Cooldown.reset(btn)` | Ends the cooldown early and restores the button, as a finished cooldown does |
 {: .nds-table .nds-responsive}

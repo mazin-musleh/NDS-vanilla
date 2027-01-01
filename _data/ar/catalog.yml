@@ -210,7 +210,7 @@
 
 - url: "/components/content-placeholder.html"
   title: "Content Placeholder"
-  description: "إطار منقط يحجز مكان مكوّن سيضاف لاحقًا"
+  description: "إطار بخط متقطع يحجز مكان مكوّن سيضاف لاحقًا"
 
 - url: "/components/clock.html"
   title: "Clock"
